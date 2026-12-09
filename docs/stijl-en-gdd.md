@@ -604,7 +604,7 @@ Straatpraat blijft buiten Ink: korte zinnen uit een lijst per situatie. Alles me
 ```ink
 === mei_hanh_envelop ===
 Bà Hạnh polishes a bracelet. She does not look up.
-Hạnh (neutral): You are late, cháu.
+Hạnh (polishing): You are late, cháu.
 Đức (guilty): The traffic on Hàng Bạc…
 * [Apologise]
     Đức (neutral): I'm sorry, bà.
@@ -612,11 +612,11 @@ Hạnh (neutral): You are late, cháu.
 * [Put the envelope on the counter]
     The envelope slides across the glass.
     ~ verschuif("geld", -500000)
-- Hạnh (cold): End of the month. Not a day later.
+- Hạnh (hard): End of the month. Not a day later.
 -> END
 ```
 
-- **Uitdrukkingen:** per personage de drie uit 2.1, met vaste Engelse namen: Đức `neutral`, `smile`, `guilty`; Hạnh `polishing`, `polite`, `hard`; enzovoort. Zonder uitdrukking geldt de vorige, en bij de eerste zin `neutral`.
+- **Uitdrukkingen:** per personage de drie uit 2.1, met vaste Engelse namen: Đức `neutral`, `smile`, `guilty`; Hạnh `polishing`, `polite`, `hard`; enzovoort. Zonder uitdrukking geldt de vorige, en bij de eerste zin de eerste van de drie.
 - **Tags voor het spel** (alleen waar nodig): `# geluid: thee_schenken` speelt een geluid uit 2.2, `# wacht: 1.5` laat een stilte van anderhalve seconde (voor het theemoment), `# vers` maakt van de zin een vers, `# tijd: 8` zet een tijdslimiet op de keuzes die volgen. Hoofdstuk 8 voegt tags voor het tafelbeeld toe.
 - **Meters:** Ink rekent niet zelf met meters. Een keuze verschuift een meter via de functie `verschuif(meter, stap)`, en Ink leest een meter met `meter(naam)`. Welke meters er zijn en hoe ver ze mogen verschuiven, staat in hoofdstuk 9; tot dan bestaan alleen Geld en enkele testmeters.
 - **Wat Ink van de wereld weet:** maand, dag, uur, het weer (`droog`, `bui` …), het jubileumniveau, of Đức op een gestolen scooter rijdt. Ink leest dat; het verandert de wereld alleen via functies die het spel aanbiedt (bijvoorbeeld een missie starten, hoofdstuk 11).
