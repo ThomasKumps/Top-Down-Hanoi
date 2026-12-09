@@ -7,7 +7,8 @@ import { cutUniforms } from '../world/cutaway';
 import { attachKeyboard, consume, moveVector, runHeld } from '../player/input';
 import { game, focus } from './state';
 import { OPSTAP_AFSTAND, stepMount, stepScooter, stepWalk } from './sim';
-import { eigenaarErbij, nieuweEigenaars, stepEigenaars } from '../npc/owners';
+import { MAX_EIGENAARS, eigenaarErbij, nieuweEigenaars, stepEigenaars } from '../npc/owners';
+import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { duwWeg, generateCrowds } from '../npc/crowds';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
 import { playHorn } from './horn';
@@ -19,6 +20,10 @@ import { npc, scheld } from '../npc/store';
 import { MAX_SCOOTERS, RUZIE_TIJD, VAL_TIJD, createTraffic, fillTraffic, placeXeOm, spelerTegenVerkeer, stepTraffic } from '../npc/traffic';
 import { DUC_STRAAL } from './sim';
 import { SCOOTER_STRAAL } from '../vehicle/scooterModel';
+
+/** Prestatiedoel (5.4 punt 9) en hoe ver we hooguit terugschalen (voorstel). */
+const MIN_FPS = 30;
+const MIN_SCHAAL = 0.5;
 
 /** Startplek: op de rijweg bij de noordelijke stoep, net voor de zilverwinkel. */
 export const START_S = 106;
@@ -61,7 +66,8 @@ export function Game({ layout }: { layout: Layout }) {
     game.duc.z = z;
     game.duc.yaw = Math.PI / 2; // kijkt naar het oosten
     game.mode = 'lopen';
-    npc.peds = spawnPedestrians(layout, layout.seed);
+    // Hooguit 80 lopende figuren, de eigenaars die achter hun scooter aan rennen meegeteld (5.4 punt 9)
+    npc.peds = spawnPedestrians(layout, layout.seed, AANTAL_VOETGANGERS - MAX_EIGENAARS);
     npcRng.current = createRng(layout.seed).fork('voetgangers:gedrag');
     npc.verkeer = createTraffic(layout.seed);
     npc.eigenaars = nieuweEigenaars();
@@ -91,7 +97,29 @@ export function Game({ layout }: { layout: Layout }) {
   }, [layout]);
   const claxonKlaar = useRef(0);
 
+  const meting = useRef({ beelden: 0, tijd: 0, traag: 0 });
   useFrame((_, dtRaw) => {
+    // Beelden per seconde en actieve aantallen, twee keer per seconde (testpaneel)
+    const mt = meting.current;
+    mt.beelden++;
+    mt.tijd += dtRaw;
+    if (mt.tijd >= 0.5) {
+      game.stats.fps = Math.round(mt.beelden / mt.tijd);
+      // Te traag (doel ≥ 30 fps): minder figuren; weer ruim genoeg: geleidelijk terug
+      if (!game.pauze && !document.hidden && game.time > 5) {
+        if (game.stats.fps < MIN_FPS) mt.traag++;
+        else mt.traag = 0;
+        if (mt.traag >= 3) {
+          game.stats.schaal = Math.max(MIN_SCHAAL, game.stats.schaal - 0.1);
+          mt.traag = 0;
+        } else if (game.stats.fps > 50) game.stats.schaal = Math.min(1, game.stats.schaal + 0.02);
+      }
+      mt.beelden = 0;
+      mt.tijd = 0;
+      game.stats.scooters = npc.verkeer ? npc.verkeer.bikes.filter((b) => b.fase !== 'weg').length : 0;
+      game.stats.lopers = npc.peds.filter((p) => p.actief).length + npc.eigenaars.filter((e) => e.actief).length;
+      game.stats.zitters = npc.groepjes ? npc.groepjes.mensen.filter((m) => m.rol < game.drukte.eters).length : 0;
+    }
     const dt = Math.min(dtRaw, 1 / 20);
     if (game.pauze) return;
     game.time += dt;
@@ -170,10 +198,10 @@ export function Game({ layout }: { layout: Layout }) {
         sc.wobble = 0.7;
       }
     }
-    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers);
+    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal);
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn
     if (npc.verkeer) {
-      const doel = Math.round(game.drukte.scooters * MAX_SCOOTERS);
+      const doel = Math.round(game.drukte.scooters * MAX_SCOOTERS * game.stats.schaal);
       const vg = npc.peds.filter((pd) => pd.actief).map((pd) => ({ x: pd.x, z: pd.z, r: 0.25 }));
       if (game.mode !== 'rijden') vg.push({ x: game.scooter.x, z: game.scooter.z, r: 0.6 }); // geparkeerde eigen scooter
       const ev = stepTraffic(npc.verkeer, dt, layout, colliders, doel, { x: f.x, z: f.z, r: speler.straal }, vg);

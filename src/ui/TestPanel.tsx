@@ -3,6 +3,8 @@ import { useState, type CSSProperties } from 'react';
 import { resetTuning, saveTuning, tuning, TUNING_DEFAULTS, type Tuning } from '../core/tuning';
 import { clampJubileum, type WorldSettings } from '../core/settings';
 import { game } from '../game/state';
+import { MAX_SCOOTERS } from '../npc/traffic';
+import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
 import { deleteSave } from '../game/save';
 import { useGameValue } from './useGameValue';
@@ -126,9 +128,38 @@ function SpelSectie() {
   const gewoon = useGameValue((g) => g.repGewoon);
   const onder = useGameValue((g) => g.repOnderwereld);
   const gestolen = useGameValue((g) => g.gestolen !== null);
+  const fps = useGameValue((g) => g.stats.fps);
+  const scooters = useGameValue((g) => g.stats.scooters);
+  const lopers = useGameValue((g) => g.stats.lopers);
+  const zitters = useGameValue((g) => g.stats.zitters);
+  const schaal = useGameValue((g) => g.stats.schaal);
   return (
     <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
-      <div style={{ fontWeight: 600 }}>Reputatie</div>
+      <div style={{ fontWeight: 600 }}>Prestaties</div>
+      <div style={rij}>
+        <span style={{ flex: 1 }}>FPS (doel ≥ 30)</span>
+        <b style={{ color: fps < 30 ? PALETTE.jubileum.hoofd : PALETTE.ziekenhuis.hoofd }}>{fps}</b>
+      </div>
+      <div style={rij}>
+        <span style={{ flex: 1 }}>Scooters</span>
+        <b>
+          {scooters} / {MAX_SCOOTERS}
+        </b>
+      </div>
+      <div style={rij}>
+        <span style={{ flex: 1 }}>Lopers</span>
+        <b>
+          {lopers} / {AANTAL_VOETGANGERS}
+        </b>
+      </div>
+      <div style={rij}>
+        <span style={{ flex: 1 }}>Zittend / kraam</span>
+        <b>{zitters}</b>
+      </div>
+      {schaal < 1 && (
+        <div style={{ ...rij, opacity: 0.8 }}>Automatisch minder figuren: {Math.round(schaal * 100)}%</div>
+      )}
+      <div style={{ fontWeight: 600, marginTop: 8 }}>Reputatie</div>
       <div style={rij}>
         <span style={{ flex: 1 }}>Gewone mensen</span>
         <b>{gewoon}</b>
