@@ -45,6 +45,8 @@ export type Ped = {
   huid: string;
   helm: string | null;
   rugzak: string | null;
+  /** Loopt langs de rand van de rijweg (de stoep staat vol scooters, 5.4 punt 8). */
+  rijweg: boolean;
   /** Doet mee volgens de drukte van het uur? */
   actief: boolean;
   /** Vaste trekking: actief als rol < drukte. */
@@ -60,9 +62,18 @@ const BROEK = [P.stad.basis, STAD.jeans, P.oudeGarde.basis, P.ziekenhuis.basis];
 const HUID_BUURT = [STAD.huid, mix(STAD.huid, P.oudeGarde.basis, 0.25)];
 const HUID_TOERIST = [mix(STAD.huid, P.westerlingen.hoofd, 0.45), mix(STAD.huid, P.jubileum.hoofd, 0.2)];
 
+/** Voorstel: dit deel van de voetgangers loopt op de rand van de rijweg. */
+export const DEEL_OP_RIJWEG = 0.3;
+
 function band(layout: Layout): [number, number] {
   const st = layout.street;
   return [st.halfRoad + 0.45, st.frontage - 0.4];
+}
+
+/** Zijdelingse band (|d|) waarin deze voetganger loopt. */
+function bandVan(layout: Layout, p: { rijweg: boolean }): [number, number] {
+  const hr = layout.street.halfRoad;
+  return p.rijweg ? [hr - 1.3, hr - 0.4] : band(layout);
 }
 
 export function spawnPedestrians(layout: Layout, seed: number, n = AANTAL_VOETGANGERS): Ped[] {
@@ -74,7 +85,9 @@ export function spawnPedestrians(layout: Layout, seed: number, n = AANTAL_VOETGA
     const groep: Groep = rng.chance(0.3) ? 'toerist' : 'buurt';
     const side = rng.chance(0.5) ? 1 : -1;
     const s = rng.range(4, st.length - 4);
-    const lane = rng.range(d0, d1);
+    const rijweg = rng.chance(DEEL_OP_RIJWEG);
+    const [l0, l1] = rijweg ? bandVan(layout, { rijweg }) : [d0, d1];
+    const lane = rng.range(l0, l1);
     const [x, z] = st.pointAt(s, side * lane);
     const dir = rng.chance(0.5) ? 1 : -1;
     peds.push({
@@ -92,6 +105,7 @@ export function spawnPedestrians(layout: Layout, seed: number, n = AANTAL_VOETGA
       helm: groep === 'buurt' && rng.chance(0.3) ? rng.pick([STAD.helm, P.westerlingen.hoofd, P.familie.accent]) : null,
       rugzak: groep === 'toerist' && rng.chance(0.7) ? rng.pick([P.stad.accent, P.familie.basis, P.stad.basis]) : null,
       actief: true,
+      rijweg,
       rol: (i + 0.5) / n,
     });
   }
@@ -172,7 +186,7 @@ export function scooterTussenVoetgangers(peds: Ped[], sp: Rijder): Ped[] {
 
 export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Colliders, rng: Rng, sp: Speler, drukte = 1) {
   const st = layout.street;
-  const [d0, d1] = band(layout);
+  const [d0] = band(layout);
   for (const p of peds) {
     // Drukte volgens het uur: alleen wisselen buiten beeld
     const wil = p.rol < drukte;
@@ -221,8 +235,9 @@ export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Co
     let { s, d } = st.project(r.x, r.z);
     void s;
     let x = r.x, z = r.z;
-    if (p.state !== 'opzij' && d * p.side < d0 - 0.3) {
-      d = p.side * (d0 - 0.3);
+    const ondergrens = p.rijweg ? bandVan(layout, p)[0] - 0.3 : d0 - 0.3;
+    if (p.state !== 'opzij' && d * p.side < ondergrens) {
+      d = p.side * ondergrens;
       [x, z] = st.pointAt(st.project(r.x, r.z).s, d);
     }
     const gevraagd = Math.hypot(vx, vz) * dt;
@@ -232,7 +247,10 @@ export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Co
       if (p.vast > 0.5) {
         // Vast: andere strook proberen, of omdraaien
         p.vast = 0;
-        if (rng.chance(0.5)) p.lane = rng.range(d0, d1);
+        if (rng.chance(0.5)) {
+          const [l0, l1] = bandVan(layout, p);
+          p.lane = rng.range(l0, l1);
+        }
         else p.dir = (-p.dir) as 1 | -1;
       }
     }

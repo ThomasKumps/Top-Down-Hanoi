@@ -14,6 +14,7 @@ import { Pedestrians } from './npc/Pedestrians';
 import { Traffic } from './npc/Traffic';
 import { Bubbles } from './npc/Bubbles';
 import { Owners } from './npc/Owners';
+import { Crowds } from './npc/Crowds';
 import { Joystick } from './ui/Joystick';
 import { Controls } from './ui/Controls';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
@@ -46,6 +47,7 @@ export function App() {
         <Traffic nacht={nacht} />
         <Bubbles />
         <Owners />
+        <Crowds />
         <TargetMarker />
       </Canvas>
       <Joystick />

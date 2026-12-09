@@ -40,6 +40,7 @@ src/
              Traffic.tsx (één InstancedMesh per vorm voor alle scooters, rijders en lading),
              Bubbles.tsx (scheldwolkjes); botsingen: spelerTegenVerkeer, scooterTussenVoetgangers
              owners.ts + Owners.tsx (eigenaar rent achter zijn gestolen scooter aan)
+             crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
   game/steal.ts  scooter pakken/achterlaten; `game.scooter` is wat Đức berijdt, `game.eigen` zijn eigen
              scooter zolang hij op een gestolen rijdt (`game.gestolen` = index in het verkeer)
   world/collision.ts  cirkels tegen gevels/obstakels (gedraaide dozen) en trage zones

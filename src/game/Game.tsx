@@ -8,6 +8,7 @@ import { attachKeyboard, consume, moveVector, runHeld } from '../player/input';
 import { game, focus } from './state';
 import { OPSTAP_AFSTAND, stepMount, stepScooter, stepWalk } from './sim';
 import { eigenaarErbij, nieuweEigenaars, stepEigenaars } from '../npc/owners';
+import { duwWeg, generateCrowds } from '../npc/crowds';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
 import { playHorn } from './horn';
 import { drukte, endDay, tick, uur } from './clock';
@@ -64,6 +65,7 @@ export function Game({ layout }: { layout: Layout }) {
     npcRng.current = createRng(layout.seed).fork('voetgangers:gedrag');
     npc.verkeer = createTraffic(layout.seed);
     npc.eigenaars = nieuweEigenaars();
+    npc.groepjes = generateCrowds(layout, layout.seed);
     game.gestolen = null;
     placeXeOm(npc.verkeer, layout);
     // Een bewaard spel voor deze seed gaat voor: je bent hooguit een paar minuten kwijt.
@@ -151,6 +153,8 @@ export function Game({ layout }: { layout: Layout }) {
       }
     } else if (game.mode === 'rijden') stepScooter(game, { mx, mz, run: false, brake: runHeld() }, dt, colliders, tuning, druk);
     else stepWalk(game, { mx, mz, run: runHeld() }, dt, colliders, tuning, druk);
+    // Niet door zittende eters en schakers lopen
+    if (npc.groepjes && game.mode === 'lopen') [game.duc.x, game.duc.z] = duwWeg(npc.groepjes, game.drukte.eters, game.duc.x, game.duc.z, DUC_STRAAL);
     const f = focus(game);
     speler.x = f.x;
     speler.z = f.z;
