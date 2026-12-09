@@ -76,6 +76,13 @@ export function Controls() {
       >
         {mode === 'rijden' ? 'Get off' : canMount ? 'Ride' : 'Action'}
       </TapButton>
+      {/* Claxon: kleine knop rechts boven */}
+      <TapButton
+        style={{ right: `calc(${right} + 18px)`, bottom: 136, width: 56, height: 56, fontSize: 22 }}
+        onTap={() => (buttons.horn = true)}
+      >
+        📯
+      </TapButton>
       {/* Rennen of remmen: tweede knop links van de actieknop */}
       <HoldButton
         style={{ right: `calc(${right} + 104px)`, bottom: 22, width: 72, height: 72 }}

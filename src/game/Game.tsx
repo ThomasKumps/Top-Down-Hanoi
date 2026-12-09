@@ -7,6 +7,7 @@ import { cutUniforms } from '../world/cutaway';
 import { attachKeyboard, consume, moveVector, runHeld } from '../player/input';
 import { game, focus } from './state';
 import { stepMount, stepScooter, stepWalk } from './sim';
+import { playHorn } from './horn';
 
 /** Startplek: op de rijweg bij de noordelijke stoep, net voor de zilverwinkel. */
 export const START_S = 106;
@@ -36,6 +37,11 @@ export function Game({ layout }: { layout: Layout }) {
     const dt = Math.min(dtRaw, 1 / 20);
     game.time += dt;
     const [mx, mz] = moveVector();
+    game.hornAge += dt;
+    if (consume('horn')) {
+      game.hornAge = 0;
+      playHorn();
+    }
     stepMount(game, consume('action'), dt, colliders);
     if (game.mode === 'rijden') stepScooter(game, { mx, mz, run: false, brake: runHeld() }, dt, colliders, tuning);
     else stepWalk(game, { mx, mz, run: runHeld() }, dt, colliders, tuning);

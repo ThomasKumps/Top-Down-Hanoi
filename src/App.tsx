@@ -9,6 +9,7 @@ import { HANG_BAC } from './world/hangBac';
 import { Game } from './game/Game';
 import { Duc } from './player/Duc';
 import { Scooter } from './vehicle/Scooter';
+import { HornRing } from './player/HornRing';
 import { Joystick } from './ui/Joystick';
 import { Controls } from './ui/Controls';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
@@ -27,6 +28,7 @@ export function App() {
         <World layout={layout} settings={settings} />
         <Duc />
         <Scooter />
+        <HornRing />
       </Canvas>
       <Joystick />
       <Controls />
