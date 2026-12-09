@@ -1,0 +1,208 @@
+/**
+ * Voetgangers op de stoep (4.1 en 1.6): buurtbewoners en toeristen uit een generator,
+ * met willekeurige lengte en kleding uit een palet per groep, met of zonder helm of rugzak.
+ * Ze wandelen langs de stoep, blijven soms staan, draaien om bij een obstakel en gaan opzij
+ * als je claxonneert. Pure simulatie zonder three.js.
+ */
+import { createRng, type Rng } from '../core/rng';
+import { mix } from '../core/color';
+import { PALETTE, STAD } from '../core/palette';
+import type { Layout } from '../world/generate';
+import type { Colliders } from '../world/collision';
+import { CLAXON_BEREIK } from '../game/horn';
+
+export const VOETGANGER_STRAAL = 0.25;
+export const AANTAL_VOETGANGERS = 120; // voorstel
+
+export type Groep = 'buurt' | 'toerist';
+
+export type Ped = {
+  x: number;
+  z: number;
+  yaw: number;
+  /** Looprichting langs de straat: +1 naar het oosten, −1 naar het westen. */
+  dir: 1 | -1;
+  /** Gewenste zijdelingse positie (d) op de stoep. */
+  lane: number;
+  side: 1 | -1;
+  speed: number;
+  state: 'lopen' | 'staan' | 'opzij';
+  timer: number;
+  /** Hoe lang al bijna niet vooruit (s). */
+  vast: number;
+  /** Uitwijkrichting bij de claxon. */
+  ox: number;
+  oz: number;
+  phase: number;
+  groep: Groep;
+  lengte: number;
+  shirt: string;
+  broek: string;
+  huid: string;
+  helm: string | null;
+  rugzak: string | null;
+};
+
+const P = PALETTE;
+const KLEDING: Record<Groep, readonly string[]> = {
+  buurt: [P.stad.hoofd, P.stad.accent, P.familie.accent, P.oudeGarde.basis, P.ziekenhuis.basis, P.westerlingen.hoofd, P.familie.basis],
+  toerist: [P.westerlingen.hoofd, P.familie.hoofd, P.ziekenhuis.hoofd, P.stad.accent, P.westerlingen.basis],
+};
+const BROEK = [P.stad.basis, STAD.jeans, P.oudeGarde.basis, P.ziekenhuis.basis];
+const HUID_BUURT = [STAD.huid, mix(STAD.huid, P.oudeGarde.basis, 0.25)];
+const HUID_TOERIST = [mix(STAD.huid, P.westerlingen.hoofd, 0.45), mix(STAD.huid, P.jubileum.hoofd, 0.2)];
+
+function band(layout: Layout): [number, number] {
+  const st = layout.street;
+  return [st.halfRoad + 0.45, st.frontage - 0.4];
+}
+
+export function spawnPedestrians(layout: Layout, seed: number, n = AANTAL_VOETGANGERS): Ped[] {
+  const rng = createRng(seed).fork('voetgangers');
+  const st = layout.street;
+  const [d0, d1] = band(layout);
+  const peds: Ped[] = [];
+  for (let i = 0; i < n; i++) {
+    const groep: Groep = rng.chance(0.3) ? 'toerist' : 'buurt';
+    const side = rng.chance(0.5) ? 1 : -1;
+    const s = rng.range(4, st.length - 4);
+    const lane = rng.range(d0, d1);
+    const [x, z] = st.pointAt(s, side * lane);
+    const dir = rng.chance(0.5) ? 1 : -1;
+    peds.push({
+      x, z, yaw: 0, dir, lane, side,
+      speed: groep === 'toerist' ? rng.range(0.8, 1.2) : rng.range(1.0, 1.5),
+      state: rng.chance(0.25) ? 'staan' : 'lopen',
+      timer: rng.range(0.5, 4),
+      vast: 0, ox: 0, oz: 0,
+      phase: rng.range(0, 6.28),
+      groep,
+      lengte: groep === 'toerist' ? rng.range(1.62, 1.9) : rng.range(1.5, 1.75),
+      shirt: rng.pick(KLEDING[groep]),
+      broek: rng.pick(BROEK),
+      huid: rng.pick(groep === 'toerist' ? HUID_TOERIST : HUID_BUURT),
+      helm: groep === 'buurt' && rng.chance(0.3) ? rng.pick([STAD.helm, P.westerlingen.hoofd, P.familie.accent]) : null,
+      rugzak: groep === 'toerist' && rng.chance(0.7) ? rng.pick([P.stad.accent, P.familie.basis, P.stad.basis]) : null,
+    });
+  }
+  return peds;
+}
+
+export type Speler = { x: number; z: number; fx: number; fz: number; straal: number };
+
+/** Claxon: wie binnen bereik en voor je is, gaat opzij (weg van je rijlijn, naar de gevel). */
+export function hornBlast(peds: Ped[], layout: Layout, sp: Speler) {
+  const st = layout.street;
+  for (const p of peds) {
+    const rx = p.x - sp.x, rz = p.z - sp.z;
+    const dist = Math.hypot(rx, rz);
+    if (dist > CLAXON_BEREIK) continue;
+    const voor = rx * sp.fx + rz * sp.fz;
+    if (voor < -1.5) continue; // achter je: geen reden om opzij te gaan
+    // Loodrecht op je rijrichting, naar de kant waar de voetganger al staat
+    let px = -sp.fz, pz = sp.fx;
+    if (rx * px + rz * pz < 0) { px = -px; pz = -pz; }
+    // En een beetje naar de gevel toe
+    const { s, d } = st.project(p.x, p.z);
+    const f = st.frameAt(s);
+    const out = Math.sign(d) || p.side;
+    let ox = px + f.nx * out * 0.8, oz = pz + f.nz * out * 0.8;
+    const l = Math.hypot(ox, oz) || 1;
+    ox /= l; oz /= l;
+    p.state = 'opzij';
+    p.timer = 1.1 + (1 - dist / CLAXON_BEREIK) * 0.6;
+    p.ox = ox;
+    p.oz = oz;
+  }
+}
+
+export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Colliders, rng: Rng, sp: Speler) {
+  const st = layout.street;
+  const [d0, d1] = band(layout);
+  for (const p of peds) {
+    p.timer -= dt;
+    let vx = 0, vz = 0;
+    if (p.state === 'opzij') {
+      vx = p.ox * 2.8;
+      vz = p.oz * 2.8;
+      if (p.timer <= 0) { p.state = 'staan'; p.timer = rng.range(0.6, 1.5); }
+    } else if (p.state === 'staan') {
+      if (p.timer <= 0) { p.state = 'lopen'; p.timer = rng.range(5, 15); }
+    } else {
+      const { s, d } = st.project(p.x, p.z);
+      if ((s < 3 && p.dir < 0) || (s > st.length - 3 && p.dir > 0)) p.dir = (-p.dir) as 1 | -1;
+      const f = st.frameAt(s);
+      // Naar een punt een meter verder op de eigen rijstrook
+      const tx = f.x + f.tx * p.dir * 1.0 + f.nx * p.side * p.lane;
+      const tz = f.z + f.tz * p.dir * 1.0 + f.nz * p.side * p.lane;
+      const ddx = tx - p.x, ddz = tz - p.z;
+      const l = Math.hypot(ddx, ddz) || 1;
+      vx = (ddx / l) * p.speed;
+      vz = (ddz / l) * p.speed;
+      void d;
+      if (p.timer <= 0) {
+        p.state = 'staan';
+        p.timer = rng.range(1.5, 5);
+      }
+    }
+    const nx = p.x + vx * dt, nz = p.z + vz * dt;
+    const r = col.resolve(nx, nz, VOETGANGER_STRAAL);
+    // Niet over de rijweg wandelen: blijf op de stoep van je eigen kant
+    let { s, d } = st.project(r.x, r.z);
+    void s;
+    let x = r.x, z = r.z;
+    if (p.state !== 'opzij' && d * p.side < d0 - 0.3) {
+      d = p.side * (d0 - 0.3);
+      [x, z] = st.pointAt(st.project(r.x, r.z).s, d);
+    }
+    const gevraagd = Math.hypot(vx, vz) * dt;
+    const gedaan = Math.hypot(x - p.x, z - p.z);
+    if (p.state === 'lopen' && gevraagd > 0) {
+      p.vast = gedaan < gevraagd * 0.35 ? p.vast + dt : Math.max(0, p.vast - dt);
+      if (p.vast > 0.5) {
+        // Vast: andere strook proberen, of omdraaien
+        p.vast = 0;
+        if (rng.chance(0.5)) p.lane = rng.range(d0, d1);
+        else p.dir = (-p.dir) as 1 | -1;
+      }
+    }
+    if (gedaan > 1e-4) {
+      const want = Math.atan2(x - p.x, z - p.z);
+      const diff = Math.atan2(Math.sin(want - p.yaw), Math.cos(want - p.yaw));
+      p.yaw += diff * Math.min(1, dt * 8);
+      p.phase += (gedaan / Math.max(dt, 1e-4)) * dt * 6;
+    }
+    p.x = x;
+    p.z = z;
+  }
+  // Niet door elkaar en niet door de speler lopen
+  for (let i = 0; i < peds.length; i++) {
+    const a = peds[i];
+    for (let j = i + 1; j < peds.length; j++) {
+      const b = peds[j];
+      const dx = b.x - a.x, dz = b.z - a.z;
+      if (Math.abs(dx) > 0.5 || Math.abs(dz) > 0.5) continue;
+      const dist = Math.hypot(dx, dz);
+      const min = VOETGANGER_STRAAL * 2;
+      if (dist < min && dist > 1e-6) {
+        const push = (min - dist) / 2;
+        a.x -= (dx / dist) * push; a.z -= (dz / dist) * push;
+        b.x += (dx / dist) * push; b.z += (dz / dist) * push;
+      }
+    }
+    const dx = a.x - sp.x, dz = a.z - sp.z;
+    const dist = Math.hypot(dx, dz);
+    const min = VOETGANGER_STRAAL + sp.straal;
+    if (dist < min && dist > 1e-6) {
+      a.x += (dx / dist) * (min - dist);
+      a.z += (dz / dist) * (min - dist);
+    }
+  }
+}
+
+/** Aantal voetgangers dichtbij (voor "wringen door een menigte"). */
+export function crowdNear(peds: readonly Ped[], x: number, z: number, r: number): boolean {
+  let n = 0;
+  for (const p of peds) if (Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.hypot(p.x - x, p.z - z) < r) n++;
+  return n >= 1;
+}

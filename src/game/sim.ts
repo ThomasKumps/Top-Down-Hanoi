@@ -62,11 +62,11 @@ const HELM_TIJD = 0.35;
  * met een kleine draaicirkel naartoe en trekt op tot de topsnelheid. Tegen de rijrichting
  * in duwen of de remknop remt kort en krachtig.
  */
-export function stepScooter(g: GameState, inp: Input & { brake: boolean }, dt: number, col: Colliders, t: Tuning) {
+export function stepScooter(g: GameState, inp: Input & { brake: boolean }, dt: number, col: Colliders, t: Tuning, crowdNear = false) {
   const s = g.scooter;
   const m = Math.hypot(inp.mx, inp.mz);
   const stoep = col.onSidewalk(s.x, s.z);
-  const krukjes = col.inSlowZone(s.x, s.z);
+  const krukjes = crowdNear || col.inSlowZone(s.x, s.z);
   const top = t.topsnelheid * (stoep ? t.stoepFactor : 1) * (krukjes ? t.menigteFactor : 1);
   const accel = t.topsnelheid / Math.max(0.3, t.optrekTijd);
   const prevYaw = s.yaw;
