@@ -17,6 +17,8 @@ export const AANTAL_VOETGANGERS = 80;
 /** Voetgangers verschijnen en verdwijnen alleen buiten deze afstand (geen plotse sprongen in beeld). */
 export const WISSEL_AFSTAND = 24;
 
+const P = PALETTE;
+
 export type Groep = 'buurt' | 'toerist';
 
 export type Ped = {
@@ -30,7 +32,7 @@ export type Ped = {
   side: 1 | -1;
   speed: number;
   /** gevallen: ligt even op de grond na een aanrijding; schelden: staat op en scheldt. */
-  state: 'lopen' | 'staan' | 'opzij' | 'gevallen' | 'schelden';
+  state: 'lopen' | 'staan' | 'opzij' | 'gevallen' | 'schelden' | 'schuilen';
   timer: number;
   /** Hoe lang al bijna niet vooruit (s). */
   vast: number;
@@ -51,9 +53,43 @@ export type Ped = {
   actief: boolean;
   /** Vaste trekking: actief als rol < drukte. */
   rol: number;
+  /** Bij regen (6.1): poncho, paraplu, of niets (dan schuilen onder een luifel). */
+  regenkleding: 'poncho' | 'paraplu' | null;
+  regenkleur: string;
+  /** Index van de schuilplek waar deze voetganger heen gaat of staat. */
+  schuil: number | null;
 };
 
-const P = PALETTE;
+// Regenkleding (voorstel): poncho's in felle effen kleuren, paraplu's donker of bont
+const PONCHO = [P.familie.accent, P.ziekenhuis.hoofd, P.macht.hoofd, P.familie.hoofd, P.nieuwGeld.accent, P.stad.accent];
+const PARAPLU = [P.stad.basis, P.familie.basis, P.jubileum.hoofd, P.westerlingen.basis, P.familie.accent];
+export const REGENKLEDING = { buurtPoncho: 0.45, buurtParaplu: 0.2, toeristPoncho: 0.35, toeristParaplu: 0.45 };
+/** Vanaf deze regensterkte zoekt wie niets bij zich heeft een luifel op. */
+export const SCHUIL_VANAF = 0.12;
+
+/** Plekken onder luifels, tegen de gevel (6.1: schuilen onder luifels). */
+export type Schuilplek = { x: number; z: number; side: 1 | -1; yaw: number };
+const schuilCache = new WeakMap<Layout, Schuilplek[]>();
+export function schuilplekken(layout: Layout): Schuilplek[] {
+  let out = schuilCache.get(layout);
+  if (out) return out;
+  out = [];
+  const st = layout.street;
+  for (const pc of layout.parcels) {
+    if (!pc.luifel || pc.ground === 'rolluik') continue;
+    const n = Math.max(1, Math.floor((pc.width - 0.6) / 0.75));
+    for (let i = 0; i < n; i++) {
+      const s = pc.s0 + 0.3 + ((i + 0.5) * (pc.width - 0.6)) / n;
+      const [x, z] = st.pointAt(s, pc.side * (st.frontage - 0.55));
+      const f = st.frameAt(s);
+      // Kijkt naar de straat
+      out.push({ x, z, side: pc.side, yaw: Math.atan2(-pc.side * f.nx, -pc.side * f.nz) });
+    }
+  }
+  schuilCache.set(layout, out);
+  return out;
+}
+
 const KLEDING: Record<Groep, readonly string[]> = {
   buurt: [P.stad.hoofd, P.stad.accent, P.familie.accent, P.oudeGarde.basis, P.ziekenhuis.basis, P.westerlingen.hoofd, P.familie.basis],
   toerist: [P.westerlingen.hoofd, P.familie.hoofd, P.ziekenhuis.hoofd, P.stad.accent, P.westerlingen.basis],
@@ -107,7 +143,20 @@ export function spawnPedestrians(layout: Layout, seed: number, n = AANTAL_VOETGA
       actief: true,
       rijweg,
       rol: (i + 0.5) / n,
+      regenkleding: null,
+      regenkleur: PONCHO[0],
+      schuil: null,
     });
+  }
+  // Regenkleding uit een eigen deelstroom: de rest van de voetgangers verandert er niet door
+  const rr = createRng(seed).fork('regenkleding');
+  for (const p of peds) {
+    const r = rr.next();
+    const k = rr.next();
+    const [po, pa] = p.groep === 'buurt' ? [REGENKLEDING.buurtPoncho, REGENKLEDING.buurtParaplu] : [REGENKLEDING.toeristPoncho, REGENKLEDING.toeristParaplu];
+    p.regenkleding = r < po ? 'poncho' : r < po + pa ? 'paraplu' : null;
+    const lijst = p.regenkleding === 'paraplu' ? PARAPLU : PONCHO;
+    p.regenkleur = lijst[Math.floor(k * lijst.length)];
   }
   return peds;
 }
@@ -188,16 +237,44 @@ export function scooterTussenVoetgangers(peds: Ped[], sp: Rijder): Ped[] {
  * `spoorVrij`: de trein komt (5.1). Niemand loopt dan nog op de rails of de rijweg: wie er is,
  * stapt rustig naar de kant.
  */
-export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Colliders, rng: Rng, sp: Speler, drukte = 1, spoorVrij = false) {
+export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Colliders, rng: Rng, sp: Speler, drukte = 1, spoorVrij = false, regen = 0) {
   const st = layout.street;
   const [d0] = band(layout);
+  // Schuilen: wie niets bij zich heeft, zoekt bij regen de dichtstbijzijnde vrije luifel aan zijn kant
+  const plekken = regen > 0 ? schuilplekken(layout) : [];
+  const bezet = new Set<number>();
+  for (const p of peds) if (p.schuil !== null) bezet.add(p.schuil);
   for (const p of peds) {
     // Drukte volgens het uur: alleen wisselen buiten beeld
     const wil = p.rol < drukte;
     if (wil !== p.actief && Math.hypot(p.x - sp.x, p.z - sp.z) > WISSEL_AFSTAND) p.actief = wil;
-    if (!p.actief) continue;
+    if (!p.actief) {
+      if (p.schuil !== null) bezet.delete(p.schuil);
+      p.schuil = null;
+      if (p.state === 'schuilen') p.state = 'lopen';
+      continue;
+    }
     p.timer -= dt;
     let vx = 0, vz = 0;
+    const zoekt = regen >= SCHUIL_VANAF && !p.regenkleding;
+    if (zoekt && p.schuil === null && (p.state === 'lopen' || p.state === 'staan')) {
+      let best = -1, bestD = 25 * 25;
+      plekken.forEach((pl, i) => {
+        if (pl.side !== p.side || bezet.has(i)) return;
+        const dd = (pl.x - p.x) ** 2 + (pl.z - p.z) ** 2;
+        if (dd < bestD) { bestD = dd; best = i; }
+      });
+      if (best >= 0) {
+        p.schuil = best;
+        bezet.add(best);
+        p.state = 'schuilen';
+      }
+    } else if (!zoekt && p.schuil !== null) {
+      bezet.delete(p.schuil);
+      p.schuil = null;
+      p.state = 'lopen';
+      p.timer = rng.range(3, 8);
+    }
     if (p.state === 'gevallen' || p.state === 'schelden') {
       if (p.state === 'schelden') {
         // naar de speler kijken
@@ -210,7 +287,18 @@ export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Co
       }
       continue;
     }
-    if (p.state === 'opzij') {
+    if (p.state === 'schuilen' && p.schuil !== null) {
+      const pl = plekken[p.schuil] ?? schuilplekken(layout)[p.schuil];
+      const dx = pl.x - p.x, dz = pl.z - p.z, l = Math.hypot(dx, dz);
+      if (l > 0.2) {
+        // Haastig naar de luifel
+        const v = Math.min(p.speed * 1.5, l / Math.max(dt, 1e-3));
+        vx = (dx / l) * v;
+        vz = (dz / l) * v;
+      } else {
+        p.yaw += Math.atan2(Math.sin(pl.yaw - p.yaw), Math.cos(pl.yaw - p.yaw)) * Math.min(1, dt * 5);
+      }
+    } else if (p.state === 'opzij') {
       vx = p.ox * 2.8;
       vz = p.oz * 2.8;
       if (p.timer <= 0) { p.state = 'staan'; p.timer = rng.range(0.6, 1.5); }
@@ -241,7 +329,7 @@ export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Co
     void s;
     let x = r.x, z = r.z;
     const ondergrens = p.rijweg && !spoorVrij ? bandVan(layout, p)[0] - 0.3 : d0 - 0.3;
-    if (p.state !== 'opzij' && d * p.side < ondergrens) {
+    if (p.state !== 'opzij' && p.state !== 'schuilen' && d * p.side < ondergrens) {
       // Bij een naderende trein stap je naar de kant (geen sprong); anders blijf je op je strook
       d = p.side * (p.rijweg && spoorVrij ? Math.min(ondergrens, d * p.side + 2.2 * dt) : ondergrens);
       [x, z] = st.pointAt(st.project(r.x, r.z).s, d);

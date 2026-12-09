@@ -15,7 +15,7 @@ import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
 import { playHorn } from './horn';
 import { drukte, endDay, tick, uur } from './clock';
-import { buiNu, planDag, weerOp, zonderRegen } from './weather';
+import { buiNu, drukteBijRegen, planDag, weerOp, zonderRegen } from './weather';
 import { AUTOSAVE_SEC, loadGame, saveGame } from './save';
 import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
@@ -252,7 +252,7 @@ export function Game({ layout }: { layout: Layout }) {
     const f = focus(game);
     speler.x = f.x;
     speler.z = f.z;
-    game.drukte = drukte(uur(game.clock));
+    game.drukte = drukteBijRegen(drukte(uur(game.clock)), game.weer.regen);
     // Voetgangers springen opzij voor een rijdende scooter; in volle vaart vallen ze om (en schelden)
     if (game.mode === 'rijden' && v.fase === 'geen') {
       const sc = game.scooter;
@@ -264,7 +264,7 @@ export function Game({ layout }: { layout: Layout }) {
         sc.wobble = 0.7;
       }
     }
-    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1), isSpoor && game.trein.opgeruimd > 0);
+    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1), isSpoor && game.trein.opgeruimd > 0, game.weer.regen);
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn
     if (npc.verkeer) {
       // In het spoorsteegje rijdt geen scooterstroom (te smal; Đức kan er wel door)

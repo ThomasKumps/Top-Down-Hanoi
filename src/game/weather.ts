@@ -7,7 +7,7 @@
  * de tijd (testpaneel, slapen) geeft meteen het juiste weer, zonder opgebouwde toestand.
  */
 import { createRng } from '../core/rng';
-import { DAG_EINDE } from './clock';
+import { DAG_EINDE, type Drukte } from './clock';
 
 export type WeerFase = 'droog' | 'bewolkt' | 'bui' | 'nadrogen';
 
@@ -112,3 +112,15 @@ export function zonderRegen(plan: WeerPlan): WeerPlan {
   return { ...plan, buien: [] };
 }
 
+
+/** Minder volk bij regen (6.1, voorstel): wie kan, blijft binnen; buiten eten stopt bijna helemaal. */
+export const REGEN_MINDER = { voetgangers: 0.55, eters: 0.8, scooters: 0.25 };
+
+export function drukteBijRegen(d: Drukte, regen: number): Drukte {
+  const r = Math.max(0, Math.min(1, regen));
+  return {
+    voetgangers: d.voetgangers * (1 - REGEN_MINDER.voetgangers * r),
+    eters: d.eters * (1 - REGEN_MINDER.eters * r),
+    scooters: d.scooters * (1 - REGEN_MINDER.scooters * r),
+  };
+}

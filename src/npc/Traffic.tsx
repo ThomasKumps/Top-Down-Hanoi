@@ -17,9 +17,11 @@ const GEO = {
   bol: new THREE.SphereGeometry(0.5, 12, 8),
   lijf: new THREE.CapsuleGeometry(0.2, 0.3, 4, 10),
   licht: new THREE.SphereGeometry(0.5, 8, 6),
+  // Regenponcho over rijder en scooter (6.1): het beeld van een bui in Hà Nội
+  poncho: new THREE.ConeGeometry(0.5, 1.1, 10),
 };
 type Kind = keyof typeof GEO;
-const CAP: Record<Kind, number> = { box: N * 10, cyl: N * 4, bol: N * 12, lijf: N * 3, licht: N };
+const CAP: Record<Kind, number> = { box: N * 10, cyl: N * 4, bol: N * 12, lijf: N * 3, licht: N, poncho: N * 3 };
 
 const P = PALETTE;
 const DONKER = mix(P.stad.basis, P.oudeGarde.hoofd, 0.25);
@@ -28,6 +30,9 @@ const DOOS = mix(P.stad.hoofd, P.familie.basis, 0.3);
 const GAS = [P.stad.accent, P.familie.accent, P.jubileum.hoofd];
 const BLOEM = [P.jubileum.hoofd, P.familie.hoofd, P.macht.hoofd, P.westerlingen.hoofd, P.nieuwGeld.hoofd];
 const BLAD = P.westerlingen.basis;
+/** Poncho's in felle effen kleuren; zoveel rijders trekken er een aan bij regen (voorstel). */
+const PONCHO = [P.familie.accent, P.ziekenhuis.hoofd, P.macht.hoofd, P.familie.hoofd, P.nieuwGeld.accent, P.stad.accent, P.jubileum.hoofd];
+const PONCHO_DEEL = 0.8;
 
 const m = new THREE.Matrix4();
 const q = new THREE.Quaternion();
@@ -55,6 +60,7 @@ export function Traffic({ nacht }: { nacht: boolean }) {
       bol: new THREE.MeshStandardMaterial({ roughness: 0.8 }),
       lijf: new THREE.MeshStandardMaterial({ roughness: 0.8 }),
       licht: new THREE.MeshBasicMaterial(),
+      poncho: new THREE.MeshStandardMaterial({ roughness: 0.35 }),
     }),
     [],
   );
@@ -66,7 +72,8 @@ export function Traffic({ nacht }: { nacht: boolean }) {
     const r = refs.current;
     const t = npc.verkeer;
     if (!r.box || !t) return;
-    const n: Record<Kind, number> = { box: 0, cyl: 0, bol: 0, lijf: 0, licht: 0 };
+    const n: Record<Kind, number> = { box: 0, cyl: 0, bol: 0, lijf: 0, licht: 0, poncho: 0 };
+    const regen = game.weer.regen > 0.03;
     const f = focus(game);
     let b: Bike;
     const put = (kind: Kind, lx: number, ly: number, lz: number, sx: number, sy: number, sz: number, color: string, extra?: THREE.Quaternion) => {
@@ -107,7 +114,10 @@ export function Traffic({ nacht }: { nacht: boolean }) {
           put('box', xx, 0.4, zz, 0.28, 0.8, 0.2, STAD.jeans);
           ql.copy(q).multiply(qLean);
         } else {
-          put('lijf', 0, 1.2, zz, 1, 1, 1, b.shirts[k]);
+          // Bij regen een poncho (vaste keuze per rijder): de lange achterkant hangt over het zadel
+          const rol = ((b.id * 7 + k * 3) % 10) / 10;
+          if (regen && rol < PONCHO_DEEL) put('poncho', 0, 1.08, zz - 0.08, 1, 1, 1.25, PONCHO[(b.id + k) % PONCHO.length]);
+          else put('lijf', 0, 1.2, zz, 1, 1, 1, b.shirts[k]);
           put('bol', 0, 1.67, zz, 0.3, 0.3, 0.3, b.helmen[k]);
         }
       }
