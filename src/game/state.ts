@@ -3,6 +3,7 @@
  * simulatie (sim.ts) wordt bijgewerkt en door de tekencomponenten gelezen.
  */
 import { drukte, newClock, type Clock, type Drukte } from './clock';
+import { newTrein, type TreinState } from './train';
 
 export type Mode = 'lopen' | 'rijden';
 
@@ -80,6 +81,10 @@ export type GameState = {
   /** Voor het testpaneel (5.4 punt 9): beelden per seconde en actieve aantallen. */
   /** `schaal` daalt automatisch als de telefoon het niet bijhoudt (minder figuren, 5.4 punt 9). */
   stats: { fps: number; scooters: number; lopers: number; zitters: number; schaal: number };
+  /** De trein in het spoorsteegje (5.1). */
+  trein: TreinState;
+  /** Testpaneel: trein laten komen (met of zonder waarschuwing). */
+  treinNu: null | 'waarschuwing' | 'direct';
 };
 
 export function createGameState(): GameState {
@@ -107,6 +112,8 @@ export function createGameState(): GameState {
     eigen: { x: 0, z: 0, yaw: 0 },
     pakbaar: null,
     stats: { fps: 0, scooters: 0, lopers: 0, zitters: 0, schaal: 1 },
+    trein: newTrein(),
+    treinNu: null,
   };
 }
 

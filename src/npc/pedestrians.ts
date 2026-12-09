@@ -184,7 +184,11 @@ export function scooterTussenVoetgangers(peds: Ped[], sp: Rijder): Ped[] {
   return omver;
 }
 
-export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Colliders, rng: Rng, sp: Speler, drukte = 1) {
+/**
+ * `spoorVrij`: de trein komt (5.1). Niemand loopt dan nog op de rails of de rijweg: wie er is,
+ * stapt rustig naar de kant.
+ */
+export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Colliders, rng: Rng, sp: Speler, drukte = 1, spoorVrij = false) {
   const st = layout.street;
   const [d0] = band(layout);
   for (const p of peds) {
@@ -217,8 +221,9 @@ export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Co
       if ((s < 3 && p.dir < 0) || (s > st.length - 3 && p.dir > 0)) p.dir = (-p.dir) as 1 | -1;
       const f = st.frameAt(s);
       // Naar een punt een meter verder op de eigen rijstrook
-      const tx = f.x + f.tx * p.dir * 1.0 + f.nx * p.side * p.lane;
-      const tz = f.z + f.tz * p.dir * 1.0 + f.nz * p.side * p.lane;
+      const lane = spoorVrij && p.rijweg ? d0 + 0.15 : p.lane;
+      const tx = f.x + f.tx * p.dir * 1.0 + f.nx * p.side * lane;
+      const tz = f.z + f.tz * p.dir * 1.0 + f.nz * p.side * lane;
       const ddx = tx - p.x, ddz = tz - p.z;
       const l = Math.hypot(ddx, ddz) || 1;
       vx = (ddx / l) * p.speed;
@@ -235,9 +240,10 @@ export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Co
     let { s, d } = st.project(r.x, r.z);
     void s;
     let x = r.x, z = r.z;
-    const ondergrens = p.rijweg ? bandVan(layout, p)[0] - 0.3 : d0 - 0.3;
+    const ondergrens = p.rijweg && !spoorVrij ? bandVan(layout, p)[0] - 0.3 : d0 - 0.3;
     if (p.state !== 'opzij' && d * p.side < ondergrens) {
-      d = p.side * ondergrens;
+      // Bij een naderende trein stap je naar de kant (geen sprong); anders blijf je op je strook
+      d = p.side * (p.rijweg && spoorVrij ? Math.min(ondergrens, d * p.side + 2.2 * dt) : ondergrens);
       [x, z] = st.pointAt(st.project(r.x, r.z).s, d);
     }
     const gevraagd = Math.hypot(vx, vz) * dt;

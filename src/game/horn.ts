@@ -4,6 +4,17 @@ export const CLAXON_BEREIK = 9;
 /** Korte tweetonige claxon met WebAudio (tijdelijk; echt geluid volgt uit 4.2). */
 let ctx: AudioContext | null = null;
 
+/** Gedeelde audiocontext (ook voor de trein). Null als er geen geluid kan. */
+export function audio(): AudioContext | null {
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state === 'suspended') void ctx.resume();
+    return ctx;
+  } catch {
+    return null;
+  }
+}
+
 /** `toon` schuift de toonhoogte, `volume` 0–1 (andere scooters verder weg klinken zachter). */
 export function playHorn(toon = 1, volume = 1) {
   try {

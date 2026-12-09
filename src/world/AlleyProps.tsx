@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { STAD } from '../core/palette';
-import { trein } from '../game/train';
+import { game } from '../game/state';
 import type { Layout } from './generate';
 import type { Item } from './sidewalk';
 
@@ -51,7 +51,7 @@ export function AlleyProps({ layout }: { layout: Layout }) {
   useFrame(() => {
     const r = refs.current;
     if (!r.kruk || !r.box || !r.draad) return;
-    const k = ease(Math.max(0, Math.min(1, trein.opgeruimd)));
+    const k = ease(Math.max(0, Math.min(1, game.trein.opgeruimd)));
     if (k === laatst.current) return;
     laatst.current = k;
     const n: Record<Kind, number> = { kruk: 0, box: 0, draad: 0 };

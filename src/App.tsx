@@ -7,6 +7,7 @@ import { Lighting } from './world/Lighting';
 import { generateLayout } from './world/generate';
 import { HANG_BAC } from './world/hangBac';
 import { SPOORSTEEG } from './world/spoorsteeg';
+import { Train } from './world/Train';
 import { Game } from './game/Game';
 import { Duc } from './player/Duc';
 import { Scooter } from './vehicle/Scooter';
@@ -50,6 +51,7 @@ export function App() {
         <Bubbles />
         <Owners />
         <Crowds />
+        {def.soort === 'spoor' && <Train street={layout.street} nacht={nacht} />}
         <TargetMarker />
       </Canvas>
       <Joystick />

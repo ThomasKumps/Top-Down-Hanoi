@@ -9,7 +9,9 @@ import { game, focus } from './state';
 import { OPSTAP_AFSTAND, stepMount, stepScooter, stepWalk } from './sim';
 import { MAX_EIGENAARS, eigenaarErbij, nieuweEigenaars, stepEigenaars } from '../npc/owners';
 import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
-import { duwWeg, generateCrowds } from '../npc/crowds';
+import { duwWeg, generateCrowds, ruimSpoorOp } from '../npc/crowds';
+import { newTrein, startTrein, stepTrein, treinDelen, treinGepland } from './train';
+import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
 import { playHorn } from './horn';
 import { drukte, endDay, tick, uur } from './clock';
@@ -76,6 +78,8 @@ export function Game({ layout }: { layout: Layout }) {
     npc.verkeer = createTraffic(layout.seed);
     npc.eigenaars = nieuweEigenaars();
     npc.groepjes = generateCrowds(layout, layout.seed);
+    game.trein = newTrein();
+    treinRommel(0);
     game.gestolen = null;
     if (!spoor) placeXeOm(npc.verkeer, layout);
     // Een bewaard spel voor deze seed gaat voor: je bent hooguit een paar minuten kwijt.
@@ -127,10 +131,37 @@ export function Game({ layout }: { layout: Layout }) {
       game.stats.zitters = npc.groepjes ? npc.groepjes.mensen.filter((m) => m.rol < game.drukte.eters).length : 0;
     }
     const dt = Math.min(dtRaw, 1 / 20);
-    if (game.pauze) return;
+    if (game.pauze) {
+      treinRommel(0);
+      return;
+    }
     game.time += dt;
     // Klok (5.1): loopt alleen terwijl er gespeeld wordt
+    const minVoor = game.clock.minuut;
     tick(game.clock, dt, game.klokVersnelling);
+    // De trein (5.1): om de 2 speluren, zolang Đức bij het spoorsteegje is
+    if (isSpoor) {
+      const tr = game.trein;
+      if (game.treinNu) {
+        startTrein(tr, game.treinNu === 'direct');
+        if (game.treinNu === 'waarschuwing') bel();
+        game.treinNu = null;
+      }
+      for (const e of stepTrein(tr, dt, layout.street, treinGepland(minVoor, game.clock.minuut))) {
+        if (e === 'bel') bel(0.8);
+        if (e === 'hoorn') treinHoorn(tr.fase === 'rijden' ? 1 : 0.5);
+      }
+      // Gerommel: luider naarmate de dichtste wagen dichterbij is
+      const fs = focus(game);
+      const ps = layout.street.project(fs.x, fs.z, true).s;
+      let afst = Infinity;
+      for (const d of treinDelen(tr)) {
+        const a = Math.min(d.kop, d.staart), b = Math.max(d.kop, d.staart);
+        afst = Math.min(afst, ps < a ? a - ps : ps > b ? ps - b : 0);
+      }
+      treinRommel(afst === Infinity ? 0 : Math.max(0, 1 - afst / 45));
+      if (npc.groepjes) ruimSpoorOp(npc.groepjes, tr.opgeruimd);
+    }
     if (game.verzoek.slapen) {
       game.verzoek.slapen = false;
       endDay(game.clock);
@@ -204,7 +235,7 @@ export function Game({ layout }: { layout: Layout }) {
         sc.wobble = 0.7;
       }
     }
-    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1));
+    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1), isSpoor && game.trein.opgeruimd > 0);
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn
     if (npc.verkeer) {
       // In het spoorsteegje rijdt geen scooterstroom (te smal; Đức kan er wel door)

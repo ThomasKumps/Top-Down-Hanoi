@@ -26,6 +26,8 @@ export type Zitter = {
   lengte: number;
   /** Fase voor kleine bewegingen (eten, zetten). */
   fase: number;
+  /** Bia hơi op de rails (spoorsteegje): plek op het spoor en plek tegen de gevel als de trein komt. */
+  spoor?: { x0: number; z0: number; yaw0: number; x1: number; z1: number; yaw1: number };
 };
 
 /** Een schaakbord op een krukje tussen twee spelers. */
@@ -53,6 +55,20 @@ export function generateCrowds(layout: Layout, seed: number): Groepjes {
   for (const it of layout.sidewalk.items) {
     if (it.s < 1 || it.s > st.length - 1) continue;
     const f = curbFrame(st, it.side, it.s, it.d);
+    if (it.type === 'spoorkrukjes') {
+      // Bia hơi op de rails: eters rond het tafeltje; voor de trein staan ze op tegen de gevel
+      const [cx, cz] = st.pointAt(it.s, it.off);
+      for (let i = 0; i < it.n; i++) {
+        const a = (i / it.n) * Math.PI * 2;
+        const [x0, z0] = st.pointAt(it.s + Math.cos(a) * 0.62, it.off + Math.sin(a) * 0.48);
+        const [x1, z1] = st.pointAt(it.s + 0.9 + i * 0.55, it.naar * (st.frontage - 0.35));
+        const yaw0 = Math.atan2(cx - x0, cz - z0);
+        const yaw1 = Math.atan2(cx - x1, cz - z1);
+        mens(x0, z0, yaw0, 'zit', 'eter', rng.next());
+        mensen[mensen.length - 1].spoor = { x0, z0, yaw0, x1, z1, yaw1 };
+      }
+      continue;
+    }
     if (it.type === 'krukjes') {
       const [cx, , cz] = f.world(0, 0, 0);
       if (!it.tafel && it.n >= 2) {
@@ -85,6 +101,19 @@ export function generateCrowds(layout: Layout, seed: number): Groepjes {
     }
   }
   return { mensen, borden };
+}
+
+/** De trein komt: wie op de rails zit, staat op en gaat tegen de gevel staan (k = 0…1). */
+export function ruimSpoorOp(g: Groepjes, k: number) {
+  const e = k * k * (3 - 2 * k);
+  for (const m of g.mensen) {
+    const sp = m.spoor;
+    if (!sp) continue;
+    m.x = sp.x0 + (sp.x1 - sp.x0) * e;
+    m.z = sp.z0 + (sp.z1 - sp.z0) * e;
+    m.houding = k > 0.08 ? 'staat' : 'zit';
+    m.yaw = k > 0.08 ? sp.yaw1 : sp.yaw0;
+  }
 }
 
 /** Đức (of een andere cirkel) niet door zittende mensen laten lopen. */

@@ -31,7 +31,9 @@ src/
              generate.ts     generateLayout(def, seed) → buildParts(layout, settings)
              -- tekenen --
              World.tsx, InstancedParts.tsx, StreetGround.tsx, KeyBuildings.tsx, Lighting.tsx
-             AlleyProps.tsx  krukjes op de rails en waslijnen; volgen `trein.opgeruimd` (game/train.ts)
+             AlleyProps.tsx  krukjes op de rails en waslijnen; volgen `game.trein.opgeruimd` (game/train.ts)
+             Train.tsx       de trein (blokken, koplamp 's nachts); game/train.ts = schema en fasen,
+                             game/trainSound.ts = bel, hoorn, gerommel
              cutaway.ts      shader-patch: opengewerkte zuidgevels + doorkijkgat rond de speler
   core/tuning.ts  afstelbare waarden uit H4 (snelheden, camera); live via het testpaneel
   game/      state.ts (één veranderlijke spelstatus), sim.ts (pure stapfuncties: lopen,

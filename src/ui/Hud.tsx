@@ -6,6 +6,8 @@ import { useGameValue } from './useGameValue';
 export function Hud() {
   const maand = useGameValue((g) => MAANDEN[g.clock.maand]);
   const nacht = useGameValue((g) => isNacht(uur(g.clock)));
+  // Bel bij een naderende trein (5.1): zichtbaar tijdens de waarschuwing
+  const trein = useGameValue((g) => g.trein.fase === 'waarschuwing');
   return (
     <div
       style={{
@@ -23,6 +25,7 @@ export function Hud() {
       }}
     >
       {maand} {nacht ? '☾' : '☀'}
+      {trein && <span style={{ marginLeft: 8, color: PALETTE.familie.hoofd }}>🔔 Train</span>}
     </div>
   );
 }
