@@ -31,3 +31,30 @@ describe('dialoogstatus', () => {
     expect(dialoogNu().actief).toBe(false);
   });
 });
+
+describe('proefgesprek met Bà Hạnh (7.4 stap 5)', () => {
+  function speel(keuze: number) {
+    const teksten: string[] = [];
+    const soorten = new Set<string>();
+    startGesprek('hanh_praten');
+    for (let i = 0; i < 40 && dialoogNu().actief; i++) {
+      const d = dialoogNu();
+      teksten.push(d.regel!.tekst);
+      soorten.add(d.regel!.soort);
+      if (d.keuzes) kies(keuze);
+      else verder();
+    }
+    return { teksten, soorten };
+  }
+
+  it('heeft regie, zinnen en een vers; elke keuze verschuift de testmeter; daarna een korte zin', () => {
+    game.meters.test = 0;
+    const eerste = speel(0);
+    expect([...eerste.soorten].sort()).toEqual(['regie', 'vers', 'zin']);
+    expect(game.meters.test).toBe(1);
+    const tweede = speel(1);
+    expect(tweede.teksten).toEqual(['Still here? Buy something, or let a customer stand there.']);
+    expect(game.meters.test).toBe(1);
+    expect(meldingen).toEqual([]);
+  });
+});
