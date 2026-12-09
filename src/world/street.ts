@@ -14,6 +14,8 @@ export type Gap = {
   /** Breedte van de opening in meter. */
   width: number;
   name?: string;
+  /** Verkeer: rijden scooters hier de straat in, eruit, beide, of niet (steeg). */
+  verkeer?: 'in' | 'uit' | 'beide';
 };
 
 export type StreetDef = {
@@ -27,6 +29,8 @@ export type StreetDef = {
   sidewalkWidth: number;
   /** Zijstraten en steegjes waar geen gevels staan. */
   gaps: readonly Gap[];
+  /** Eenrichtingsverkeer: −1 = naar dalende s (west), +1 = naar stijgende s, 0 = beide. */
+  oneway?: -1 | 0 | 1;
 };
 
 export type Frame = {

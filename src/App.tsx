@@ -11,6 +11,7 @@ import { Duc } from './player/Duc';
 import { Scooter } from './vehicle/Scooter';
 import { HornRing } from './player/HornRing';
 import { Pedestrians } from './npc/Pedestrians';
+import { Traffic } from './npc/Traffic';
 import { Joystick } from './ui/Joystick';
 import { Controls } from './ui/Controls';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
@@ -40,6 +41,7 @@ export function App() {
         <Scooter />
         <HornRing />
         <Pedestrians />
+        <Traffic nacht={nacht} />
         <TargetMarker />
       </Canvas>
       <Joystick />

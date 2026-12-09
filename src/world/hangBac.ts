@@ -25,19 +25,21 @@ export const HANG_BAC: StreetDef = {
     [166.71, 17.01],
   ],
   // OSM: residential, 2 rijstroken, eenrichting (behalve brommers). Breedtes zijn een schatting.
+  // OSM: oneway=yes; alle ways lopen van oost naar west.
+  oneway: -1,
   roadWidth: 6.5,
   sidewalkWidth: 2.5,
   gaps: [
     // Kruispunten aan de uiteinden
-    { side: 1, s: 0, width: 10, name: 'Hàng Đào / Hàng Ngang' },
-    { side: -1, s: 0, width: 10, name: 'Hàng Bồ / Hàng Đào' },
-    { side: 1, s: 325.5, width: 10, name: 'Hàng Mắm' },
-    { side: -1, s: 325.5, width: 10, name: 'Hàng Bè' },
+    { side: 1, s: 0, width: 10, name: 'Hàng Đào / Hàng Ngang', verkeer: 'uit' },
+    { side: -1, s: 0, width: 10, name: 'Hàng Bồ / Hàng Đào', verkeer: 'uit' },
+    { side: 1, s: 325.5, width: 10, name: 'Hàng Mắm', verkeer: 'in' },
+    { side: -1, s: 325.5, width: 10, name: 'Hàng Bè', verkeer: 'in' },
     // Zijstraten en steegjes (kant +1 = noord, −1 = zuid)
     { side: 1, s: 106.7, width: 2, name: 'steeg' },
-    { side: 1, s: 144.6, width: 7, name: 'Tạ Hiện' },
-    { side: -1, s: 144.6, width: 7, name: 'Đinh Liệt' },
+    { side: 1, s: 144.6, width: 7, name: 'Tạ Hiện', verkeer: 'in' }, // OSM: eenrichting naar het zuiden
+    { side: -1, s: 144.6, width: 7, name: 'Đinh Liệt', verkeer: 'uit' }, // OSM: eenrichting naar het zuiden
     { side: 1, s: 212.6, width: 2.5, name: 'steeg' },
-    { side: 1, s: 285.1, width: 7, name: 'Mã Mây' },
+    { side: 1, s: 285.1, width: 7, name: 'Mã Mây', verkeer: 'in' }, // OSM: eenrichting naar het zuiden
   ],
 };
