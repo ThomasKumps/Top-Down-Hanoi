@@ -15,6 +15,7 @@ import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
 import { playHorn } from './horn';
 import { drukte, endDay, tick, uur } from './clock';
+import { buiNu, planDag, weerOp, zonderRegen } from './weather';
 import { AUTOSAVE_SEC, loadGame, saveGame } from './save';
 import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
@@ -162,6 +163,16 @@ export function Game({ layout }: { layout: Layout }) {
       treinRommel(afst === Infinity ? 0 : Math.max(0, 1 - afst / 45));
       if (npc.groepjes) ruimSpoorOp(npc.groepjes, tr.opgeruimd);
     }
+    // Het weer (6.1): één plan per speldag, het weer zelf volgt de speelminuut
+    const c = game.clock;
+    if (!game.weerPlan || game.weerPlan.maand !== c.maand || game.weerPlan.dag !== c.dag) {
+      game.weerPlan = planDag(layout.seed, c.maand, c.dag);
+    }
+    if (game.weerNu) {
+      game.weerPlan = game.weerNu === 'droog' ? zonderRegen(game.weerPlan) : buiNu(game.weerPlan, c.minuut, game.weerNu.bui);
+      game.weerNu = null;
+    }
+    game.weer = weerOp(game.weerPlan, c.minuut);
     if (game.verzoek.slapen) {
       game.verzoek.slapen = false;
       endDay(game.clock);

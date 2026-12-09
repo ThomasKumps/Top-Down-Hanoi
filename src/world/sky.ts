@@ -26,6 +26,8 @@ export type Licht = {
   nevel: number;
   /** Aandeel lampen, ramen en borden dat brandt (0–1). */
   lampen: number;
+  /** Bewolking (0–1), gezet door metWeer. */
+  bewolkt?: number;
 };
 
 // Kleuren per fase (voorstel)
@@ -88,5 +90,27 @@ export function lampenStap(lampen: number): number {
 
 /** Zon onder of maanlicht: geen schaduwen meer. */
 export function schaduwen(l: Licht): boolean {
-  return l.lampen < 0.6 && l.zonHoogte > 3;
+  return l.lampen < 0.6 && l.zonHoogte > 3 && (l.bewolkt ?? 0) < 0.7;
+}
+
+/** Grijze regenlucht: vlak, koel licht zonder harde zon (6.2: nachtasfalt en regenlucht). */
+const REGENGRIJS = mix(P.ziekenhuis.basis, P.familie.accent, 0.35);
+
+/**
+ * Bewolking dempt de zon, maakt het licht grijzer en vlakker en de lucht donkerder.
+ * Bij volle bewolking vallen de schaduwen weg (zie schaduwen()).
+ */
+export function metWeer(l: Licht, bewolking: number): Licht {
+  if (bewolking <= 0) return l;
+  const b = Math.max(0, Math.min(1, bewolking));
+  return {
+    ...l,
+    zonKleur: mix(l.zonKleur, REGENGRIJS, 0.6 * b),
+    zonSterkte: l.zonSterkte * (1 - 0.65 * b),
+    luchtKleur: mix(l.luchtKleur, REGENGRIJS, 0.5 * b),
+    hemiSterkte: l.hemiSterkte * (1 + 0.15 * b),
+    achtergrond: mix(l.achtergrond, mix(REGENGRIJS, P.stad.basis, 0.55), 0.7 * b),
+    nevel: Math.max(l.nevel, 0.35 * b),
+    bewolkt: b,
+  };
 }

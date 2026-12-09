@@ -132,6 +132,7 @@ export function TestPanel({ settings, onChange }: Props) {
 
       <KlokSectie />
       {settings.plek === 'spoorsteeg' && <TreinSectie />}
+      <WeerSectie />
       <SpelSectie />
       <Afstelling />
     </div>
@@ -161,6 +162,38 @@ function TreinSectie() {
         </button>
         <button style={{ ...knop, flex: 1, opacity: bezig ? 0.4 : 1 }} disabled={bezig} onClick={() => (game.treinNu = 'direct')}>
           Trein nu
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const WEER_NL = { droog: 'droog', bewolkt: 'bewolkt', bui: 'bui', nadrogen: 'nadrogen' } as const;
+
+/** Het weer (6.1): fase en sterkte; voorlopig een bui laten vallen of het droog maken. */
+function WeerSectie() {
+  const fase = useGameValue((g) => g.weer.fase);
+  const regen = useGameValue((g) => Math.round(g.weer.regen * 100));
+  const nat = useGameValue((g) => Math.round(g.weer.nat * 100));
+  const buien = useGameValue((g) =>
+    (g.weerPlan?.buien ?? []).map((b) => `${formatTijd({ ...g.clock, minuut: b.start })} (${Math.round(b.zwaarte * 100)}%)`).join(', '),
+  );
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
+      <div style={{ fontWeight: 600 }}>Weer</div>
+      <div style={{ ...rij, opacity: 0.85 }}>
+        {WEER_NL[fase]} · regen {regen}% · nat {nat}%
+      </div>
+      <div style={{ ...rij, opacity: 0.7 }}>Buien vandaag: {buien || 'geen'}</div>
+      <div style={rij}>
+        <button style={{ ...knop, flex: 1 }} onClick={() => (game.weerNu = { bui: 0.35 })}>
+          Lichte bui
+        </button>
+        <button style={{ ...knop, flex: 1 }} onClick={() => (game.weerNu = { bui: 1 })}>
+          Zware bui
+        </button>
+        <button style={{ ...knop, flex: 1 }} onClick={() => (game.weerNu = 'droog')}>
+          Droog
         </button>
       </div>
     </div>

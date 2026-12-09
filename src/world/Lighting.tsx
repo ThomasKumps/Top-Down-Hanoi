@@ -5,7 +5,7 @@ import { PALETTE } from '../core/palette';
 import { focus, game } from '../game/state';
 import { uur } from '../game/clock';
 import type { WorldSettings } from '../core/settings';
-import { lichtOp, schaduwen } from './sky';
+import { lichtOp, metWeer, schaduwen } from './sky';
 
 /** Uur dat het licht bepaalt: de klok, of vast gezet in het testpaneel. */
 export function lichtUur(tijd: WorldSettings['tijd']): number {
@@ -35,7 +35,7 @@ export function Lighting({ tijd }: { tijd: WorldSettings['tijd'] }) {
   }, [scene]);
 
   useFrame(() => {
-    const l = lichtOp(lichtUur(tijd));
+    const l = metWeer(lichtOp(lichtUur(tijd)), game.weer.bewolking);
     const t = focus(game);
     const s = sun.current, h = hemi.current, g = glow.current;
     if (!s || !h || !g) return;

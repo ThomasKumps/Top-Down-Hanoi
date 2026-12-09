@@ -4,6 +4,7 @@
  */
 import { drukte, newClock, type Clock, type Drukte } from './clock';
 import { newTrein, type TreinState } from './train';
+import { DROOG, type Weer, type WeerPlan } from './weather';
 
 export type Mode = 'lopen' | 'rijden';
 
@@ -85,6 +86,11 @@ export type GameState = {
   trein: TreinState;
   /** Testpaneel: trein laten komen (met of zonder waarschuwing). */
   treinNu: null | 'waarschuwing' | 'direct';
+  /** Het weer nu (6.1) en het plan van deze speldag. */
+  weer: Weer;
+  weerPlan: WeerPlan | null;
+  /** Testpaneel: nu een bui (met zwaarte) of het droog maken. */
+  weerNu: null | { bui: number } | 'droog';
 };
 
 export function createGameState(): GameState {
@@ -114,6 +120,9 @@ export function createGameState(): GameState {
     stats: { fps: 0, scooters: 0, lopers: 0, zitters: 0, schaal: 1 },
     trein: newTrein(),
     treinNu: null,
+    weer: DROOG,
+    weerPlan: null,
+    weerNu: null,
   };
 }
 

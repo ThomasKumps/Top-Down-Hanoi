@@ -50,6 +50,7 @@ src/
              owners.ts + Owners.tsx (eigenaar rent achter zijn gestolen scooter aan)
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
+  game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut
   game/steal.ts  scooter pakken/achterlaten; `game.scooter` is wat Đức berijdt, `game.eigen` zijn eigen
              scooter zolang hij op een gestolen rijdt (`game.gestolen` = index in het verkeer)
   world/collision.ts  cirkels tegen gevels/obstakels (gedraaide dozen) en trage zones
