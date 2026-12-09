@@ -67,6 +67,8 @@ export type GameState = {
   laatstBewaard: number;
   /** Drukte van het huidige uur (tabel 5.1). */
   drukte: Drukte;
+  /** Na een botsing met een andere scooter: eerst vallen, dan ruzie, dan weer verder (5.4 punt 6). */
+  val: { fase: 'geen' | 'gevallen' | 'ruzie'; timer: number; kant: number };
 };
 
 export function createGameState(): GameState {
@@ -89,6 +91,7 @@ export function createGameState(): GameState {
     verzoek: { slapen: false, bewaren: false },
     laatstBewaard: 0,
     drukte: drukte(7),
+    val: { fase: 'geen', timer: 0, kant: 1 },
   };
 }
 

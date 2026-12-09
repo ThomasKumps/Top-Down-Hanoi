@@ -25,6 +25,7 @@ const c = new THREE.Color();
 const ZERO = new THREE.Vector3(0, 0, 0);
 const qSwing = new THREE.Quaternion();
 const hip = new THREE.Vector3();
+const qFall = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
 
 /** Voetgangers: één InstancedMesh per lichaamsdeel, elk frame bijgewerkt. */
 export function Pedestrians() {
@@ -43,7 +44,9 @@ export function Pedestrians() {
     peds.forEach((pd, i) => {
       const k = pd.actief ? pd.lengte / 1.7 : 0; // niet actief: onzichtbaar (schaal 0)
       q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, pd.yaw);
-      const bob = pd.state === 'lopen' ? Math.abs(Math.sin(pd.phase)) * 0.03 : 0;
+      // Omvergereden: plat op de grond, voorover in de rijrichting
+      if (pd.state === 'gevallen') q.multiply(qFall);
+      const bob = pd.state === 'lopen' ? Math.abs(Math.sin(pd.phase)) * 0.03 : pd.state === 'gevallen' ? 0.2 : 0;
       const set = (kind: Kind, idx: number, lx: number, ly: number, lz: number, s: number, rot = q, color?: string) => {
         off.set(lx, ly, lz).applyQuaternion(q);
         p.set(pd.x + off.x, off.y + bob, pd.z + off.z);

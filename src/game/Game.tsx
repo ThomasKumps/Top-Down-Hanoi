@@ -11,9 +11,9 @@ import { playHorn } from './horn';
 import { drukte, endDay, tick, uur } from './clock';
 import { AUTOSAVE_SEC, loadGame, saveGame } from './save';
 import { createRng } from '../core/rng';
-import { crowdNear, hornBlast, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
-import { npc } from '../npc/store';
-import { MAX_SCOOTERS, createTraffic, fillTraffic, placeXeOm, stepTraffic } from '../npc/traffic';
+import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
+import { npc, scheld } from '../npc/store';
+import { MAX_SCOOTERS, RUZIE_TIJD, VAL_TIJD, createTraffic, fillTraffic, placeXeOm, spelerTegenVerkeer, stepTraffic } from '../npc/traffic';
 import { DUC_STRAAL } from './sim';
 import { SCOOTER_STRAAL } from '../vehicle/scooterModel';
 
@@ -113,14 +113,40 @@ export function Game({ layout }: { layout: Layout }) {
       playHorn();
       hornBlast(npc.peds, layout, speler);
     }
-    stepMount(game, consume('action'), dt, colliders);
+    stepMount(game, consume('action') && game.val.fase === 'geen', dt, colliders);
     const druk = crowdNear(npc.peds, f0.x, f0.z, rijden ? 1.3 : 0.75);
-    if (game.mode === 'rijden') stepScooter(game, { mx, mz, run: false, brake: runHeld() }, dt, colliders, tuning, druk);
+    const v = game.val;
+    if (v.fase !== 'geen') {
+      // Na een botsing (5.4 punt 6): Đức ligt even met zijn scooter, maakt ruzie en rijdt verder
+      v.timer -= dt;
+      const sc = game.scooter;
+      sc.speed = 0;
+      const doelHelling = v.fase === 'gevallen' ? 1.3 * v.kant : 0;
+      sc.lean += (doelHelling - sc.lean) * Math.min(1, dt * 10);
+      if (v.timer <= 0) {
+        if (v.fase === 'gevallen') {
+          v.fase = 'ruzie';
+          v.timer = RUZIE_TIJD;
+          scheld(sc.x, sc.z, game.time, RUZIE_TIJD);
+        } else v.fase = 'geen';
+      }
+    } else if (game.mode === 'rijden') stepScooter(game, { mx, mz, run: false, brake: runHeld() }, dt, colliders, tuning, druk);
     else stepWalk(game, { mx, mz, run: runHeld() }, dt, colliders, tuning, druk);
     const f = focus(game);
     speler.x = f.x;
     speler.z = f.z;
     game.drukte = drukte(uur(game.clock));
+    // Voetgangers springen opzij voor een rijdende scooter; in volle vaart vallen ze om (en schelden)
+    if (game.mode === 'rijden' && v.fase === 'geen') {
+      const sc = game.scooter;
+      const omver = scooterTussenVoetgangers(npc.peds, { ...speler, fx: Math.sin(sc.yaw), fz: Math.cos(sc.yaw), speed: sc.speed });
+      for (const p of omver) {
+        game.repGewoon -= 1;
+        scheld(p.x, p.z, game.time + 1.6, 2.4);
+        sc.speed *= 0.6;
+        sc.wobble = 0.7;
+      }
+    }
     stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers);
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn
     if (npc.verkeer) {
@@ -129,7 +155,31 @@ export function Game({ layout }: { layout: Layout }) {
       if (game.mode !== 'rijden') vg.push({ x: game.scooter.x, z: game.scooter.z, r: 0.6 }); // geparkeerde eigen scooter
       const ev = stepTraffic(npc.verkeer, dt, layout, colliders, doel, { x: f.x, z: f.z, r: speler.straal }, vg);
       claxonKlaar.current -= dt;
+      // De speler tegen het verkeer: niet door elkaar; hard genoeg en beiden vallen
+      const sc = game.scooter;
+      const rijdt = game.mode === 'rijden';
+      const botsing = spelerTegenVerkeer(npc.verkeer, {
+        x: f.x, z: f.z, r: speler.straal, rijdt: rijdt && v.fase === 'geen',
+        vx: rijdt ? Math.sin(sc.yaw) * sc.speed : 0, vz: rijdt ? Math.cos(sc.yaw) * sc.speed : 0,
+      });
+      if (botsing.dx || botsing.dz) {
+        const r = colliders.resolve(f.x + botsing.dx, f.z + botsing.dz, speler.straal);
+        if (rijdt) { sc.x = r.x; sc.z = r.z; sc.speed *= 0.5; }
+        else { game.duc.x = r.x; game.duc.z = r.z; }
+      }
+      if (botsing.bots) {
+        const b = botsing.bots;
+        // Đức valt weg van de ander
+        const lx = Math.cos(sc.yaw), lz = -Math.sin(sc.yaw);
+        game.val = { fase: 'gevallen', timer: VAL_TIJD, kant: (b.x - sc.x) * lx + (b.z - sc.z) * lz > 0 ? 1 : -1 };
+        game.wilAfstappen = false;
+        playHorn(0.7, 0.8);
+      }
       for (const e of ev) {
+        if (e.type === 'ruzie') {
+          scheld(e.x, e.z, game.time, RUZIE_TIJD);
+          continue;
+        }
         const afst = Math.hypot(e.x - f.x, e.z - f.z);
         if (afst < 16 && claxonKlaar.current <= 0) {
           claxonKlaar.current = 0.6;

@@ -29,7 +29,8 @@ export type Ped = {
   lane: number;
   side: 1 | -1;
   speed: number;
-  state: 'lopen' | 'staan' | 'opzij';
+  /** gevallen: ligt even op de grond na een aanrijding; schelden: staat op en scheldt. */
+  state: 'lopen' | 'staan' | 'opzij' | 'gevallen' | 'schelden';
   timer: number;
   /** Hoe lang al bijna niet vooruit (s). */
   vast: number;
@@ -126,6 +127,49 @@ export function hornBlast(peds: Ped[], layout: Layout, sp: Speler) {
   }
 }
 
+/** Boven deze snelheid (m/s) val je om als een scooter je raakt (5.4, voorstel). */
+export const OMVAL_SNELHEID = 6;
+
+export type Rijder = Speler & { speed: number };
+
+/**
+ * Een rijdende speler tussen voetgangers (5.4 punt 6): wie voor je loopt springt opzij; wie je
+ * toch raakt in volle vaart valt om en scheldt je daarna uit. Geen verwondingen.
+ * Geeft het aantal omvergereden voetgangers terug.
+ */
+export function scooterTussenVoetgangers(peds: Ped[], sp: Rijder): Ped[] {
+  const omver: Ped[] = [];
+  if (sp.speed < 1.5) return omver;
+  for (const p of peds) {
+    if (!p.actief || p.state === 'gevallen' || p.state === 'schelden') continue;
+    const rx = p.x - sp.x, rz = p.z - sp.z;
+    if (Math.abs(rx) > 4 || Math.abs(rz) > 4) continue;
+    const voor = rx * sp.fx + rz * sp.fz;
+    const zij = rx * -sp.fz + rz * sp.fx; // links (+) of rechts (−) van de rijlijn
+    const dist = Math.hypot(rx, rz);
+    if (dist < sp.straal + VOETGANGER_STRAAL + 0.05 && voor > -0.2) {
+      if (sp.speed > OMVAL_SNELHEID) {
+        p.state = 'gevallen';
+        p.timer = 1.6;
+        // omvallen in de rijrichting
+        p.yaw = Math.atan2(sp.fx, sp.fz);
+        omver.push(p);
+      }
+      continue;
+    }
+    // Opzij springen als je eraan komt (hoe sneller, hoe eerder)
+    const reik = 1.2 + sp.speed * 0.35;
+    if (voor > 0 && voor < reik && Math.abs(zij) < 1.1 && p.state !== 'opzij') {
+      const kant = zij >= 0 ? 1 : -1;
+      p.state = 'opzij';
+      p.timer = 0.55;
+      p.ox = -sp.fz * kant;
+      p.oz = sp.fx * kant;
+    }
+  }
+  return omver;
+}
+
 export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Colliders, rng: Rng, sp: Speler, drukte = 1) {
   const st = layout.street;
   const [d0, d1] = band(layout);
@@ -136,6 +180,18 @@ export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Co
     if (!p.actief) continue;
     p.timer -= dt;
     let vx = 0, vz = 0;
+    if (p.state === 'gevallen' || p.state === 'schelden') {
+      if (p.state === 'schelden') {
+        // naar de speler kijken
+        const want = Math.atan2(sp.x - p.x, sp.z - p.z);
+        p.yaw += Math.atan2(Math.sin(want - p.yaw), Math.cos(want - p.yaw)) * Math.min(1, dt * 6);
+      }
+      if (p.timer <= 0) {
+        if (p.state === 'gevallen') { p.state = 'schelden'; p.timer = 2.4; }
+        else { p.state = 'lopen'; p.timer = rng.range(3, 8); }
+      }
+      continue;
+    }
     if (p.state === 'opzij') {
       vx = p.ox * 2.8;
       vz = p.oz * 2.8;

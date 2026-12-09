@@ -83,7 +83,7 @@ export function Traffic({ nacht }: { nacht: boolean }) {
       if (Math.abs(b.x - f.x) > TEKEN_AFSTAND || Math.abs(b.z - f.z) > TEKEN_AFSTAND) continue;
       const gevallen = b.fase === 'gevallen' || b.fase === 'ruzie';
       q.setFromAxisAngle(UP, b.yaw);
-      qLean.setFromAxisAngle(FWD, gevallen ? 1.35 : b.lean);
+      qLean.setFromAxisAngle(FWD, b.fase === 'gevallen' ? 1.35 * (Math.sign(b.lean) || 1) : gevallen ? 0 : b.lean);
       ql.copy(q).multiply(qLean);
       // Scooter
       put('box', 0, 0.3, 0.05, 0.36, 0.1, 0.8, DONKER);

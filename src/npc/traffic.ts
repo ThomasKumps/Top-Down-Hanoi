@@ -71,7 +71,7 @@ export type Bike = {
   afslaanBij: number | null;
 };
 
-export type TrafficEvent = { type: 'claxon'; x: number; z: number };
+export type TrafficEvent = { type: 'claxon' | 'ruzie'; x: number; z: number };
 
 export type Traffic = { bikes: Bike[]; rng: Rng; volgnr: number };
 
@@ -269,7 +269,8 @@ export function stepTraffic(
       if (b.timer <= 0) {
         if (b.fase === 'gevallen') {
           b.fase = 'ruzie';
-          b.timer = 2.2;
+          b.timer = RUZIE_TIJD;
+          events.push({ type: 'ruzie', x: b.x, z: b.z });
         } else {
           b.fase = 'straat';
           b.lean = 0;
@@ -404,6 +405,46 @@ export function stepTraffic(
     }
   }
   return events;
+}
+
+/** Boven dit snelheidsverschil (m/s) vallen beide scooters bij een botsing (5.4 punt 6, voorstel). */
+export const BOTS_SNELHEID = 3;
+export const VAL_TIJD = 1.3;
+export const RUZIE_TIJD = 2.4;
+
+export type SpelerRit = { x: number; z: number; r: number; vx: number; vz: number; rijdt: boolean };
+
+/**
+ * De speler tegen het verkeer. Rijdend en hard genoeg: beide vallen (de scooter gaat naar
+ * 'gevallen', de aanroeper laat Đức vallen). Anders: niet door elkaar, de ander stopt.
+ * Geeft de duw voor de speler terug en of er gebotst werd.
+ */
+export function spelerTegenVerkeer(t: Traffic, sp: SpelerRit): { dx: number; dz: number; bots: Bike | null } {
+  let dx = 0, dz = 0;
+  let bots: Bike | null = null;
+  for (const b of t.bikes) {
+    if (b.fase === 'weg' || b.fase === 'gestolen') continue;
+    const rx = sp.x + dx - b.x, rz = sp.z + dz - b.z;
+    if (Math.abs(rx) > 1.5 || Math.abs(rz) > 1.5) continue;
+    const dist = Math.hypot(rx, rz);
+    const min = sp.r + SCOOTER_R;
+    if (dist >= min || dist < 1e-6) continue;
+    const bvx = Math.sin(b.yaw) * b.speed, bvz = Math.cos(b.yaw) * b.speed;
+    const rel = Math.hypot(sp.vx - bvx, sp.vz - bvz);
+    const kan = b.fase !== 'gevallen' && b.fase !== 'ruzie';
+    if (sp.rijdt && rel > BOTS_SNELHEID && kan && !bots) {
+      bots = b;
+      b.fase = 'gevallen';
+      b.timer = VAL_TIJD;
+      b.speed = 0;
+      b.lean = rx * Math.cos(b.yaw) - rz * Math.sin(b.yaw) > 0 ? -1 : 1; // weg van de speler vallen
+    } else if (kan) {
+      b.speed = Math.min(b.speed, 0.5);
+    }
+    dx += (rx / dist) * (min - dist);
+    dz += (rz / dist) * (min - dist);
+  }
+  return { dx, dz, bots };
 }
 
 export function activeCount(t: Traffic): number {

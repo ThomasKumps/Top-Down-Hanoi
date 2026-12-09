@@ -61,3 +61,56 @@ describe('scooterstroom', () => {
     expect(overlap).toBeLessThan(3);
   });
 });
+
+describe('botsingen', () => {
+  it('hard tegen een scooter: hij valt, maakt ruzie en rijdt weer verder', async () => {
+    const { spelerTegenVerkeer, RUZIE_TIJD, VAL_TIJD } = await import('./traffic');
+    const t = createTraffic(5);
+    const b = t.bikes[0];
+    const [x, z] = st.pointAt(150, 0);
+    Object.assign(b, { fase: 'straat', x, z, yaw: Math.PI, speed: 5, dir: -1, lat: 0, cruise: 6 });
+    const r = spelerTegenVerkeer(t, { x: x + 0.6, z, r: 0.5, vx: -8, vz: 0, rijdt: true });
+    expect(r.bots).toBe(b);
+    expect(b.fase).toBe('gevallen');
+    const ev = [];
+    for (let i = 0; i < (VAL_TIJD + 0.1) / DT; i++) ev.push(...stepTraffic(t, DT, layout, col, 1, { x: 0, z: -999, r: 0.5 }, []));
+    expect(b.fase).toBe('ruzie');
+    expect(ev.some((e) => e.type === 'ruzie')).toBe(true);
+    for (let i = 0; i < (RUZIE_TIJD + 0.1) / DT; i++) stepTraffic(t, DT, layout, col, 1, { x, z: z - 999, r: 0.5 }, []);
+    expect(['straat', 'weg']).toContain(b.fase);
+  });
+
+  it('zacht ertegen of te voet: geen val, wel uit elkaar', async () => {
+    const { spelerTegenVerkeer } = await import('./traffic');
+    const t = createTraffic(5);
+    const b = t.bikes[0];
+    const [x, z] = st.pointAt(150, 0);
+    Object.assign(b, { fase: 'straat', x, z, yaw: Math.PI, speed: 0 });
+    const r = spelerTegenVerkeer(t, { x: x + 0.6, z, r: 0.5, vx: -2, vz: 0, rijdt: true });
+    expect(r.bots).toBeNull();
+    expect(Math.hypot(r.dx, r.dz)).toBeGreaterThan(0.2);
+    expect(b.fase).toBe('straat');
+  });
+});
+
+describe('voetgangers en scooter', async () => {
+  const { spawnPedestrians, scooterTussenVoetgangers } = await import('./pedestrians');
+  const maak = () => {
+    const peds = spawnPedestrians(layout, 3, 1);
+    const p = peds[0];
+    const [x, z] = st.pointAt(150, 0);
+    Object.assign(p, { x, z, actief: true, state: 'lopen' });
+    return { peds, p, x, z };
+  };
+  it('springen opzij als je eraan komt', () => {
+    const { peds, p, x, z } = maak();
+    scooterTussenVoetgangers(peds, { x: x - 2, z, fx: 1, fz: 0, straal: 0.5, speed: 5 });
+    expect(p.state).toBe('opzij');
+  });
+  it('vallen om bij hoge snelheid', () => {
+    const { peds, p, x, z } = maak();
+    const omver = scooterTussenVoetgangers(peds, { x: x - 0.6, z, fx: 1, fz: 0, straal: 0.5, speed: 9 });
+    expect(omver).toEqual([p]);
+    expect(p.state).toBe('gevallen');
+  });
+});

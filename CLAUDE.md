@@ -37,7 +37,8 @@ src/
   vehicle/   Scooter.tsx + scooterModel.ts (maten)
   npc/       pedestrians.ts (pure simulatie + claxon), Pedestrians.tsx (instancing), store.ts
              traffic.ts (scooterstroom: rijlijnen, eenrichting, venster rond de speler, xe ôm),
-             Traffic.tsx (één InstancedMesh per vorm voor alle scooters, rijders en lading)
+             Traffic.tsx (één InstancedMesh per vorm voor alle scooters, rijders en lading),
+             Bubbles.tsx (scheldwolkjes); botsingen: spelerTegenVerkeer, scooterTussenVoetgangers
   world/collision.ts  cirkels tegen gevels/obstakels (gedraaide dozen) en trage zones
   player/    input.ts (joystick, knoppen, toetsen), Duc.tsx, HornRing.tsx
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
