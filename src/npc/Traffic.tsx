@@ -79,7 +79,7 @@ export function Traffic({ nacht }: { nacht: boolean }) {
       r[kind]!.setColorAt(i, c.set(color));
     };
     for (b of t.bikes) {
-      if (b.fase === 'weg' || b.fase === 'gestolen') continue;
+      if (b.fase === 'weg') continue;
       if (Math.abs(b.x - f.x) > TEKEN_AFSTAND || Math.abs(b.z - f.z) > TEKEN_AFSTAND) continue;
       const gevallen = b.fase === 'gevallen' || b.fase === 'ruzie';
       q.setFromAxisAngle(UP, b.yaw);
@@ -94,7 +94,8 @@ export function Traffic({ nacht }: { nacht: boolean }) {
       for (const z of [-0.62, 0.66]) put('cyl', 0, 0.22, z, 0.44, 0.11, 0.44, STAD.wiel, qW);
       if (nachtRef.current) put('licht', 0, 1.0, 0.64, 0.12, 0.12, 0.12, STAD.lamp);
       // Rijder en passagiers (gevallen: ze staan naast de scooter)
-      const mensen = b.fase === 'achtergelaten' ? 0 : 1 + b.passagiers;
+      // Achtergelaten of gestolen: geen eigen rijder (Đức wordt apart getekend)
+      const mensen = b.fase === 'achtergelaten' || b.fase === 'gestolen' ? 0 : 1 + b.passagiers;
       for (let k = 0; k < mensen; k++) {
         const zz = -0.15 - k * 0.32;
         if (gevallen) {

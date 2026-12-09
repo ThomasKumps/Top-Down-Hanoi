@@ -31,7 +31,9 @@ export function Scooter() {
   useFrame(() => {
     const r = root.current;
     if (!r) return;
-    const s = game.scooter;
+    // Op een gestolen scooter blijft Đứcs eigen scooter staan waar hij hem liet (5.4 punt 7)
+    const weg = game.gestolen !== null;
+    const s = weg ? { ...game.scooter, ...game.eigen, lean: 0, puff: 10 } : game.scooter;
     r.rotation.order = 'YXZ';
     r.position.set(s.x, 0, s.z);
     r.rotation.set(0, s.yaw, s.lean);

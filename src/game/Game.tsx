@@ -6,7 +6,9 @@ import { buildColliders } from '../world/collision';
 import { cutUniforms } from '../world/cutaway';
 import { attachKeyboard, consume, moveVector, runHeld } from '../player/input';
 import { game, focus } from './state';
-import { stepMount, stepScooter, stepWalk } from './sim';
+import { OPSTAP_AFSTAND, stepMount, stepScooter, stepWalk } from './sim';
+import { eigenaarErbij, nieuweEigenaars, stepEigenaars } from '../npc/owners';
+import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
 import { playHorn } from './horn';
 import { drukte, endDay, tick, uur } from './clock';
 import { AUTOSAVE_SEC, loadGame, saveGame } from './save';
@@ -61,6 +63,8 @@ export function Game({ layout }: { layout: Layout }) {
     npc.peds = spawnPedestrians(layout, layout.seed);
     npcRng.current = createRng(layout.seed).fork('voetgangers:gedrag');
     npc.verkeer = createTraffic(layout.seed);
+    npc.eigenaars = nieuweEigenaars();
+    game.gestolen = null;
     placeXeOm(npc.verkeer, layout);
     // Een bewaard spel voor deze seed gaat voor: je bent hooguit een paar minuten kwijt.
     const save = loadGame(layout.seed);
@@ -113,7 +117,22 @@ export function Game({ layout }: { layout: Layout }) {
       playHorn();
       hornBlast(npc.peds, layout, speler);
     }
-    stepMount(game, consume('action') && game.val.fase === 'geen', dt, colliders);
+    // Actie: op de eigen scooter, of een andere scooter pakken (5.4 punt 7)
+    let actie = consume('action') && game.val.fase === 'geen';
+    const t = npc.verkeer;
+    game.pakbaar = t && game.mode === 'lopen' ? pakbareScooter(t, game, OPSTAP_AFSTAND) : null;
+    if (actie && t && game.pakbaar !== null) {
+      const b = t.bikes[game.pakbaar];
+      const eigenDichter = Math.hypot(game.duc.x - game.scooter.x, game.duc.z - game.scooter.z) < Math.hypot(game.duc.x - b.x, game.duc.z - b.z);
+      if (!eigenDichter) {
+        const r = pakScooter(game, t, game.pakbaar);
+        if (r.eigenaar) eigenaarErbij(npc.eigenaars, r.eigenaar.x, r.eigenaar.z, game.gestolen!, b.shirts[0], b.helmen[0]);
+        actie = false;
+      }
+    }
+    const wasRijden = game.mode === 'rijden';
+    stepMount(game, actie, dt, colliders);
+    if (t && wasRijden && game.mode === 'lopen' && game.gestolen !== null) laatScooterStaan(game, t);
     const druk = crowdNear(npc.peds, f0.x, f0.z, rijden ? 1.3 : 0.75);
     const v = game.val;
     if (v.fase !== 'geen') {
@@ -174,6 +193,40 @@ export function Game({ layout }: { layout: Layout }) {
         game.val = { fase: 'gevallen', timer: VAL_TIJD, kant: (b.x - sc.x) * lx + (b.z - sc.z) * lz > 0 ? 1 : -1 };
         game.wilAfstappen = false;
         playHorn(0.7, 0.8);
+      }
+      // De gestolen scooter volgt Đức; de eigenaar rent erachteraan
+      const vk = npc.verkeer;
+      if (game.gestolen !== null) {
+        const b = vk.bikes[game.gestolen];
+        Object.assign(b, { x: sc.x, z: sc.z, yaw: sc.yaw, lean: sc.lean, wheel: sc.wheel, speed: sc.speed });
+      }
+      for (const e of npc.eigenaars) if (e.actief && vk.bikes[e.fiets].fase === 'weg') e.actief = false;
+      const eev = stepEigenaars(
+        npc.eigenaars, dt, colliders,
+        (i) => vk.bikes[i],
+        (i) => game.gestolen === i,
+        f,
+      );
+      for (const { type, e } of eev) {
+        const b = vk.bikes[e.fiets];
+        if (type === 'ingehaald') {
+          // Van de scooter getrokken: ruzie, en hij rijdt weg met zijn scooter
+          laatScooterStaan(game, vk);
+          const lx = Math.cos(b.yaw), lz = -Math.sin(b.yaw);
+          const r = colliders.resolve(b.x + lx * 0.8, b.z + lz * 0.8, DUC_STRAAL);
+          game.duc.x = r.x;
+          game.duc.z = r.z;
+          game.helm = 0;
+          game.val = { fase: 'ruzie', timer: RUZIE_TIJD, kant: 1 };
+          scheld(game.duc.x, game.duc.z, game.time, RUZIE_TIJD);
+          scheld(e.x, e.z, game.time + 0.3, RUZIE_TIJD - 0.3);
+          b.fase = 'achtergelaten';
+        } else if (type === 'teruggepakt' || type === 'klaar') {
+          // Weer op zijn eigen scooter en verder
+          b.fase = 'straat';
+          b.speed = 0;
+          b.vast = 0;
+        }
       }
       for (const e of ev) {
         if (e.type === 'ruzie') {

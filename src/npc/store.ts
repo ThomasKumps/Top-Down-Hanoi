@@ -1,11 +1,17 @@
 import type { Ped } from './pedestrians';
 import type { Traffic } from './traffic';
+import type { Eigenaar } from './owners';
 
 /** Levende voetgangers en scooters; de spellus werkt ze bij, Pedestrians.tsx en Traffic.tsx tekenen ze. */
 /** Een scheldwolkje boven iemands hoofd tot spelseconde `tot`. */
 export type Wolkje = { x: number; z: number; van: number; tot: number };
 
-export const npc: { peds: Ped[]; verkeer: Traffic | null; wolkjes: Wolkje[] } = { peds: [], verkeer: null, wolkjes: [] };
+export const npc: { peds: Ped[]; verkeer: Traffic | null; wolkjes: Wolkje[]; eigenaars: Eigenaar[] } = {
+  peds: [],
+  verkeer: null,
+  wolkjes: [],
+  eigenaars: [],
+};
 
 export const MAX_WOLKJES = 8;
 

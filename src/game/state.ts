@@ -69,6 +69,14 @@ export type GameState = {
   drukte: Drukte;
   /** Na een botsing met een andere scooter: eerst vallen, dan ruzie, dan weer verder (5.4 punt 6). */
   val: { fase: 'geen' | 'gevallen' | 'ruzie'; timer: number; kant: number };
+  /**
+   * Op een gestolen scooter (5.4 punt 7): index in het verkeer. `scooter` is dan die scooter;
+   * Đứcs eigen scooter blijft staan op `eigen`.
+   */
+  gestolen: number | null;
+  eigen: { x: number; z: number; yaw: number };
+  /** Index van een scooter in het verkeer die Đức nu kan pakken, of null. */
+  pakbaar: number | null;
 };
 
 export function createGameState(): GameState {
@@ -92,6 +100,9 @@ export function createGameState(): GameState {
     laatstBewaard: 0,
     drukte: drukte(7),
     val: { fase: 'geen', timer: 0, kant: 1 },
+    gestolen: null,
+    eigen: { x: 0, z: 0, yaw: 0 },
+    pakbaar: null,
   };
 }
 

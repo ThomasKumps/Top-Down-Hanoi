@@ -57,7 +57,8 @@ function TapButton({ style, onTap, children }: { style: CSSProperties; onTap: ()
 export function Controls() {
   const mode = useGameValue((g) => g.mode);
   const canMount = useGameValue((g) => g.canMount);
-  const actief = mode === 'rijden' || canMount;
+  const pakbaar = useGameValue((g) => g.pakbaar !== null);
+  const actief = mode === 'rijden' || canMount || pakbaar;
   const right = 'calc(20px + env(safe-area-inset-right))';
   return (
     <>
@@ -74,7 +75,7 @@ export function Controls() {
         }}
         onTap={() => (buttons.action = true)}
       >
-        {mode === 'rijden' ? 'Get off' : canMount ? 'Ride' : 'Action'}
+        {mode === 'rijden' ? 'Get off' : canMount ? 'Ride' : pakbaar ? 'Take' : 'Action'}
       </TapButton>
       {/* Claxon: kleine knop rechts boven */}
       <TapButton

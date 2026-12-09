@@ -115,8 +115,29 @@ export function TestPanel({ settings, onChange }: Props) {
       </div>
 
       <KlokSectie />
+      <SpelSectie />
       <Afstelling />
-      <Afstelling />
+    </div>
+  );
+}
+
+/** Reputatie (5.4 punt 7, voorlopig als tellers). */
+function SpelSectie() {
+  const gewoon = useGameValue((g) => g.repGewoon);
+  const onder = useGameValue((g) => g.repOnderwereld);
+  const gestolen = useGameValue((g) => g.gestolen !== null);
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
+      <div style={{ fontWeight: 600 }}>Reputatie</div>
+      <div style={rij}>
+        <span style={{ flex: 1 }}>Gewone mensen</span>
+        <b>{gewoon}</b>
+      </div>
+      <div style={rij}>
+        <span style={{ flex: 1 }}>Onderwereld</span>
+        <b>{onder}</b>
+      </div>
+      {gestolen && <div style={{ ...rij, opacity: 0.8 }}>Op een gestolen scooter</div>}
     </div>
   );
 }

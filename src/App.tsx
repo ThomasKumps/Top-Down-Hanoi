@@ -13,6 +13,7 @@ import { HornRing } from './player/HornRing';
 import { Pedestrians } from './npc/Pedestrians';
 import { Traffic } from './npc/Traffic';
 import { Bubbles } from './npc/Bubbles';
+import { Owners } from './npc/Owners';
 import { Joystick } from './ui/Joystick';
 import { Controls } from './ui/Controls';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
@@ -44,6 +45,7 @@ export function App() {
         <Pedestrians />
         <Traffic nacht={nacht} />
         <Bubbles />
+        <Owners />
         <TargetMarker />
       </Canvas>
       <Joystick />

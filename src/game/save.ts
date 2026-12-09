@@ -31,9 +31,9 @@ export function saveGame(g: GameState, seed: number, doel: SaveData['doel']) {
     savedAt: Date.now(),
     clock: { ...g.clock },
     // Op een gestolen scooter bewaren we Đức te voet; zijn eigen scooter blijft waar hij stond.
-    mode: g.mode,
-    duc: { x: g.duc.x, z: g.duc.z, yaw: g.duc.yaw },
-    scooter: { x: g.scooter.x, z: g.scooter.z, yaw: g.scooter.yaw },
+    mode: g.gestolen !== null ? 'lopen' : g.mode,
+    duc: g.gestolen !== null ? { x: g.scooter.x, z: g.scooter.z, yaw: g.scooter.yaw } : { x: g.duc.x, z: g.duc.z, yaw: g.duc.yaw },
+    scooter: g.gestolen !== null ? { ...g.eigen } : { x: g.scooter.x, z: g.scooter.z, yaw: g.scooter.yaw },
     repGewoon: g.repGewoon,
     repOnderwereld: g.repOnderwereld,
     doel,

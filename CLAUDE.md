@@ -39,6 +39,9 @@ src/
              traffic.ts (scooterstroom: rijlijnen, eenrichting, venster rond de speler, xe ôm),
              Traffic.tsx (één InstancedMesh per vorm voor alle scooters, rijders en lading),
              Bubbles.tsx (scheldwolkjes); botsingen: spelerTegenVerkeer, scooterTussenVoetgangers
+             owners.ts + Owners.tsx (eigenaar rent achter zijn gestolen scooter aan)
+  game/steal.ts  scooter pakken/achterlaten; `game.scooter` is wat Đức berijdt, `game.eigen` zijn eigen
+             scooter zolang hij op een gestolen rijdt (`game.gestolen` = index in het verkeer)
   world/collision.ts  cirkels tegen gevels/obstakels (gedraaide dozen) en trage zones
   player/    input.ts (joystick, knoppen, toetsen), Duc.tsx, HornRing.tsx
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts

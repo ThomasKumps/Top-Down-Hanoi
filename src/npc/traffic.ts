@@ -261,6 +261,11 @@ export function stepTraffic(
     b.claxon += dt;
     if (b.fase === 'wachten' || b.fase === 'achtergelaten') {
       b.speed = 0;
+      // Achtergelaten scooters ver buiten beeld ruimen we op
+      if (b.fase === 'achtergelaten' && Math.abs(st.project(b.x, b.z, true).s - ps) > VENSTER) {
+        b.fase = 'weg';
+        b.z = -1e4;
+      }
       continue;
     }
     if (b.fase === 'gevallen' || b.fase === 'ruzie') {
