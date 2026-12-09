@@ -10,6 +10,8 @@ import type { Reserved } from './facades';
 export type KeyBuilding = {
   id: string;
   naam: string;
+  /** Naam in het spel (Engels, beslissing 9 dec. 2026), o.a. op de kaart in het notitieboek. */
+  naamEn: string;
   straat: string;
   side: Side;
   /** Begin van de gevel langs de straat (meter vanaf het westelijke begin). */
@@ -29,6 +31,7 @@ export const SLEUTELPANDEN: readonly KeyBuilding[] = [
   {
     id: 'zilverwinkel',
     naam: 'Zilverwinkel van Bà Hạnh',
+    naamEn: 'Silver shop',
     straat: 'hangBac',
     side: 1, // noordkant: de gevel kijkt naar de camera
     s0: 118,
@@ -38,6 +41,22 @@ export const SLEUTELPANDEN: readonly KeyBuilding[] = [
     wereld: 'oudeGarde',
     bord: 'TIỆM BẠC',
     bordVerticaal: 'BẠC',
+    vrijeStoep: true,
+  },
+  {
+    // Het familiehuis aan het spoor (3.1): beneden de bia hơi van Thanh, boven wonen ze.
+    id: 'familiehuis',
+    naam: 'Familiehuis (bia hơi van Thanh)',
+    naamEn: 'Home',
+    straat: 'spoorsteeg',
+    side: 1, // noordwestkant: de gevel kijkt naar de camera; Đức begint hier voor de deur
+    s0: 51.6,
+    width: 4.0,
+    depth: 14,
+    floors: 3,
+    wereld: 'familie',
+    bord: 'BIA HƠI',
+    bordVerticaal: 'BIA',
     vrijeStoep: true,
   },
 ];

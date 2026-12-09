@@ -14,7 +14,7 @@ function plekken(layout: Layout) {
   return layout.keys.map((k) => {
     const f = parcelFrame(layout.street, k);
     const [x, , z] = f.world(0, 0, 1.6);
-    return { id: k.id, naam: k.id === 'zilverwinkel' ? 'Silver shop' : k.naam, x, z };
+    return { id: k.id, naam: k.naamEn, x, z };
   });
 }
 

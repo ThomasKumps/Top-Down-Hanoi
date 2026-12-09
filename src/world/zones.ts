@@ -9,6 +9,8 @@ export type Zone = { id: string; straat: string; wereld: Wereld; x: number; z: n
 export const ZONES: readonly Zone[] = [
   // Rond de zilverwinkel van Bà Hạnh in Hàng Bạc: de oude garde.
   { id: 'oude-garde-hang-bac', straat: 'hangBac', wereld: 'oudeGarde', x: -36, z: -8, radius: 26 },
+  // Rond het familiehuis in het spoorsteegje: de familie (bia hơi-geel, verbleekt blauw, roest).
+  { id: 'familie-spoorsteeg', straat: 'spoorsteeg', wereld: 'familie', x: -44, z: 33, radius: 22 },
 ];
 
 /** Elke testplek heeft haar eigen coördinaten: zones gelden alleen in hun eigen straat. */

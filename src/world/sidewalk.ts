@@ -52,7 +52,7 @@ function parcelAt(parcels: readonly Parcel[], side: Side, s: number) {
 export const STEEG = { krukjesMin: 9, krukjesMax: 18, wasMin: 4, wasMax: 9, kansPotten: 0.35 } as const;
 
 /** Het spoorsteegje: geen geparkeerde scooters of kraampjes, wel het leven op de rails. */
-function generateAlley(street: Street, seed: number): Sidewalk {
+function generateAlley(street: Street, seed: number, keys: readonly KeyBuilding[]): Sidewalk {
   const items: Item[] = [];
   const rng = createRng(seed).fork(`steeg:${street.def.id}`);
   const hr = street.halfRoad;
@@ -71,8 +71,19 @@ function generateAlley(street: Street, seed: number): Sidewalk {
     for (let s = rng.range(1, 3); s < street.length - 2; s += rng.range(2.5, 5)) {
       const n = rng.int(1, 3);
       const d = rng.range(sw - 0.45, sw - 0.3);
-      if (rng.chance(STEEG.kansPotten) && street.isFree(side, s - 0.5, s + 0.5)) items.push({ type: 'potten', side, s, d, n });
+      if (rng.chance(STEEG.kansPotten) && !blocked(street, keys, side, s - 0.5, s + 0.5)) items.push({ type: 'potten', side, s, d, n });
     }
+  }
+  // De bia hơi van het familiehuis zet haar krukjes op de rails, recht voor de deur (3.1)
+  for (const k of keys) {
+    if (k.id !== 'familiehuis') continue;
+    const s = k.s0 + k.width / 2;
+    const n = 6;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (it.type === 'spoorkrukjes' && Math.abs(it.s - s) < 4) items.splice(i, 1);
+    }
+    items.push({ type: 'spoorkrukjes', side: 1, s, n, colors: Array.from({ length: n }, (_, i) => STAD.kruk[i % 2]), d: -street.halfRoad, tafel: true, naar: k.side, off: 0 });
   }
   const lrng = createRng(seed).fork(`lampions:${street.def.id}`);
   return { items, poles: [], lampionRol: Array.from({ length: 64 }, () => lrng.next()) };
@@ -84,7 +95,7 @@ export function generateSidewalk(
   parcels: readonly Parcel[],
   keys: readonly KeyBuilding[] = [],
 ): Sidewalk {
-  if (street.def.soort === 'spoor') return generateAlley(street, seed);
+  if (street.def.soort === 'spoor') return generateAlley(street, seed, keys);
   const items: Item[] = [];
   const sw = street.def.sidewalkWidth;
   for (const side of [1, -1] as const) {

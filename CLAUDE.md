@@ -25,7 +25,7 @@ src/
              spoorsteeg.ts   tweede testplek: 110 m spoorsteegje uit OSM (soort 'spoor'; ?plek=spoor)
              facades.ts      gevelgenerator: percelen → onderdelen (tabel 3.1)
              sidewalk.ts     scooters, krukjes, kraampjes, palen, draden, lampionsnoeren
-             keyBuildings.ts sleutelpanden (vaste lijst); generator laat hun perceel vrij
+             keyBuildings.ts sleutelpanden (zilverwinkel, familiehuis); generator laat hun perceel vrij
              zones.ts        invloedszones van facties (accentkleur alleen daar)
              parts.ts        Inst-type, PART_STYLE (één InstancedMesh per soort), wiskunde
              generate.ts     generateLayout(def, seed) → buildParts(layout, settings)
@@ -63,8 +63,9 @@ Generatoren zijn **pure functies**. `generateLayout` hangt alleen af van de seed
 gebeuren altijd, de instellingen bepalen alleen hoe ze gebruikt worden.
 
 **Opengewerkt diorama.** De camera kijkt vanuit het zuiden; gebouwen aan de zuidkant zouden de
-straat bedekken. `cutaway.ts` laat elk gebouwfragment weg waarvan de kijkstraal binnen de
-straatstrook op de grond valt. Onderdelen met `cut: true` in `PART_STYLE` doen hieraan mee.
+straat bedekken. `cutaway.ts` laat elk gebouwfragment ten zuiden van de straatas weg waarvan de
+kijkstraal ten noorden van de zuidrand van de straatstrook op de grond valt (ook nodig in smalle
+steegjes, waar hoge zuidpanden anders de noordgevels bedekken). Onderdelen met `cut: true` in `PART_STYLE` doen hieraan mee.
 Bij meerdere straten moet `setCutStreet` per straat (of per zone) uitgebreid worden.
 
 ## Regels

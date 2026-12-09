@@ -31,3 +31,18 @@ describe('spoorsteegje', () => {
     expect(ruimte).toBeLessThan(2);
   });
 });
+
+describe('familiehuis', () => {
+  it('staat als sleutelpand in het steegje, met de krukjes van de bia hơi op de rails ervoor', () => {
+    const l = generateLayout(SPOORSTEEG, 1010);
+    const huis = l.keys.find((k) => k.id === 'familiehuis')!;
+    expect(huis).toBeDefined();
+    expect(huis.wereld).toBe('familie');
+    // de generator laat het perceel vrij
+    expect(l.parcels.some((p) => p.side === huis.side && p.s0 < huis.s0 + huis.width && p.s0 + p.width > huis.s0)).toBe(false);
+    const midden = huis.s0 + huis.width / 2;
+    expect(l.sidewalk.items.some((i) => i.type === 'spoorkrukjes' && Math.abs(i.s - midden) < 0.01)).toBe(true);
+    // Đức begint voor de deur
+    expect(SPOORSTEEG.startS! > huis.s0 && SPOORSTEEG.startS! < huis.s0 + huis.width).toBe(true);
+  });
+});

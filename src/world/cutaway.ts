@@ -2,8 +2,9 @@
  * Opengewerkt diorama. Met de camera schuin vanuit het zuiden (1.1) verbergen de panden aan
  * de zuidkant anders de straat en de speler. Twee regels laten fragmenten van gebouwen weg:
  *
- * 1. Straatsnede: volg de kijkstraal door het fragment tot op de grond. Valt die binnen de
- *    straatstrook (rijweg + stoepen), dan bedekt het fragment de straat en verdwijnt het.
+ * 1. Straatsnede: volg de kijkstraal door een fragment van een pand aan de zuidkant tot op de
+ *    grond. Valt die ten noorden van de zuidrand van de straatstrook (op de straat of op de
+ *    noordgevels erachter), dan bedekt het fragment iets en verdwijnt het.
  *    De panden aan de zuidkant lijken zo netjes doorgezaagd, als een diorama.
  * 2. Doorkijkgat: een cirkel rond de speler, voor plekken buiten de straatstrook.
  */
@@ -75,8 +76,11 @@ export function withCutaway<T extends THREE.Material>(mat: T): T {
         `#include <clipping_planes_fragment>
         if (uLineCount > 1 && vCutWorld.y > 0.05) {
           // Kijkstraal door het fragment tot op de grond (y = 0)
+          // Alleen panden aan de zuidkant (cameraklant) van de straatas. Valt hun kijkstraal ten
+          // noorden van de zuidrand van de straat, dan bedekken ze de straat of de noordgevels
+          // erachter (in een smal steegje gebeurt dat al bij gewone hoogtes): weg ermee.
           vec3 g = vCutWorld - (vCutWorld.y / uCutDir.y) * uCutDir;
-          if (abs(g.z - cutLineZ(g.x)) < uCorridor && g.z < vCutWorld.z) discard;
+          if (vCutWorld.z > cutLineZ(vCutWorld.x) && g.z - cutLineZ(g.x) < uCorridor) discard;
         }
         {
           // Doorzichtig maken wat de speler verbergt (4.1): alleen fragmenten die op het
