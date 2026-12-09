@@ -8,6 +8,8 @@ import { attachKeyboard, consume, moveVector, runHeld } from '../player/input';
 import { game, focus } from './state';
 import { stepMount, stepScooter, stepWalk } from './sim';
 import { playHorn } from './horn';
+import { endDay, tick } from './clock';
+import { AUTOSAVE_SEC, loadGame, saveGame } from './save';
 import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
 import { npc } from '../npc/store';
@@ -27,6 +29,24 @@ export function Game({ layout }: { layout: Layout }) {
 
   useEffect(() => attachKeyboard(), []);
 
+  // Bewaren telkens als de pagina naar de achtergrond gaat of gesloten wordt (5.1).
+  useEffect(() => {
+    const bewaar = () => {
+      game.laatstBewaard = saveGame(game, layout.seed, game.doel).savedAt;
+    };
+    const zicht = () => {
+      game.pauze = document.hidden || game.pauzeMenu;
+      if (document.hidden) bewaar();
+    };
+    document.addEventListener('visibilitychange', zicht);
+    window.addEventListener('pagehide', bewaar);
+    return () => {
+      document.removeEventListener('visibilitychange', zicht);
+      window.removeEventListener('pagehide', bewaar);
+    };
+  }, [layout]);
+  const sindsBewaard = useRef(0);
+
   useEffect(() => {
     const [x, z] = layout.street.pointAt(START_S, 1.5);
     game.duc.x = x;
@@ -35,6 +55,19 @@ export function Game({ layout }: { layout: Layout }) {
     game.mode = 'lopen';
     npc.peds = spawnPedestrians(layout, layout.seed);
     npcRng.current = createRng(layout.seed).fork('voetgangers:gedrag');
+    // Een bewaard spel voor deze seed gaat voor: je bent hooguit een paar minuten kwijt.
+    const save = loadGame(layout.seed);
+    if (save) {
+      game.clock = { ...save.clock };
+      Object.assign(game.duc, save.duc);
+      Object.assign(game.scooter, save.scooter, { speed: 0, lean: 0, wobble: 0 });
+      game.mode = save.mode;
+      game.helm = save.mode === 'rijden' ? 1 : 0;
+      game.repGewoon = save.repGewoon;
+      game.repOnderwereld = save.repOnderwereld;
+      game.doel = save.doel;
+      game.laatstBewaard = save.savedAt;
+    }
     game.helm = 0;
     // Đứcs eigen scooter staat vlak naast hem op de rijweg, met de neus naar het oosten.
     const [sx, sz] = layout.street.pointAt(START_S - 1.4, 2.3);
@@ -43,7 +76,21 @@ export function Game({ layout }: { layout: Layout }) {
 
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 1 / 20);
+    if (game.pauze) return;
     game.time += dt;
+    // Klok (5.1): loopt alleen terwijl er gespeeld wordt
+    tick(game.clock, dt, game.klokVersnelling);
+    if (game.verzoek.slapen) {
+      game.verzoek.slapen = false;
+      endDay(game.clock);
+      game.verzoek.bewaren = true;
+    }
+    sindsBewaard.current += dt;
+    if (game.verzoek.bewaren || sindsBewaard.current > AUTOSAVE_SEC) {
+      game.verzoek.bewaren = false;
+      sindsBewaard.current = 0;
+      game.laatstBewaard = saveGame(game, layout.seed, game.doel).savedAt;
+    }
     const [mx, mz] = moveVector();
     const rijden = game.mode === 'rijden';
     const f0 = focus(game);

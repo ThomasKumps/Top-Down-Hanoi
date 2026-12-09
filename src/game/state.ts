@@ -2,6 +2,8 @@
  * Toestand van de speler en zijn scooter. Eén veranderlijk object dat elk frame door de
  * simulatie (sim.ts) wordt bijgewerkt en door de tekencomponenten gelezen.
  */
+import { newClock, type Clock } from './clock';
+
 export type Mode = 'lopen' | 'rijden';
 
 export type DucState = {
@@ -47,6 +49,22 @@ export type GameState = {
   /** Tijd (s) sinds het laatste claxonsignaal; groot = lang geleden. */
   hornAge: number;
   time: number;
+  clock: Clock;
+  /** Versnelling van de klok (testpaneel). */
+  klokVersnelling: number;
+  /** Klok en wereld staan stil (notitieboek open, pagina verborgen). */
+  pauze: boolean;
+  /** Een menu (notitieboek) staat open. */
+  pauzeMenu: boolean;
+  /** Reputatie (voorlopig als teller, 5.4 punt 7). */
+  repGewoon: number;
+  repOnderwereld: number;
+  /** Doel aangeduid op de kaart in het notitieboek (5.1, navigatie). */
+  doel: null | { x: number; z: number; naam?: string };
+  /** Verzoeken uit de interface, verwerkt in de spellus. */
+  verzoek: { slapen: boolean; bewaren: boolean };
+  /** Tijdstip (echte ms) van de laatste bewaring, voor het testpaneel. */
+  laatstBewaard: number;
 };
 
 export function createGameState(): GameState {
@@ -59,6 +77,15 @@ export function createGameState(): GameState {
     wilAfstappen: false,
     hornAge: 99,
     time: 0,
+    clock: newClock(),
+    klokVersnelling: 1,
+    pauze: false,
+    pauzeMenu: false,
+    repGewoon: 0,
+    repOnderwereld: 0,
+    doel: null,
+    verzoek: { slapen: false, bewaren: false },
+    laatstBewaard: 0,
   };
 }
 

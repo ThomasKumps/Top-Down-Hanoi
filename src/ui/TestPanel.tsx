@@ -2,6 +2,10 @@ import { PALETTE } from '../core/palette';
 import { useState, type CSSProperties } from 'react';
 import { resetTuning, saveTuning, tuning, TUNING_DEFAULTS, type Tuning } from '../core/tuning';
 import { clampJubileum, type WorldSettings } from '../core/settings';
+import { game } from '../game/state';
+import { DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
+import { deleteSave } from '../game/save';
+import { useGameValue } from './useGameValue';
 
 const paneel: CSSProperties = {
   position: 'fixed',
@@ -98,15 +102,20 @@ export function TestPanel({ settings, onChange }: Props) {
       </div>
 
       <div style={rij}>
-        <span style={{ width: 62 }}>Tijd</span>
-        <button style={{ ...knop, flex: 1, background: !settings.nacht ? 'rgba(201,166,107,0.5)' : knop.background }} onClick={() => set({ nacht: false })}>
-          ☀ Dag
-        </button>
-        <button style={{ ...knop, flex: 1, background: settings.nacht ? 'rgba(115,147,167,0.5)' : knop.background }} onClick={() => set({ nacht: true })}>
-          ☾ Nacht
-        </button>
+        <span style={{ width: 62 }}>Licht</span>
+        {(['klok', 'dag', 'nacht'] as const).map((t) => (
+          <button
+            key={t}
+            style={{ ...knop, flex: 1, fontSize: 12, background: settings.tijd === t ? 'rgba(201,166,107,0.5)' : knop.background }}
+            onClick={() => set({ tijd: t })}
+          >
+            {t === 'klok' ? 'Klok' : t === 'dag' ? '☀ Dag' : '☾ Nacht'}
+          </button>
+        ))}
       </div>
 
+      <KlokSectie />
+      <Afstelling />
       <Afstelling />
     </div>
   );
@@ -198,5 +207,59 @@ function Afstelling() {
         Geel = afwijkend van het document. Wordt bewaard op dit toestel.
       </div>
     </>
+  );
+}
+
+/** Klok (5.4 punt 1 en 3): versnellen, naar een uur springen, slapen en bewaren. */
+function KlokSectie() {
+  const tijd = useGameValue((g) => `${DAGEN[g.clock.dag]} ${g.clock.dag + 1}/3 · ${MAANDEN[g.clock.maand]} · ${formatTijd(g.clock)}`);
+  const versnelling = useGameValue((g) => g.klokVersnelling);
+  const bewaard = useGameValue((g) => Math.floor((Date.now() - g.laatstBewaard) / 1000));
+  return (
+    <div style={{ marginTop: 10 }}>
+      <div style={{ fontWeight: 600, opacity: 0.85 }}>Klok</div>
+      <div style={{ fontSize: 12, marginTop: 2 }}>{tijd}</div>
+      <div style={rij}>
+        <span style={{ width: 62, fontSize: 12 }}>Snelheid</span>
+        {[1, 10, 60].map((v) => (
+          <button
+            key={v}
+            style={{ ...knop, flex: 1, fontSize: 12, background: versnelling === v ? 'rgba(201,166,107,0.5)' : knop.background }}
+            onClick={() => (game.klokVersnelling = v)}
+          >
+            ×{v}
+          </button>
+        ))}
+      </div>
+      <div style={rij}>
+        <span style={{ width: 62, fontSize: 12 }}>Naar</span>
+        {[7, 13, 19, 23, 2].map((u) => (
+          <button key={u} style={{ ...knop, flex: 1, minWidth: 0, fontSize: 12, padding: 0 }} onClick={() => jumpTo(game.clock, u)}>
+            {String(u).padStart(2, '0')}
+          </button>
+        ))}
+      </div>
+      <div style={rij}>
+        <button style={{ ...knop, flex: 1, fontSize: 12 }} onClick={() => (game.verzoek.slapen = true)}>
+          Slapen
+        </button>
+        <button style={{ ...knop, flex: 1, fontSize: 12 }} onClick={() => (game.verzoek.bewaren = true)}>
+          Bewaar
+        </button>
+        <button
+          style={{ ...knop, flex: 1, fontSize: 12 }}
+          onClick={() => {
+            if (!confirm('Bewaard spel wissen en opnieuw beginnen?')) return;
+            deleteSave(); // zet ook het bewaren uit, zodat herladen niet opnieuw bewaart
+            location.reload();
+          }}
+        >
+          Nieuw spel
+        </button>
+      </div>
+      <div style={{ fontSize: 11, opacity: 0.65, marginTop: 4 }}>
+        {game.laatstBewaard > 0 ? `Bewaard ${bewaard} s geleden` : 'Nog niet bewaard'}
+      </div>
+    </div>
   );
 }

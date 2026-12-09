@@ -15,18 +15,25 @@ import { Joystick } from './ui/Joystick';
 import { Controls } from './ui/Controls';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
 import { TestPanel } from './ui/TestPanel';
+import { Hud } from './ui/Hud';
+import { useGameValue } from './ui/useGameValue';
+import { isNacht, uur } from './game/clock';
 
 export function App() {
   const [settings, setSettings] = useState(readSettingsFromUrl);
   useEffect(() => writeSettingsToUrl(settings), [settings]);
   const layout = useMemo(() => generateLayout(HANG_BAC, settings.seed), [settings.seed]);
+  // Dag of nacht volgt de klok, tenzij vast gezet in het testpaneel
+  const klokNacht = useGameValue((g) => isNacht(uur(g.clock)));
+  const nacht = settings.tijd === 'klok' ? klokNacht : settings.tijd === 'nacht';
+  const wereld = useMemo(() => ({ ...settings, nacht }), [settings, nacht]);
   return (
     <>
       <Canvas dpr={[1, 2]} shadows>
         <Game layout={layout} />
         <WorldCamera />
-        <Lighting nacht={settings.nacht} />
-        <World layout={layout} settings={settings} />
+        <Lighting nacht={nacht} />
+        <World layout={layout} settings={wereld} />
         <Duc />
         <Scooter />
         <HornRing />
@@ -34,6 +41,7 @@ export function App() {
       </Canvas>
       <Joystick />
       <Controls />
+      <Hud />
       <TestPanel settings={settings} onChange={setSettings} />
       <OsmAttributie />
       <DraaiMelding />
