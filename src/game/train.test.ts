@@ -46,3 +46,20 @@ describe('de trein', () => {
     expect(tr.fase).toBe('rijden');
   });
 });
+
+describe('Đức op het spoor', async () => {
+  const { duwVanSpoor } = await import('./train');
+  const { TREIN_BREEDTE } = await import('../world/spoorsteeg');
+  it('wordt opzij geduwd aan zijn eigen kant, alleen waar de trein is', () => {
+    const tr = newTrein();
+    Object.assign(tr, { fase: 'rijden', s: 60, dir: 1 });
+    const [x, z] = st.pointAt(50, -0.4);
+    const duw = duwVanSpoor(tr, st, x, z, 0.3)!;
+    expect(duw).not.toBeNull();
+    expect(duw.kant).toBe(-1);
+    expect(Math.abs(st.project(duw.x, duw.z).d)).toBeGreaterThan(TREIN_BREEDTE / 2 + 0.3);
+    // naast het spoor, of vóór de kop: niets
+    expect(duwVanSpoor(tr, st, ...st.pointAt(50, 2.2), 0.3)).toBeNull();
+    expect(duwVanSpoor(tr, st, ...st.pointAt(80, 0), 0.3)).toBeNull();
+  });
+});

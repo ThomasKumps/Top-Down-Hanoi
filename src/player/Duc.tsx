@@ -36,6 +36,7 @@ export function Duc() {
   const armR = useRef<THREE.Group>(null);
   const helm = useRef<THREE.Group>(null);
   const amp = useRef(0);
+  const lig = useRef(0);
 
   useFrame((_, dt) => {
     const r = root.current;
@@ -53,8 +54,11 @@ export function Duc() {
       for (const arm of [armL.current, armR.current]) if (arm) arm.rotation.x = -1.05;
     } else {
       const d = g.duc;
-      r.position.set(d.x, 0, d.z);
-      r.rotation.set(0, d.yaw, 0);
+      // Gevallen (opzij geduwd door de trein): even op zijn zij
+      const val = g.val.fase === 'gevallen' ? 1 : 0;
+      lig.current += (val - lig.current) * Math.min(1, dt * 8);
+      r.position.set(d.x, lig.current * 0.18, d.z);
+      r.rotation.set(0, d.yaw, lig.current * 1.45 * g.val.kant);
       const target = Math.min(1, d.speed / 1.2);
       amp.current += (target - amp.current) * Math.min(1, dt * 10);
       const a = amp.current * (d.running ? 0.95 : 0.6);

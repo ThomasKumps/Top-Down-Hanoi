@@ -7,6 +7,7 @@
  * 4. Daarna komt alles terug.
  */
 import type { Street } from '../world/street';
+import { TREIN_BREEDTE } from '../world/spoorsteeg';
 
 export const TREIN_INTERVAL_MIN = 120; // speelminuten (beslist)
 export const WAARSCHUWING_SEC = 30; // echte seconden (beslist)
@@ -122,6 +123,22 @@ export function treinDelen(tr: TreinState): { kop: number; staart: number; loc: 
     kop -= tr.dir * (len + KOPPELING);
   }
   return delen;
+}
+
+/** Zo lang ligt Đức als de trein hem opzij duwt (tijdverlies, voorstel). */
+export const TREIN_VAL_TIJD = 2.6;
+
+/**
+ * Staat (x, z) met straal r waar de trein is? Dan de plek net naast de trein, aan de kant waar
+ * je al stond, en naar welke kant je valt (5.1 stap 5). Anders null.
+ */
+export function duwVanSpoor(tr: TreinState, street: Street, x: number, z: number, r: number): null | { x: number; z: number; kant: 1 | -1 } {
+  const { s, d } = street.project(x, z, true);
+  const half = TREIN_BREEDTE / 2 + r;
+  if (Math.abs(d) >= half || !treinOp(tr, s, r)) return null;
+  const kant: 1 | -1 = d >= 0 ? 1 : -1;
+  const [nx, nz] = street.pointAt(Math.max(0, Math.min(street.length, s)), kant * (half + 0.15));
+  return { x: nx, z: nz, kant };
 }
 
 /** Bedekt de trein punt s langs het spoor (met marge)? */

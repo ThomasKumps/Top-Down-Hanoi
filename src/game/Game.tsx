@@ -10,7 +10,7 @@ import { OPSTAP_AFSTAND, stepMount, stepScooter, stepWalk } from './sim';
 import { MAX_EIGENAARS, eigenaarErbij, nieuweEigenaars, stepEigenaars } from '../npc/owners';
 import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { duwWeg, generateCrowds, ruimSpoorOp } from '../npc/crowds';
-import { newTrein, startTrein, stepTrein, treinDelen, treinGepland } from './train';
+import { TREIN_VAL_TIJD, duwVanSpoor, newTrein, startTrein, stepTrein, treinDelen, treinGepland } from './train';
 import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
 import { playHorn } from './horn';
@@ -206,11 +206,14 @@ export function Game({ layout }: { layout: Layout }) {
       // Na een botsing (5.4 punt 6): Đức ligt even met zijn scooter, maakt ruzie en rijdt verder
       v.timer -= dt;
       const sc = game.scooter;
-      sc.speed = 0;
-      const doelHelling = v.fase === 'gevallen' ? 1.3 * v.kant : 0;
-      sc.lean += (doelHelling - sc.lean) * Math.min(1, dt * 10);
+      if (game.mode === 'rijden') {
+        sc.speed = 0;
+        const doelHelling = v.fase === 'gevallen' ? 1.3 * v.kant : 0;
+        sc.lean += (doelHelling - sc.lean) * Math.min(1, dt * 10);
+      } else game.duc.speed = 0;
       if (v.timer <= 0) {
-        if (v.fase === 'gevallen') {
+        if (v.fase === 'gevallen' && v.zonderRuzie) v.fase = 'geen';
+        else if (v.fase === 'gevallen') {
           v.fase = 'ruzie';
           v.timer = RUZIE_TIJD;
           scheld(sc.x, sc.z, game.time, RUZIE_TIJD);
@@ -218,6 +221,21 @@ export function Game({ layout }: { layout: Layout }) {
       }
     } else if (game.mode === 'rijden') stepScooter(game, { mx, mz, run: false, brake: runHeld() }, dt, colliders, tuning, druk);
     else stepWalk(game, { mx, mz, run: runHeld() }, dt, colliders, tuning, druk);
+    // De trein (5.1 stap 5): wie nog op het spoor staat, wordt opzij geduwd en valt. Nooit game over.
+    if (isSpoor && game.trein.fase === 'rijden') {
+      const fs = focus(game);
+      const r = game.mode === 'rijden' ? SCOOTER_STRAAL : DUC_STRAAL;
+      const duw = duwVanSpoor(game.trein, layout.street, fs.x, fs.z, r);
+      if (duw) {
+        if (game.mode === 'rijden') Object.assign(game.scooter, { x: duw.x, z: duw.z, speed: 0 });
+        else Object.assign(game.duc, { x: duw.x, z: duw.z });
+        if (game.val.fase === 'geen') {
+          game.val = { fase: 'gevallen', timer: TREIN_VAL_TIJD, kant: duw.kant, zonderRuzie: true };
+          game.wilAfstappen = false;
+          treinHoorn(1);
+        }
+      }
+    }
     // Niet door zittende eters en schakers lopen
     if (npc.groepjes && game.mode === 'lopen') [game.duc.x, game.duc.z] = duwWeg(npc.groepjes, game.drukte.eters, game.duc.x, game.duc.z, DUC_STRAAL);
     const f = focus(game);
