@@ -89,8 +89,8 @@ export type GameState = {
   /** Het weer nu (6.1) en het plan van deze speldag. */
   weer: Weer;
   weerPlan: WeerPlan | null;
-  /** Testpaneel: nu een bui (met zwaarte) of het droog maken. */
-  weerNu: null | { bui: number } | 'droog';
+  /** Testpaneel: nu een bui (met zwaarte), het droog maken, of terug naar het weer van de maand. */
+  weerNu: null | { bui: number } | 'droog' | 'maand';
 };
 
 export function createGameState(): GameState {

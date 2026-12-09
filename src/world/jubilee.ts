@@ -35,6 +35,14 @@ const SPANDOEK_AFSTAND: Record<number, number> = { 2: 150, 3: 110, 4: 80, 5: 55 
 const LAMPJES_AFSTAND: Record<number, number> = { 3: 20, 4: 14, 5: 10 };
 const JULI = 2;
 
+/** Versieringsniveau per maand, mei … oktober (tabel 6.1). */
+export const JUBILEUM_PER_MAAND = [1, 2, 2, 3, 4, 5] as const;
+
+/** Het niveau dat geldt: vast gezet in het testpaneel, of volgens de maand. */
+export function jubileumNiveau(s: Pick<WorldSettings, 'jubileum' | 'jubileumVast'>, maand: number): WorldSettings['jubileum'] {
+  return s.jubileumVast ? s.jubileum : JUBILEUM_PER_MAAND[Math.max(0, Math.min(5, maand))];
+}
+
 export type Spandoek = { x: number; y: number; z: number; yaw: number; lengte: number; hoogte: number };
 
 /** Hangen er spandoeken? Vanaf niveau 3, of op niveau 2 vanaf juli (de eerste spandoeken). */

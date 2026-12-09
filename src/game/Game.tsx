@@ -169,7 +169,12 @@ export function Game({ layout }: { layout: Layout }) {
       game.weerPlan = planDag(layout.seed, c.maand, c.dag);
     }
     if (game.weerNu) {
-      game.weerPlan = game.weerNu === 'droog' ? zonderRegen(game.weerPlan) : buiNu(game.weerPlan, c.minuut, game.weerNu.bui);
+      game.weerPlan =
+        game.weerNu === 'droog'
+          ? zonderRegen(game.weerPlan)
+          : game.weerNu === 'maand'
+            ? planDag(layout.seed, c.maand, c.dag)
+            : buiNu(game.weerPlan, c.minuut, game.weerNu.bui);
       game.weerNu = null;
     }
     game.weer = weerOp(game.weerPlan, c.minuut);

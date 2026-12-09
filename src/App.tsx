@@ -4,6 +4,7 @@ import { readSettingsFromUrl, writeSettingsToUrl } from './core/urlSettings';
 import { WorldCamera } from './camera/WorldCamera';
 import { World } from './world/World';
 import { Lighting } from './world/Lighting';
+import { jubileumNiveau } from './world/jubilee';
 import { uur } from './game/clock';
 import { lampenStap, lichtOp } from './world/sky';
 import { generateLayout } from './world/generate';
@@ -39,7 +40,11 @@ export function App() {
   const lampen = settings.tijd === 'klok' ? klokLampen : settings.tijd === 'nacht' ? 1 : 0;
   const nacht = lampen >= 0.5;
   const maand = useGameValue((g) => g.clock.maand);
-  const wereld = useMemo(() => ({ ...settings, nacht, lampen, maand }), [settings, nacht, lampen, maand]);
+  // Versiering volgt de maand, tenzij vast gezet in het testpaneel (6.4 punt 7)
+  const wereld = useMemo(
+    () => ({ ...settings, nacht, lampen, maand, jubileum: jubileumNiveau(settings, maand) }),
+    [settings, nacht, lampen, maand],
+  );
   return (
     <>
       <Canvas dpr={[1, 2]} shadows>

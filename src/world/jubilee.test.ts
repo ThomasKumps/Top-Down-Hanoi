@@ -50,3 +50,12 @@ describe('jubileumversiering (6.1)', () => {
     expect(SPANDOEK_TEKST).toBe('Kỷ niệm 1000 năm Thăng Long – Hà Nội');
   });
 });
+
+describe('versiering volgt de maand (6.4 punt 7)', () => {
+  it('mei 1, juni 2, juli 2, augustus 3, september 4, oktober 5; vast gezet wint', async () => {
+    const { jubileumNiveau } = await import('./jubilee');
+    const auto = { jubileum: 0 as const, jubileumVast: false };
+    expect([0, 1, 2, 3, 4, 5].map((m) => jubileumNiveau(auto, m))).toEqual([1, 2, 2, 3, 4, 5]);
+    expect(jubileumNiveau({ jubileum: 0, jubileumVast: true }, 5)).toBe(0);
+  });
+});

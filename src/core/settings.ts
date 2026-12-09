@@ -3,6 +3,8 @@ export type WorldSettings = {
   seed: number;
   /** 0 = geen versiering, 1 = één vlag per straat (mei), 5 = de hele wijk rood en geel (oktober). */
   jubileum: 0 | 1 | 2 | 3 | 4 | 5;
+  /** Vast gezet in het testpaneel; anders volgt de versiering de maand (tabel 6.1). */
+  jubileumVast: boolean;
   nacht: boolean;
   /** Aandeel lampen, ramen en borden dat brandt (0–1, stappen van 0,1); volgt de klok (6.1).
    *  Ontbreekt het, dan volgt het uit `nacht` (1 of 0). */
@@ -20,7 +22,7 @@ export type WorldSettings = {
 export type Plek = 'hangBac' | 'spoorsteeg';
 
 /** 1010: het jaar waarin Thăng Long werd gesticht; het jubileum van 2010 viert 1000 jaar. */
-export const DEFAULT_SETTINGS: WorldSettings = { seed: 1010, jubileum: 0, nacht: false, tijd: 'klok', jaar: 2010, plek: 'hangBac' };
+export const DEFAULT_SETTINGS: WorldSettings = { seed: 1010, jubileum: 0, jubileumVast: false, nacht: false, tijd: 'klok', jaar: 2010, plek: 'hangBac' };
 
 export function clampJubileum(n: number): WorldSettings['jubileum'] {
   return Math.max(0, Math.min(5, Math.round(n))) as WorldSettings['jubileum'];

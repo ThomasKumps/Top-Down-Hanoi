@@ -9,6 +9,7 @@ export function readSettingsFromUrl(): WorldSettings {
     ...DEFAULT_SETTINGS,
     seed: Number.isFinite(seed) && seed >= 0 ? seed : DEFAULT_SETTINGS.seed,
     jubileum: Number.isFinite(jub) ? clampJubileum(jub) : DEFAULT_SETTINGS.jubileum,
+    jubileumVast: Number.isFinite(jub),
     nacht: q.get('nacht') === '1',
     tijd: q.get('nacht') === '1' ? 'nacht' : q.get('nacht') === '0' ? 'dag' : 'klok',
     plek: q.get('plek') === 'spoor' ? 'spoorsteeg' : 'hangBac',
@@ -18,7 +19,8 @@ export function readSettingsFromUrl(): WorldSettings {
 export function writeSettingsToUrl(s: WorldSettings) {
   const q = new URLSearchParams(window.location.search);
   q.set('seed', String(s.seed));
-  q.set('jubileum', String(s.jubileum));
+  if (s.jubileumVast) q.set('jubileum', String(s.jubileum));
+  else q.delete('jubileum');
   if (s.plek === 'spoorsteeg') q.set('plek', 'spoor');
   else q.delete('plek');
   if (s.tijd === 'klok') q.delete('nacht');

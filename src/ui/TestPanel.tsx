@@ -2,6 +2,7 @@ import { PALETTE } from '../core/palette';
 import { useState, type CSSProperties } from 'react';
 import { resetTuning, saveTuning, tuning, TUNING_DEFAULTS, type Tuning } from '../core/tuning';
 import { clampJubileum, type WorldSettings } from '../core/settings';
+import { JUBILEUM_PER_MAAND } from '../world/jubilee';
 import { game } from '../game/state';
 import { MAX_SCOOTERS } from '../npc/traffic';
 import { TREIN_INTERVAL_MIN } from '../game/train';
@@ -90,19 +91,7 @@ export function TestPanel({ settings, onChange }: Props) {
         </button>
       </div>
 
-      <div style={rij}>
-        <span style={{ width: 62 }}>Jubileum</span>
-        <input
-          style={{ flex: 1 }}
-          type="range"
-          min={0}
-          max={5}
-          step={1}
-          value={settings.jubileum}
-          onChange={(e) => set({ jubileum: clampJubileum(Number(e.target.value)) })}
-        />
-        <span style={{ width: 14, textAlign: 'right' }}>{settings.jubileum}</span>
-      </div>
+      <MaandSectie settings={settings} set={set} />
 
       <div style={rij}>
         <span style={{ width: 62 }}>Plek</span>
@@ -135,6 +124,53 @@ export function TestPanel({ settings, onChange }: Props) {
       <WeerSectie />
       <SpelSectie />
       <Afstelling />
+    </div>
+  );
+}
+
+const MAAND_KORT = ['mei', 'jun', 'jul', 'aug', 'sep', 'okt'] as const;
+const aan = (b: boolean): CSSProperties => ({ background: b ? 'rgba(201,166,107,0.5)' : knop.background });
+
+/**
+ * Maand, regen en versiering (6.4 punt 7). Een maand kiezen zet de klok in die maand: het weer
+ * trekt dan het plan van die maand, de versiering volgt de tabel. Regen en versiering kun je
+ * daarnaast los vast zetten.
+ */
+function MaandSectie({ settings, set }: { settings: WorldSettings; set: (p: Partial<WorldSettings>) => void }) {
+  const maand = useGameValue((g) => g.clock.maand);
+  const niveau = settings.jubileumVast ? settings.jubileum : JUBILEUM_PER_MAAND[maand];
+  const klein: CSSProperties = { ...knop, flex: 1, minWidth: 0, fontSize: 12, padding: 0 };
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
+      <div style={{ fontWeight: 600 }}>Maand</div>
+      <div style={{ ...rij, gap: 3 }}>
+        {MAAND_KORT.map((m, i) => (
+          <button key={m} style={{ ...klein, ...aan(maand === i) }} onClick={() => (game.clock.maand = i)}>
+            {m}
+          </button>
+        ))}
+      </div>
+      <div style={{ ...rij, justifyContent: 'space-between' }}>
+        <span style={{ fontWeight: 600 }}>Versiering</span>
+        <span style={{ opacity: 0.8 }}>
+          niveau {niveau}
+          {settings.jubileumVast ? ' (vast)' : ' (volgt maand)'}
+        </span>
+      </div>
+      <div style={{ ...rij, gap: 3 }}>
+        <button style={{ ...klein, flex: 1.6, ...aan(!settings.jubileumVast) }} onClick={() => set({ jubileumVast: false })}>
+          Maand
+        </button>
+        {[0, 1, 2, 3, 4, 5].map((j) => (
+          <button
+            key={j}
+            style={{ ...klein, ...aan(settings.jubileumVast && settings.jubileum === j) }}
+            onClick={() => set({ jubileumVast: true, jubileum: clampJubileum(j) })}
+          >
+            {j}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -186,13 +222,16 @@ function WeerSectie() {
       </div>
       <div style={{ ...rij, opacity: 0.7 }}>Buien vandaag: {buien || 'geen'}</div>
       <div style={rij}>
-        <button style={{ ...knop, flex: 1 }} onClick={() => (game.weerNu = { bui: 0.35 })}>
+        <button style={{ ...knop, flex: 1, fontSize: 12, minWidth: 0 }} onClick={() => (game.weerNu = 'maand')}>
+          Maand
+        </button>
+        <button style={{ ...knop, flex: 1, fontSize: 12, minWidth: 0 }} onClick={() => (game.weerNu = { bui: 0.35 })}>
           Lichte bui
         </button>
-        <button style={{ ...knop, flex: 1 }} onClick={() => (game.weerNu = { bui: 1 })}>
+        <button style={{ ...knop, flex: 1, fontSize: 12, minWidth: 0 }} onClick={() => (game.weerNu = { bui: 1 })}>
           Zware bui
         </button>
-        <button style={{ ...knop, flex: 1 }} onClick={() => (game.weerNu = 'droog')}>
+        <button style={{ ...knop, flex: 1, fontSize: 12, minWidth: 0 }} onClick={() => (game.weerNu = 'droog')}>
           Droog
         </button>
       </div>
