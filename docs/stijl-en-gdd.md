@@ -27,8 +27,8 @@ De stijl heet **neondiorama**: een miniatuur van de Oude Wijk in effen kleuren, 
 
 ### 1.1 Camera en schaal
 
-- **Wereldcamera:** orthografisch, ongeveer 55° gekanteld (voorstel), zodat je naast de daken ook de gevels ziet. De camera draait niet mee: het noorden blijft boven, zoals op een echte kaart van de Oude Wijk.
-- **Zichtveld:** ongeveer 30 meter straat in de breedte op een telefoon in liggende stand (voorstel).
+- **Wereldcamera:** orthografisch, 55° gekanteld (beslist na de stijltest), zodat je naast de daken ook de gevels ziet. De camera draait niet mee: het noorden blijft boven, zoals op een echte kaart van de Oude Wijk.
+- **Zichtveld:** 30 meter straat in de breedte op een telefoon in liggende stand; op de scooter zoomt het beeld uit tot 40 meter (beslist na de stijltest).
 - **Tafelbeeld:** een aparte camera met perspectief, dicht op een tafel of bed, met wazige randen. Wordt gebruikt bij theemomenten, ziekenhuisbezoeken en slotbeelden.
 - **Schaal:** 1 eenheid is 1 meter. Een buishuis is 3 tot 5 m breed, 15 tot 30 m diep en 3 tot 5 verdiepingen hoog van elk 3 m. Een steeg is 1,5 tot 3 m breed, een straat 6 tot 10 m.
 
@@ -54,7 +54,7 @@ De stad zelf is gedempt; de kleurwerelden uit het tabblad Locaties van de verhaa
 | Macht (Chính) | Lotusroze #E9A6B8 | Goud #C9A23F | Zwart lak #151013 | Koel en egaal |
 | Jubileum | Rood #DA251D | Geel #FFCD00 | – | Lampjes en vuurwerk |
 
-Alle kleurcodes zijn een voorstel.
+De kleurcodes zijn bevestigd na de stijltest (beslist op 9 december 2026).
 
 ### 1.4 Licht en weer
 
@@ -589,8 +589,10 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 | Portretten | 8 personages × 3 uitdrukkingen | 24 beelden, zoals in 2.1 |
 | Zijmissies | Alle vier soorten: extra gidstours, koerierritten, buurtverhalen, verkennen en verzamelen | Samen te schrijven ná de maand mei, in het ritme van de verhaalbijbel |
 | Agenten op straat | Licht systeem: een agent die wangedrag ziet, fluit en achtervolgt kort; ontsnappen of een envelop betalen | Nieuw hoofdstuk nodig, na mijlpaal 3 |
+| Kleurcodes | Tabel 1.3 blijft zoals ze is, na de stijltest | `src/core/palette.ts` is definitief; nieuwe kleuren alleen door mengen |
+| Camera | 55° gekanteld, 30 m breed (40 m op de scooter) | Vaste standaard in `src/core/tuning.ts`; het testpaneel blijft voor proeven |
 
 **Nog open:**
 
-- [ ] **Kleurcodes en camerahoek** bevestigen na de stijltest.
+- [x] **Kleurcodes en camerahoek** bevestigen na de stijltest (zie hierboven).
 - [ ] **De twee reputaties in de meters** (gewone mensen en onderwereld): beslissen in hoofdstuk 9, samen met de balans.

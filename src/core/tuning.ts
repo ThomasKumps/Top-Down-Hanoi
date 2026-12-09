@@ -1,5 +1,6 @@
 /**
- * Afstelbare waarden uit hoofdstuk 4 (allemaal "voorstel"). Dit object wordt elk frame gelezen,
+ * Afstelbare waarden uit hoofdstuk 4 ("voorstel", behalve zichtMin, zichtMax en cameraHelling:
+ * die zijn beslist na de stijltest, 9 dec. 2026). Dit object wordt elk frame gelezen,
  * dus een wijziging in het testpaneel werkt meteen. Het paneel bewaart wijzigingen lokaal
  * (localStorage), zodat ze een herlaadbeurt overleven.
  */
@@ -18,9 +19,9 @@ export const TUNING_DEFAULTS = {
   // Camera (4.1)
   cameraVertraging: 0.18, // s, tijdconstante van het volgen
   vooruitkijken: 5, // m vooruit op de scooter bij topsnelheid
-  zichtMin: 30, // m breed in stilstand
-  zichtMax: 40, // m breed bij topsnelheid
-  cameraHelling: 55, // graden tussen kijkrichting en grond
+  zichtMin: 30, // m breed in stilstand (beslist)
+  zichtMax: 40, // m breed bij topsnelheid (beslist)
+  cameraHelling: 55, // graden tussen kijkrichting en grond (beslist)
   doorkijkStraal: 1.8, // m
 } as const;
 
