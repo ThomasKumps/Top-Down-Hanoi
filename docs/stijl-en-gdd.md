@@ -1,0 +1,596 @@
+# GTA Hanoi – Stijl- en gamedesigndocument (top-down 2D)
+
+Dec 8, 2026 · @Thomas
+
+Dit document beschrijft hoe GTA Hanoi eruitziet, klinkt en speelt als top-down 2D-spel in React met three.js. Het verhaal staat in de verhaalbijbel; dit document verwijst ernaar en herhaalt het niet. De modules worden in de volgorde van de mijlpalen uitgewerkt, zodat elk hoofdstuk meteen als bouwopdracht voor Claude Code kan dienen.
+
+## 0. Spelerservaring
+
+GTA Hanoi speelt als zes maanden van dezelfde cyclus: Đức werkt overdag als gids en 's nachts als fixer, betaalt het ziekenhuis, en ziet de meters verschuiven tot de eindkeuze in oktober.
+
+Kernlus (één maand, zes keer herhaald): Kernmissie met theemoment (verplicht) → Vrije klussen (factieklussen en toeristenklus) → Ziekenhuisbezoek (envelop betalen, vers uit Kiều) → Maandafsluiting (meters verschuiven, Thanh −1) → volgende maand (mei tot oktober). Na oktober: eindkeuze bij Chính.
+
+De volgorde binnen de vrije klussen kiest de speler zelf. Beide factieklussen in één maand doen verhoogt de argwaan (zie het tabblad Missies in de verhaalbijbel).
+
+**Vier pijlers.** Elke module in dit document moet minstens één pijler dienen. Dient ze er geen, dan schrappen we ze.
+
+1. **Twee lagen tegelijk.** Elke missie heeft een zichtbare gidslaag en een verborgen fixerlaag. De speler voelt altijd dat hij iets verbergt.
+2. **Niets is gratis.** Elke keuze verschuift een meter. Er is nooit game over, wel altijd een prijs.
+3. **Kijken in plaats van uitleggen.** De meters blijven verborgen, behalve Geld. De speler leest de stand af aan thee, Xin xăm en de verzen uit Kiều.
+4. **De stad is de klok.** Regen, jubileumversiering, Đứcs vuiler wordende windbreaker en Thanhs verval tonen dat de tijd dringt.
+
+**Speelritme (aanname):** één onderdeel duurt 4 tot 15 minuten, zodat het spel ook in korte sessies op een telefoon werkt.
+
+## 1. Stijlbijbel
+
+De stijl heet **neondiorama**: een miniatuur van de Oude Wijk in effen kleuren, schuin van bovenaf gezien, waarin licht en regen het werk doen. Er zijn geen texturen en geen getekende sprites. Alles wat je in de wereld ziet, maakt de code. Waarden met "voorstel" worden in de stijltest bijgesteld.
+
+### 1.1 Camera en schaal
+
+- **Wereldcamera:** orthografisch, ongeveer 55° gekanteld (voorstel), zodat je naast de daken ook de gevels ziet. De camera draait niet mee: het noorden blijft boven, zoals op een echte kaart van de Oude Wijk.
+- **Zichtveld:** ongeveer 30 meter straat in de breedte op een telefoon in liggende stand (voorstel).
+- **Tafelbeeld:** een aparte camera met perspectief, dicht op een tafel of bed, met wazige randen. Wordt gebruikt bij theemomenten, ziekenhuisbezoeken en slotbeelden.
+- **Schaal:** 1 eenheid is 1 meter. Een buishuis is 3 tot 5 m breed, 15 tot 30 m diep en 3 tot 5 verdiepingen hoog van elk 3 m. Een steeg is 1,5 tot 3 m breed, een straat 6 tot 10 m.
+
+### 1.2 Vormtaal
+
+- Elke vorm is terug te brengen tot een doos, cilinder, bol of capsule. Effen vlakken, licht afgeronde randen, geen texturen.
+- **Detail door herhaling:** balkons, rolluiken, airco's, draadkluwens, uithangborden en plastic krukjes zijn kleine vormen in grote aantallen. Daardoor voelt een straat vol zonder dat iets getekend is.
+- **Borden zonder tekst:** uithangborden zijn gekleurde vlakken met abstracte blokjes. Alleen sleutelplekken (de karaokebar, de zilverwinkel, het ziekenhuis) en de jubileumspandoeken (6.1) krijgen leesbare tekst.
+- **Contour:** personages en alles waarmee je iets kunt doen, krijgen een dunne donkere rand. Zo vallen ze op tussen de drukte.
+
+### 1.3 Kleuren
+
+De stad zelf is gedempt; de kleurwerelden uit het tabblad Locaties van de verhaalbijbel geven elke factie haar eigen gebied. **Regel:** de accentkleur van een wereld verschijnt alleen waar die factie invloed heeft. Zo leest de speler zonder uitleg bij wie hij binnenstapt.
+
+| Wereld | Hoofdkleur | Accent | Basis | Licht |
+| --- | --- | --- | --- | --- |
+| Stad (neutraal) | Pleisteroker #C9A66B | Verbleekt groen #8FA88A | Nachtasfalt #1C1F26 | Daglicht of straatlantaarns |
+| Familie | Bia hơi-geel #E8B33A | Verbleekt blauw #7393A7 | Roest #9C4F2E | Een kaal peertje, warm en zwak |
+| Oude garde | Zilver #C3C7CC | Wierookrood #9E2A2B | Donker hout #3A2417 | Kaarslicht en altaargloed |
+| Nieuw geld | Neonroze #FF3EA5 | Tl-wit #E6F2EE | Olijfgroen #5A6B3B | Koude tl en karaokeneon |
+| Ziekenhuiscircuit | Tl-groen #B5D3A0 | Gelig wit #ECE4C6 | Beton #85857F | Flikkerende tl-buizen |
+| Westerlingen | Koloniaal wit #F3EEE2 | Messing #B5893C | Palmgroen #3F7A4E | Zacht, gefilterd |
+| Macht (Chính) | Lotusroze #E9A6B8 | Goud #C9A23F | Zwart lak #151013 | Koel en egaal |
+| Jubileum | Rood #DA251D | Geel #FFCD00 | – | Lampjes en vuurwerk |
+
+Alle kleurcodes zijn een voorstel.
+
+### 1.4 Licht en weer
+
+- **Dag:** hard licht, korte schaduwen, stof in de lucht. **Nacht:** de lichtbronnen uit de tabel nemen het over, en neon kleurt de natte straat.
+- **Regen van mei tot september:** vallende druppels, plassen die het neon weerspiegelen en scooterrijders in poncho's. De sterkte volgt de verhaalbijbel: licht in mei, het zwaarst in juli. Oktober is droog.
+- **Jubileumversiering als klok:** in mei hangt er één vlag per straat, in oktober is de hele wijk rood en geel. Het aantal groeit elke maand.
+- **Nabewerking:** een gloed rond neon en lichten, en licht donkere randen in het beeld. Op een trage telefoon gaat dat uit.
+
+### 1.5 Jaarfilters voor de flashbacks
+
+De flashbacks gebruiken dezelfde kaart met een filter per jaar. Kleurtinten zijn een voorstel; de details over voertuigen zijn een inschatting en moeten nog nagekeken worden.
+
+| Jaar | Kleurtint | Neon | Op straat | Herkenningsteken |
+| --- | --- | --- | --- | --- |
+| 1993 | Warm sepia | Bijna geen | Fietsen, cyclo's, Honda Cubs | Stempels en dossiers op Thanhs bureau |
+| 1997 | Verbleekt geelgroen | Eerste reclameborden | Meer Cubs | Een restaurant vol bouwmannen |
+| 2001 | Koeler, iets blauwer | Meer neon | De eerste goedkope scooters | De zilverwinkel van Bà Hạnh, jonger |
+| 2003 | Grijsblauw, regen | Zoals 2001 | Rustiger, nacht | De Rode Rivier en de Long Biên-brug |
+
+### 1.6 Personages
+
+Personages herken je aan **silhouet en kleur**, niet aan een gezicht. Elk personage is opgebouwd uit een capsule als lichaam, een bol als hoofd en enkele accessoires (helm, tas, hoed). Volwassenen zijn 1,6 tot 1,75 m, kinderen in de flashbacks kleiner. Kleding en kenmerken hieronder zijn een voorstel.
+
+| Personage | Silhouet en kleding | Herkenningsteken |
+| --- | --- | --- |
+| Đức | Te grote donkerblauwe windbreaker, jeans, sneakers | Helm met stickers, canvas tas; de jas wordt elke maand vuiler |
+| Thanh | Mager, blauw-wit gestreepte ziekenhuispyjama | Ligt of zit altijd; in flashbacks een wit hemd en een aktetas |
+| Tí | Jonger en smaller dan Đức | Gezien in de cel en als kind in de flashbacks |
+| Bà Hạnh | Donkerbruine áo bà ba, haar in een knot | Zilveren armband en poetsdoek |
+| Kapitein Bảo | Olijfgroen uniform met pet; in burger een grijs hemd | De thermos |
+| Ông Chính | Donker pak, wit hemd | Zit altijd, staat nooit op |
+| Delacroix | Wit linnen pak | Panamahoed, porseleinen kopje |
+| Lâm | Glanzend zwart hemd | Gouden ketting, staat bij de achterdeur |
+| Tùng | Wit hemd, brommer | Staat altijd aan de overkant van de straat |
+| Danny | Generiek voetbalshirt, korte broek, grote rugzak | Rood verbrand, altijd een flesje bier |
+
+Toeristen en buurtbewoners maakt een generator: willekeurige lengte, kleding uit een palet per groep, met of zonder helm of rugzak.
+
+**Bewegingen in code:** lopen, rijden, zitten, schenken, buigen en wijzen. Meer lichaamstaal is niet nodig, want de emotie zit in het tafelbeeld en de tekst.
+
+### 1.7 Leesbaarheid
+
+- De speler staat altijd in het midden van het beeld en heeft een iets dikkere contour.
+- Alles waarmee je iets kunt doen, krijgt een zacht pulserende contour. Het missiedoel krijgt een klein lampionsymbool erboven.
+- Zichtkegels (wie ziet wat) zijn zichtbaar als een zachte lichtvlek op de grond, omdat de speler ze nodig heeft om te spelen.
+- Belangrijke personages tonen hun naam als je dichtbij komt.
+
+### 1.8 Interface
+
+- **Lettertype:** Be Vietnam Pro, voor alle tekst, met volledige Vietnamese tekens.
+- **Op het scherm:** alleen Geld (zoals vastgelegd in de GDD), de maand en een icoon voor dag of nacht. Alle andere meters blijven verborgen.
+- **Dialoog:** een tekstvak onderaan met links een portret (zie hoofdstuk 2), regieregels in cursief en 2 tot 3 keuzes als grote knoppen voor de duim.
+- **Bediening:** een virtuele joystick links en een actieknop rechts op de telefoon; toetsen op de computer.
+
+### 1.9 Geluid
+
+Er zijn geen stemmen. Het geluid heeft drie lagen.
+
+1. **Omgeving per plek:** regen op zeil, claxons en brommers, het geroezemoes van de nachtmarkt, karaoke gedempt door een muur, het zoemen van tl-buizen in het ziekenhuis, een gong bij de tempel.
+2. **Muziek per wereld (voorstel):** de familie bijna stil, de oude garde traditionele snaren (đàn bầu), nieuw geld Vietnamese karaokepop, de macht enkel het zoemen van de airco.
+3. **Handelingen:** een kopje dat op tafel tikt, schenken, de bamboestokjes van Xin xăm, een envelop die over tafel schuift.
+
+**Stilte is een instrument.** Tijdens theemomenten valt de omgeving bijna weg, zodat elk tikje van een kopje telt.
+
+## 2. Wie maakt wat
+
+De code maakt de wereld, Gemini maakt alleen wat de code niet goed kan en wat nodig is om het verhaal te vertellen: gezichten en geluid. Alle tekst staat in Ink.
+
+| Maker | Wat | Waarom daar |
+| --- | --- | --- |
+| Claude Code | Kaart, gevels, voertuigen, personages, rekwisieten, licht, regen, interface, alle spelregels | Herhaling en variatie zijn goedkoop in code, en alles blijft in één stijl |
+| Gemini (beeld) | Ongeveer 24 portretten: 8 personages × 3 uitdrukkingen | Emotie zonder gezicht is het grootste risico (haalbaarheidsstudie, punt 2) |
+| Gemini (geluid) | Omgevingsgeluid, enkele geluidseffecten, muziekfragmenten per wereld | Geen geluidsbibliotheek nodig, en het klinkt eigen |
+| Ink (jij en Claude) | Alle dialogen, keuzes, regieregels en verzen | Tekst los van de code, zodat schrijven en bouwen niet in elkaars weg zitten |
+
+### 2.1 Portretten
+
+Schrijf de prompts in het Engels; beeldmodellen volgen dat het nauwkeurigst. Werkwijze voor een vaste stijl:
+
+1. Maak eerst het **neutrale** portret van een personage.
+2. Gebruik dat als referentiebeeld voor de twee andere uitdrukkingen, met de vraag om alleen de uitdrukking te veranderen.
+3. Laat alle portretten in hetzelfde gesprek maken en bewaar de stijlregel bovenaan elke prompt.
+
+**Stijlregel (altijd bovenaan):**
+
+```text
+Stylized bust portrait for a narrative video game set in Hanoi, Vietnam, in 2010. Flat illustrated style with simple shapes and a limited palette, soft cel shading with at most three tones per surface, minimal fabric folds, no brush strokes, no outlines on the face, no texture noise. Fixed framing for every character: head and shoulders, the head filling the upper half of the image, three-quarter view, hands out of frame unless the expression needs them, plain dark background (#1C1F26). A thin rim light in the accent colour given below. No text, no logos, no real emblems or insignia (badges must be fictional and generic), no watermark. Square 1:1. Consistent style across a set of characters.
+```
+
+**Per personage (voeg toe na de stijlregel):**
+
+| Personage | Beschrijving (Engels) | Drie uitdrukkingen | Randlicht |
+| --- | --- | --- | --- |
+| Đức | Vietnamese man, about 25, lean, short messy black hair, oversized dark-blue nylon windbreaker, canvas strap across the chest | neutral and alert · charming tour-guide smile · guilty, avoiding eye contact | #7393A7 |
+| Thanh | Vietnamese man, about 58, thin, tired yellowish skin, grey stubble, blue-and-white striped hospital pyjamas, old book in hand | calm, a former official · a tired, loving look · ashamed, eyes closed | #B5D3A0 |
+| Bà Hạnh | Vietnamese woman, mid-sixties, clearly elderly, grey streaks in her hair, hair in a tight bun, dark brown áo bà ba blouse with a round collarless neckline, silver bracelet | polishing silver, not looking up · a polite, cold smile · looking straight at the viewer, hard | #9E2A2B |
+| Kapitein Bảo | Vietnamese police captain, about 45, olive-green uniform and cap, heavy-lidded eyes | bored · friendly, fake · cold threat | #5A6B3B |
+| Ông Chính | Vietnamese official, about 60, dark suit, white shirt, neatly combed grey hair | composed · a generous, fatherly smile · empty, calculating | #C9A23F |
+| Delacroix | French man, about 60, white linen suit, panama hat | charming · amused · dismissive | #B5893C |
+| Lâm | Vietnamese man, about 35, shiny black shirt, gold chain, slicked hair | smooth · counting money, pleased · irritated | #FF3EA5 |
+| Danny | British man, about 24, sunburnt, generic football shirt with no club logo, backpack straps | excited · drunk and happy · scared | #E6F2EE |
+
+**Voorbeeld van een volledige prompt:** de stijlregel, gevolgd door: *"Character: Vietnamese woman, mid-sixties, clearly elderly, grey streaks in her hair, hair in a tight bun, dark brown áo bà ba blouse with a round collarless neckline, silver bracelet. Expression: polishing silver, not looking up. Rim light colour: #9E2A2B."*
+
+**Test van 8 december 2026** (Đức neutraal en schuldig, Bà Hạnh neutraal): de stijl, de effen achtergrond en het randlicht zijn consistent, en een andere uitdrukking via het referentiebeeld werkt goed. Bijgestuurd na de test: een vaste kadrering voor elk personage, minder detail in kleding en huid, en de leeftijd van Bà Hạnh explicieter.
+
+**Beslist:** het poetsende portret van Bà Hạnh blijft als enige uitzondering op de vaste kadrering, omdat de handen daar de uitdrukking zijn. Đức mag jonger ogen dan 25.
+
+**Tweede test (8 december 2026, Đức, Bà Hạnh, Bảo):** de stijl is vastgelegd. Kadrering, detail en randlicht zijn nu gelijk over de set. Twee nieuwe regels:
+
+- **Eén vast referentieportret per personage.** Een nieuw gesprek maakt een ander gezicht. Het goedgekeurde neutrale portret wordt daarom bij elke volgende uitdrukking als referentiebeeld meegegeven, ook voor de poetsende versie van Bà Hạnh.
+- **Geen echte emblemen.** Uniformen krijgen een verzonnen, algemeen embleem, zodat het spel geen echte instelling afbeeldt.
+
+### 2.2 Geluid
+
+Alleen de geluiden die een scène dragen. De rest (stappen, claxons, kliks) kan later.
+
+```text
+1. Ambient loop, 60 seconds: a narrow street in Hanoi's Old Quarter at night during monsoon rain. Rain on plastic awnings, distant scooter horns, water dripping, a muffled karaoke song behind a wall. No speech, seamless loop.
+2. Ambient loop, 60 seconds: an overcrowded Vietnamese state hospital corridor at night. Humming and flickering fluorescent lights, a distant cough, a gas stove hissing, rain against windows. No clear speech, seamless loop.
+3. Sound effects: Vietnamese green tea poured from a small clay teapot into a tiny porcelain cup, then the cup set down on a wooden table. Close, quiet, no music.
+4. Sound effect: a bamboo cylinder of numbered fortune sticks shaken in a temple until one stick falls on a stone floor.
+5. Music, 90 seconds, loopable: slow, sparse melody on a Vietnamese đàn bầu monochord over soft low drones, melancholic and dignified. No vocals.
+```
+
+## Hoofdstukken en volgorde
+
+De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoofdstuk gaat pas naar Claude Code als het op "Goedgekeurd" staat.
+
+| Nr | Hoofdstuk | Mijlpaal | Pijlers | Status |
+| --- | --- | --- | --- | --- |
+| 0 | Spelerservaring | – | alle | Goedgekeurd |
+| 1 | Stijlbijbel | – | alle | Goedgekeurd |
+| 2 | Wie maakt wat | – | 3 | Goedgekeurd |
+| 3 | Kaart en gevelgenerator | 1. Stijltest | 4 | Goedgekeurd |
+| 4 | Scooter en camera | 1. Stijltest | 4 | Goedgekeurd |
+| 5 | Verkeer en drukte | 1. Stijltest | 4 | Goedgekeurd |
+| 6 | Regen, licht en jubileumversiering | 1. Stijltest | 4 | Goedgekeurd |
+| 7 | Dialoog en Ink | 2. Tafelbeeld | 2, 3 | Te schrijven |
+| 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Te schrijven |
+| 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Te schrijven |
+| 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Te schrijven |
+| 11 | Missiesjabloon | 3. Missietest | 1, 2 | Te schrijven |
+| 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Te schrijven |
+| 13 | Ziekenhuisbezoek | 4. Maand mei | 2 | Te schrijven |
+| 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Te schrijven |
+
+**Vast sjabloon per module:** doel en pijler · ontwerp (hoe het speelt) · stijl (hoe het eruitziet en klinkt) · klaar als (wat je op je telefoon moet kunnen zien of doen) · bouwopdracht voor Claude Code.
+
+**Inschatting stijltest (hoofdstukken 3 tot 6):** 25 tot 35 uur werk, door de toevoeging van de klok, het spoorsteegje en de trein. Dit is een inschatting, geen meting.
+
+## 3. Kaart en gevelgenerator
+
+**Doel:** een herkenbare Oude Wijk zonder getekend beeld, opgebouwd uit echte straten en gevels die de code zelf maakt. **Pijler:** 4, de stad is de klok. **Mijlpaal:** 1, stijltest, met alleen Hàng Bạc.
+
+### 3.1 Ontwerp
+
+**Afbakening.** De volledige kaart bevat alleen de straten waar missies spelen: Hàng Bạc (zilverwinkel), Hàng Buồm (karaokebar), Tạ Hiện (barstraat), Hàng Mã (lampionnen), de route naar de markt van Đồng Xuân, het spoorsteegje bij de kruising van Phùng Hưng en Trần Phú (het familiehuis), en de noordoever van het Hoàn Kiếm-meer met de rode brug. Het ziekenhuis, het politiekantoor en het kantoor van Chính liggen buiten de wijk en zijn aparte scènes.
+
+**Stratenplan uit echte data.** Het tracé van de straten komt uit OpenStreetMap, vereenvoudigd tot lijnen met een breedte. Dat is gratis, maar vraagt een vermelding in het spel ("© OpenStreetMap-bijdragers"). Zo klopt de ligging zonder dat iemand een kaart tekent.
+
+**Percelen en gevels.** Langs elke straat verdeelt de generator de rand in percelen. Per perceel kiest hij met een vaste willekeursleutel (seed), zodat de straat bij elke start identiek is:
+
+| Onderdeel | Regel (voorstel) |
+| --- | --- |
+| Breedte | 3 tot 5 m |
+| Hoogte | 2 tot 5 verdiepingen van 3 m; soms een terugwijkende bovenste verdieping |
+| Gelijkvloers | Open winkel, rolluik of eetstalletje; 's nachts gaan de meeste rolluiken dicht |
+| Bovenverdiepingen | Kans op balkon, luiken, airco-units, planten, wasgoed |
+| Kleur | Uit het stadspalet, licht gevarieerd per pand |
+| Uithangbord | Een gekleurd vlak boven de winkel, soms een verticaal bord; 's nachts verlicht |
+| Stoep | Geparkeerde scooters, plastic krukjes, kraampjes |
+| Boven de straat | Draadkluwens tussen palen en gevels |
+
+**Sleutelpanden.** De zilverwinkel, de karaokebar, het familiehuis en de bars in Tạ Hiện worden niet gegenereerd maar met de hand vastgelegd in een lijst met sleutelpanden. Ze vallen op door hun leesbare bord en hun kleurwereld.
+
+**Het spoorsteegje (familiehuis).** Het familiehuis staat aan het spoor dat sinds 1902 door een smal woonsteegje loopt, vandaag bekend als Train Street. In 2010 is dat nog een rustig woonsteegje: wasgoed boven de rails, krukjes op het spoor, en een trein die enkele keren per dag op een armlengte van de huizen passeert. De café's en toeristen kwamen pas jaren later. De bia hơi van Thanh zet zijn krukjes dus letterlijk op de rails.
+
+- **Treinmoment:** volgens een vast schema komt er een trein. Iedereen trekt krukjes en wasgoed binnen, ook Đức. Dat is een terugkerend beeld van thuis, en in achtervolgingen een obstakel dat de weg afsluit.
+- **Stijl:** de trein bestaat uit eenvoudige blokken (locomotief en wagons) in verbleekt blauw en roest uit de kleurwereld van de familie, met een koplamp die 's nachts door het steegje schijnt.
+
+**Invloed van facties.** Een apart bestand verdeelt de kaart in zones. In een zone verschijnt de accentkleur van die factie op borden, lampjes en rolluiken (zie de kleurregel in 1.3).
+
+**Knoppen voor later.** De generator krijgt van bij de start drie instellingen, ook al worden ze pas later gebruikt: het jubileumniveau (0 tot 5, het aantal vlaggen en lampjes), het jaar (voor de flashbacks) en dag of nacht.
+
+### 3.2 Stijl
+
+Effen vlakken zonder texturen, licht afgeronde randen, en detail door herhaling (zie 1.2). Daken zijn plat of licht hellend, met watertanks en antennes. De straat is nachtasfalt; de stoep iets lichter. In de stijltest regent het niet; regen en licht komen in hoofdstuk 6.
+
+### 3.3 Klaar als
+
+Op je iPhone, in de browser:
+
+- [ ] Je kunt Hàng Bạc van begin tot eind aflopen, en het voelt als een straat in de Oude Wijk.
+- [ ] Na herladen ziet de straat er exact hetzelfde uit.
+- [ ] In een testpaneel verander je de seed, het jubileumniveau en dag of nacht, en de straat past zich meteen aan.
+- [ ] De zilverwinkel staat op een vaste plek en is herkenbaar tussen de gegenereerde panden.
+- [ ] Het beeld loopt vlot, zonder haperen bij het lopen.
+- [ ] De stoep is druk, met geparkeerde scooters, krukjes en kraampjes, en het beeld blijft vlot.
+
+### 3.4 Bouwopdracht voor Claude Code
+
+Claude Code kan dit document waarschijnlijk niet rechtstreeks openen. Exporteer het daarom als Markdown, zet het bestand in het project als docs/stijl-en-gdd.md, en plak dan deze opdracht.
+
+```text
+We bouwen de stijltest voor GTA Hanoi: een top-down 2D-spel in React met three.js. Lees eerst hoofdstuk 1 (Stijlbijbel) en hoofdstuk 3 (Kaart en gevelgenerator) van het stijl- en gamedesigndocument in docs/stijl-en-gdd.md.
+
+Opdracht:
+1. Zet een nieuw project op met Vite, React, TypeScript, @react-three/fiber en @react-three/drei. Maak een CLAUDE.md met de architectuur en de regels van dit project.
+2. Publiceer automatisch via GitHub Pages, zodat ik elke versie op mijn iPhone in Safari kan openen.
+3. Maak een orthografische camera zoals beschreven in 1.1 (ongeveer 55 graden gekanteld, noorden boven, ongeveer 30 meter zicht in de breedte, liggend scherm).
+4. Bouw in de map src/world/ een gevelgenerator volgens de tabel in 3.1. Gebruik een seedbare willekeursgenerator, InstancedMesh voor alles wat herhaald wordt, geen texturen en alleen kleuren uit 1.3.
+5. Neem het tracé van Hàng Bạc over uit OpenStreetMap, vereenvoudigd tot een lijn met een breedte, en zet de vermelding "© OpenStreetMap-bijdragers" in beeld.
+6. Voeg de zilverwinkel toe als vast sleutelpand via een apart bestand met sleutelpanden. Vul de stoepen met geparkeerde scooters, plastic krukjes en kraampjes (zie de tabel in 3.1), met instancing zodat het vlot blijft.
+7. Laat een eenvoudig figuurtje (capsule en bol, donkerblauw) door de straat lopen met een virtuele joystick op de telefoon en de pijltjestoetsen op de computer.
+8. Voeg een testpaneel toe met seed, jubileumniveau (0 tot 5) en dag of nacht.
+9. Schrijf een automatische test die bewijst dat dezelfde seed altijd dezelfde straat oplevert.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+## 4. Scooter en camera
+
+**Doel:** lopen en rijden die vanzelf goed aanvoelen in smalle, drukke straten, met een camera die de speler nooit kwijtraakt. **Pijler:** 4, de stad is de klok, en de basis voor elke achtervolging (pijler 1). **Mijlpaal:** 1, stijltest.
+
+### 4.1 Ontwerp
+
+**Lopen.** Wandelen gaat ongeveer 1,5 m/s, rennen 4 m/s (voorstel). Đức botst tegen gevels, kraampjes en geparkeerde scooters, en wringt zich met lagere snelheid door een menigte.
+
+**De scooter.** Đứcs eigen scooter is een oude, zuinige stadsscooter zonder merknaam. Opstappen doe je door ernaast te staan en op de actieknop te drukken. Het rijgedrag is arcade, geen simulatie:
+
+| Eigenschap | Gedrag (voorstel) |
+| --- | --- |
+| Topsnelheid | ongeveer 40 km/u (11 m/s) |
+| Optrekken | snel, van 0 tot top in ongeveer 3 seconden |
+| Remmen | kort en krachtig |
+| Draaien | kleine draaicirkel, de scooter helt over in de bocht |
+| Stoep | toegelaten, zoals in Hanoi, maar trager door krukjes en mensen |
+| Botsen | vertragen en even wankelen; geen schade en geen val in de stijltest; later wel een val bij een botsing aan hoge snelheid (beslist) |
+| Claxon | voetgangers en scooters voor je gaan opzij |
+| Nat wegdek | later, in hoofdstuk 6: iets langer remmen en wegglijden in bochten |
+
+**De helm.** Đức zet automatisch zijn helm op als hij opstapt. Het idee voor later: zonder helm rijden valt op bij agenten, omdat de helmplicht sinds eind 2007 geldt (zie de verhaalbijbel).
+
+**De camera.**
+
+- Volgt de speler met een kleine vertraging, zodat bewegen vloeiend oogt.
+- Kijkt op de scooter ongeveer 5 m vooruit in de rijrichting, zodat je ziet wat er komt.
+- Zoomt licht uit bij hoge snelheid: van ongeveer 30 naar 40 m zicht in de breedte.
+- Draait nooit mee; het noorden blijft boven (1.1).
+- **Gevels worden doorzichtig** als ze de speler verbergen. Door de schuine blik kan een gevel aan de zuidkant van een smalle steeg Đức anders afdekken.
+
+**Bediening.**
+
+|  | Telefoon | Computer |
+| --- | --- | --- |
+| Bewegen | joystick links, die verschijnt waar je duim neerkomt | pijltjes of WASD |
+| Actie (opstappen, praten) | grote knop rechts | E |
+| Rennen of remmen | tweede knop rechts | Shift |
+| Claxon | kleine knop rechts boven | spatiebalk |
+
+### 4.2 Stijl
+
+De scooter is opgebouwd uit dozen en cilinders in verbleekt blauw uit de kleurwereld van de familie, met een paar stickers als kleurvlakjes. Hij helt in bochten, de wielen draaien, en bij het optrekken komt er een wolkje uitlaatrook uit. Đức zit erop met zijn helm met stickers en zijn tas. Het motorgeluid wordt hoger naarmate je sneller rijdt.
+
+**Gemini-prompt (geluid):**
+
+```text
+Engine sound loop for a small old 110cc Asian commuter scooter, recorded close: steady idle, then a separate loop at medium revs and one at high revs, so the pitch can be blended in a game. No music, no voices, no traffic, clean loops.
+```
+
+### 4.3 Klaar als
+
+- [ ] Lopen en rijden voelen vanzelf goed aan; je denkt niet na over de bediening.
+- [ ] Je rijdt Hàng Bạc heen en terug zonder vast te raken in gevels of op de stoep.
+- [ ] De camera verliest Đức nooit, ook niet achter een gevel.
+- [ ] Claxonneren laat voetgangers opzij gaan.
+- [ ] Op- en afstappen werkt zonder te zoeken naar de juiste plek.
+
+### 4.4 Bouwopdracht voor Claude Code
+
+```text
+Volgende stap van de stijltest. Lees hoofdstuk 4 (Scooter en camera) in docs/stijl-en-gdd.md.
+
+Opdracht:
+1. Vervang het eenvoudige figuurtje door Đức zoals beschreven in 1.6 (capsule, bol, donkerblauwe windbreaker, helm, tas) en geef hem lopen en rennen volgens 4.1.
+2. Bouw de scooter volgens de tabel in 4.1, met arcadegedrag en eenvoudige botsingen tegen gevels, kraampjes en geparkeerde scooters. Geen fysica-bibliotheek tenzij nodig.
+3. Op- en afstappen met de actieknop, met de helm die vanzelf opgaat.
+4. De camera volgens 4.1: vloeiend volgen, vooruitkijken op de scooter, licht uitzoomen bij snelheid, en gevels doorzichtig maken die Đức verbergen.
+5. De bediening volgens de tabel in 4.1, met grote knoppen voor de duim op de iPhone.
+6. Voetgangers op de stoep die rondlopen en opzij gaan bij de claxon.
+7. Zet de snelheden en de camerawaarden in het testpaneel, zodat ik ze kan bijstellen terwijl ik speel.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+## 5. Verkeer en drukte
+
+**Doel:** een straat die leeft. De scooterstroom is het bekendste beeld van Hanoi, en de drukte is tegelijk dekmantel en obstakel. **Pijlers:** 4 (de stad is de klok) en 1 (twee lagen: wie opgaat in de massa, valt niet op; de regels daarvoor staan in hoofdstuk 10). **Mijlpaal:** 1, stijltest.
+
+### 5.1 Ontwerp
+
+**Tijd (beslist).** Er loopt een vrije klok, maar alleen terwijl je speelt. 30 minuten echte speeltijd is 12 uur in het spel: één echte minuut is 24 speelminuten, een volledige dag duurt een uur. De drukte volgt het uur volgens de tabel hieronder.
+
+Gevolgen voor het ontwerp (beslist op 9 december 2026):
+
+- **Tijdvensters.** Missies en klussen hebben een venster in plaats van een vast moment, bijvoorbeeld de nachtmarkt van 18 tot 23 uur. Buiten het venster staat het missiesymbool grijs.
+- **Wachten.** Thuis of aan een trà đá-stalletje kun je de tijd laten verspringen naar het volgende venster, zodat je niet tot 25 echte minuten moet wachten. Wachten blijft binnen dezelfde dag; slapen sluit de dag af en bewaart het spel (beslist).
+- **Klok stil tijdens scènes.** Tijdens dialogen, theemomenten en tussenfilmpjes staat de klok stil, zodat een gesprek de avond niet opeet.
+- **De maand.** Elke maand heeft een vast aantal speldagen, met de deadline (zoals "eind van de maand" bij Bà Hạnh) op de laatste dag. Het ziekenhuisbezoek is het laatste wat je doet; heb je het tegen het einde van de laatste dag niet gedaan, dan gebeurt het vanzelf. Wat dan nog openstaat, mislukt volgens de missietabellen. Aantal dagen: 3 (beslist), zodat er ruimte is voor zijmissies en verkennen. De dag en het uur zie je als kalender in Đứcs notitieboek (beslist).
+- **Einde van een speldag.** De dag eindigt als Đức thuis gaat slapen, of uiterlijk om 4 uur 's nachts. Slapen bewaart ook het spel. Daarnaast bewaart het spel vanzelf, om de paar minuten en telkens als je het verlaat, omdat Safari tabbladen op de achtergrond zonder waarschuwing sluit (beslist).
+- **Weekdagen.** De drie speldagen van elke maand zijn een donderdag, vrijdag en zaterdag. Zo valt de weekendnachtmarkt en de klus op vrijdagavond uit de verhaalbijbel er altijd in.
+
+**Rekensom voor de lengte van een maand.** Drie speldagen zijn 72 speluren, of 3 uur echte speeltijd zonder wachten. De verhaalbijbel vult daarvan 40 tot 64 minuten met verplichte en optionele onderdelen. De rest is ruimte voor verkennen en zijmissies, die nog niet bestaan en apart ontworpen moeten worden. Wie alleen het verhaal volgt, slaat die tijd over met wachten.
+
+**Navigatie.** Er is geen kaart in beeld. Đứcs notitieboek bevat naast de kalender een stadskaart (de verhaalbijbel geeft hem al stadskaarten in zijn tas). Op die kaart duid je een missiedoel aan; in de wereld verschijnt dan een klein lampionsymbool boven het doel en een zachte pijl aan de rand van het beeld als het doel buiten zicht is.
+
+**Scooterstroom.**
+
+- Scooters volgen rijlijnen langs de straten. Op kruispunten stoppen ze niet maar weven ze door elkaar, met vertragen en uitwijken.
+- Ze ontwijken Đức en claxonneren als hij in de weg staat.
+- Soorten: alleen, met twee of drie op één scooter, met lading (bloemen, gasflessen, dozen, kooien), en motortaxi's (xe ôm) die wachten op een hoek.
+- De meeste straten zijn eenrichtingsverkeer, en de meeste scooters houden zich daaraan. Een deel rijdt er gewoon tegenin (beslist). Hoeveel straten eenrichting zijn, wordt nog nagekeken op de kaart.
+
+**Botsen met een andere scooter (beslist).** Beide rijders vallen. Er volgt een korte ruzie, en daarna stappen beiden weer op. Gevolgen voor de meters zijn er niet, tenzij een missie iets anders zegt.
+
+**Een voetganger aanrijden (beslist).** Voetgangers springen opzij. Bij hoge snelheid vallen ze en schelden ze Đức uit, en dat kost reputatie bij gewone mensen. Er zijn geen gewonden of doden: dat past niet bij een gids die zijn buurt probeert te redden.
+
+**Scooters nemen (beslist).** Đức kan elke scooter nemen en gebruiken, ook die van iemand anders. De eigenaar loopt boos achter hem aan en probeert zijn scooter terug te pakken tot Đức uit zicht is. Haalt hij Đức in, dan trekt hij hem van de scooter, volgt er een korte ruzie, en rijdt hij weg met zijn scooter. Het kost reputatie bij gewone mensen en levert reputatie op in de onderwereld (beslist). Hoe dat in de meters past, staat bij de afwijkingen; of het agenten aantrekt, is nog open.
+
+**Đứcs eigen scooter (beslist).** Zijn eigen scooter staat altijd thuis aan het spoorsteegje of waar hij hem achterliet. Het is de snelste die hij heeft, en niemand eist hem terug. Daardoor heeft het verlies ervan in een missie gewicht.
+
+**Voetgangers.** De stoep staat vol, dus voetgangers lopen vaak op straat. Er zijn buurtbewoners, groepjes toeristen met rugzak, en verkoopsters met een draagjuk die stilstaan bij klanten.
+
+**Stilstaande drukte.** Geparkeerde scooters, groepjes eters op plastic krukjes, kraampjes en ouderen die op de stoep schaak spelen.
+
+**Kleine levensdetails (later uit te breiden):** kinderen die met een pluimbal spelen (đá cầu), een man die slaapt op zijn scooter (zoals in de dialoog van mei), was die droogt aan een draad.
+
+| Tijdstip | Scooters | Voetgangers | Stoep |
+| --- | --- | --- | --- |
+| Ochtend | Spits | Veel, op weg naar werk en markt | Ontbijt (phở) op krukjes |
+| Middag | Rustiger | Weinig, het is heet | Rolluiken half dicht, mensen rusten |
+| Avond | Piek | Veel, ook toeristen | Overal eten en bia hơi |
+| Nacht | Weinig | Weinig, behalve in Tạ Hiện | Bijna leeg, de bars vol |
+
+**Grenzen voor de telefoon (voorstel):** hooguit 60 rijdende scooters en 80 lopende figuren tegelijk rond de speler. Wat verder weg is, wordt eenvoudiger getekend of verdwijnt.
+
+**De trein.**
+
+1. Een trein komt volgens een vast ritme zolang Đức in de buurt van het spoorsteegje is, om de 2 uur speltijd, dat is om de 5 minuten echte speeltijd (beslist).
+2. Ongeveer 30 seconden vooraf klinken een bel en een hoorn. Bewoners trekken krukjes, kinderen en wasgoed binnen.
+3. De trein rijdt traag door het steegje, op een armlengte van de gevels.
+4. Daarna komt alles terug: krukjes, wasgoed, mensen op de rails.
+5. Staat Đức nog op het spoor, dan wordt hij opzij geduwd en valt hij. Nooit game over, wel tijdverlies.
+
+### 5.2 Stijl
+
+Scooters zijn gebouwd zoals die van Đức (hoofdstuk 4), in willekeurige kleuren uit het stadspalet, met helmen in alle kleuren. Lading is een extra blok of stapel vormen. Voetgangers komen uit de personagegenerator (1.6). 's Nachts hebben scooters een koplamp; die lichtkegels worden in hoofdstuk 6 uitgewerkt.
+
+**Gemini-prompts (geluid):**
+
+```text
+1. Ambient loop, 60 seconds: daytime traffic in Hanoi's Old Quarter. A dense stream of small scooters, constant short horn beeps from many directions, a street vendor calling in the distance, no clear speech, seamless loop.
+2. Sound effect, 25 seconds: an old diesel train slowly passing through a narrow residential alley, very close. First a warning bell and two long horn blasts in the distance, then rumbling, squealing wheels and rattling wagons right next to the listener, then fading away. No music, no speech.
+```
+
+### 5.3 Klaar als
+
+- [ ] Hàng Bạc voelt druk en levend, en verschilt duidelijk tussen ochtend, middag, avond en nacht.
+- [ ] Scooters weven door elkaar zonder vast te lopen of door elkaar heen te rijden.
+- [ ] Je kunt met de scooter door de stroom laveren; scooters wijken uit en claxonneren.
+- [ ] Het beeld haalt minstens 30 beelden per seconde op je iPhone, met de grenzen uit 5.1.
+- [ ] De trein komt aan, iedereen ruimt op, de trein passeert, en alles komt terug.
+- [ ] De klok loopt (een speldag duurt een echt uur), staat stil als je het spel verlaat, en de drukte verandert geleidelijk mee.
+- [ ] Een botsing met een andere scooter: beiden vallen, korte ruzie, beiden stappen terug op.
+- [ ] Je neemt een vreemde scooter; de eigenaar loopt je achterna tot je uit zicht bent.
+- [ ] Je duidt de zilverwinkel aan op de kaart in het notitieboek en vindt hem met het lampionsymbool.
+- [ ] Je sluit Safari midden in het spel en opent het opnieuw: je bent hooguit een paar minuten kwijt.
+- [ ] Een voetganger aanrijden aan hoge snelheid: hij valt en scheldt, en de teller voor gewone mensen daalt.
+- [ ] De eigenaar haalt je in en neemt zijn scooter terug.
+
+### 5.4 Bouwopdracht voor Claude Code
+
+**Deel A: klok, verkeer en voetgangers**
+
+```text
+Volgende stap van de stijltest. Lees hoofdstuk 5 (Verkeer en drukte) in docs/stijl-en-gdd.md.
+
+Opdracht:
+1. Bouw de klok uit 5.1: 1 echte minuut is 24 speelminuten, en de klok loopt alleen terwijl er gespeeld wordt. De speldag eindigt bij slapen of om 4 uur; elke maand heeft 3 speldagen (donderdag, vrijdag, zaterdag). Bewaar het spel bij slapen, automatisch om de paar minuten, en telkens als de pagina naar de achtergrond gaat.
+2. Bouw een eenvoudig notitieboek dat met een knop opent, met de kalender (dag en uur) en een stadskaart waarop ik een doel kan aanduiden. Toon dan een lampionsymbool boven het doel en een pijl aan de rand van het beeld. De vormgeving volgt later.
+3. Voeg in het testpaneel knoppen toe om de klok te versnellen of naar een uur te springen. De drukte volgt het uur volgens de tabel in 5.1, met geleidelijke overgangen.
+4. Bouw een scooterstroom op rijlijnen, met eenrichtingsverkeer waar de meeste scooters zich aan houden en enkele niet, uitwijkgedrag op kruispunten en rond de speler, en een claxon als de speler in de weg staat. Gebruik InstancedMesh.
+5. Voeg de soorten scooters en lading uit 5.1 toe, in kleuren uit het stadspalet.
+6. Botsen met een andere scooter: beiden vallen, korte ruzie, beiden stappen weer op. Voetgangers springen opzij; bij hoge snelheid vallen ze en schelden ze, zonder gewonden.
+7. Elke scooter kan genomen worden; de eigenaar loopt de speler achterna tot hij uit zicht is. Haalt hij hem in, dan trekt hij hem eraf, volgt een korte ruzie, en rijdt hij weg. Đứcs eigen scooter blijft staan waar hij hem achterliet en wordt nooit teruggeclaimd. Houd voorlopig twee tellers bij in het testpaneel: reputatie bij gewone mensen en reputatie in de onderwereld.
+8. Voetgangers op de stoep en op straat, en stilstaande drukte (eters op krukjes, kraampjes, schakers).
+9. Houd je aan de grenzen uit 5.1 en toon in het testpaneel het aantal actieve figuren en de beelden per seconde. Doel: minstens 30 op de iPhone.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+**Deel B: spoorsteegje en trein**
+
+```text
+Volgende stap van de stijltest. Lees hoofdstuk 3 (Het spoorsteegje) en hoofdstuk 5 (De trein) in docs/stijl-en-gdd.md.
+
+Opdracht:
+1. Bouw een stuk spoorsteegje van ongeveer 100 meter als tweede testplek, met gevels op een armlengte van het spoor, krukjes en wasgoed op de rails.
+2. Bouw de trein volgens de vijf stappen in 5.1: om de 2 speluren, waarschuwing 30 seconden vooraf, opruimen, passeren, alles terug.
+3. Staat Đức nog op het spoor, dan wordt hij opzij geduwd en valt hij.
+4. Voeg in het testpaneel een knop toe om meteen een trein te laten komen.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+## 6. Regen, licht en jubileumversiering
+
+**Doel:** de sfeer die van effen vlakken een stad maakt, en die zonder uitleg toont hoe ver het jaar gevorderd is. **Pijlers:** 4 (de stad is de klok) en 3 (kijken in plaats van uitleggen). **Mijlpaal:** 1, stijltest. Hiermee is de stijltest op papier compleet.
+
+### 6.1 Ontwerp
+
+**Dag en nacht.** Het licht volgt de klok uit hoofdstuk 5 en verloopt geleidelijk.
+
+| Uren (voorstel) | Fase | Licht |
+| --- | --- | --- |
+| 5 tot 7 | Dageraad | Roze-grijs, lage zon, nevel boven het meer |
+| 7 tot 17 | Dag | Hard en wit, korte schaduwen, stof in de lucht |
+| 17 tot 19 | Schemer | Oranje, lange schaduwen; lampen en neon gaan een voor een aan |
+| 19 tot 5 | Nacht | De lichtbronnen per wereld uit 1.3, neon, koplampen |
+
+**Nep-licht in plaats van echt licht.** Een telefoon kan maar een handvol echte lichtbronnen tegelijk berekenen. De honderden lampjes, borden en ramen in een straat zijn daarom vlakken die zelf oplichten, met een gloed eromheen en een zachte lichtvlek op de grond. Alleen dicht bij de speler komen een paar echte lichtbronnen (voorstel: hooguit 6), bijvoorbeeld de koplamp van Đức en het bord van een sleutelpand. Het resultaat oogt hetzelfde, maar kost een fractie van de rekenkracht.
+
+**Lichtbronnen 's nachts:** neonborden, oranje straatlantaarns, verlichte ramen (willekeurig aan of uit per pand), koplampen, en kleine wierookaltaren op de stoep met een rood puntje licht.
+
+**Regen.** Buien komen en gaan: droog, bewolkt, bui, nadrogen. Hoe vaak en hoe zwaar hangt af van de maand. De tabel volgt het spelritme van de verhaalbijbel, niet het gemeten weer van 2010 (beslist):
+
+| Maand | Kans op een bui per speldag | Zwaarte |
+| --- | --- | --- |
+| Mei | Klein | Licht, kort |
+| Juni | Groot | Moessonbuien |
+| Juli | Zeer groot | Het zwaarst; lage straten lopen onder water |
+| Augustus | Groot | Zwaar |
+| September | Middel | Afnemend |
+| Oktober | Geen | Droog |
+
+Wat regen verandert:
+
+- **Beeld:** vallende strepen in beeld, een donkerder en glanzend wegdek dat neon en koplampen in lange verticale strepen weerspiegelt, en plassen die groeien tijdens een bui.
+- **Overstroming:** in juli komt er een waterlaag op de laagste straten. Die is nodig voor de kernmissie van juli.
+- **Mensen:** poncho's en paraplu's, minder mensen op straat, schuilen onder luifels, kraampjes die zeilen uitrollen.
+- **Rijden:** langer remmen en wegglijden in bochten (hoofdstuk 4).
+- **Geluid:** de regenlus uit 2.2 wordt luider met de zwaarte van de bui.
+
+**Jubileumversiering.** Een niveau van 0 tot 5 per maand bepaalt wat er hangt:
+
+| Maand | Niveau | Wat erbij komt |
+| --- | --- | --- |
+| Mei | 1 | Hier en daar een vlag |
+| Juni | 2 | Een vlag aan elke paar panden |
+| Juli | 2 | Eerste spandoeken over de straat |
+| Augustus | 3 | Lampjessnoeren in de hoofdstraten |
+| September | 4 | Lampionnen en bloemstukken bij het meer |
+| Oktober | 5 | De hele wijk rood en geel; vuurwerk boven het meer tijdens de climax |
+
+Vlaggen en spandoeken zijn effen vlakken in jubileumrood en -geel. Spandoeken zijn de uitzondering op de regel voor borden (1.2): ze dragen leesbaar "Kỷ niệm 1000 năm Thăng Long – Hà Nội", zodat de deadline zichtbaar wordt (beslist).
+
+**Kwaliteit.** Er zijn twee niveaus. Hoog: gloed, weerspiegelingen en veel regendruppels. Laag: zonder gloed en weerspiegelingen, met minder druppels. De speler kiest het niveau met een knop in het menu (beslist); het spel schakelt niet vanzelf.
+
+### 6.2 Stijl
+
+Regendruppels zijn dunne, halfdoorzichtige blauwgrijze strepen. Weerspiegelingen zijn wazige, uitgerekte kopieën van de lichten, geen echte spiegeling. De nacht is nooit zwart maar diep blauwgrijs (nachtasfalt en regenlucht), zodat de effen vormen leesbaar blijven.
+
+**Gemini-prompts (geluid):**
+
+```text
+1. Ambient loop, 60 seconds: a heavy tropical monsoon downpour in a narrow Hanoi street at night. Intense rain on tin roofs and plastic awnings, water gushing from gutters, occasional distant thunder, scooters splashing through puddles. No speech, seamless loop.
+2. Ambient loop, 60 seconds: a huge festive crowd by a lake in Hanoi at night during a national celebration. Cheerful murmur, children laughing, distant drums and loudspeaker music, fireworks bursting overhead now and then. No clear speech, seamless loop.
+```
+
+### 6.3 Klaar als
+
+- [ ] Een volledige speldag is herkenbaar: dageraad, dag, schemer en nacht, met lampen en neon die in de schemer aangaan.
+- [ ] Een bui begint en stopt geleidelijk; de straat wordt nat, weerspiegelt het neon, en er vormen zich plassen.
+- [ ] In het testpaneel kies je een maand, en regen en versiering passen zich aan.
+- [ ] De vijf niveaus van jubileumversiering zijn duidelijk verschillend.
+- [ ] In het zwaarste geval (nacht, zware regen, versiering 5) haalt de iPhone minstens 30 beelden per seconde, op zijn minst met de knop op lage kwaliteit.
+
+### 6.4 Bouwopdracht voor Claude Code
+
+```text
+Laatste stap van de stijltest. Lees hoofdstuk 6 (Regen, licht en jubileumversiering) in docs/stijl-en-gdd.md.
+
+Opdracht:
+1. Koppel het licht aan de klok volgens de tabel in 6.1, met geleidelijke overgangen.
+2. Bouw het nep-licht uit 6.1: oplichtende vlakken met gloed en lichtvlekken op de grond, en hooguit 6 echte lichtbronnen rond de speler.
+3. Bouw het weer als reeks: droog, bewolkt, bui, nadrogen, met kans en zwaarte per maand volgens de tabel in 6.1.
+4. Regen in beeld: strepen, een nat en glanzend wegdek met uitgerekte weerspiegelingen, en groeiende plassen. Voeg een waterlaag toe voor de laagste straten in juli.
+5. Laat mensen reageren op regen: poncho's en paraplu's, minder volk, schuilen onder luifels.
+6. Bouw de jubileumversiering met niveau 0 tot 5 volgens de tabel in 6.1, met de leesbare tekst op de spandoeken in het lettertype uit 1.8.
+7. Voeg in het testpaneel een keuze voor de maand toe, plus aparte knoppen voor regen en versieringsniveau.
+8. Bouw twee kwaliteitsniveaus (hoog en laag, zie 6.1) met een knop in het menu om te wisselen.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+## Afwijkingen en aanvullingen op de verhaalbijbel
+
+De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toevoegt, staat het hier; bij een tegenstrijdigheid geldt voor dit project deze lijst.
+
+| Onderwerp | Verhaalbijbel | In dit project | Hoofdstuk |
+| --- | --- | --- | --- |
+| Ligging familiehuis | Oude Wijk | Aan het spoorsteegje bij de kruising van Phùng Hưng en Trần Phú, net buiten de kern van de Oude Wijk | 3 |
+| Treinmoment | Bestaat niet | Een trein volgens vast schema; iedereen ruimt krukjes en wasgoed op | 3 |
+| Kernmissie juli, "Regen op de steegjes" | Scooterachtervolging met gestolen ziekenhuismedicijnen door overstroomde steegjes | De achtervolging loopt ook door het spoorsteegje. Een naderende trein sluit de weg af: net ervoor oversteken, of omrijden en tijd verliezen (voorstel) | 3, later 11 |
+| Portretten | Geen | 8 personages × 3 uitdrukkingen, gemaakt met Gemini | 2 |
+| Helm | Helmplicht als tijdsgeest | Idee voor later: zonder helm rijden valt op bij agenten (voorstel) | 4 |
+| Tijd en lengte van een maand | Geen klok; deadlines als "eind van de maand" | Vrije klok (30 echte minuten is 12 speluren) en een vast aantal speldagen per maand, met de deadline op de laatste dag | 5 |
+| Twee reputaties | Rep is de gidsreputatie; de onderwereldreputatie bestaat alleen als idee (de identiteitsas) | Reputatie bij gewone mensen en reputatie in de onderwereld bewegen tegen elkaar in, onder meer door scooters te nemen. Voorstel: gewone mensen = Rep; onderwereld = een nieuwe verborgen meter die de identiteitsas meetbaar maakt | 5 |
+| Agenten op straat | Agenten alleen als personages in het verhaal (kapitein Bảo) | Ook een licht straatsysteem: agenten die wangedrag zien, fluiten en kort achtervolgen; ontsnappen of een envelop betalen | Open beslissingen |
+| Zijmissies | Geen; alleen kernmissies en factie- en toeristenklussen | Extra gidstours, koerierritten, buurtverhalen, verkennen en verzamelen, om de 3 speldagen per maand te vullen | Open beslissingen |
+
+## Open beslissingen
+
+**Beslist op 9 december 2026:**
+
+| Onderwerp | Beslissing | Gevolg |
+| --- | --- | --- |
+| Platform | De browser (Safari op de iPhone); later eventueel ingepakt als app | Alle effecten uit hoofdstuk 6 zijn mogelijk; Expo Go valt af voor dit project |
+| Scherm | Liggend | Camera en interface ontwerpen voor één stand |
+| Speeltaal | Engels | Alle Ink-tekst in het Engels; Vietnamese woorden (cáu, em, con) blijven staan. De verhaalbijbel blijft Nederlands en wordt bij het schrijven vertaald |
+| Portretten | 8 personages × 3 uitdrukkingen | 24 beelden, zoals in 2.1 |
+| Zijmissies | Alle vier soorten: extra gidstours, koerierritten, buurtverhalen, verkennen en verzamelen | Samen te schrijven ná de maand mei, in het ritme van de verhaalbijbel |
+| Agenten op straat | Licht systeem: een agent die wangedrag ziet, fluit en achtervolgt kort; ontsnappen of een envelop betalen | Nieuw hoofdstuk nodig, na mijlpaal 3 |
+
+**Nog open:**
+
+- [ ] **Kleurcodes en camerahoek** bevestigen na de stijltest.
+- [ ] **De twee reputaties in de meters** (gewone mensen en onderwereld): beslissen in hoofdstuk 9, samen met de balans.
