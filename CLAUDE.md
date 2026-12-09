@@ -14,20 +14,34 @@ hoofdstuk van de module waaraan je werkt voor je iets bouwt.
 ## Architectuur
 ```
 src/
-  core/      palette.ts (enige kleurbron), rng.ts (seedbare willekeur), settings (seed, jubileum, dag/nacht)
-  world/     pure generatoren (geen React) + React-componenten die hun output tekenen
-    hangBac.ts       tracé uit OpenStreetMap (vereenvoudigde lijn + breedte)
-    street.ts        straatmodel: lijn → stukken met lokale assen
-    facades.ts       gevelgenerator (percelen, verdiepingen, balkons, borden, …) – PUUR
-    sidewalk.ts      stoepgenerator (scooters, krukjes, kraampjes) – PUUR
-    keyBuildings.ts  handmatig vastgelegde sleutelpanden (zilverwinkel, …)
-    *.tsx            tekenen met InstancedMesh
-  player/    figuurtje + besturing (joystick, pijltjestoetsen)
-  camera/    orthografische wereldcamera
-  ui/        testpaneel, OSM-vermelding, joystick-overlay
+  core/      palette.ts   ENIGE kleurbron (1.3) + afgeleide stadskleuren (mengingen)
+             rng.ts       seedbare willekeur (mulberry32) met fork() voor deelstromen
+             settings.ts  seed, jubileum (0–5), nacht, jaar
+             urlSettings.ts  instellingen in de URL (?seed=&jubileum=&nacht=)
+  camera/    WorldCamera.tsx  orthografisch, 55°, noorden boven, 30 m breed
+  world/     -- pure generatoren (geen React/three) --
+             street.ts       straatmodel: lijn + breedte, frameAt/pointAt/project, zijstraten (gaps)
+             hangBac.ts      tracé van Hàng Bạc uit OpenStreetMap (+ herkomst)
+             facades.ts      gevelgenerator: percelen → onderdelen (tabel 3.1)
+             sidewalk.ts     scooters, krukjes, kraampjes, palen, draden, lampionsnoeren
+             keyBuildings.ts sleutelpanden (vaste lijst); generator laat hun perceel vrij
+             zones.ts        invloedszones van facties (accentkleur alleen daar)
+             parts.ts        Inst-type, PART_STYLE (één InstancedMesh per soort), wiskunde
+             generate.ts     generateLayout(def, seed) → buildParts(layout, settings)
+             -- tekenen --
+             World.tsx, InstancedParts.tsx, StreetGround.tsx, KeyBuildings.tsx, Lighting.tsx
+             cutaway.ts      shader-patch: opengewerkte zuidgevels + doorkijkgat rond de speler
+  player/    input.ts (joystick + toetsen), Player.tsx (capsule + bol, contour)
+  ui/        TestPanel.tsx, Joystick.tsx, Overlay.tsx (OSM-vermelding, draai-melding)
 ```
-Generatoren zijn **pure functies** `(seed, instellingen) → data`. Ze kennen three.js en React
-niet, zodat ze in Node getest kunnen worden. Tekenen gebeurt in aparte `.tsx`-bestanden.
+Generatoren zijn **pure functies**. `generateLayout` hangt alleen af van de seed (vorm);
+`buildParts` past dag/nacht en jubileum toe zonder de vorm te veranderen: alle trekkingen
+gebeuren altijd, de instellingen bepalen alleen hoe ze gebruikt worden.
+
+**Opengewerkt diorama.** De camera kijkt vanuit het zuiden; gebouwen aan de zuidkant zouden de
+straat bedekken. `cutaway.ts` laat elk gebouwfragment weg waarvan de kijkstraal binnen de
+straatstrook op de grond valt. Onderdelen met `cut: true` in `PART_STYLE` doen hieraan mee.
+Bij meerdere straten moet `setCutStreet` per straat (of per zone) uitgebreid worden.
 
 ## Regels
 1. **Geen texturen, geen sprites, geen afbeeldingen.** Alles is doos, cilinder, bol of capsule
@@ -49,6 +63,11 @@ niet, zodat ze in Node getest kunnen worden. Tekenen gebeurt in aparte `.tsx`-be
 10. Werk in kleine stappen; na elke stap `npm test` en `npm run build`, dan pushen (publiceert).
 11. Taal: code en identifiers mogen Engels of Nederlands zijn; tekst in het spel is Engels
     (beslissing 9 dec. 2026), behalve de verplichte OSM-vermelding en testtekst.
+
+## Publiceren
+Elke push naar `main` of `claude/**` draait `.github/workflows/pages.yml`: tests, build, en
+uitrol naar https://thomaskumps.github.io/Top-Down-Hanoi/. De omgeving `github-pages` moet die
+branches toelaten (Settings → Environments → github-pages → Deployment branches).
 
 ## Commando's
 - `npm run dev` – lokale server

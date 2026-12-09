@@ -1,3 +1,4 @@
+import { PALETTE } from '../core/palette';
 import type { CSSProperties } from 'react';
 
 const attributie: CSSProperties = {
@@ -8,7 +9,7 @@ const attributie: CSSProperties = {
   padding: '2px 6px',
   borderRadius: 4,
   background: 'rgba(28,31,38,0.7)',
-  color: '#F3EEE2',
+  color: PALETTE.westerlingen.hoofd,
   pointerEvents: 'auto',
   zIndex: 10,
 };

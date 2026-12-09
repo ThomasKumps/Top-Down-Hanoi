@@ -1,3 +1,4 @@
+import { PALETTE } from '../core/palette';
 import { useState, type CSSProperties } from 'react';
 import { clampJubileum, type WorldSettings } from '../core/settings';
 
@@ -7,7 +8,7 @@ const paneel: CSSProperties = {
   right: 'calc(8px + env(safe-area-inset-right))',
   zIndex: 20,
   background: 'rgba(28,31,38,0.85)',
-  color: '#F3EEE2',
+  color: PALETTE.westerlingen.hoofd,
   borderRadius: 10,
   padding: '8px 10px',
   fontSize: 13,
@@ -22,7 +23,7 @@ const knop: CSSProperties = {
   borderRadius: 6,
   border: '1px solid rgba(243,238,226,0.35)',
   background: 'rgba(243,238,226,0.1)',
-  color: '#F3EEE2',
+  color: PALETTE.westerlingen.hoofd,
   touchAction: 'manipulation',
 };
 const rij: CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 };
