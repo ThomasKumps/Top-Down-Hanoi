@@ -6,7 +6,9 @@ import * as THREE from 'three';
 /** Stijlbijbel 1.1 – waarden zijn een voorstel en worden in de stijltest bijgesteld. */
 export const CAMERA_HELLING_GRADEN = 55; // hoek tussen kijkrichting en de grond
 export const ZICHT_BREEDTE_M = 30; // meter straat in de breedte (liggend scherm)
-const AFSTAND = 80; // afstand tot het doel; bij een orthografische camera alleen voor clipping
+const AFSTAND = 80;
+/** Kijkpunt iets ten noorden van de speler, zodat je meer van de gevels ziet (voorstel). */
+export const KIJK_NOORD_M = 2; // afstand tot het doel; bij een orthografische camera alleen voor clipping
 
 /** Richting van doel naar camera: naar het zuiden (+z) en omhoog. Het noorden (−z) blijft boven. */
 export const CAMERA_RICHTING = new THREE.Vector3(
@@ -14,6 +16,8 @@ export const CAMERA_RICHTING = new THREE.Vector3(
   Math.sin(THREE.MathUtils.degToRad(CAMERA_HELLING_GRADEN)),
   Math.cos(THREE.MathUtils.degToRad(CAMERA_HELLING_GRADEN)),
 );
+
+const kijk = new THREE.Vector3();
 
 type Props = { target: React.RefObject<THREE.Vector3 | null> };
 
@@ -44,8 +48,10 @@ export function WorldCamera({ target }: Props) {
     const c = cam.current;
     const t = target.current;
     if (!c || !t) return;
-    c.position.copy(t).addScaledVector(CAMERA_RICHTING, AFSTAND);
-    c.lookAt(t);
+    kijk.copy(t);
+    kijk.z -= KIJK_NOORD_M;
+    c.position.copy(kijk).addScaledVector(CAMERA_RICHTING, AFSTAND);
+    c.lookAt(kijk);
   });
 
   return <OrthographicCamera ref={cam} makeDefault position={[0, 60, 40]} />;
