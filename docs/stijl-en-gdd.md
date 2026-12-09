@@ -193,7 +193,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 4 | Scooter en camera | 1. Stijltest | 4 | Goedgekeurd |
 | 5 | Verkeer en drukte | 1. Stijltest | 4 | Goedgekeurd |
 | 6 | Regen, licht en jubileumversiering | 1. Stijltest | 4 | Goedgekeurd |
-| 7 | Dialoog en Ink | 2. Tafelbeeld | 2, 3 | Te schrijven |
+| 7 | Dialoog en Ink | 2. Tafelbeeld | 2, 3 | Concept |
 | 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Te schrijven |
 | 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Te schrijven |
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Te schrijven |
@@ -557,6 +557,106 @@ Opdracht:
 6. Bouw de jubileumversiering met niveau 0 tot 5 volgens de tabel in 6.1, met de leesbare tekst op de spandoeken in het lettertype uit 1.8.
 7. Voeg in het testpaneel een keuze voor de maand toe, plus aparte knoppen voor regen en versieringsniveau.
 8. Bouw twee kwaliteitsniveaus (hoog en laag, zie 6.1) met een knop in het menu om te wisselen.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+## 7. Dialoog en Ink
+
+**Status: concept, ter goedkeuring.**
+
+**Doel:** gesprekken die lezen als een scène en niet als een menu, en keuzes die iets kosten zonder dat het spel zegt wat. **Pijlers:** 2 (niets is gratis: elke keuze kan een meter verschuiven) en 3 (kijken in plaats van uitleggen: de speler ziet nooit een getal na een keuze). **Mijlpaal:** 2, tafelbeeld. Dit hoofdstuk bouwt het gereedschap: het tekstvak, de koppeling met Ink en de afspraken voor het schrijven. Het theeritueel staat in hoofdstuk 8, de regels van de meters in hoofdstuk 9.
+
+### 7.1 Ontwerp
+
+**Wanneer er gepraat wordt.**
+
+| Soort | Hoe het begint | Vorm |
+| --- | --- | --- |
+| Gesprek | Đức staat bij een personage met een naam en drukt op de actieknop | Tekstvak met portret en keuzes |
+| Scène | Een missie of het theemoment start het zelf | Tekstvak; de camera kadert de sprekers |
+| Straatpraat | Voorbijgangers, eigenaars van scooters, kraamhouders | Wolkjes boven het hoofd (zoals de scheldwolkjes uit hoofdstuk 5), geen tekstvak, geen keuzes |
+
+Straatpraat blijft buiten Ink: korte zinnen uit een lijst per situatie. Alles met een keuze of een gevolg loopt via Ink.
+
+**Tijdens een gesprek.** Đức staat stil en de joystick doet niets. De klok staat stil (voorstel), zodat lezen geen speltijd kost; een gesprek duurt toch hooguit een paar minuten. De stad loopt in beeld wel door: verkeer, regen en lampen. Het omgevingsgeluid wordt zachter, zoals bij het theemoment (1.9), maar valt niet weg.
+
+**Het tekstvak (1.8).**
+
+- Onderaan in beeld, over de volle breedte, hooguit een derde van de hoogte in liggende stand.
+- Links het portret van wie spreekt, met de uitdrukking die bij de zin hoort. Personages zonder portret (toeristen, buurtbewoners) krijgen hun silhouet uit 1.6 in hun eigen kleuren.
+- Boven de tekst de naam van wie spreekt.
+- De tekst verschijnt snel letter voor letter (voorstel: 45 tekens per seconde). Tikken maakt de zin meteen af; nog eens tikken gaat naar de volgende zin.
+- Regieregels (wat iemand doet, niet zegt) staan cursief en zonder naam.
+- Keuzes verschijnen pas als de laatste zin er staat: 2 tot 3 grote knoppen voor de duim, rechts naast de tekst. Op de computer kies je met 1, 2, 3.
+- Een keuze toont nooit wat ze kost. Na de keuze volgt geen getal, geen pijltje en geen geluidje dat "goed" of "fout" betekent. Het gevolg zie je later: aan de thee, aan Thanh, aan wie je nog groet (pijler 3).
+- Geen tijdslimiet op keuzes, behalve waar een missie er uitdrukkelijk een vraagt (voorstel: een dunne balk die leegloopt; is hij leeg, dan kiest het verhaal de stilte).
+- Terugbladeren kan niet in het tekstvak. Een samenvatting van afspraken en schulden staat in Đứcs notitieboek; dat vult hoofdstuk 11.
+
+**Verzen uit Kiều.** Een vers krijgt geen portret en geen naam. Het staat gecentreerd in het midden van het beeld, in het Vietnamees met de Engelse vertaling eronder, en blijft staan tot de speler tikt. Wanneer welk vers komt, regelt hoofdstuk 12.
+
+**Ink.** Alle tekst staat in Ink-bestanden, los van de code (hoofdstuk 2). Het spel draait ze met inkjs.
+
+- **Bestanden:** `ink/main.ink` met `INCLUDE` per maand (`mei.ink`, `juni.ink` …) en per personage voor gesprekken die niet aan een maand vastzitten (`hanh.ink`, `bao.ink` …). Eén verhaalstand voor het hele spel; die wordt bewaard samen met het spel (hoofdstuk 14).
+- **Namen van knopen:** `maand_personage_onderwerp`, in het Engels of Nederlands, bijvoorbeeld `mei_hanh_envelop`. Het spel start een gesprek altijd met de naam van een knoop.
+- **Wie spreekt:** een zin begint met de naam en tussen haakjes de uitdrukking, daarna een dubbelepunt. Een zin zonder naam is een regieregel. Zo schrijf je zonder tags:
+
+```ink
+=== mei_hanh_envelop ===
+Bà Hạnh polishes a bracelet. She does not look up.
+Hạnh (neutral): You are late, cháu.
+Đức (guilty): The traffic on Hàng Bạc…
+* [Apologise]
+    Đức (neutral): I'm sorry, bà.
+    ~ verschuif("rep", 1)
+* [Put the envelope on the counter]
+    The envelope slides across the glass.
+    ~ verschuif("geld", -500000)
+- Hạnh (cold): End of the month. Not a day later.
+-> END
+```
+
+- **Uitdrukkingen:** per personage de drie uit 2.1, met vaste Engelse namen: Đức `neutral`, `smile`, `guilty`; Hạnh `polishing`, `polite`, `hard`; enzovoort. Zonder uitdrukking geldt de vorige, en bij de eerste zin `neutral`.
+- **Tags voor het spel** (alleen waar nodig): `# geluid: thee_schenken` speelt een geluid uit 2.2, `# wacht: 1.5` laat een stilte van anderhalve seconde (voor het theemoment), `# vers` maakt van de zin een vers, `# tijd: 8` zet een tijdslimiet op de keuzes die volgen. Hoofdstuk 8 voegt tags voor het tafelbeeld toe.
+- **Meters:** Ink rekent niet zelf met meters. Een keuze verschuift een meter via de functie `verschuif(meter, stap)`, en Ink leest een meter met `meter(naam)`. Welke meters er zijn en hoe ver ze mogen verschuiven, staat in hoofdstuk 9; tot dan bestaan alleen Geld en enkele testmeters.
+- **Wat Ink van de wereld weet:** maand, dag, uur, het weer (`droog`, `bui` …), het jubileumniveau, of Đức op een gestolen scooter rijdt. Ink leest dat; het verandert de wereld alleen via functies die het spel aanbiedt (bijvoorbeeld een missie starten, hoofdstuk 11).
+- **Taal:** de speeltekst is Engels; Vietnamese woorden als cháu, bà, em en con blijven staan, met de juiste tekens (beslist, zie Open beslissingen).
+
+**Leesbaarheid op de telefoon.** Een zin past in drie regels van het tekstvak (voorstel: hooguit 160 tekens). Een keuze is kort: hooguit 40 tekens, liefst een handeling tussen haken (`[Put the envelope on the counter]`) en niet de hele zin die Đức zegt.
+
+### 7.2 Stijl
+
+- **Tekstvak:** een effen vlak in nachtasfalt (`stad.basis`), licht doorzichtig, met bovenaan een dunne rand in de randlichtkleur van wie spreekt (tabel in 2.1). Zo kleurt het vak mee met de wereld van de spreker.
+- **Tekst:** Be Vietnam Pro (1.8), in koloniaal wit (`westerlingen.hoofd`). Namen in de randlichtkleur. Regieregels cursief en iets gedimd.
+- **Keuzeknoppen:** effen vlakken met afgeronde hoeken, minstens 44 punten hoog, met tussenruimte zodat je met de duim niet misdrukt.
+- **Portret:** vierkant, links, zonder kader; de donkere achtergrond van het portret (#1C1F26) loopt over in het vak. Wisselt de uitdrukking, dan vervaagt het oude portret kort in het nieuwe (voorstel: 0,15 s).
+- **De wereld:** tijdens een gesprek wordt de straat iets donkerder rond de randen, en de camera schuift zodat beide sprekers boven het tekstvak staan. De camera draait nooit (1.1).
+- **Geluid:** geen stemmen (1.9). Een zacht tikje als een zin volledig staat, en het geluid uit de tag waar die er is.
+- **Portretten** zijn de enige afbeeldingen in het spel (hoofdstuk 2). Ze komen alleen in het tekstvak, nooit in de wereld. Bestanden: `public/portretten/<personage>_<uitdrukking>.webp`, 512 × 512 pixels.
+
+### 7.3 Klaar als
+
+- [ ] Bij de zilverwinkel spreek je Bà Hạnh aan met de actieknop, en het proefgesprek loopt van begin tot einde op de iPhone.
+- [ ] Portret, naam en uitdrukking wisselen per zin; een ontbrekend portret toont het silhouet in plaats van een fout.
+- [ ] Regieregels staan cursief, keuzes zijn met de duim goed te raken, en een keuze toont nooit een getal.
+- [ ] Een keuze verschuift een testmeter, en dat zie je alleen in het testpaneel.
+- [ ] Een vers verschijnt gecentreerd in het Vietnamees met de vertaling.
+- [ ] Een Ink-bestand aanpassen en pushen is genoeg om de nieuwe tekst in het spel te zien, zonder code te veranderen.
+- [ ] Een fout in een Ink-bestand (een knoop die niet bestaat, een onbekend personage of portret, een te lange zin) laat de tests falen met een duidelijke melding.
+
+### 7.4 Bouwopdracht voor Claude Code
+
+```text
+Eerste stap van mijlpaal 2 (tafelbeeld). Lees hoofdstuk 7 (Dialoog en Ink) in docs/stijl-en-gdd.md, plus 1.6, 1.8 en 2.1.
+
+Opdracht:
+1. Voeg inkjs toe. Ink-bestanden staan in ink/ en worden bij de build (en in npm run dev) gecompileerd naar JSON. Schrijf een test die elk bestand compileert en faalt bij een compileerfout.
+2. Bouw de lezer: een laag tussen inkjs en het spel die een zin opsplitst in spreker, uitdrukking en tekst (of regieregel), de tags uit 7.1 leest, en de functies verschuif(meter, stap) en meter(naam) en de wereldwaarden uit 7.1 aanbiedt. Puur en getest, zonder React.
+3. Bouw het tekstvak uit 7.1 en 7.2: portret of silhouet, naam, letter voor letter, tikken om af te maken en verder te gaan, 2 tot 3 keuzeknoppen, toetsen 1 tot 3 op de computer.
+4. Gesprek in het spel: de actieknop bij een personage met een naam start zijn knoop; Đức staat stil, de klok staat stil, het omgevingsgeluid wordt zachter, de camera kadert de sprekers.
+5. Schrijf een kort proefgesprek met Bà Hạnh bij de zilverwinkel (in het Engels, met één keuze die een testmeter verschuift en één vers), zodat alles uit 7.3 te zien is.
+6. Controles als test: elke knoop is bereikbaar en eindigt, elk personage en elke uitdrukking bestaat, zinnen en keuzes blijven onder de lengtes uit 7.1.
+7. Testpaneel: een keuzelijst met alle knopen om elk gesprek meteen te starten, en de testmeters met hun waarde.
 
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
