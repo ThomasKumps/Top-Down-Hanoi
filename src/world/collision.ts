@@ -1,0 +1,210 @@
+/**
+ * Eenvoudige botsingen zonder fysica-bibliotheek (4.1). Alles is een cirkel (speler, scooter,
+ * voetganger) tegen:
+ *  - de begaanbare ruimte: rijweg + stoepen tot aan de gevels, plus de aanzet van zijstraten;
+ *  - vaste obstakels als gedraaide dozen (geparkeerde scooters, kraampjes, palen, vitrines);
+ *  - "trage zones" (krukjes) die alleen afremmen.
+ * Pure functies; in Node te testen.
+ */
+import type { Layout } from './generate';
+import type { Street } from './street';
+import { curbFrame, STOEP, SCOOTER_HALF } from './sidewalk';
+import { parcelFrame } from './facades';
+
+export type Obb = { x: number; z: number; hx: number; hz: number; yaw: number };
+export type Circle = { x: number; z: number; r: number };
+
+/** Hoe ver je een zijstraat in kunt (m vanaf de gevellijn). */
+export const ZIJSTRAAT_DIEPTE = 24;
+/** Hoe ver je voorbij de uiteinden van de straat kunt. */
+export const EIND_MARGE = 8;
+
+const CEL = 4;
+
+export class Colliders {
+  readonly boxes: Obb[];
+  readonly slow: Circle[];
+  private readonly grid = new Map<string, number[]>();
+
+  constructor(
+    readonly street: Street,
+    boxes: Obb[],
+    slow: Circle[],
+  ) {
+    this.boxes = boxes;
+    this.slow = slow;
+    boxes.forEach((b, i) => {
+      const r = Math.hypot(b.hx, b.hz);
+      for (let cx = Math.floor((b.x - r) / CEL); cx <= Math.floor((b.x + r) / CEL); cx++) {
+        for (let cz = Math.floor((b.z - r) / CEL); cz <= Math.floor((b.z + r) / CEL); cz++) {
+          const k = `${cx},${cz}`;
+          let list = this.grid.get(k);
+          if (!list) this.grid.set(k, (list = []));
+          list.push(i);
+        }
+      }
+    });
+  }
+
+  private near(x: number, z: number, r: number): Set<number> {
+    const out = new Set<number>();
+    for (let cx = Math.floor((x - r) / CEL); cx <= Math.floor((x + r) / CEL); cx++) {
+      for (let cz = Math.floor((z - r) / CEL); cz <= Math.floor((z + r) / CEL); cz++) {
+        this.grid.get(`${cx},${cz}`)?.forEach((i) => out.add(i));
+      }
+    }
+    return out;
+  }
+
+  /** Is (x, z) binnen een trage zone (krukjes)? */
+  inSlowZone(x: number, z: number): boolean {
+    return this.slow.some((c) => Math.abs(c.x - x) < c.r && Math.abs(c.z - z) < c.r && Math.hypot(c.x - x, c.z - z) < c.r);
+  }
+
+  /** Staat (x, z) op de stoep (niet op de rijweg)? */
+  onSidewalk(x: number, z: number): boolean {
+    const { s, d } = this.street.project(x, z, true);
+    return s >= 0 && s <= this.street.length && Math.abs(d) > this.street.halfRoad;
+  }
+
+  /**
+   * Duwt een cirkel naar een geldige plek. Geeft de nieuwe positie en de normaal van de
+   * zwaarste botsing (of null als er niets geraakt werd).
+   */
+  resolve(x: number, z: number, r: number): { x: number; z: number; hit: null | { nx: number; nz: number; depth: number } } {
+    let hit: null | { nx: number; nz: number; depth: number } = null;
+    const note = (nx: number, nz: number, depth: number) => {
+      if (depth > 1e-4 && (!hit || depth > hit.depth)) hit = { nx, nz, depth };
+    };
+    // Twee rondes, zodat een duw uit een obstakel niet in een gevel eindigt.
+    for (let iter = 0; iter < 2; iter++) {
+      for (const i of this.near(x, z, r + 1)) {
+        const p = pushOutObb(x, z, r, this.boxes[i]);
+        if (p) {
+          x += p.nx * p.depth;
+          z += p.nz * p.depth;
+          note(p.nx, p.nz, p.depth);
+        }
+      }
+      const w = this.clampToWalkable(x, z, r);
+      if (w.moved) {
+        const dx = w.x - x, dz = w.z - z;
+        const depth = Math.hypot(dx, dz);
+        note(dx / depth, dz / depth, depth);
+        x = w.x;
+        z = w.z;
+      }
+    }
+    return { x, z, hit };
+  }
+
+  /** Dichtstbijzijnde punt binnen rijweg + stoepen of in de aanzet van een zijstraat. */
+  clampToWalkable(x: number, z: number, r: number): { x: number; z: number; moved: boolean } {
+    const st = this.street;
+    const { s, d } = st.project(x, z, true);
+    const maxD = st.frontage - r;
+    const sMin = -EIND_MARGE, sMax = st.length + EIND_MARGE;
+    if (Math.abs(d) <= maxD && s >= sMin && s <= sMax) return { x, z, moved: false };
+    // In een zijstraat?
+    for (const g of st.def.gaps) {
+      const half = g.width / 2 - r;
+      if (half <= 0) continue;
+      const dd = d * g.side;
+      if (s >= g.s - half && s <= g.s + half && dd >= 0 && dd <= st.frontage + ZIJSTRAAT_DIEPTE) {
+        return { x, z, moved: false };
+      }
+    }
+    // Kandidaten: de hoofdstrook en elke zijstraat; neem de dichtstbijzijnde.
+    const cands: [number, number][] = [[Math.max(sMin, Math.min(sMax, s)), Math.max(-maxD, Math.min(maxD, d))]];
+    for (const g of st.def.gaps) {
+      const half = g.width / 2 - r;
+      if (half <= 0) continue;
+      const cs = Math.max(g.s - half, Math.min(g.s + half, s));
+      const cd = g.side * Math.max(0, Math.min(st.frontage + ZIJSTRAAT_DIEPTE, d * g.side));
+      cands.push([cs, cd]);
+    }
+    let best = cands[0], bestDist = Infinity;
+    for (const c of cands) {
+      const dist = Math.hypot(c[0] - s, c[1] - d);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = c;
+      }
+    }
+    const [px, pz] = pointExtended(st, best[0], best[1]);
+    return { x: px, z: pz, moved: true };
+  }
+}
+
+export function pointExtended(st: Street, s: number, d: number): [number, number] {
+  const cs = Math.max(0, Math.min(st.length, s));
+  const f = st.frameAt(cs);
+  const extra = s - cs;
+  return [f.x + f.tx * extra + f.nx * d, f.z + f.tz * extra + f.nz * d];
+}
+
+/** Duw een cirkel uit een gedraaide doos. */
+export function pushOutObb(x: number, z: number, r: number, b: Obb): null | { nx: number; nz: number; depth: number } {
+  const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
+  // Naar lokale assen van de doos (inverse van LocalFrame.world)
+  const dx = x - b.x, dz = z - b.z;
+  const lx = dx * c - dz * s;
+  const lz = dx * s + dz * c;
+  const qx = Math.max(-b.hx, Math.min(b.hx, lx));
+  const qz = Math.max(-b.hz, Math.min(b.hz, lz));
+  let nlx = lx - qx, nlz = lz - qz;
+  let dist = Math.hypot(nlx, nlz);
+  let depth: number;
+  if (dist > 1e-6) {
+    if (dist >= r) return null;
+    depth = r - dist;
+    nlx /= dist;
+    nlz /= dist;
+  } else {
+    // Middelpunt binnen de doos: langs de kortste as naar buiten
+    const ex = b.hx - Math.abs(lx), ez = b.hz - Math.abs(lz);
+    if (ex < ez) {
+      nlx = Math.sign(lx) || 1; nlz = 0; depth = ex + r;
+    } else {
+      nlx = 0; nlz = Math.sign(lz) || 1; depth = ez + r;
+    }
+    dist = 0;
+  }
+  // Terug naar wereld
+  return { nx: nlx * c + nlz * s, nz: -nlx * s + nlz * c, depth };
+}
+
+/** Bouw alle botsers uit de gegenereerde straat. */
+export function buildColliders(layout: Layout): Colliders {
+  const { street, sidewalk, keys } = layout;
+  const boxes: Obb[] = [];
+  const slow: Circle[] = [];
+  for (const it of sidewalk.items) {
+    const f = curbFrame(street, it.side, it.s, it.d);
+    if (it.type === 'scooters') {
+      for (let i = 0; i < it.n; i++) {
+        const lx = (i - (it.n - 1) / 2) * STOEP.scooterAfstand;
+        const [x, , z] = f.world(lx, 0, 0);
+        boxes.push({ x, z, hx: SCOOTER_HALF.breedte, hz: SCOOTER_HALF.lengte, yaw: f.yaw + it.jitter[i] });
+      }
+    } else if (it.type === 'kraam') {
+      boxes.push({ x: f.x, z: f.z, hx: 0.75, hz: 0.4, yaw: f.yaw });
+    } else {
+      slow.push({ x: f.x, z: f.z, r: 1.0 });
+    }
+  }
+  for (const p of sidewalk.poles) {
+    const [x, z] = street.pointAt(p.s, p.side * (street.halfRoad + 0.35));
+    boxes.push({ x, z, hx: 0.12, hz: 0.12, yaw: 0 });
+  }
+  // Vitrines van de zilverwinkel steken uit op de stoep
+  for (const k of keys) {
+    if (k.id !== 'zilverwinkel') continue;
+    const f = parcelFrame(street, k);
+    for (const side of [-1, 1]) {
+      const [x, , z] = f.world(side * (k.width / 2 - 1.1), 0, 0.55);
+      boxes.push({ x, z, hx: 0.75, hz: 0.35, yaw: f.yaw });
+    }
+  }
+  return new Colliders(street, boxes, slow);
+}

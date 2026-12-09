@@ -60,5 +60,19 @@ export const STAD = {
   vlag: P.jubileum.hoofd,
   ster: P.jubileum.accent,
   speler: mix(P.familie.accent, P.stad.basis, 0.38),
+  /** Đức (1.6): te grote donkerblauwe windbreaker, jeans, sneakers, helm met stickers, canvas tas. */
+  windbreaker: mix(P.familie.accent, P.stad.basis, 0.45),
+  jeans: mix(P.familie.accent, P.stad.basis, 0.15),
+  sneakers: P.westerlingen.hoofd,
+  huid: mix(P.stad.hoofd, P.familie.basis, 0.35),
+  haar: P.stad.basis,
+  helm: P.stad.accent,
+  stickers: [P.jubileum.hoofd, P.familie.hoofd, P.westerlingen.hoofd] as const,
+  tas: mix(P.stad.hoofd, P.stad.accent, 0.35),
+  riem: P.oudeGarde.basis,
+  /** Đứcs scooter (4.2): verbleekt blauw uit de familie, met stickers als kleurvlakjes. */
+  scooterDuc: P.familie.accent,
+  scooterDucDonker: mix(P.familie.accent, P.stad.basis, 0.5),
+  rook: mix(P.ziekenhuis.basis, P.westerlingen.hoofd, 0.5),
   contour: P.macht.basis,
 } as const;

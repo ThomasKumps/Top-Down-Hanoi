@@ -86,8 +86,11 @@ export class Street {
     return [f.x + f.nx * d, f.z + f.nz * d];
   }
 
-  /** Dichtstbijzijnde punt op de lijn: s langs de straat en d zijdelings (+ = kant +1). */
-  project(x: number, z: number): { s: number; d: number } {
+  /**
+   * Dichtstbijzijnde punt op de lijn: s langs de straat en d zijdelings (+ = kant +1).
+   * Met `extend` loopt de lijn voorbij de uiteinden door (s < 0 of s > lengte).
+   */
+  project(x: number, z: number, extend = false): { s: number; d: number } {
     const pts = this.def.points;
     let best = { dist: Infinity, s: 0, d: 0 };
     for (let i = 1; i < pts.length; i++) {
@@ -96,7 +99,10 @@ export class Street {
       const len = this.cum[i] - this.cum[i - 1];
       const tx = (bx - ax) / len;
       const tz = (bz - az) / len;
-      const u = Math.max(0, Math.min(len, (x - ax) * tx + (z - az) * tz));
+      const raw = (x - ax) * tx + (z - az) * tz;
+      const lo = extend && i === 1 ? -Infinity : 0;
+      const hi = extend && i === pts.length - 1 ? Infinity : len;
+      const u = Math.max(lo, Math.min(hi, raw));
       const px = ax + tx * u;
       const pz = az + tz * u;
       const dist = Math.hypot(x - px, z - pz);

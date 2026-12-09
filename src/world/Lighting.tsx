@@ -2,21 +2,22 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { PALETTE } from '../core/palette';
+import { focus, game } from '../game/state';
 
 /**
  * Eenvoudig licht voor de stijltest (1.4). Dag: hard zonlicht met korte schaduwen.
  * Nacht: gedempt en koel; borden, ramen en lampen geven zelf licht (onbelichte materialen).
  * Volledig licht en weer volgen in hoofdstuk 6.
  */
-export function Lighting({ nacht, target }: { nacht: boolean; target: React.RefObject<THREE.Vector3> }) {
+export function Lighting({ nacht }: { nacht: boolean }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   const glow = useRef<THREE.PointLight>(null);
   useFrame(() => {
-    glow.current?.position.set(target.current.x, 3, target.current.z + 1);
+    const t = focus(game);
+    glow.current?.position.set(t.x, 3, t.z + 1);
     const l = sun.current;
     if (!l) return;
     // Het schaduwvak volgt de speler, zodat een kleine schaduwkaart volstaat.
-    const t = target.current;
     l.position.set(t.x - 10, 40, t.z + 8); // hoge zon: korte schaduwen (1.4)
     l.target.position.set(t.x, 0, t.z);
     l.target.updateMatrixWorld();

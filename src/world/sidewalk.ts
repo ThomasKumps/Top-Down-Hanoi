@@ -116,11 +116,13 @@ function pickN<T>(rng: Rng, from: readonly T[], n: number): T[] {
 }
 
 /** Frame op de stoep: oorsprong op afstand d van de stoeprand, lokale +z naar de straat. */
-function curbFrame(street: Street, side: Side, s: number, d: number) {
+export function curbFrame(street: Street, side: Side, s: number, d: number) {
   const f = street.frameAt(s);
   const off = side * (street.halfRoad + d);
   return new LocalFrame(f.x + f.nx * off, f.z + f.nz * off, Math.atan2(-side * f.nx, -side * f.nz));
 }
+
+export const SCOOTER_HALF = { breedte: 0.22, lengte: 0.8 } as const;
 
 function scooter(set: PartSet, f: LocalFrame, lx: number, flip: number, yaw: number, color: string) {
   // Lokale z loopt dwars op de stoep; de scooter staat haaks op de straat.

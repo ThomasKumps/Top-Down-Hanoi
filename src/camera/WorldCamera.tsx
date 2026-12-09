@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { OrthographicCamera } from '@react-three/drei';
 import { useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { focus, game } from '../game/state';
 
 /** Stijlbijbel 1.1 – waarden zijn een voorstel en worden in de stijltest bijgesteld. */
 export const CAMERA_HELLING_GRADEN = 55; // hoek tussen kijkrichting en de grond
@@ -19,13 +20,13 @@ export const CAMERA_RICHTING = new THREE.Vector3(
 
 const kijk = new THREE.Vector3();
 
-type Props = { target: React.RefObject<THREE.Vector3 | null> };
+
 
 /**
  * Orthografische wereldcamera. Draait nooit; volgt alleen het doel (de speler).
  * De breedte van het beeld is altijd ZICHT_BREEDTE_M meter, ongeacht het scherm.
  */
-export function WorldCamera({ target }: Props) {
+export function WorldCamera() {
   const cam = useRef<THREE.OrthographicCamera>(null);
   const size = useThree((s) => s.size);
 
@@ -46,9 +47,9 @@ export function WorldCamera({ target }: Props) {
 
   useFrame(() => {
     const c = cam.current;
-    const t = target.current;
-    if (!c || !t) return;
-    kijk.copy(t);
+    if (!c) return;
+    const t = focus(game);
+    kijk.set(t.x, 0, t.z);
     kijk.z -= KIJK_NOORD_M;
     c.position.copy(kijk).addScaledVector(CAMERA_RICHTING, AFSTAND);
     c.lookAt(kijk);
