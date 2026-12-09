@@ -4,6 +4,7 @@ import { resetTuning, saveTuning, tuning, TUNING_DEFAULTS, type Tuning } from '.
 import { clampJubileum, type WorldSettings } from '../core/settings';
 import { game } from '../game/state';
 import { MAX_SCOOTERS } from '../npc/traffic';
+import { TREIN_INTERVAL_MIN } from '../game/train';
 import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
 import { deleteSave } from '../game/save';
@@ -130,8 +131,38 @@ export function TestPanel({ settings, onChange }: Props) {
       </div>
 
       <KlokSectie />
+      {settings.plek === 'spoorsteeg' && <TreinSectie />}
       <SpelSectie />
       <Afstelling />
+    </div>
+  );
+}
+
+const FASE_NL = { rust: 'geen trein', waarschuwing: 'waarschuwing', rijden: 'rijdt door het steegje', terug: 'alles komt terug' } as const;
+
+/** De trein (5.4 deel B punt 4): meteen laten komen, met of zonder de 30 seconden waarschuwing. */
+function TreinSectie() {
+  const fase = useGameValue((g) => g.trein.fase);
+  const volgende = useGameValue((g) => {
+    const m = g.clock.minuut;
+    const trein = Math.ceil((m + 0.01) / TREIN_INTERVAL_MIN) * TREIN_INTERVAL_MIN;
+    return formatTijd({ ...g.clock, minuut: trein });
+  });
+  const bezig = fase === 'waarschuwing' || fase === 'rijden';
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
+      <div style={{ fontWeight: 600 }}>Trein</div>
+      <div style={{ ...rij, opacity: 0.85 }}>
+        {FASE_NL[fase]} · volgende om {volgende}
+      </div>
+      <div style={rij}>
+        <button style={{ ...knop, flex: 1, opacity: bezig ? 0.4 : 1 }} disabled={bezig} onClick={() => (game.treinNu = 'waarschuwing')}>
+          🔔 Over 30 s
+        </button>
+        <button style={{ ...knop, flex: 1, opacity: bezig ? 0.4 : 1 }} disabled={bezig} onClick={() => (game.treinNu = 'direct')}>
+          Trein nu
+        </button>
+      </div>
     </div>
   );
 }
