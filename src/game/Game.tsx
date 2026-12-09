@@ -13,7 +13,9 @@ import { duwWeg, generateCrowds, ruimSpoorOp } from '../npc/crowds';
 import { TREIN_VAL_TIJD, duwVanSpoor, newTrein, startTrein, stepTrein, treinDelen, treinGepland } from './train';
 import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
-import { playHorn } from './horn';
+import { OMGEVING_IN_GESPREK, playHorn, zetOmgeving } from './horn';
+import { dialoogNu, startGesprek } from '../dialog/dialoog';
+import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
 import { drukte, endDay, tick, uur } from './clock';
 import { buiNu, drukteBijRegen, planDag, weerOp, zonderRegen } from './weather';
 import { AUTOSAVE_SEC, loadGame, saveGame } from './save';
@@ -39,6 +41,10 @@ export const START_S = 106;
  */
 export function Game({ layout }: { layout: Layout }) {
   const colliders = useMemo(() => buildColliders(layout), [layout]);
+  // Tijdens het renderen, zodat Personen.tsx (later in de boom) ze meteen ziet
+  useMemo(() => {
+    npc.personen = plaatsPersonen(layout);
+  }, [layout]);
   const npcRng = useRef(createRng(1));
 
   useEffect(() => attachKeyboard(), []);
@@ -106,6 +112,7 @@ export function Game({ layout }: { layout: Layout }) {
     claxonKlaar.current = 0;
   }, [layout]);
   const claxonKlaar = useRef(0);
+  const praatMet = useRef<Persoon | null>(null);
 
   const meting = useRef({ beelden: 0, tijd: 0, traag: 0 });
   const isSpoor = layout.street.def.soort === 'spoor';
@@ -139,7 +146,11 @@ export function Game({ layout }: { layout: Layout }) {
     game.time += dt;
     // Klok (5.1): loopt alleen terwijl er gespeeld wordt
     const minVoor = game.clock.minuut;
-    tick(game.clock, dt, game.klokVersnelling);
+    // Tijdens een gesprek staat de klok stil en wordt de stad zachter (7.1); de wereld beweegt door
+    const praat = dialoogNu().actief;
+    if (!praat) praatMet.current = null;
+    zetOmgeving(praat ? OMGEVING_IN_GESPREK : 1);
+    if (!praat) tick(game.clock, dt, game.klokVersnelling);
     // De trein (5.1): om de 2 speluren, zolang Đức bij het spoorsteegje is
     if (isSpoor) {
       const tr = game.trein;
@@ -195,13 +206,21 @@ export function Game({ layout }: { layout: Layout }) {
     const yaw = rijden ? game.scooter.yaw : game.duc.yaw;
     const speler = { x: f0.x, z: f0.z, fx: Math.sin(yaw), fz: Math.cos(yaw), straal: rijden ? SCOOTER_STRAAL : DUC_STRAAL };
     game.hornAge += dt;
-    if (consume('horn')) {
+    if (consume('horn') && !praat) {
       game.hornAge = 0;
       playHorn();
       hornBlast(npc.peds, layout, speler);
     }
     // Actie: op de eigen scooter, of een andere scooter pakken (5.4 punt 7)
-    let actie = consume('action') && game.val.fase === 'geen';
+    let actie = consume('action') && game.val.fase === 'geen' && !praat;
+    // Aanspreken (7.1): een personage met een naam binnen bereik gaat voor op scooters
+    const pers = game.mode === 'lopen' && !praat ? praatbaar(npc.personen, game.duc.x, game.duc.z) : null;
+    game.praatbaar = pers?.id ?? null;
+    if (actie && pers) {
+      startGesprek(pers.knoop);
+      if (dialoogNu().actief) praatMet.current = pers;
+      actie = false;
+    }
     const t = npc.verkeer;
     game.pakbaar = t && game.mode === 'lopen' ? pakbareScooter(t, game, OPSTAP_AFSTAND) : null;
     if (actie && t && game.pakbaar !== null) {
@@ -235,8 +254,21 @@ export function Game({ layout }: { layout: Layout }) {
           scheld(sc.x, sc.z, game.time, RUZIE_TIJD);
         } else v.fase = 'geen';
       }
+    } else if (praat) {
+      // Đức staat stil (de joystick doet niets) en kijkt naar wie hij spreekt
+      if (game.mode === 'rijden') stepScooter(game, { mx: 0, mz: 0, run: false, brake: true }, dt, colliders, tuning, druk);
+      else stepWalk(game, { mx: 0, mz: 0, run: false }, dt, colliders, tuning, druk);
+      const p = praatMet.current;
+      if (p && game.mode === 'lopen') game.duc.yaw = draaiNaar(game.duc.yaw, yawNaar(game.duc.x, game.duc.z, p.x, p.z), dt * 6);
     } else if (game.mode === 'rijden') stepScooter(game, { mx, mz, run: false, brake: runHeld() }, dt, colliders, tuning, druk);
     else stepWalk(game, { mx, mz, run: runHeld() }, dt, colliders, tuning, druk);
+    // Personages kijken naar Đức zolang hij met hen praat, daarna terug naar hun rustrichting
+    for (const p of npc.personen) {
+      const doel = p === praatMet.current ? yawNaar(p.x, p.z, game.duc.x, game.duc.z) : p.rustYaw;
+      p.yaw = draaiNaar(p.yaw, doel, dt * 4);
+    }
+    const pm = praatMet.current;
+    game.gesprekMet = praat && pm ? { x: pm.x, z: pm.z } : null;
     // De trein (5.1 stap 5): wie nog op het spoor staat, wordt opzij geduwd en valt. Nooit game over.
     if (isSpoor && game.trein.fase === 'rijden') {
       const fs = focus(game);

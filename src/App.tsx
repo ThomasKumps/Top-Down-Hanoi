@@ -21,6 +21,7 @@ import { Traffic } from './npc/Traffic';
 import { Bubbles } from './npc/Bubbles';
 import { Owners } from './npc/Owners';
 import { Crowds } from './npc/Crowds';
+import { Personen } from './npc/Personen';
 import { Joystick } from './ui/Joystick';
 import { Controls } from './ui/Controls';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
@@ -67,6 +68,7 @@ export function App() {
         <Bubbles />
         <Owners />
         <Crowds />
+        <Personen layout={layout} />
         {def.soort === 'spoor' && <Train street={layout.street} nacht={nacht} />}
         <TargetMarker />
       </Canvas>

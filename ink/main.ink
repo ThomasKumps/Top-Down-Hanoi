@@ -13,5 +13,6 @@ EXTERNAL jubileum()
 EXTERNAL gestolen()
 
 INCLUDE test.ink
+INCLUDE hanh.ink
 
 -> END

@@ -15,6 +15,32 @@ export function audio(): AudioContext | null {
   }
 }
 
+/** Volume van de omgeving tijdens een gesprek (7.1: zachter, niet weg; voorstel). */
+export const OMGEVING_IN_GESPREK = 0.35;
+let bus: GainNode | null = null;
+
+/**
+ * Alle omgevingsgeluid (claxons, trein) loopt via deze bus, zodat een gesprek of het
+ * theemoment de stad zachter kan zetten (1.9). Handelingen (tikjes, schenken) gaan er niet door.
+ */
+export function omgevingBus(a: AudioContext): AudioNode {
+  if (!bus || bus.context !== a) {
+    bus = a.createGain();
+    bus.connect(a.destination);
+  }
+  return bus;
+}
+
+let busNiveau = 1;
+/** Zet het omgevingsvolume (0–1), met een korte overgang. */
+export function zetOmgeving(niveau: number) {
+  if (niveau === busNiveau) return;
+  busNiveau = niveau;
+  const a = audio();
+  if (!a) return;
+  (omgevingBus(a) as GainNode).gain.setTargetAtTime(niveau, a.currentTime, 0.25);
+}
+
 /** `toon` schuift de toonhoogte, `volume` 0–1 (andere scooters verder weg klinken zachter). */
 export function playHorn(toon = 1, volume = 1) {
   try {
@@ -26,7 +52,7 @@ export function playHorn(toon = 1, volume = 1) {
     gain.gain.exponentialRampToValueAtTime(0.12 * volume + 0.0002, t + 0.02);
     gain.gain.setValueAtTime(0.12 * volume + 0.0002, t + 0.22);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-    gain.connect(ctx.destination);
+    gain.connect(omgevingBus(ctx));
     for (const f of [415, 494]) {
       const o = ctx.createOscillator();
       o.type = 'square';

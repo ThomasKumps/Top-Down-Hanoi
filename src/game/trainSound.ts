@@ -2,7 +2,7 @@
  * Geluid van de trein (tijdelijk, met WebAudio; het echte geluid volgt uit 2.2 en de prompt in 5.2):
  * een overwegbel, twee lange hoornstoten, en gerommel dat aanzwelt als de trein dichtbij is.
  */
-import { audio } from './horn';
+import { audio, omgevingBus } from './horn';
 
 export function bel(volume = 1) {
   const a = audio();
@@ -13,7 +13,7 @@ export function bel(volume = 1) {
     g.gain.setValueAtTime(0.0001, t + i * 0.28);
     g.gain.exponentialRampToValueAtTime(0.08 * volume + 0.0002, t + i * 0.28 + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.28 + 0.25);
-    g.connect(a.destination);
+    g.connect(omgevingBus(a));
     const o = a.createOscillator();
     o.type = 'triangle';
     o.frequency.value = 1250;
@@ -33,7 +33,7 @@ export function treinHoorn(volume = 1) {
     g.gain.exponentialRampToValueAtTime(0.1 * volume + 0.0002, t + start + 0.08);
     g.gain.setValueAtTime(0.1 * volume + 0.0002, t + start + len - 0.15);
     g.gain.exponentialRampToValueAtTime(0.0001, t + start + len);
-    g.connect(a.destination);
+    g.connect(omgevingBus(a));
     for (const f of [233, 294]) {
       const o = a.createOscillator();
       o.type = 'sawtooth';
@@ -70,7 +70,7 @@ export function treinRommel(volume: number) {
     filter.frequency.value = 260;
     const gain = a.createGain();
     gain.gain.value = 0;
-    bron.connect(filter).connect(gain).connect(a.destination);
+    bron.connect(filter).connect(gain).connect(omgevingBus(a));
     bron.start();
     rommel = { gain, bron };
   }

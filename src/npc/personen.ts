@@ -1,0 +1,62 @@
+/**
+ * Personages met een naam in de wereld (7.1): wie staat waar, en welke Ink-knoop begint als
+ * Đức hen aanspreekt. Pure functies. Voorlopig alleen Bà Hạnh in de deur van haar zilverwinkel.
+ */
+import type { Layout } from '../world/generate';
+import { parcelFrame } from '../world/facades';
+import { keyBuildingsFor } from '../world/keyBuildings';
+
+/** Hoe dichtbij Đức moet staan om iemand aan te spreken (m, voorstel). */
+export const PRAAT_AFSTAND = 1.8;
+/** Vanaf deze afstand toont een personage zijn naam (1.7, m, voorstel). */
+export const NAAM_AFSTAND = 5;
+
+export type Persoon = {
+  /** Id uit dialog/personages.ts. */
+  id: string;
+  /** Ink-knoop die begint als Đức dit personage aanspreekt. */
+  knoop: string;
+  x: number;
+  z: number;
+  /** Huidige kijkrichting en de rustrichting (zoals Đức: vooruit = sin, cos). */
+  yaw: number;
+  rustYaw: number;
+};
+
+export function plaatsPersonen(layout: Layout): Persoon[] {
+  const uit: Persoon[] = [];
+  for (const k of keyBuildingsFor(layout.street.def.id)) {
+    if (k.id !== 'zilverwinkel') continue;
+    // In de deur, tussen de twee vitrines, met haar gezicht naar de straat
+    const f = parcelFrame(layout.street, k);
+    const [x, , z] = f.world(0, 0, 0.45);
+    uit.push({ id: 'hanh', knoop: 'hanh_praten', x, z, yaw: f.yaw, rustYaw: f.yaw });
+  }
+  return uit;
+}
+
+/** Het dichtstbijzijnde personage binnen PRAAT_AFSTAND, of null. */
+export function praatbaar(personen: readonly Persoon[], x: number, z: number): Persoon | null {
+  let best: Persoon | null = null;
+  let bestD = PRAAT_AFSTAND;
+  for (const p of personen) {
+    const d = Math.hypot(p.x - x, p.z - z);
+    if (d <= bestD) {
+      best = p;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+/** Kijkrichting van (x, z) naar (nx, nz). */
+export function yawNaar(x: number, z: number, nx: number, nz: number): number {
+  return Math.atan2(nx - x, nz - z);
+}
+
+/** Draait `yaw` met hoogstens `max` radialen naar `doel` (kortste weg). */
+export function draaiNaar(yaw: number, doel: number, max: number): number {
+  let d = doel - yaw;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  return yaw + Math.max(-max, Math.min(max, d));
+}

@@ -1,0 +1,109 @@
+import { Html } from '@react-three/drei';
+import type { CSSProperties } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useRef } from 'react';
+import * as THREE from 'three';
+import { mix } from '../core/color';
+import { PALETTE as P, STAD } from '../core/palette';
+import { personage } from '../dialog/personages';
+import { game } from '../game/state';
+import { NAAM_AFSTAND, type Persoon } from './personen';
+import { npc } from './store';
+import type { Layout } from '../world/generate';
+
+/** Kleding van Bà Hạnh (1.6): donkerbruine áo bà ba, haar in een knot, zilveren armband. */
+const HANH = {
+  bloes: mix(P.oudeGarde.basis, P.familie.basis, 0.3),
+  broek: P.stad.basis,
+  haar: mix(P.oudeGarde.hoofd, STAD.haar, 0.45),
+  armband: P.oudeGarde.hoofd,
+};
+const CONTOUR = P.westerlingen.hoofd;
+/** Naam boven het hoofd (1.7), in het lettertype van de interface. */
+const NAAM_STIJL: CSSProperties = {
+  opacity: 0,
+  transition: 'opacity 0.3s',
+  whiteSpace: 'nowrap',
+  fontSize: 13,
+  padding: '1px 7px',
+  borderRadius: 4,
+  color: P.westerlingen.hoofd,
+  background: 'rgba(28,31,38,0.7)',
+};
+
+function Deel({ geo, kleur, ...props }: { geo: React.ReactNode; kleur: string } & React.ComponentProps<'mesh'>) {
+  return (
+    <mesh castShadow {...props}>
+      {geo}
+      <meshStandardMaterial color={kleur} roughness={0.8} />
+    </mesh>
+  );
+}
+
+/** Bà Hạnh: iets kleiner en ronder dan Đức; ze poetst zilver zolang niemand met haar praat. */
+function Hanh({ p }: { p: Persoon }) {
+  const root = useRef<THREE.Group>(null);
+  const arm = useRef<THREE.Group>(null);
+  const rand = useRef<THREE.MeshBasicMaterial>(null);
+  const naam = useRef<HTMLDivElement>(null);
+  useFrame(() => {
+    const r = root.current;
+    if (!r) return;
+    r.position.set(p.x, 0, p.z);
+    r.rotation.y = p.yaw;
+    const praatbaar = game.praatbaar === p.id;
+    const inGesprek = game.gesprekMet !== null && Math.hypot(game.gesprekMet.x - p.x, game.gesprekMet.z - p.z) < 0.01;
+    // Poetsen: kleine cirkeltjes met de rechterhand
+    if (arm.current) arm.current.rotation.x = inGesprek ? -0.2 : -0.9 + Math.sin(game.time * 5) * 0.12;
+    // Zacht pulserende contour als je haar kunt aanspreken (1.7)
+    if (rand.current) rand.current.opacity = praatbaar && !inGesprek ? 0.35 + 0.25 * Math.sin(game.time * 4) : 0;
+    // Naam als je dichtbij komt (1.7)
+    const zichtbaar = !inGesprek && Math.hypot(game.duc.x - p.x, game.duc.z - p.z) < NAAM_AFSTAND;
+    if (naam.current && naam.current.style.opacity !== (zichtbaar ? '1' : '0')) naam.current.style.opacity = zichtbaar ? '1' : '0';
+  });
+  return (
+    <group ref={root}>
+      {/* Benen in een zwarte broek */}
+      {[0.08, -0.08].map((x) => (
+        <Deel key={x} geo={<capsuleGeometry args={[0.08, 0.5, 4, 8]} />} kleur={HANH.broek} position={[x, 0.35, 0]} />
+      ))}
+      {/* Romp: lange bloes */}
+      <Deel geo={<capsuleGeometry args={[0.22, 0.38, 6, 12]} />} kleur={HANH.bloes} position-y={0.98} />
+      <mesh position-y={0.98} scale={1.12}>
+        <capsuleGeometry args={[0.22, 0.38, 6, 12]} />
+        <meshBasicMaterial ref={rand} color={CONTOUR} transparent opacity={0} side={THREE.BackSide} depthWrite={false} />
+      </mesh>
+      {/* Linkerarm langs het lichaam */}
+      <group position={[0.27, 1.24, 0]}>
+        <Deel geo={<capsuleGeometry args={[0.07, 0.38, 4, 8]} />} kleur={HANH.bloes} position-y={-0.24} />
+        <Deel geo={<sphereGeometry args={[0.055, 8, 6]} />} kleur={STAD.huid} position-y={-0.5} />
+      </group>
+      {/* Rechterarm: poetst, met de zilveren armband */}
+      <group ref={arm} position={[-0.27, 1.24, 0]}>
+        <Deel geo={<capsuleGeometry args={[0.07, 0.38, 4, 8]} />} kleur={HANH.bloes} position-y={-0.24} />
+        <Deel geo={<torusGeometry args={[0.065, 0.018, 6, 12]} />} kleur={HANH.armband} position-y={-0.42} rotation-x={Math.PI / 2} />
+        <Deel geo={<sphereGeometry args={[0.055, 8, 6]} />} kleur={STAD.huid} position-y={-0.5} />
+      </group>
+      {/* Hoofd, grijzend haar en de knot */}
+      <Deel geo={<sphereGeometry args={[0.125, 16, 12]} />} kleur={STAD.huid} position-y={1.44} />
+      <Deel geo={<sphereGeometry args={[0.13, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />} kleur={HANH.haar} position={[0, 1.46, -0.01]} />
+      <Deel geo={<sphereGeometry args={[0.07, 10, 8]} />} kleur={HANH.haar} position={[0, 1.5, -0.13]} />
+      <group position-y={2.0}>
+        <Html center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
+          <div ref={naam} style={NAAM_STIJL}>
+            {personage(p.id)?.naam ?? p.id}
+          </div>
+        </Html>
+      </group>
+    </group>
+  );
+}
+
+/** Personages met een naam (7.1). Elk is uniek, dus geen instancing. `layout` alleen om te hertekenen. */
+export function Personen(_: { layout: Layout }) {
+  return (
+    <>
+      {npc.personen.map((p) => (p.id === 'hanh' ? <Hanh key={p.id} p={p} /> : null))}
+    </>
+  );
+}

@@ -24,6 +24,13 @@ export function cameraRichting(graden: number, out = new THREE.Vector3()) {
 /** Startwaarde voor de doorkijk-shader. */
 export const CAMERA_RICHTING = cameraRichting(55);
 
+/**
+ * Tijdens een gesprek (7.2) kadert de camera beide sprekers: het midden tussen hen, iets naar
+ * het zuiden geschoven zodat ze boven het tekstvak staan, en wat dichterbij (voorstel).
+ */
+export const KADER_ZUID_M = 2.6;
+export const KADER_BREEDTE = 24;
+
 const dir = new THREE.Vector3();
 const kijk = new THREE.Vector3();
 
@@ -46,7 +53,12 @@ export function WorldCamera() {
       ax = Math.sin(game.scooter.yaw) * tuning.vooruitkijken * v;
       az = Math.cos(game.scooter.yaw) * tuning.vooruitkijken * v;
     }
-    const tx = f.x + ax, tz = f.z + az;
+    let tx = f.x + ax, tz = f.z + az;
+    const m = game.gesprekMet;
+    if (m) {
+      tx = (f.x + m.x) / 2;
+      tz = (f.z + m.z) / 2 + KADER_ZUID_M;
+    }
     const sprong = Math.hypot(tx - s.x, tz - s.z) > 25;
     if (!s.init || sprong) {
       s.x = tx; s.z = tz; s.init = true;
@@ -64,7 +76,7 @@ export function WorldCamera() {
       s.z += oz * (1 - maxOff / off);
     }
     // Zoom: van zichtMin naar zichtMax bij topsnelheid, rustiger dan het volgen
-    const doel = tuning.zichtMin + (tuning.zichtMax - tuning.zichtMin) * v;
+    const doel = m ? KADER_BREEDTE : tuning.zichtMin + (tuning.zichtMax - tuning.zichtMin) * v;
     s.breedte += (doel - s.breedte) * (1 - Math.exp(-dt / 0.6));
 
     const halfW = s.breedte / 2;

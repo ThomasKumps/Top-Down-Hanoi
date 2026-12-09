@@ -171,7 +171,14 @@ export function Dialoog() {
 
   return (
     <div
-      style={{ position: 'fixed', inset: 0, zIndex: 15 }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 15,
+        // De straat wordt iets donkerder rond de randen (7.2)
+        background: 'radial-gradient(ellipse 75% 70% at 50% 35%, rgba(28,31,38,0) 55%, rgba(28,31,38,0.55) 100%)',
+        animation: 'dlg-fade 0.3s ease-out',
+      }}
       onPointerDown={(e) => {
         e.stopPropagation();
         tikken();

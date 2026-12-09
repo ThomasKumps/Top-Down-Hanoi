@@ -52,6 +52,8 @@ src/
              Traffic.tsx (één InstancedMesh per vorm voor alle scooters, rijders en lading),
              Bubbles.tsx (scheldwolkjes); botsingen: spelerTegenVerkeer, scooterTussenVoetgangers
              owners.ts + Owners.tsx (eigenaar rent achter zijn gestolen scooter aan)
+             personen.ts + Personen.tsx (personages met een naam: plek, Ink-knoop, naam boven het hoofd;
+             actieknop binnen PRAAT_AFSTAND start het gesprek; nu Bà Hạnh in de zilverwinkel)
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
   game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut
@@ -71,6 +73,8 @@ src/
              ui/Dialoog.tsx: tekstvak (portret of silhouet, letter voor letter, keuzes, tijdsbalk:
              leeg = laatste keuze, de stilte) en vers in het midden. Portretten:
              public/portretten/<id>_<uitdrukking>.webp; ontbreekt het bestand, dan het silhouet.
+             Tijdens een gesprek (Game.tsx): klok stil, Đức staat en kijkt naar de spreker, omgeving
+             zachter via `omgevingBus` (game/horn.ts), camera kadert beide (`game.gesprekMet`).
 ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```

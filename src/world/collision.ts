@@ -252,6 +252,9 @@ export function buildColliders(layout: Layout): Colliders {
       const [x, , z] = f.world(side * (k.width / 2 - 1.1), 0, 0.55);
       boxes.push({ x, z, hx: 0.75, hz: 0.35, yaw: f.yaw });
     }
+    // Bà Hạnh staat in de deur (npc/personen.ts): niet door haar heen lopen
+    const [hx, , hz] = f.world(0, 0, 0.45);
+    boxes.push({ x: hx, z: hz, hx: 0.25, hz: 0.25, yaw: f.yaw });
   }
   return new Colliders(street, boxes, slow, zijOpeningen(layout));
 }

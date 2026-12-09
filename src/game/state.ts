@@ -84,6 +84,10 @@ export type GameState = {
   eigen: { x: number; z: number; yaw: number };
   /** Index van een scooter in het verkeer die Đức nu kan pakken, of null. */
   pakbaar: number | null;
+  /** Personage (id) dat Đức nu kan aanspreken (7.1), of null. */
+  praatbaar: string | null;
+  /** Tijdens een gesprek: met wie (positie), voor de camera (7.2). */
+  gesprekMet: null | { x: number; z: number };
   /** Voor het testpaneel (5.4 punt 9): beelden per seconde en actieve aantallen. */
   /** `schaal` daalt automatisch als de telefoon het niet bijhoudt (minder figuren, 5.4 punt 9). */
   stats: { fps: number; scooters: number; lopers: number; zitters: number; schaal: number };
@@ -123,6 +127,8 @@ export function createGameState(): GameState {
     gestolen: null,
     eigen: { x: 0, z: 0, yaw: 0 },
     pakbaar: null,
+    praatbaar: null,
+    gesprekMet: null,
     stats: { fps: 0, scooters: 0, lopers: 0, zitters: 0, schaal: 1 },
     trein: newTrein(),
     treinNu: null,
