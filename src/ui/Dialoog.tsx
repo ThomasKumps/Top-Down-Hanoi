@@ -1,0 +1,283 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { mix } from '../core/color';
+import { PALETTE as P } from '../core/palette';
+import { kies, useDialoog, verder } from '../dialog/dialoog';
+import { tik } from '../dialog/klank';
+import type { Personage } from '../dialog/personages';
+import type { Regel } from '../dialog/reader';
+
+/** Letters per seconde (7.1, voorstel). */
+export const TEKENS_PER_SEC = 45;
+/** Duur van de overgang tussen twee portretten, s (7.2, voorstel). */
+export const PORTRET_WISSEL = 0.15;
+/** Hoogte van het tekstvak: hooguit een derde van het scherm (7.1). */
+const VAK_HOOGTE = 'min(32vh, 150px)';
+
+const TEKST = P.westerlingen.hoofd;
+const ACHTERGROND = 'rgba(28,31,38,0.9)'; // stad.basis, licht doorzichtig (7.2)
+const KNOP_ACHTERGROND = mix(P.stad.basis, P.westerlingen.hoofd, 0.12);
+const REGIE_RAND = mix(P.stad.basis, P.stad.hoofd, 0.5);
+
+/** Ontbrekende portretbestanden: daarna meteen het silhouet. */
+const ontbreekt = new Set<string>();
+
+function portretUrl(p: Personage, uitdrukking: string) {
+  return `${import.meta.env.BASE_URL}portretten/${p.id}_${uitdrukking}.webp`;
+}
+
+/** Silhouet uit 1.6: capsule als lichaam, bol als hoofd, in de kleuren van het personage. */
+function Silhouet({ p }: { p: Personage }) {
+  return (
+    <svg viewBox="0 0 100 100" width="100%" height="100%" style={{ display: 'block', background: P.stad.basis }}>
+      <rect x="27" y="58" width="46" height="70" rx="23" fill={p.silhouet[0]} />
+      <circle cx="50" cy="40" r="15" fill={p.silhouet[1]} />
+    </svg>
+  );
+}
+
+function Portret({ p, uitdrukking }: { p: Personage; uitdrukking: string | null }) {
+  const [, herteken] = useState(0);
+  const url = uitdrukking ? portretUrl(p, uitdrukking) : null;
+  const stijl: CSSProperties = { position: 'absolute', inset: 0, animation: `dlg-fade ${PORTRET_WISSEL}s ease-out` };
+  if (!url || ontbreekt.has(url)) {
+    return (
+      <div key={`sil-${p.id}`} style={stijl}>
+        <Silhouet p={p} />
+      </div>
+    );
+  }
+  return (
+    <img
+      key={url}
+      src={url}
+      alt=""
+      draggable={false}
+      style={{ ...stijl, width: '100%', height: '100%', objectFit: 'cover' }}
+      onError={() => {
+        ontbreekt.add(url);
+        herteken((n) => n + 1);
+      }}
+    />
+  );
+}
+
+/** Het tekstvak (7.1, 7.2) en het vers in het midden van het beeld. */
+export function Dialoog() {
+  const d = useDialoog();
+  const regel = d.regel;
+  const tekens = regel ? Array.from(regel.tekst.normalize('NFC')) : [];
+  const [getoond, setGetoond] = useState(0);
+  const [wachten, setWachten] = useState(false);
+  const [resterend, setResterend] = useState<number | null>(null);
+  const klaar = !!regel && getoond >= tekens.length && !wachten;
+  const keuzesZichtbaar = klaar && !!d.keuzes;
+
+  // Nieuwe regel: eerst de stilte uit `# wacht`, dan letter voor letter. Tikken zet `getoond`
+  // meteen op het einde; de animatie verlaagt het nooit.
+  useEffect(() => {
+    if (!regel) return;
+    if (regel.soort === 'vers') {
+      setGetoond(Infinity);
+      setWachten(false);
+      return;
+    }
+    const n = Array.from(regel.tekst.normalize('NFC')).length;
+    setGetoond(0);
+    let raf = 0;
+    const begin = () => {
+      setWachten(false);
+      let vorige = performance.now();
+      let k = 0;
+      const stap = (nu: number) => {
+        k = Math.min(n, k + ((nu - vorige) / 1000) * TEKENS_PER_SEC);
+        vorige = nu;
+        setGetoond((g) => Math.max(g, k));
+        if (k < n) raf = requestAnimationFrame(stap);
+      };
+      raf = requestAnimationFrame(stap);
+    };
+    let t: ReturnType<typeof setTimeout> | undefined;
+    if (regel.wacht) {
+      setWachten(true);
+      t = setTimeout(begin, regel.wacht * 1000);
+    } else begin();
+    return () => {
+      clearTimeout(t);
+      cancelAnimationFrame(raf);
+    };
+  }, [regel]);
+
+  // Tikje als de zin volledig staat
+  const getikt = useRef<Regel | null>(null);
+  useEffect(() => {
+    if (klaar && regel && getikt.current !== regel && regel.soort !== 'vers') {
+      getikt.current = regel;
+      tik();
+    }
+  }, [klaar, regel]);
+
+  // Tijdslimiet op keuzes (7.1): loopt de balk leeg, dan de laatste keuze (de stilte)
+  useEffect(() => {
+    if (!keuzesZichtbaar || !d.keuzes?.tijd) {
+      setResterend(null);
+      return;
+    }
+    const totaal = d.keuzes.tijd;
+    const lijst = d.keuzes.lijst;
+    const begin = performance.now();
+    let raf = 0;
+    const stap = (nu: number) => {
+      const r = Math.max(0, 1 - (nu - begin) / 1000 / totaal);
+      setResterend(r);
+      if (r > 0) raf = requestAnimationFrame(stap);
+      else kies(lijst.length - 1);
+    };
+    raf = requestAnimationFrame(stap);
+    return () => cancelAnimationFrame(raf);
+  }, [keuzesZichtbaar, d.keuzes]);
+
+  const tikken = () => {
+    if (!regel || wachten) return;
+    if (getoond < tekens.length) setGetoond(tekens.length);
+    else if (!d.keuzes) verder();
+  };
+
+  // Toetsen: spatie, Enter of E = verder; 1–3 = keuze. Vangt ze af vóór de spelinvoer.
+  const tikkenRef = useRef(tikken);
+  tikkenRef.current = tikken;
+  const keuzesRef = useRef(keuzesZichtbaar ? d.keuzes : null);
+  keuzesRef.current = keuzesZichtbaar ? d.keuzes : null;
+  useEffect(() => {
+    if (!d.actief) return;
+    const toets = (e: KeyboardEvent) => {
+      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!e.repeat) tikkenRef.current();
+      } else if (/^Digit[1-3]$/.test(e.code) || /^Numpad[1-3]$/.test(e.code)) {
+        e.stopImmediatePropagation();
+        if (keuzesRef.current) kies(Number(e.code.slice(-1)) - 1);
+      }
+    };
+    window.addEventListener('keydown', toets, { capture: true });
+    return () => window.removeEventListener('keydown', toets, { capture: true });
+  }, [d.actief]);
+
+  if (!d.actief || !regel) return null;
+
+  const tekst = tekens.slice(0, Math.floor(getoond)).join('');
+  const spreker = regel.soort === 'zin' ? regel.personage : null;
+  const rand = spreker ? spreker.rand : REGIE_RAND;
+
+  return (
+    <div
+      style={{ position: 'fixed', inset: 0, zIndex: 15 }}
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        tikken();
+      }}
+    >
+      {regel.soort === 'vers' ? (
+        <div
+          key={d.teller}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            background: 'rgba(28,31,38,0.55)',
+            color: TEKST,
+            padding: '0 12%',
+            animation: 'dlg-fade 0.8s ease-out',
+          }}
+        >
+          <div style={{ fontSize: 22, lineHeight: 1.4 }}>{regel.tekst}</div>
+          {regel.vertaling && <div style={{ fontSize: 15, marginTop: 10, fontStyle: 'italic', opacity: 0.75 }}>{regel.vertaling}</div>}
+        </div>
+      ) : (
+        <div
+          style={{
+            position: 'absolute',
+            left: 'calc(8px + env(safe-area-inset-left))',
+            right: 'calc(8px + env(safe-area-inset-right))',
+            bottom: 'calc(8px + env(safe-area-inset-bottom))',
+            height: VAK_HOOGTE,
+            display: 'flex',
+            background: ACHTERGROND,
+            borderTop: `2px solid ${rand}`,
+            borderRadius: 8,
+            overflow: 'hidden',
+            color: TEKST,
+            transition: 'border-color 0.15s',
+          }}
+        >
+          <div style={{ position: 'relative', height: '100%', aspectRatio: '1', flex: 'none', opacity: spreker ? 1 : 0, transition: `opacity ${PORTRET_WISSEL}s` }}>
+            {spreker && <Portret p={spreker} uitdrukking={regel.soort === 'zin' ? regel.uitdrukking : null} />}
+          </div>
+          <div style={{ flex: 1, padding: '10px 16px', overflow: 'hidden' }}>
+            {spreker && <div style={{ color: spreker.rand, fontSize: 14, marginBottom: 4 }}>{spreker.naam}</div>}
+            <div
+              style={{
+                fontSize: 16,
+                lineHeight: 1.4,
+                fontStyle: regel.soort === 'regie' ? 'italic' : undefined,
+                opacity: regel.soort === 'regie' ? 0.75 : 1,
+                minHeight: '4.2em',
+              }}
+            >
+              {wachten ? '' : tekst}
+              {klaar && !d.keuzes && <span style={{ opacity: 0.5, marginLeft: 6, fontSize: 12 }}>▸</span>}
+            </div>
+          </div>
+        </div>
+      )}
+      {keuzesZichtbaar && d.keuzes && (
+        <div
+          style={{
+            position: 'absolute',
+            right: 'calc(8px + env(safe-area-inset-right))',
+            bottom: regel.soort === 'vers' ? 'calc(8px + env(safe-area-inset-bottom))' : `calc(${VAK_HOOGTE} + 16px + env(safe-area-inset-bottom))`,
+            width: 'min(46vw, 340px)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
+          {resterend !== null && (
+            <div style={{ height: 3, background: 'rgba(243,238,226,0.15)', borderRadius: 2 }}>
+              <div style={{ height: '100%', width: `${resterend * 100}%`, background: rand, borderRadius: 2 }} />
+            </div>
+          )}
+          {d.keuzes.lijst.map((k, i) => (
+            <button
+              key={`${d.teller}-${i}`}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                kies(i);
+              }}
+              style={{
+                minHeight: 46,
+                padding: '8px 14px',
+                font: 'inherit',
+                fontSize: 15,
+                textAlign: 'left',
+                color: TEKST,
+                background: KNOP_ACHTERGROND,
+                border: `1px solid ${mix(P.stad.basis, rand, 0.6)}`,
+                borderRadius: 10,
+                touchAction: 'manipulation',
+                animation: 'dlg-fade 0.2s ease-out',
+              }}
+            >
+              <span style={{ opacity: 0.5, marginRight: 8 }}>{i + 1}</span>
+              {k}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

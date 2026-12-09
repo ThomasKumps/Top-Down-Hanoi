@@ -66,6 +66,11 @@ src/
              `Naam (uitdrukking): tekst` of regie; tags wacht, geluid, vers, vertaling, tijd; Ink-functies
              via `Wereld` (meter, verschuif, maand, dag, uur, weer, jubileum, gestolen; EXTERNAL in main.ink).
              personages.ts: wie mag spreken, uitdrukkingen (2.1), randlicht. story.ts: `spelWereld(game)`.
+             dialoog.ts: het lopende gesprek (één verhaalstand), `startGesprek(knoop)`, `verder`, `kies`,
+             `useDialoog`; leest één stap vooruit zodat keuzes meteen bij de laatste zin staan.
+             ui/Dialoog.tsx: tekstvak (portret of silhouet, letter voor letter, keuzes, tijdsbalk:
+             leeg = laatste keuze, de stilte) en vers in het midden. Portretten:
+             public/portretten/<id>_<uitdrukking>.webp; ontbreekt het bestand, dan het silhouet.
 ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```

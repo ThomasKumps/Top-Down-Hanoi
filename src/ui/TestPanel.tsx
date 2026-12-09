@@ -12,6 +12,7 @@ import { deleteSave } from '../game/save';
 import { useGameValue } from './useGameValue';
 import { knopen, maakStory, spelWereld } from '../dialog/story';
 import { Gesprek, type Regel } from '../dialog/reader';
+import { startGesprek } from '../dialog/dialoog';
 
 const paneel: CSSProperties = {
   position: 'fixed',
@@ -435,7 +436,7 @@ function KlokSectie() {
   );
 }
 
-/** Ink (7.4 stap 2): een knoop stap voor stap door de lezer, met keuzes, meldingen en de testmeter. */
+/** Ink (7.4 stap 2–3): Start opent het tekstvak; Log toont een knoop stap voor stap door de lezer, met keuzes, meldingen en de testmeter. */
 function InkSectie({ settings }: { settings: WorldSettings }) {
   const [lijst] = useState(() => knopen(maakStory()));
   const [knoop, setKnoop] = useState(lijst.includes('test_lezer') ? 'test_lezer' : (lijst[0] ?? ''));
@@ -482,8 +483,11 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
             </option>
           ))}
         </select>
-        <button style={{ ...knop, fontSize: 12 }} onClick={start}>
+        <button style={{ ...knop, fontSize: 12 }} onClick={() => startGesprek(knoop)}>
           Start
+        </button>
+        <button style={{ ...knop, fontSize: 12 }} onClick={start}>
+          Log
         </button>
       </div>
       {log.map((r, i) => (

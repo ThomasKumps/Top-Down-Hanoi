@@ -22,3 +22,8 @@ html, body, #root {
 @media (orientation: portrait) and (max-width: 900px) {
   .draai-melding { display: flex; }
 }
+
+@keyframes dlg-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

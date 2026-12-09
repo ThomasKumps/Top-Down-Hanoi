@@ -29,6 +29,8 @@ import { Hud } from './ui/Hud';
 import { Notebook } from './ui/Notebook';
 import { EdgeArrow, TargetMarker } from './player/TargetMarker';
 import { useGameValue } from './ui/useGameValue';
+import { Dialoog } from './ui/Dialoog';
+import { useDialoog, zetJubileumBron } from './dialog/dialoog';
 
 export function App() {
   const [settings, setSettings] = useState(readSettingsFromUrl);
@@ -47,6 +49,9 @@ export function App() {
     [settings, nacht, lampen, maand],
   );
   const kwaliteit = useKwaliteit();
+  useEffect(() => zetJubileumBron(() => wereld.jubileum), [wereld.jubileum]);
+  // Tijdens een gesprek doet de joystick niets (7.1): joystick en knoppen verdwijnen
+  const praat = useDialoog().actief;
   return (
     <>
       <Canvas dpr={DPR[kwaliteit]} shadows>
@@ -65,8 +70,9 @@ export function App() {
         {def.soort === 'spoor' && <Train street={layout.street} nacht={nacht} />}
         <TargetMarker />
       </Canvas>
-      <Joystick />
-      <Controls />
+      {!praat && <Joystick />}
+      {!praat && <Controls />}
+      <Dialoog />
       <Hud />
       <EdgeArrow />
       <Notebook layout={layout} />

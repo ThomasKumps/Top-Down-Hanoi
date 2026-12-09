@@ -11,7 +11,7 @@ const attributie: CSSProperties = {
   background: 'rgba(28,31,38,0.7)',
   color: PALETTE.westerlingen.hoofd,
   pointerEvents: 'auto',
-  zIndex: 10,
+  zIndex: 16, // boven het tekstvak (regel 8: altijd in beeld)
 };
 
 /** Verplichte vermelding voor de OSM-data (3.1). Altijd in beeld. */
