@@ -16,6 +16,8 @@ import { Controls } from './ui/Controls';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
 import { TestPanel } from './ui/TestPanel';
 import { Hud } from './ui/Hud';
+import { Notebook } from './ui/Notebook';
+import { EdgeArrow, TargetMarker } from './player/TargetMarker';
 import { useGameValue } from './ui/useGameValue';
 import { isNacht, uur } from './game/clock';
 
@@ -38,10 +40,13 @@ export function App() {
         <Scooter />
         <HornRing />
         <Pedestrians />
+        <TargetMarker />
       </Canvas>
       <Joystick />
       <Controls />
       <Hud />
+      <EdgeArrow />
+      <Notebook layout={layout} />
       <TestPanel settings={settings} onChange={setSettings} />
       <OsmAttributie />
       <DraaiMelding />
