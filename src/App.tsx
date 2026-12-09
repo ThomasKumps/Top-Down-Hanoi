@@ -8,6 +8,7 @@ import { generateLayout } from './world/generate';
 import { HANG_BAC } from './world/hangBac';
 import { Game } from './game/Game';
 import { Duc } from './player/Duc';
+import { Scooter } from './vehicle/Scooter';
 import { Joystick } from './ui/Joystick';
 import { Controls } from './ui/Controls';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
@@ -25,6 +26,7 @@ export function App() {
         <Lighting nacht={settings.nacht} />
         <World layout={layout} settings={settings} />
         <Duc />
+        <Scooter />
       </Canvas>
       <Joystick />
       <Controls />

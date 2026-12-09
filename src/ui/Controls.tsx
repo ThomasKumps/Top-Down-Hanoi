@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { PALETTE } from '../core/palette';
 import { buttons } from '../player/input';
+import { useGameValue } from './useGameValue';
 
 const base: CSSProperties = {
   position: 'fixed',
@@ -37,14 +38,51 @@ function HoldButton({ style, onChange, children }: { style: CSSProperties; onCha
   );
 }
 
+/** Knop die één keer drukt. */
+function TapButton({ style, onTap, children }: { style: CSSProperties; onTap: () => void; children: React.ReactNode }) {
+  return (
+    <div
+      style={{ ...base, ...style }}
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        onTap();
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Knoppen rechts voor de duim (4.1, bediening). */
 export function Controls() {
+  const mode = useGameValue((g) => g.mode);
+  const canMount = useGameValue((g) => g.canMount);
+  const actief = mode === 'rijden' || canMount;
+  const right = 'calc(20px + env(safe-area-inset-right))';
   return (
-    <HoldButton
-      style={{ right: 'calc(24px + env(safe-area-inset-right))', bottom: 30, width: 76, height: 76, fontSize: 13 }}
-      onChange={(d) => (buttons.run = d)}
-    >
-      Run
-    </HoldButton>
+    <>
+      {/* Actie: grote knop rechts */}
+      <TapButton
+        style={{
+          right,
+          bottom: 26,
+          width: 92,
+          height: 92,
+          fontSize: 14,
+          opacity: actief ? 1 : 0.45,
+          background: actief ? `${PALETTE.familie.accent}cc` : base.background,
+        }}
+        onTap={() => (buttons.action = true)}
+      >
+        {mode === 'rijden' ? 'Get off' : canMount ? 'Ride' : 'Action'}
+      </TapButton>
+      {/* Rennen of remmen: tweede knop links van de actieknop */}
+      <HoldButton
+        style={{ right: `calc(${right} + 104px)`, bottom: 22, width: 72, height: 72 }}
+        onChange={(d) => (buttons.run = d)}
+      >
+        {mode === 'rijden' ? 'Brake' : 'Run'}
+      </HoldButton>
+    </>
   );
 }

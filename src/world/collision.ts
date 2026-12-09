@@ -71,15 +71,16 @@ export class Colliders {
    * Duwt een cirkel naar een geldige plek. Geeft de nieuwe positie en de normaal van de
    * zwaarste botsing (of null als er niets geraakt werd).
    */
-  resolve(x: number, z: number, r: number): { x: number; z: number; hit: null | { nx: number; nz: number; depth: number } } {
+  resolve(x: number, z: number, r: number, extra: readonly Obb[] = []): { x: number; z: number; hit: null | { nx: number; nz: number; depth: number } } {
     let hit: null | { nx: number; nz: number; depth: number } = null;
     const note = (nx: number, nz: number, depth: number) => {
       if (depth > 1e-4 && (!hit || depth > hit.depth)) hit = { nx, nz, depth };
     };
     // Twee rondes, zodat een duw uit een obstakel niet in een gevel eindigt.
     for (let iter = 0; iter < 2; iter++) {
-      for (const i of this.near(x, z, r + 1)) {
-        const p = pushOutObb(x, z, r, this.boxes[i]);
+      const list = [...this.near(x, z, r + 1)].map((i) => this.boxes[i]).concat(extra);
+      for (const b of list) {
+        const p = pushOutObb(x, z, r, b);
         if (p) {
           x += p.nx * p.depth;
           z += p.nz * p.depth;
