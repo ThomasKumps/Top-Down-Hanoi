@@ -1,57 +1,82 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrthographicCamera } from '@react-three/drei';
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
 import * as THREE from 'three';
 import { focus, game } from '../game/state';
-
-/** Stijlbijbel 1.1 – waarden zijn een voorstel en worden in de stijltest bijgesteld. */
-export const CAMERA_HELLING_GRADEN = 55; // hoek tussen kijkrichting en de grond
-export const ZICHT_BREEDTE_M = 30; // meter straat in de breedte (liggend scherm)
-const AFSTAND = 80;
-/** Kijkpunt iets ten noorden van de speler, zodat je meer van de gevels ziet (voorstel). */
-export const KIJK_NOORD_M = 2; // afstand tot het doel; bij een orthografische camera alleen voor clipping
-
-/** Richting van doel naar camera: naar het zuiden (+z) en omhoog. Het noorden (−z) blijft boven. */
-export const CAMERA_RICHTING = new THREE.Vector3(
-  0,
-  Math.sin(THREE.MathUtils.degToRad(CAMERA_HELLING_GRADEN)),
-  Math.cos(THREE.MathUtils.degToRad(CAMERA_HELLING_GRADEN)),
-);
-
-const kijk = new THREE.Vector3();
-
-
+import { tuning } from '../core/tuning';
+import { cutUniforms } from '../world/cutaway';
 
 /**
- * Orthografische wereldcamera. Draait nooit; volgt alleen het doel (de speler).
- * De breedte van het beeld is altijd ZICHT_BREEDTE_M meter, ongeacht het scherm.
+ * Wereldcamera (1.1 en 4.1): orthografisch, schuin vanuit het zuiden, draait nooit mee.
+ * Volgt de speler met een kleine vertraging, kijkt op de scooter vooruit in de rijrichting
+ * en zoomt licht uit bij snelheid. Alle waarden staan in `tuning` (testpaneel).
  */
+const AFSTAND = 80; // bij een orthografische camera alleen voor clipping
+/** Kijkpunt iets ten noorden van de speler, zodat je meer van de gevels ziet (voorstel). */
+export const KIJK_NOORD_M = 2;
+
+/** Richting van doel naar camera voor een helling in graden. */
+export function cameraRichting(graden: number, out = new THREE.Vector3()) {
+  const a = THREE.MathUtils.degToRad(graden);
+  return out.set(0, Math.sin(a), Math.cos(a));
+}
+
+/** Startwaarde voor de doorkijk-shader. */
+export const CAMERA_RICHTING = cameraRichting(55);
+
+const dir = new THREE.Vector3();
+const kijk = new THREE.Vector3();
+
 export function WorldCamera() {
   const cam = useRef<THREE.OrthographicCamera>(null);
   const size = useThree((s) => s.size);
+  const st = useRef({ x: 0, z: 0, breedte: 30, init: false });
 
-  useLayoutEffect(() => {
+  useFrame((_, dtRaw) => {
     const c = cam.current;
     if (!c) return;
-    const halfW = ZICHT_BREEDTE_M / 2;
+    const dt = Math.min(dtRaw, 0.1);
+    const f = focus(game);
+    const s = st.current;
+
+    // Vooruitkijken op de scooter, evenredig met de snelheid
+    let ax = 0, az = 0, v = 0;
+    if (game.mode === 'rijden') {
+      v = Math.max(0, game.scooter.speed) / Math.max(1, tuning.topsnelheid);
+      ax = Math.sin(game.scooter.yaw) * tuning.vooruitkijken * v;
+      az = Math.cos(game.scooter.yaw) * tuning.vooruitkijken * v;
+    }
+    const tx = f.x + ax, tz = f.z + az;
+    const sprong = Math.hypot(tx - s.x, tz - s.z) > 25;
+    if (!s.init || sprong) {
+      s.x = tx; s.z = tz; s.init = true;
+    } else {
+      const k = 1 - Math.exp(-dt / Math.max(0.01, tuning.cameraVertraging));
+      s.x += (tx - s.x) * k;
+      s.z += (tz - s.z) * k;
+    }
+    // De speler mag nooit uit beeld: begrens de achterstand tot een derde van het beeld.
+    const maxOff = s.breedte / 3;
+    const ox = f.x - s.x, oz = f.z - s.z;
+    const off = Math.hypot(ox, oz);
+    if (off > maxOff) {
+      s.x += ox * (1 - maxOff / off);
+      s.z += oz * (1 - maxOff / off);
+    }
+    // Zoom: van zichtMin naar zichtMax bij topsnelheid, rustiger dan het volgen
+    const doel = tuning.zichtMin + (tuning.zichtMax - tuning.zichtMin) * v;
+    s.breedte += (doel - s.breedte) * (1 - Math.exp(-dt / 0.6));
+
+    const halfW = s.breedte / 2;
     const halfH = halfW * (size.height / size.width);
-    c.left = -halfW;
-    c.right = halfW;
-    c.top = halfH;
-    c.bottom = -halfH;
-    c.zoom = 1;
-    c.near = 0.1;
-    c.far = AFSTAND * 3;
+    c.left = -halfW; c.right = halfW; c.top = halfH; c.bottom = -halfH;
+    c.zoom = 1; c.near = 0.1; c.far = AFSTAND * 3;
     c.updateProjectionMatrix();
-  }, [size.width, size.height]);
 
-  useFrame(() => {
-    const c = cam.current;
-    if (!c) return;
-    const t = focus(game);
-    kijk.set(t.x, 0, t.z);
-    kijk.z -= KIJK_NOORD_M;
-    c.position.copy(kijk).addScaledVector(CAMERA_RICHTING, AFSTAND);
+    cameraRichting(tuning.cameraHelling, dir);
+    cutUniforms.uCutDir.value.copy(dir);
+    kijk.set(s.x, 0, s.z - KIJK_NOORD_M);
+    c.position.copy(kijk).addScaledVector(dir, AFSTAND);
     c.lookAt(kijk);
   });
 

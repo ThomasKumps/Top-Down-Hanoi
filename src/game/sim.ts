@@ -72,7 +72,7 @@ export function stepScooter(g: GameState, inp: Input & { brake: boolean }, dt: n
   const prevYaw = s.yaw;
   const wasSlow = s.speed < 1;
 
-  let braking = inp.brake;
+  let braking = inp.brake || g.wilAfstappen;
   if (m > 0.1) {
     const want = Math.atan2(inp.mx, inp.mz);
     const diff = Math.atan2(Math.sin(want - s.yaw), Math.cos(want - s.yaw));
@@ -125,7 +125,13 @@ export function stepMount(g: GameState, action: boolean, dt: number, col: Collid
   const s = g.scooter;
   const d = g.duc;
   g.canMount = g.mode === 'lopen' && Math.hypot(d.x - s.x, d.z - s.z) < OPSTAP_AFSTAND;
+  if (action && g.mode === 'rijden' && s.speed > AFSTAP_MAX_SNELHEID) {
+    g.wilAfstappen = !g.wilAfstappen; // nog eens drukken annuleert
+    action = false;
+  }
+  if (g.mode === 'rijden' && g.wilAfstappen && s.speed <= AFSTAP_MAX_SNELHEID) action = true;
   if (action) {
+    g.wilAfstappen = false;
     if (g.mode === 'lopen' && g.canMount) {
       g.mode = 'rijden';
       s.speed = 0;

@@ -8,15 +8,15 @@
  * 2. Doorkijkgat: een cirkel rond de speler, voor plekken buiten de straatstrook.
  */
 import * as THREE from 'three';
-import { CAMERA_RICHTING } from '../camera/WorldCamera';
 
-export const CUT_STRAAL_M = 3.6; // voorstel
+export const CUT_STRAAL_M = 1.8; // voorstel; zie tuning.doorkijkStraal
 
 export const MAX_LIJNPUNTEN = 16;
 
 export const cutUniforms = {
   uCutCenter: { value: new THREE.Vector3(0, 1, 0) },
-  uCutDir: { value: CAMERA_RICHTING.clone() },
+  // Richting naar de camera; de camera werkt dit elk frame bij (helling uit het testpaneel).
+  uCutDir: { value: new THREE.Vector3(0, Math.sin((55 * Math.PI) / 180), Math.cos((55 * Math.PI) / 180)) },
   uCutRadius: { value: CUT_STRAAL_M },
   /** Straatas als punten (x, z), gesorteerd van west naar oost. */
   uLine: { value: Array.from({ length: MAX_LIJNPUNTEN }, () => new THREE.Vector2()) },
@@ -79,13 +79,16 @@ export function withCutaway<T extends THREE.Material>(mat: T): T {
           if (abs(g.z - cutLineZ(g.x)) < uCorridor && g.z < vCutWorld.z) discard;
         }
         {
+          // Doorzichtig maken wat de speler verbergt (4.1): alleen fragmenten die op het
+          // scherm over Đức liggen én dichter bij de camera zijn. Rasterpatroon = doorzichtig.
           vec3 v = vCutWorld - uCutCenter;
           float along = dot(v, uCutDir);
-          if (along > 1.2) {
+          if (along > 0.6) {
             float perp = length(v - along * uCutDir);
-            float edge = smoothstep(uCutRadius - 1.0, uCutRadius, perp);
-            float dither = fract(dot(floor(gl_FragCoord.xy), vec2(0.5, 0.25)) + 0.125);
-            if (edge < dither) discard;
+            float keep = mix(0.28, 1.0, smoothstep(uCutRadius * 0.6, uCutRadius, perp));
+            vec2 q = mod(floor(gl_FragCoord.xy), 4.0);
+            float bayer = (mod(q.x + q.y * 2.0, 4.0) * 4.0 + mod(q.y * 3.0 + q.x, 4.0)) / 16.0 + 0.03;
+            if (keep < bayer) discard;
           }
         }`,
       );

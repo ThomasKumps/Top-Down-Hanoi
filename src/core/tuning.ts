@@ -21,7 +21,7 @@ export const TUNING_DEFAULTS = {
   zichtMin: 30, // m breed in stilstand
   zichtMax: 40, // m breed bij topsnelheid
   cameraHelling: 55, // graden tussen kijkrichting en grond
-  doorkijkStraal: 3.2, // m
+  doorkijkStraal: 1.8, // m
 } as const;
 
 export type Tuning = { -readonly [K in keyof typeof TUNING_DEFAULTS]: number };

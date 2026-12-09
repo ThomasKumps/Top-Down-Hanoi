@@ -40,7 +40,8 @@ export function Game({ layout }: { layout: Layout }) {
     if (game.mode === 'rijden') stepScooter(game, { mx, mz, run: false, brake: runHeld() }, dt, colliders, tuning);
     else stepWalk(game, { mx, mz, run: runHeld() }, dt, colliders, tuning);
     const f = focus(game);
-    cutUniforms.uCutCenter.value.set(f.x, 1, f.z);
+    cutUniforms.uCutCenter.value.set(f.x, 0.9, f.z);
+    cutUniforms.uCutRadius.value = tuning.doorkijkStraal;
   }, -1);
 
   return null;

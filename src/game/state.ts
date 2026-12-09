@@ -42,6 +42,8 @@ export type GameState = {
   helm: number;
   /** Afstand tot de scooter is klein genoeg om op te stappen. */
   canMount: boolean;
+  /** Afstappen gevraagd in volle vaart: eerst remmen, dan afstappen. */
+  wilAfstappen: boolean;
   /** Tijd (s) sinds het laatste claxonsignaal; groot = lang geleden. */
   hornAge: number;
   time: number;
@@ -54,6 +56,7 @@ export function createGameState(): GameState {
     scooter: { x: 0, z: 0, yaw: 0, speed: 0, yawRate: 0, lean: 0, wobble: 0, wheel: 0, puff: 10 },
     helm: 0,
     canMount: false,
+    wilAfstappen: false,
     hornAge: 99,
     time: 0,
   };
