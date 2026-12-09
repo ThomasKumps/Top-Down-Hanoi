@@ -59,6 +59,6 @@ export const STAD = {
   koopwaar: [P.familie.hoofd, P.stad.accent, P.westerlingen.hoofd, P.familie.basis, P.ziekenhuis.hoofd] as const,
   vlag: P.jubileum.hoofd,
   ster: P.jubileum.accent,
-  speler: mix(P.familie.accent, P.stad.basis, 0.55),
+  speler: mix(P.familie.accent, P.stad.basis, 0.38),
   contour: P.macht.basis,
 } as const;

@@ -1,26 +1,31 @@
 import { Canvas } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { PALETTE } from './core/palette';
 import { DEFAULT_SETTINGS } from './core/settings';
 import { WorldCamera } from './camera/WorldCamera';
 import { World } from './world/World';
+import { Lighting } from './world/Lighting';
+import { Street } from './world/street';
 import { HANG_BAC } from './world/hangBac';
+import { Player } from './player/Player';
+import { Joystick } from './ui/Joystick';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
 
 export function App() {
-  const target = useRef(new THREE.Vector3(-36, 0, -4));
+  const target = useRef(new THREE.Vector3());
+  const street = useMemo(() => new Street(HANG_BAC), []);
+  const settings = DEFAULT_SETTINGS;
   return (
     <>
-    <Canvas dpr={[1, 2]}>
-      <color attach="background" args={[PALETTE.stad.basis]} />
-      <WorldCamera target={target} />
-      <hemisphereLight args={[PALETTE.westerlingen.hoofd, PALETTE.stad.basis, 0.9]} />
-      <directionalLight position={[-20, 40, 15]} intensity={2.2} color={PALETTE.westerlingen.hoofd} />
-      <World def={HANG_BAC} settings={DEFAULT_SETTINGS} />
-    </Canvas>
-    <OsmAttributie />
-    <DraaiMelding />
+      <Canvas dpr={[1, 2]} shadows>
+        <Player street={street} target={target} />
+        <WorldCamera target={target} />
+        <Lighting nacht={settings.nacht} target={target} />
+        <World def={HANG_BAC} settings={settings} />
+      </Canvas>
+      <Joystick />
+      <OsmAttributie />
+      <DraaiMelding />
     </>
   );
 }
