@@ -92,7 +92,6 @@ function Zilverwinkel({ street, k, nacht }: { street: Street; k: KeyBuilding; na
           </group>
         );
       })}
-      {nacht && <pointLight position={[0, 2, 1.5]} intensity={6} distance={7} color={PALETTE.familie.hoofd} />}
     </group>
   );
 }
@@ -188,8 +187,7 @@ function Familiehuis({ street, k, nacht }: { street: Street; k: KeyBuilding; nac
           </group>
         );
       })}
-      {/* 's Nachts: het peertje geeft een zwak, warm licht over de krukjes op de rails */}
-      {nacht && <pointLight position={[0.2, 1.7, 1.2]} intensity={4} distance={6} color={peertje} />}
+      {/* 's Nachts geeft het peertje een zwak, warm licht: zie sleutelLichten (glow.ts) */}
     </group>
   );
 }

@@ -7,15 +7,32 @@ import { KeyBuildings } from './KeyBuildings';
 import { setCutStreet } from './cutaway';
 import { zijOpeningen } from './collision';
 import { AlleyProps } from './AlleyProps';
+import { EchteLichten, Glow } from './Glow';
+import { nepLicht, sleutelLichten } from './glow';
 
 export function World({ layout, settings }: { layout: Layout; settings: WorldSettings }) {
   useMemo(() => setCutStreet(layout.street.def.points, layout.street.frontage + 0.4), [layout]);
   const openingen = useMemo(() => zijOpeningen(layout), [layout]);
   const parts = useMemo(() => buildParts(layout, settings), [layout, settings]);
+  const lampen = lampNiveau(settings);
+  // Nep-licht: gloed en lichtvlekken per lampniveau; echte lichten volgen de speler
+  const neplicht = useMemo(() => {
+    const n = nepLicht(parts, lampen);
+    const sleutel = sleutelLichten(layout.street, layout.keys);
+    if (lampen >= 0.5) {
+      for (const k of sleutel) {
+        n.gloed.push({ x: k.x, y: k.y, z: k.z, r: 0.8, c: k.c });
+        n.vlekken.push({ x: k.x, y: 0, z: k.z, r: 3, c: k.c });
+      }
+    }
+    return { ...n, kandidaten: [...n.kandidaten, ...sleutel] };
+  }, [parts, lampen, layout]);
   return (
     <group>
+      <Glow gloed={neplicht.gloed} vlekken={neplicht.vlekken} tijd={settings.tijd} />
+      <EchteLichten kandidaten={neplicht.kandidaten} extra={layout.street.def.soort === 'spoor' ? 1 : 0} tijd={settings.tijd} />
       <StreetGround street={layout.street} openingen={openingen} />
-      <InstancedParts parts={parts} lampen={lampNiveau(settings)} />
+      <InstancedParts parts={parts} lampen={lampen} />
       <KeyBuildings street={layout.street} keys={layout.keys} nacht={settings.nacht} />
       {layout.street.def.soort === 'spoor' && <AlleyProps layout={layout} />}
     </group>

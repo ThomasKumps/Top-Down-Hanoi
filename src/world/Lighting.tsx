@@ -54,8 +54,10 @@ export function Lighting({ tijd }: { tijd: WorldSettings['tijd'] }) {
     h.color.set(l.luchtKleur);
     h.groundColor.set(l.grondKleur);
     h.intensity = l.hemiSterkte;
-    (scene.background as THREE.Color).copy(c.set(l.achtergrond));
-    const fog = scene.fog as THREE.Fog;
+    // De achtergrond en nevel kunnen er het eerste frame nog niet zijn (useEffect komt later)
+    if (!(scene.background instanceof THREE.Color) || !(scene.fog instanceof THREE.Fog)) return;
+    scene.background.copy(c.set(l.achtergrond));
+    const fog = scene.fog;
     fog.color.set(l.achtergrond);
     // Nevel: bij de camera-afstand (~85 m) mengt een deel nevel × 0,35 de luchtkleur in
     fog.near = 50;
@@ -63,7 +65,6 @@ export function Lighting({ tijd }: { tijd: WorldSettings['tijd'] }) {
     // Lichtvlek rond de speler: groeit mee met het donker
     g.position.set(t.x, 3, t.z + 1);
     g.intensity = 18 * Math.max(0, l.lampen - 0.3) / 0.7;
-    g.visible = g.intensity > 0.1;
   });
   return (
     <>

@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { PART_STYLE, type Inst, type PartKind, type PartSet } from './parts';
 import { withCutaway } from './cutaway';
+import { AAN_VANAF } from './glow';
 
 const GEOS = {
   box: new THREE.BoxGeometry(1, 1, 1),
@@ -9,9 +10,6 @@ const GEOS = {
   bol: new THREE.SphereGeometry(0.5, 10, 8),
 };
 
-/** Vanaf welk lampniveau een soort licht geeft (voorstel): straatlampen eerst, borden later.
- *  Ramen en winkels kiest de gevelgenerator zelf, een voor een. */
-const AAN_VANAF: Partial<Record<PartKind, number>> = { lamp: 0.3, lampion: 0.4, bord: 0.5 };
 
 function brandt(kind: PartKind, lampen: number): boolean {
   const style = PART_STYLE[kind] as { licht?: 'nacht' };
