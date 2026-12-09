@@ -2,7 +2,7 @@
  * Toestand van de speler en zijn scooter. Eén veranderlijk object dat elk frame door de
  * simulatie (sim.ts) wordt bijgewerkt en door de tekencomponenten gelezen.
  */
-import { newClock, type Clock } from './clock';
+import { drukte, newClock, type Clock, type Drukte } from './clock';
 
 export type Mode = 'lopen' | 'rijden';
 
@@ -65,6 +65,8 @@ export type GameState = {
   verzoek: { slapen: boolean; bewaren: boolean };
   /** Tijdstip (echte ms) van de laatste bewaring, voor het testpaneel. */
   laatstBewaard: number;
+  /** Drukte van het huidige uur (tabel 5.1). */
+  drukte: Drukte;
 };
 
 export function createGameState(): GameState {
@@ -86,6 +88,7 @@ export function createGameState(): GameState {
     doel: null,
     verzoek: { slapen: false, bewaren: false },
     laatstBewaard: 0,
+    drukte: drukte(7),
   };
 }
 

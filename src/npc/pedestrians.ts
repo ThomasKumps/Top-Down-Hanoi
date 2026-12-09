@@ -12,7 +12,10 @@ import type { Colliders } from '../world/collision';
 import { CLAXON_BEREIK } from '../game/horn';
 
 export const VOETGANGER_STRAAL = 0.25;
-export const AANTAL_VOETGANGERS = 120; // voorstel
+/** Grens voor de telefoon (5.1, voorstel): hooguit 80 lopende figuren. */
+export const AANTAL_VOETGANGERS = 80;
+/** Voetgangers verschijnen en verdwijnen alleen buiten deze afstand (geen plotse sprongen in beeld). */
+export const WISSEL_AFSTAND = 24;
 
 export type Groep = 'buurt' | 'toerist';
 
@@ -41,6 +44,10 @@ export type Ped = {
   huid: string;
   helm: string | null;
   rugzak: string | null;
+  /** Doet mee volgens de drukte van het uur? */
+  actief: boolean;
+  /** Vaste trekking: actief als rol < drukte. */
+  rol: number;
 };
 
 const P = PALETTE;
@@ -83,6 +90,8 @@ export function spawnPedestrians(layout: Layout, seed: number, n = AANTAL_VOETGA
       huid: rng.pick(groep === 'toerist' ? HUID_TOERIST : HUID_BUURT),
       helm: groep === 'buurt' && rng.chance(0.3) ? rng.pick([STAD.helm, P.westerlingen.hoofd, P.familie.accent]) : null,
       rugzak: groep === 'toerist' && rng.chance(0.7) ? rng.pick([P.stad.accent, P.familie.basis, P.stad.basis]) : null,
+      actief: true,
+      rol: (i + 0.5) / n,
     });
   }
   return peds;
@@ -94,6 +103,7 @@ export type Speler = { x: number; z: number; fx: number; fz: number; straal: num
 export function hornBlast(peds: Ped[], layout: Layout, sp: Speler) {
   const st = layout.street;
   for (const p of peds) {
+    if (!p.actief) continue;
     const rx = p.x - sp.x, rz = p.z - sp.z;
     const dist = Math.hypot(rx, rz);
     if (dist > CLAXON_BEREIK) continue;
@@ -116,10 +126,14 @@ export function hornBlast(peds: Ped[], layout: Layout, sp: Speler) {
   }
 }
 
-export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Colliders, rng: Rng, sp: Speler) {
+export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Colliders, rng: Rng, sp: Speler, drukte = 1) {
   const st = layout.street;
   const [d0, d1] = band(layout);
   for (const p of peds) {
+    // Drukte volgens het uur: alleen wisselen buiten beeld
+    const wil = p.rol < drukte;
+    if (wil !== p.actief && Math.hypot(p.x - sp.x, p.z - sp.z) > WISSEL_AFSTAND) p.actief = wil;
+    if (!p.actief) continue;
     p.timer -= dt;
     let vx = 0, vz = 0;
     if (p.state === 'opzij') {
@@ -178,8 +192,10 @@ export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Co
   // Niet door elkaar en niet door de speler lopen
   for (let i = 0; i < peds.length; i++) {
     const a = peds[i];
+    if (!a.actief) continue;
     for (let j = i + 1; j < peds.length; j++) {
       const b = peds[j];
+      if (!b.actief) continue;
       const dx = b.x - a.x, dz = b.z - a.z;
       if (Math.abs(dx) > 0.5 || Math.abs(dz) > 0.5) continue;
       const dist = Math.hypot(dx, dz);
@@ -203,6 +219,6 @@ export function stepPedestrians(peds: Ped[], dt: number, layout: Layout, col: Co
 /** Aantal voetgangers dichtbij (voor "wringen door een menigte"). */
 export function crowdNear(peds: readonly Ped[], x: number, z: number, r: number): boolean {
   let n = 0;
-  for (const p of peds) if (Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.hypot(p.x - x, p.z - z) < r) n++;
+  for (const p of peds) if (p.actief && Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.hypot(p.x - x, p.z - z) < r) n++;
   return n >= 1;
 }

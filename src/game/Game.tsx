@@ -8,7 +8,7 @@ import { attachKeyboard, consume, moveVector, runHeld } from '../player/input';
 import { game, focus } from './state';
 import { stepMount, stepScooter, stepWalk } from './sim';
 import { playHorn } from './horn';
-import { endDay, tick } from './clock';
+import { drukte, endDay, tick, uur } from './clock';
 import { AUTOSAVE_SEC, loadGame, saveGame } from './save';
 import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
@@ -109,7 +109,8 @@ export function Game({ layout }: { layout: Layout }) {
     const f = focus(game);
     speler.x = f.x;
     speler.z = f.z;
-    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler);
+    game.drukte = drukte(uur(game.clock));
+    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers);
     cutUniforms.uCutCenter.value.set(f.x, 0.9, f.z);
     cutUniforms.uCutRadius.value = tuning.doorkijkStraal;
   }, -1);

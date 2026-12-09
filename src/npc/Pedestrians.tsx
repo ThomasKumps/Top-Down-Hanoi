@@ -41,7 +41,7 @@ export function Pedestrians() {
     if (!r.lijf) return;
     const nieuw = kleurGezet.current !== peds;
     peds.forEach((pd, i) => {
-      const k = pd.lengte / 1.7;
+      const k = pd.actief ? pd.lengte / 1.7 : 0; // niet actief: onzichtbaar (schaal 0)
       q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, pd.yaw);
       const bob = pd.state === 'lopen' ? Math.abs(Math.sin(pd.phase)) * 0.03 : 0;
       const set = (kind: Kind, idx: number, lx: number, ly: number, lz: number, s: number, rot = q, color?: string) => {
@@ -65,12 +65,12 @@ export function Pedestrians() {
         r.been!.setMatrixAt(i * 2 + j, m);
         if (nieuw) r.been!.setColorAt(i * 2 + j, c.set(pd.broek));
       }
-      if (pd.helm) set('helm', i, 0, 1.57 * k, 0, k, q, pd.helm);
+      if (pd.helm && k > 0) set('helm', i, 0, 1.57 * k, 0, k, q, pd.helm);
       else {
         m.compose(ZERO, q, sc.set(0, 0, 0));
         r.helm!.setMatrixAt(i, m);
       }
-      if (pd.rugzak) set('rugzak', i, 0, 1.12 * k, -0.24 * k, k, q, pd.rugzak);
+      if (pd.rugzak && k > 0) set('rugzak', i, 0, 1.12 * k, -0.24 * k, k, q, pd.rugzak);
       else {
         m.compose(ZERO, q, sc.set(0, 0, 0));
         r.rugzak!.setMatrixAt(i, m);
