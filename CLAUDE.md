@@ -62,6 +62,10 @@ src/
   dialog/    Ink (hoofdstuk 7): inkCompile.ts (pure compiler-aanroep), inkPlugin.ts (Vite-plugin:
              `virtual:ink-story` = gecompileerde JSON van ink/, fout breekt de build), story.ts (runtime).
              Alleen de plugin en tests laden de compiler (`inkjs/full`); de app laadt enkel `inkjs`.
+             reader.ts: de lezer (puur): `Gesprek` geeft stappen (regel/keuzes/einde); een regel is
+             `Naam (uitdrukking): tekst` of regie; tags wacht, geluid, vers, vertaling, tijd; Ink-functies
+             via `Wereld` (meter, verschuif, maand, dag, uur, weer, jubileum, gestolen; EXTERNAL in main.ink).
+             personages.ts: wie mag spreken, uitdrukkingen (2.1), randlicht. story.ts: `spelWereld(game)`.
 ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```

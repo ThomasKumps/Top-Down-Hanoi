@@ -2,7 +2,7 @@ import { PALETTE } from '../core/palette';
 import { useState, type CSSProperties } from 'react';
 import { resetTuning, saveTuning, tuning, TUNING_DEFAULTS, type Tuning } from '../core/tuning';
 import { clampJubileum, type WorldSettings } from '../core/settings';
-import { JUBILEUM_PER_MAAND } from '../world/jubilee';
+import { JUBILEUM_PER_MAAND, jubileumNiveau } from '../world/jubilee';
 import { game } from '../game/state';
 import { MAX_SCOOTERS } from '../npc/traffic';
 import { TREIN_INTERVAL_MIN } from '../game/train';
@@ -10,7 +10,8 @@ import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
 import { deleteSave } from '../game/save';
 import { useGameValue } from './useGameValue';
-import { knopen, maakStory } from '../dialog/story';
+import { knopen, maakStory, spelWereld } from '../dialog/story';
+import { Gesprek, type Regel } from '../dialog/reader';
 
 const paneel: CSSProperties = {
   position: 'fixed',
@@ -124,7 +125,7 @@ export function TestPanel({ settings, onChange }: Props) {
       {settings.plek === 'spoorsteeg' && <TreinSectie />}
       <WeerSectie />
       <SpelSectie />
-      <InkSectie />
+      <InkSectie settings={settings} />
       <Afstelling />
     </div>
   );
@@ -434,20 +435,45 @@ function KlokSectie() {
   );
 }
 
-/** Ink (7.4 stap 1): de gecompileerde knopen; een knoop als platte tekst lezen tot het tekstvak er is. */
-function InkSectie() {
+/** Ink (7.4 stap 2): een knoop stap voor stap door de lezer, met keuzes, meldingen en de testmeter. */
+function InkSectie({ settings }: { settings: WorldSettings }) {
   const [lijst] = useState(() => knopen(maakStory()));
-  const [knoop, setKnoop] = useState(lijst[0] ?? '');
-  const [tekst, setTekst] = useState('');
-  const lees = () => {
-    const story = maakStory();
-    story.ChoosePathString(knoop);
-    setTekst(story.ContinueMaximally() ?? '');
+  const [knoop, setKnoop] = useState(lijst.includes('test_lezer') ? 'test_lezer' : (lijst[0] ?? ''));
+  const [log, setLog] = useState<string[]>([]);
+  const [keuzes, setKeuzes] = useState<string[]>([]);
+  const [gesprek, setGesprek] = useState<Gesprek | null>(null);
+  const test = useGameValue((g) => g.meters.test);
+
+  const loop = (g: Gesprek, regels: string[]) => {
+    for (;;) {
+      const s = g.volgende();
+      if (s.soort === 'regel') regels.push(beschrijf(s.regel));
+      else {
+        if (s.soort === 'keuzes') regels.push(`⟶ keuzes${s.tijd ? ` (${s.tijd} s)` : ''}`);
+        else regels.push('— einde —');
+        for (const m of g.meldingen.splice(0)) regels.push(`⚠ ${m.tekst}`);
+        setKeuzes(s.soort === 'keuzes' ? s.keuzes : []);
+        setLog([...regels]);
+        return;
+      }
+    }
+  };
+  const start = () => {
+    const g = new Gesprek(maakStory(spelWereld(game, () => jubileumNiveau(settings, game.clock.maand))), knoop);
+    setGesprek(g);
+    loop(g, []);
+  };
+  const kies = (i: number) => {
+    if (!gesprek) return;
+    gesprek.kies(i);
+    loop(gesprek, [...log, `[${keuzes[i]}]`]);
   };
   return (
     <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
       <div style={{ fontWeight: 600 }}>Ink</div>
-      <div style={{ ...rij, opacity: 0.85 }}>{lijst.length} knopen gecompileerd</div>
+      <div style={{ ...rij, opacity: 0.85 }}>
+        {lijst.length} knopen · testmeter {test}
+      </div>
       <div style={rij}>
         <select value={knoop} onChange={(e) => setKnoop(e.target.value)} style={{ ...knop, flex: 1, minWidth: 0, fontSize: 12 }}>
           {lijst.map((k) => (
@@ -456,11 +482,30 @@ function InkSectie() {
             </option>
           ))}
         </select>
-        <button style={{ ...knop, fontSize: 12 }} onClick={lees}>
-          Lees
+        <button style={{ ...knop, fontSize: 12 }} onClick={start}>
+          Start
         </button>
       </div>
-      {tekst && <div style={{ ...rij, opacity: 0.85, whiteSpace: 'pre-wrap' }}>{tekst.trim()}</div>}
+      {log.map((r, i) => (
+        <div key={i} style={{ marginTop: 3, fontSize: 11, opacity: 0.85, fontStyle: r.startsWith('(regie)') ? 'italic' : undefined }}>
+          {r}
+        </div>
+      ))}
+      {keuzes.map((k, i) => (
+        <button key={i} style={{ ...knop, width: '100%', marginTop: 4, fontSize: 12 }} onClick={() => kies(i)}>
+          {i + 1}. {k}
+        </button>
+      ))}
     </div>
   );
+}
+
+/** Eén regel zoals de lezer haar ziet, voor het testpaneel. */
+function beschrijf(r: Regel): string {
+  const extra = [r.wacht !== undefined && `wacht ${r.wacht}s`, r.geluid && `geluid ${r.geluid}`, ...Object.entries(r.tags).map(([k, v]) => `${k} ${v}`)]
+    .filter(Boolean)
+    .join(', ');
+  const kop = r.soort === 'zin' ? `${r.personage.naam}${r.uitdrukking ? ` (${r.uitdrukking})` : ''}: ` : r.soort === 'vers' ? '(vers) ' : '(regie) ';
+  const tekst = r.soort === 'vers' && r.vertaling ? `${r.tekst} / ${r.vertaling}` : r.tekst;
+  return kop + tekst + (extra ? `  [${extra}]` : '');
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Story } from 'inkjs';
 import { compileerInk } from './inkCompile';
 import { leesInkMap } from './inkPlugin';
+import { koppel } from './reader';
 
 describe('Ink', () => {
   it('alle bestanden in ink/ compileren zonder fouten', () => {
@@ -12,6 +13,7 @@ describe('Ink', () => {
 
   it('de runtime kan een knoop afspelen', () => {
     const story = new Story(compileerInk(leesInkMap('ink')).json!);
+    koppel(story, { meter: () => 0, verschuif: () => {}, maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false });
     story.ChoosePathString('test_hallo');
     expect(story.ContinueMaximally()).toContain('Testing');
   });

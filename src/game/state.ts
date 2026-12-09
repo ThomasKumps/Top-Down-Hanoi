@@ -61,6 +61,11 @@ export type GameState = {
   /** Reputatie (voorlopig als teller, 5.4 punt 7). */
   repGewoon: number;
   repOnderwereld: number;
+  /**
+   * Meters die Ink kan lezen en verschuiven (7.1). Welke er zijn, beslist hoofdstuk 9; tot dan
+   * Geld en een testmeter. De twee reputaties hierboven heten in Ink 'gewoon' en 'onderwereld'.
+   */
+  meters: { geld: number; test: number };
   /** Doel aangeduid op de kaart in het notitieboek (5.1, navigatie). */
   doel: null | { x: number; z: number; naam?: string };
   /** Verzoeken uit de interface, verwerkt in de spellus. */
@@ -109,6 +114,7 @@ export function createGameState(): GameState {
     pauzeMenu: false,
     repGewoon: 0,
     repOnderwereld: 0,
+    meters: { geld: 0, test: 0 },
     doel: null,
     verzoek: { slapen: false, bewaren: false },
     laatstBewaard: 0,
