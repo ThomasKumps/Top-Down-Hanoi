@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { STAD } from '../core/palette';
 import type { Street } from './street';
+import type { Opening } from './collision';
 
 /** Strook langs de straatlijn tussen zijdelingse afstanden d0 en d1, op hoogte y. */
 function ribbon(street: Street, d0: number, d1: number, y: number, s0 = -6, s1 = street.length + 6): THREE.BufferGeometry {
@@ -40,7 +41,7 @@ function ribbon(street: Street, d0: number, d1: number, y: number, s0 = -6, s1 =
 }
 
 /** Rijweg, stoepen, stoepranden en de aanzetten van de zijstraten. */
-export function StreetGround({ street }: { street: Street }) {
+export function StreetGround({ street, openingen }: { street: Street; openingen: Opening[] }) {
   const geos = useMemo(() => {
     const hr = street.halfRoad;
     const fr = street.frontage;
@@ -72,6 +73,19 @@ export function StreetGround({ street }: { street: Street }) {
     [street],
   );
 
+  // Stoep over de volle opening tussen de panden: wat begaanbaar is, ziet er ook zo uit
+  const zijStoepen = useMemo(
+    () =>
+      openingen.map((o) => {
+        const sm = (o.s0 + o.s1) / 2;
+        const f = street.frameAt(Math.max(0, Math.min(street.length, sm)));
+        const len = 30;
+        const d = o.side * (street.halfRoad + len / 2);
+        return { key: `${o.side}:${sm}`, x: f.x + f.nx * d, z: f.z + f.nz * d, rot: Math.atan2(-f.tz, f.tx), w: o.s1 - o.s0, len };
+      }),
+    [street, openingen],
+  );
+
   const spoor = street.def.soort === 'spoor';
   return (
     <group>
@@ -94,6 +108,12 @@ export function StreetGround({ street }: { street: Street }) {
       <mesh geometry={geos.randR}>
         <meshStandardMaterial color={STAD.stoeprand} />
       </mesh>
+      {zijStoepen.map((s) => (
+        <mesh key={s.key} position={[s.x, 0.005, s.z]} rotation={[-Math.PI / 2, 0, s.rot]} receiveShadow>
+          <planeGeometry args={[s.w, s.len]} />
+          <meshStandardMaterial color={spoor ? STAD.steegVloer : STAD.stoep} />
+        </mesh>
+      ))}
       {sideStreets.map((s) => (
         <mesh key={s.key} position={[s.x, 0.01, s.z]} rotation={[-Math.PI / 2, 0, s.rot]} receiveShadow>
           <planeGeometry args={[s.w, s.len]} />

@@ -13,6 +13,31 @@ import { parcelFrame } from './facades';
 
 export type Obb = { x: number; z: number; hx: number; hz: number; yaw: number };
 export type Circle = { x: number; z: number; r: number };
+/** Een zijstraatopening zoals ze in beeld staat: van gevel tot gevel (langs s), aan één kant. */
+export type Opening = { side: 1 | -1; s0: number; s1: number };
+
+/**
+ * De werkelijke openingen tussen de panden bij elke zijstraat. De gevelgenerator laat soms meer
+ * ruimte vrij dan de breedte van de zijstraat; de botsing volgt wat je ziet, niet de OSM-breedte.
+ */
+export function zijOpeningen(layout: Pick<Layout, 'street' | 'parcels' | 'keys'>): Opening[] {
+  const { street, parcels, keys } = layout;
+  const panden = [
+    ...parcels.map((p) => ({ side: p.side, s0: p.s0, s1: p.s0 + p.width })),
+    ...keys.filter((k) => k.straat === street.def.id).map((k) => ({ side: k.side, s0: k.s0, s1: k.s0 + k.width })),
+  ];
+  return street.def.gaps.map((g) => {
+    const a = g.s - g.width / 2, b = g.s + g.width / 2;
+    let s0 = -Infinity, s1 = Infinity;
+    for (const p of panden) {
+      if (p.side !== g.side) continue;
+      if (p.s1 <= g.s) s0 = Math.max(s0, p.s1);
+      if (p.s0 >= g.s) s1 = Math.min(s1, p.s0);
+    }
+    // Aan de uiteinden van de straat (geen buurpand) blijft de OSM-breedte gelden
+    return { side: g.side, s0: Math.min(a, Number.isFinite(s0) ? s0 : a), s1: Math.max(b, Number.isFinite(s1) ? s1 : b) };
+  });
+}
 
 /** Hoe ver je een zijstraat in kunt (m vanaf de gevellijn). */
 export const ZIJSTRAAT_DIEPTE = 24;
@@ -30,6 +55,8 @@ export class Colliders {
     readonly street: Street,
     boxes: Obb[],
     slow: Circle[],
+    /** Zijstraatopeningen; standaard de breedte uit de straatdefinitie. */
+    readonly openingen: Opening[] = street.def.gaps.map((g) => ({ side: g.side, s0: g.s - g.width / 2, s1: g.s + g.width / 2 })),
   ) {
     this.boxes = boxes;
     this.slow = slow;
@@ -107,20 +134,20 @@ export class Colliders {
     const sMin = -EIND_MARGE, sMax = st.length + EIND_MARGE;
     if (Math.abs(d) <= maxD && s >= sMin && s <= sMax) return { x, z, moved: false };
     // In een zijstraat?
-    for (const g of st.def.gaps) {
-      const half = g.width / 2 - r;
-      if (half <= 0) continue;
+    for (const g of this.openingen) {
+      const a = g.s0 + r, b = g.s1 - r;
+      if (b <= a) continue;
       const dd = d * g.side;
-      if (s >= g.s - half && s <= g.s + half && dd >= 0 && dd <= st.frontage + ZIJSTRAAT_DIEPTE) {
+      if (s >= a && s <= b && dd >= 0 && dd <= st.frontage + ZIJSTRAAT_DIEPTE) {
         return { x, z, moved: false };
       }
     }
     // Kandidaten: de hoofdstrook en elke zijstraat; neem de dichtstbijzijnde.
     const cands: [number, number][] = [[Math.max(sMin, Math.min(sMax, s)), Math.max(-maxD, Math.min(maxD, d))]];
-    for (const g of st.def.gaps) {
-      const half = g.width / 2 - r;
-      if (half <= 0) continue;
-      const cs = Math.max(g.s - half, Math.min(g.s + half, s));
+    for (const g of this.openingen) {
+      const a = g.s0 + r, b = g.s1 - r;
+      if (b <= a) continue;
+      const cs = Math.max(a, Math.min(b, s));
       const cd = g.side * Math.max(0, Math.min(st.frontage + ZIJSTRAAT_DIEPTE, d * g.side));
       cands.push([cs, cd]);
     }
@@ -209,5 +236,5 @@ export function buildColliders(layout: Layout): Colliders {
       boxes.push({ x, z, hx: 0.75, hz: 0.35, yaw: f.yaw });
     }
   }
-  return new Colliders(street, boxes, slow);
+  return new Colliders(street, boxes, slow, zijOpeningen(layout));
 }
