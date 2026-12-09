@@ -1,11 +1,13 @@
-import { useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useCallback, useMemo, useRef } from 'react';
+import { game } from '../game/state';
 import * as THREE from 'three';
 import { STAD } from '../core/palette';
 import type { Street } from './street';
 import type { Opening } from './collision';
 
 /** Strook langs de straatlijn tussen zijdelingse afstanden d0 en d1, op hoogte y. */
-function ribbon(street: Street, d0: number, d1: number, y: number, s0 = -6, s1 = street.length + 6): THREE.BufferGeometry {
+export function ribbon(street: Street, d0: number, d1: number, y: number, s0 = -6, s1 = street.length + 6): THREE.BufferGeometry {
   const pos: number[] = [];
   const idx: number[] = [];
   const pts = street.def.points;
@@ -40,8 +42,33 @@ function ribbon(street: Street, d0: number, d1: number, y: number, s0 = -6, s1 =
   return g;
 }
 
+// Voorstel: hoe een volledig nat wegdek eruitziet
+const NAT = { donkerder: 0.4, ruwheid: 0.22 };
+const NAT_DONKER = new THREE.Color(STAD.asfalt);
+
 /** Rijweg, stoepen, stoepranden en de aanzetten van de zijstraten. */
 export function StreetGround({ street, openingen }: { street: Street; openingen: Opening[] }) {
+  // Nat wegdek (6.1): donkerder en glanzend; de echte lichten en de zon geven dan glimlichten
+  const mats = useRef(new Set<THREE.MeshStandardMaterial>());
+  const nat = useCallback((m: THREE.MeshStandardMaterial | null) => {
+    if (m) mats.current.add(m);
+  }, []);
+  const vorig = useRef(-1);
+  useFrame(() => {
+    const n = Math.round(game.weer.nat * 50) / 50;
+    if (n === vorig.current) return;
+    vorig.current = n;
+    for (const m of mats.current) {
+      const u = m.userData as { kleur?: THREE.Color; ruw?: number };
+      if (!u.kleur) {
+        u.kleur = m.color.clone();
+        u.ruw = m.roughness;
+      }
+      m.color.copy(u.kleur).lerp(NAT_DONKER, NAT.donkerder * n);
+      m.roughness = u.ruw! + (NAT.ruwheid - u.ruw!) * n;
+    }
+  });
+
   const geos = useMemo(() => {
     const hr = street.halfRoad;
     const fr = street.frontage;
@@ -91,33 +118,33 @@ export function StreetGround({ street, openingen }: { street: Street; openingen:
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[street.def.points[0][0] + street.length / 2, -0.05, 0]} receiveShadow>
         <planeGeometry args={[street.length + 200, 200]} />
-        <meshStandardMaterial color={STAD.grond} />
+        <meshStandardMaterial ref={nat} color={STAD.grond} />
       </mesh>
       <mesh geometry={geos.road} receiveShadow>
-        <meshStandardMaterial color={spoor ? STAD.ballast : STAD.asfalt} roughness={0.95} />
+        <meshStandardMaterial ref={nat} color={spoor ? STAD.ballast : STAD.asfalt} roughness={0.95} />
       </mesh>
       <mesh geometry={geos.stoepL} receiveShadow>
-        <meshStandardMaterial color={spoor ? STAD.steegVloer : STAD.stoep} />
+        <meshStandardMaterial ref={nat} color={spoor ? STAD.steegVloer : STAD.stoep} />
       </mesh>
       <mesh geometry={geos.stoepR} receiveShadow>
-        <meshStandardMaterial color={spoor ? STAD.steegVloer : STAD.stoep} />
+        <meshStandardMaterial ref={nat} color={spoor ? STAD.steegVloer : STAD.stoep} />
       </mesh>
       <mesh geometry={geos.randL}>
-        <meshStandardMaterial color={STAD.stoeprand} />
+        <meshStandardMaterial ref={nat} color={STAD.stoeprand} />
       </mesh>
       <mesh geometry={geos.randR}>
-        <meshStandardMaterial color={STAD.stoeprand} />
+        <meshStandardMaterial ref={nat} color={STAD.stoeprand} />
       </mesh>
       {zijStoepen.map((s) => (
         <mesh key={s.key} position={[s.x, 0.005, s.z]} rotation={[-Math.PI / 2, 0, s.rot]} receiveShadow>
           <planeGeometry args={[s.w, s.len]} />
-          <meshStandardMaterial color={spoor ? STAD.steegVloer : STAD.stoep} />
+          <meshStandardMaterial ref={nat} color={spoor ? STAD.steegVloer : STAD.stoep} />
         </mesh>
       ))}
       {sideStreets.map((s) => (
         <mesh key={s.key} position={[s.x, 0.01, s.z]} rotation={[-Math.PI / 2, 0, s.rot]} receiveShadow>
           <planeGeometry args={[s.w, s.len]} />
-          <meshStandardMaterial color={STAD.asfalt} roughness={0.95} />
+          <meshStandardMaterial ref={nat} color={STAD.asfalt} roughness={0.95} />
         </mesh>
       ))}
     </group>

@@ -10,8 +10,8 @@ import type { KeyBuilding } from './keyBuildings';
 import { parcelFrame } from './facades';
 import type { PartKind, PartSet, Quat } from './parts';
 
-/** Een gloed of lichtvlek: positie, straal (m) en kleur. */
-export type Vlek = { x: number; y: number; z: number; r: number; c: string };
+/** Een gloed of lichtvlek: positie, straal (m) en kleur; `rz` rekt een vlek uit naar het zuiden. */
+export type Vlek = { x: number; y: number; z: number; r: number; c: string; rz?: number };
 /** Een plek die een echte lichtbron mag krijgen als de speler dichtbij is. */
 export type Kandidaat = { x: number; y: number; z: number; c: string; sterkte: number; bereik: number };
 

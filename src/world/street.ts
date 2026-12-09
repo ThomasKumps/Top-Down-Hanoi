@@ -35,6 +35,8 @@ export type StreetDef = {
   soort?: 'straat' | 'spoor';
   /** Waar Đức begint (meter langs de lijn). */
   startS?: number;
+  /** Een van de laagste straten: loopt in juli onder water bij zware regen (6.1). */
+  laag?: boolean;
 };
 
 export type Frame = {

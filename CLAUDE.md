@@ -37,6 +37,7 @@ src/
              sky.ts          licht per uur (6.1): zon, hemel, nevel, lampniveau; Lighting.tsx tekent het
              glow.ts + Glow.tsx  nep-licht: gloed (bollen) en lichtvlekken (vlakken) zonder textuur;
                              EchteLichten: vaste set van 6 echte lichten rond de speler (incl. koplamp)
+             rain.ts + Rain.tsx  regenstrepen (vertex-shader), plassen, nat wegdek, weerspiegelingen, waterlaag (juli, `laag`)
              eindpanden.ts   panden die kruispunten en zijstraten zichtbaar afsluiten (waar de botsing ligt)
              cutaway.ts      shader-patch: opengewerkte zuidgevels + doorkijkgat rond de speler
   core/tuning.ts  afstelbare waarden uit H4 (snelheden, camera); live via het testpaneel

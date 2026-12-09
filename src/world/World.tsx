@@ -9,6 +9,9 @@ import { zijOpeningen } from './collision';
 import { AlleyProps } from './AlleyProps';
 import { EchteLichten, Glow } from './Glow';
 import { nepLicht, sleutelLichten } from './glow';
+import { weerspiegelingen } from './rain';
+import { Plassen, Regen, Water } from './Rain';
+import { tuning } from '../core/tuning';
 
 export function World({ layout, settings }: { layout: Layout; settings: WorldSettings }) {
   useMemo(() => setCutStreet(layout.street.def.points, layout.street.frontage + 0.4), [layout]);
@@ -27,9 +30,13 @@ export function World({ layout, settings }: { layout: Layout; settings: WorldSet
     }
     return { ...n, kandidaten: [...n.kandidaten, ...sleutel] };
   }, [parts, lampen, layout]);
+  const spiegels = useMemo(() => weerspiegelingen(neplicht.gloed, layout.street, tuning.cameraHelling), [neplicht, layout]);
   return (
     <group>
-      <Glow gloed={neplicht.gloed} vlekken={neplicht.vlekken} tijd={settings.tijd} />
+      <Regen />
+      <Plassen layout={layout} />
+      <Water street={layout.street} />
+      <Glow gloed={neplicht.gloed} vlekken={neplicht.vlekken} spiegels={spiegels} tijd={settings.tijd} />
       <EchteLichten kandidaten={neplicht.kandidaten} extra={layout.street.def.soort === 'spoor' ? 1 : 0} tijd={settings.tijd} />
       <StreetGround street={layout.street} openingen={openingen} />
       <InstancedParts parts={parts} lampen={lampen} />

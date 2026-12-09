@@ -16,6 +16,8 @@ export const OSM_OORSPRONG = { lat: 21.0339399, lon: 105.8521753 } as const;
 
 export const HANG_BAC: StreetDef = {
   id: 'hangBac',
+  // Laag gelegen tussen de rivier en het meer (voorstel): loopt in juli onder water bij zware regen
+  laag: true,
   name: 'Hàng Bạc',
   points: [
     [-155.66, -15.42],

@@ -10,7 +10,8 @@ import { lichtOp } from './sky';
 import { dichtstbij, type Kandidaat, type Vlek } from './glow';
 
 /** Sterkte van alle gloed samen; volgt het lampniveau vloeiend (niet in stappen). */
-const glowUniform = { uGlow: { value: 0 } };
+/** uNat: hoe nat de straat is (weerspiegelingen). */
+export const glowUniform = { uGlow: { value: 0 }, uNat: { value: 0 } };
 
 /**
  * Materiaal zonder textuur: de zachte rand komt uit de vorm zelf.
@@ -18,7 +19,9 @@ const glowUniform = { uGlow: { value: 0 } };
  *  - 'vlak': een plat vierkant op de grond met een ronde, zachte vlek.
  * Optellend (additive), zodat het licht oplicht en nooit afdekt.
  */
-function glowMaterial(soort: 'bol' | 'vlak'): THREE.Material {
+type Soort = 'bol' | 'vlak' | 'spiegel';
+
+function glowMaterial(soort: Soort): THREE.Material {
   const mat = new THREE.MeshBasicMaterial({
     transparent: true,
     depthWrite: false,
@@ -43,14 +46,17 @@ function glowMaterial(soort: 'bol' | 'vlak'): THREE.Material {
         vGlowUv = uv;`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vGlowN;\nvarying vec2 vGlowUv;\nuniform float uGlow;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGlowN;\nvarying vec2 vGlowUv;\nuniform float uGlow;\nuniform float uNat;')
       .replace(
         '#include <alphamap_fragment>',
         `#include <alphamap_fragment>
         ${
           soort === 'bol'
             ? 'float g = pow(max(normalize(vGlowN).z, 0.0), 2.5) * 0.4;'
-            : 'float g = pow(max(1.0 - length(vGlowUv * 2.0 - 1.0), 0.0), 1.8) * 0.6;'
+            : soort === 'vlak'
+              ? 'float g = pow(max(1.0 - length(vGlowUv * 2.0 - 1.0), 0.0), 1.8) * 0.6;'
+              : // Weerspiegeling: zacht in de breedte, lang uitlopend naar de camera; alleen als het nat is
+                'vec2 q = vGlowUv * 2.0 - 1.0; float g = pow(max(1.0 - abs(q.x), 0.0), 2.0) * pow(max(1.0 - abs(q.y), 0.0), 1.2) * 0.7 * uNat;'
         }
         diffuseColor.rgb *= g * uGlow;
         diffuseColor.a = 1.0;`,
@@ -63,7 +69,9 @@ function glowMaterial(soort: 'bol' | 'vlak'): THREE.Material {
 const BOL = new THREE.SphereGeometry(1, 16, 10);
 const VLAK = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
 
-function Vlekken({ items, soort }: { items: readonly Vlek[]; soort: 'bol' | 'vlak' }) {
+export type GloedSoort = Soort;
+
+export function Vlekken({ items, soort }: { items: readonly Vlek[]; soort: Soort }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const material = useMemo(() => glowMaterial(soort), [soort]);
   useLayoutEffect(() => () => material.dispose(), [material]);
@@ -72,7 +80,7 @@ function Vlekken({ items, soort }: { items: readonly Vlek[]; soort: 'bol' | 'vla
     if (!mesh) return;
     const m = new THREE.Matrix4(), c = new THREE.Color();
     items.forEach((v, i) => {
-      m.makeScale(v.r, v.r, v.r).setPosition(v.x, soort === 'vlak' ? 0.03 + (i % 7) * 0.002 : v.y, v.z);
+      m.makeScale(v.r, v.r, v.rz ?? v.r).setPosition(v.x, soort === 'bol' ? v.y : 0.03 + (i % 7) * 0.002 + (soort === 'spiegel' ? 0.02 : 0), v.z);
       mesh.setMatrixAt(i, m);
       mesh.setColorAt(i, c.set(v.c));
     });
@@ -92,14 +100,26 @@ function Vlekken({ items, soort }: { items: readonly Vlek[]; soort: 'bol' | 'vla
 }
 
 /** Gloed en lichtvlekken; de sterkte volgt het uur vloeiend. */
-export function Glow({ gloed, vlekken, tijd }: { gloed: readonly Vlek[]; vlekken: readonly Vlek[]; tijd: WorldSettings['tijd'] }) {
+export function Glow({
+  gloed,
+  vlekken,
+  spiegels,
+  tijd,
+}: {
+  gloed: readonly Vlek[];
+  vlekken: readonly Vlek[];
+  spiegels: readonly Vlek[];
+  tijd: WorldSettings['tijd'];
+}) {
   useFrame(() => {
+    glowUniform.uNat.value = game.weer.nat;
     const l = tijd === 'klok' ? lichtOp(uur(game.clock)).lampen : tijd === 'nacht' ? 1 : 0;
     glowUniform.uGlow.value = Math.max(0, Math.min(1, (l - 0.2) / 0.6));
   });
   return (
     <>
       <Vlekken items={vlekken} soort="vlak" />
+      <Vlekken items={spiegels} soort="spiegel" />
       <Vlekken items={gloed} soort="bol" />
     </>
   );
