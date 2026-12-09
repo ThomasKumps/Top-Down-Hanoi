@@ -10,6 +10,7 @@ import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
 import { deleteSave } from '../game/save';
 import { useGameValue } from './useGameValue';
+import { knopen, maakStory } from '../dialog/story';
 
 const paneel: CSSProperties = {
   position: 'fixed',
@@ -123,6 +124,7 @@ export function TestPanel({ settings, onChange }: Props) {
       {settings.plek === 'spoorsteeg' && <TreinSectie />}
       <WeerSectie />
       <SpelSectie />
+      <InkSectie />
       <Afstelling />
     </div>
   );
@@ -428,6 +430,37 @@ function KlokSectie() {
       <div style={{ fontSize: 11, opacity: 0.65, marginTop: 4 }}>
         {game.laatstBewaard > 0 ? `Bewaard ${bewaard} s geleden` : 'Nog niet bewaard'}
       </div>
+    </div>
+  );
+}
+
+/** Ink (7.4 stap 1): de gecompileerde knopen; een knoop als platte tekst lezen tot het tekstvak er is. */
+function InkSectie() {
+  const [lijst] = useState(() => knopen(maakStory()));
+  const [knoop, setKnoop] = useState(lijst[0] ?? '');
+  const [tekst, setTekst] = useState('');
+  const lees = () => {
+    const story = maakStory();
+    story.ChoosePathString(knoop);
+    setTekst(story.ContinueMaximally() ?? '');
+  };
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
+      <div style={{ fontWeight: 600 }}>Ink</div>
+      <div style={{ ...rij, opacity: 0.85 }}>{lijst.length} knopen gecompileerd</div>
+      <div style={rij}>
+        <select value={knoop} onChange={(e) => setKnoop(e.target.value)} style={{ ...knop, flex: 1, minWidth: 0, fontSize: 12 }}>
+          {lijst.map((k) => (
+            <option key={k} value={k}>
+              {k}
+            </option>
+          ))}
+        </select>
+        <button style={{ ...knop, fontSize: 12 }} onClick={lees}>
+          Lees
+        </button>
+      </div>
+      {tekst && <div style={{ ...rij, opacity: 0.85, whiteSpace: 'pre-wrap' }}>{tekst.trim()}</div>}
     </div>
   );
 }

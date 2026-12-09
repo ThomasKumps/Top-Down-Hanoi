@@ -193,7 +193,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 4 | Scooter en camera | 1. Stijltest | 4 | Goedgekeurd |
 | 5 | Verkeer en drukte | 1. Stijltest | 4 | Goedgekeurd |
 | 6 | Regen, licht en jubileumversiering | 1. Stijltest | 4 | Goedgekeurd |
-| 7 | Dialoog en Ink | 2. Tafelbeeld | 2, 3 | Concept |
+| 7 | Dialoog en Ink | 2. Tafelbeeld | 2, 3 | Goedgekeurd |
 | 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Te schrijven |
 | 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Te schrijven |
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Te schrijven |
@@ -562,8 +562,6 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 ```
 
 ## 7. Dialoog en Ink
-
-**Status: concept, ter goedkeuring.**
 
 **Doel:** gesprekken die lezen als een scène en niet als een menu, en keuzes die iets kosten zonder dat het spel zegt wat. **Pijlers:** 2 (niets is gratis: elke keuze kan een meter verschuiven) en 3 (kijken in plaats van uitleggen: de speler ziet nooit een getal na een keuze). **Mijlpaal:** 2, tafelbeeld. Dit hoofdstuk bouwt het gereedschap: het tekstvak, de koppeling met Ink en de afspraken voor het schrijven. Het theeritueel staat in hoofdstuk 8, de regels van de meters in hoofdstuk 9.
 

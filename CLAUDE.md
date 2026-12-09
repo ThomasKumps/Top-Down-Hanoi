@@ -59,6 +59,10 @@ src/
              scooter zolang hij op een gestolen rijdt (`game.gestolen` = index in het verkeer)
   world/collision.ts  cirkels tegen gevels/obstakels (gedraaide dozen) en trage zones
   player/    input.ts (joystick, knoppen, toetsen), Duc.tsx, HornRing.tsx
+  dialog/    Ink (hoofdstuk 7): inkCompile.ts (pure compiler-aanroep), inkPlugin.ts (Vite-plugin:
+             `virtual:ink-story` = gecompileerde JSON van ink/, fout breekt de build), story.ts (runtime).
+             Alleen de plugin en tests laden de compiler (`inkjs/full`); de app laadt enkel `inkjs`.
+ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 
