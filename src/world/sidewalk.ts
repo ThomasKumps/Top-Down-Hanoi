@@ -200,9 +200,9 @@ export function sidewalkParts(street: Street, sw: Sidewalk, s: WorldSettings): P
 
   // Jubileum: lampionsnoeren dwars over de straat vanaf niveau 3
   if (s.jubileum >= 3) {
-    const step = s.jubileum === 3 ? 60 : s.jubileum === 4 ? 36 : 22;
+    const step = s.jubileum === 3 ? 45 : s.jubileum === 4 ? 28 : 16;
     let k = 0;
-    for (let ss = 20; ss < street.length - 10; ss += step) {
+    for (let ss = 12; ss < street.length - 10; ss += step) {
       if (!street.isFree(1, ss - 1, ss + 1) || !street.isFree(-1, ss - 1, ss + 1)) continue;
       const [ax, az] = street.pointAt(ss, street.frontage);
       const [bx, bz] = street.pointAt(ss + 2, -street.frontage);
