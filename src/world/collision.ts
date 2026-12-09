@@ -14,7 +14,7 @@ import { parcelFrame } from './facades';
 export type Obb = { x: number; z: number; hx: number; hz: number; yaw: number };
 export type Circle = { x: number; z: number; r: number };
 /** Een zijstraatopening zoals ze in beeld staat: van gevel tot gevel (langs s), aan één kant. */
-export type Opening = { side: 1 | -1; s0: number; s1: number };
+export type Opening = { side: 1 | -1; s: number; s0: number; s1: number };
 
 /**
  * De werkelijke openingen tussen de panden bij elke zijstraat. De gevelgenerator laat soms meer
@@ -35,7 +35,7 @@ export function zijOpeningen(layout: Pick<Layout, 'street' | 'parcels' | 'keys'>
       if (p.s0 >= g.s) s1 = Math.min(s1, p.s0);
     }
     // Aan de uiteinden van de straat (geen buurpand) blijft de OSM-breedte gelden
-    return { side: g.side, s0: Math.min(a, Number.isFinite(s0) ? s0 : a), s1: Math.max(b, Number.isFinite(s1) ? s1 : b) };
+    return { side: g.side, s: g.s, s0: Math.min(a, Number.isFinite(s0) ? s0 : a), s1: Math.max(b, Number.isFinite(s1) ? s1 : b) };
   });
 }
 
@@ -56,7 +56,7 @@ export class Colliders {
     boxes: Obb[],
     slow: Circle[],
     /** Zijstraatopeningen; standaard de breedte uit de straatdefinitie. */
-    readonly openingen: Opening[] = street.def.gaps.map((g) => ({ side: g.side, s0: g.s - g.width / 2, s1: g.s + g.width / 2 })),
+    readonly openingen: Opening[] = street.def.gaps.map((g) => ({ side: g.side, s: g.s, s0: g.s - g.width / 2, s1: g.s + g.width / 2 })),
   ) {
     this.boxes = boxes;
     this.slow = slow;
@@ -131,7 +131,7 @@ export class Colliders {
     const st = this.street;
     const { s, d } = st.project(x, z, true);
     const maxD = st.frontage - r;
-    const sMin = -EIND_MARGE, sMax = st.length + EIND_MARGE;
+    const { sMin, sMax } = straatEinden(st, this.openingen);
     if (Math.abs(d) <= maxD && s >= sMin && s <= sMax) return { x, z, moved: false };
     // In een zijstraat?
     for (const g of this.openingen) {
@@ -162,6 +162,23 @@ export class Colliders {
     const [px, pz] = pointExtended(st, best[0], best[1]);
     return { x: px, z: pz, moved: true };
   }
+}
+
+/**
+ * Waar de straat ophoudt. Eindigt ze op een kruispunt (zijstraten aan het uiteinde), dan staat
+ * daar een rij panden (eindpanden.ts) en is de grens de overkant van dat kruispunt; anders een
+ * korte marge voorbij het uiteinde.
+ */
+export function straatEinden(st: Street, openingen: readonly Opening[]): { sMin: number; sMax: number; west: boolean; oost: boolean } {
+  const west = openingen.filter((o) => o.s <= 0.5);
+  const oost = openingen.filter((o) => o.s >= st.length - 0.5);
+  const dicht = st.def.soort !== 'spoor'; // de trein rijdt door: daar blijft het open
+  return {
+    sMin: dicht && west.length ? Math.min(...west.map((o) => o.s0)) : -EIND_MARGE,
+    sMax: dicht && oost.length ? Math.max(...oost.map((o) => o.s1)) : st.length + EIND_MARGE,
+    west: dicht && west.length > 0,
+    oost: dicht && oost.length > 0,
+  };
 }
 
 export function pointExtended(st: Street, s: number, d: number): [number, number] {

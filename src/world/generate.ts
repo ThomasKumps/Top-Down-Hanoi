@@ -8,6 +8,8 @@ import { facadeParts, generateParcels, type Parcel } from './facades';
 import { generateSidewalk, sidewalkParts, type Sidewalk } from './sidewalk';
 import { keyBuildingsFor, reservedFor, type KeyBuilding } from './keyBuildings';
 import { mergeParts, type PartSet } from './parts';
+import { zijOpeningen } from './collision';
+import { eindpanden, eindpandParts, type Eindpand } from './eindpanden';
 
 export type Layout = {
   street: Street;
@@ -15,6 +17,8 @@ export type Layout = {
   parcels: Parcel[];
   sidewalk: Sidewalk;
   keys: KeyBuilding[];
+  /** Panden die de speelruimte zichtbaar afsluiten (kruispunten, einden van zijstraten). */
+  eindpanden: Eindpand[];
 };
 
 export function generateLayout(def: StreetDef, seed: number): Layout {
@@ -22,12 +26,14 @@ export function generateLayout(def: StreetDef, seed: number): Layout {
   const keys = keyBuildingsFor(def.id);
   const parcels = generateParcels(street, seed, reservedFor(def.id));
   const sidewalk = generateSidewalk(street, seed, parcels, keys);
-  return { street, seed, parcels, sidewalk, keys };
+  const eind = eindpanden(street, zijOpeningen({ street, parcels, keys }), seed);
+  return { street, seed, parcels, sidewalk, keys, eindpanden: eind };
 }
 
 export function buildParts(layout: Layout, settings: WorldSettings): PartSet {
   return mergeParts(
     facadeParts(layout.street, layout.parcels, settings),
     sidewalkParts(layout.street, layout.sidewalk, settings),
+    eindpandParts(layout.eindpanden),
   );
 }
