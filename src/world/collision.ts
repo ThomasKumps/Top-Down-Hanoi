@@ -6,6 +6,7 @@
  *  - "trage zones" (krukjes) die alleen afremmen.
  * Pure functies; in Node te testen.
  */
+import { HANH_VOOR_GEVEL } from '../npc/personen';
 import type { Layout } from './generate';
 import type { Street } from './street';
 import { curbFrame, STOEP, SCOOTER_HALF } from './sidewalk';
@@ -252,8 +253,8 @@ export function buildColliders(layout: Layout): Colliders {
       const [x, , z] = f.world(side * (k.width / 2 - 1.1), 0, 0.55);
       boxes.push({ x, z, hx: 0.75, hz: 0.35, yaw: f.yaw });
     }
-    // Bà Hạnh staat in de deur (npc/personen.ts): niet door haar heen lopen
-    const [hx, , hz] = f.world(0, 0, 0.45);
+    // Bà Hạnh staat vóór de winkel (npc/personen.ts): niet door haar heen lopen
+    const [hx, , hz] = f.world(0, 0, HANH_VOOR_GEVEL);
     boxes.push({ x: hx, z: hz, hx: 0.25, hz: 0.25, yaw: f.yaw });
   }
   return new Colliders(street, boxes, slow, zijOpeningen(layout));

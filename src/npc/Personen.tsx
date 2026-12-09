@@ -13,7 +13,8 @@ import type { Layout } from '../world/generate';
 
 /** Kleding van Bà Hạnh (1.6): donkerbruine áo bà ba, haar in een knot, zilveren armband. */
 const HANH = {
-  bloes: mix(P.oudeGarde.basis, P.familie.basis, 0.3),
+  // Donkerbruin (1.6), maar licht genoeg om tegen de straat op te vallen
+  bloes: mix(P.oudeGarde.basis, P.familie.basis, 0.75),
   broek: P.stad.basis,
   haar: mix(P.oudeGarde.hoofd, STAD.haar, 0.45),
   armband: P.oudeGarde.hoofd,

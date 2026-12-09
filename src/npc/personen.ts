@@ -9,7 +9,9 @@ import { keyBuildingsFor } from '../world/keyBuildings';
 /** Hoe dichtbij Đức moet staan om iemand aan te spreken (m, voorstel). */
 export const PRAAT_AFSTAND = 1.8;
 /** Vanaf deze afstand toont een personage zijn naam (1.7, m, voorstel). */
-export const NAAM_AFSTAND = 5;
+export const NAAM_AFSTAND = 9;
+/** Bà Hạnh staat zo ver vóór haar gevel: vóór de vitrines, op de stoep, in het licht (m). */
+export const HANH_VOOR_GEVEL = 1.35;
 
 export type Persoon = {
   /** Id uit dialog/personages.ts. */
@@ -27,9 +29,10 @@ export function plaatsPersonen(layout: Layout): Persoon[] {
   const uit: Persoon[] = [];
   for (const k of keyBuildingsFor(layout.street.def.id)) {
     if (k.id !== 'zilverwinkel') continue;
-    // In de deur, tussen de twee vitrines, met haar gezicht naar de straat
+    // Vóór haar winkel, tussen de vitrines, met haar gezicht naar de straat. In de deur zelf
+    // viel ze weg in het donker achter de vitrines.
     const f = parcelFrame(layout.street, k);
-    const [x, , z] = f.world(0, 0, 0.45);
+    const [x, , z] = f.world(0, 0, HANH_VOOR_GEVEL);
     uit.push({ id: 'hanh', knoop: 'hanh_praten', x, z, yaw: f.yaw, rustYaw: f.yaw });
   }
   return uit;
