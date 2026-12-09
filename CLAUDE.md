@@ -31,9 +31,21 @@ src/
              -- tekenen --
              World.tsx, InstancedParts.tsx, StreetGround.tsx, KeyBuildings.tsx, Lighting.tsx
              cutaway.ts      shader-patch: opengewerkte zuidgevels + doorkijkgat rond de speler
-  player/    input.ts (joystick + toetsen), Player.tsx (capsule + bol, contour)
-  ui/        TestPanel.tsx, Joystick.tsx, Overlay.tsx (OSM-vermelding, draai-melding)
+  core/tuning.ts  afstelbare waarden uit H4 (snelheden, camera); live via het testpaneel
+  game/      state.ts (één veranderlijke spelstatus), sim.ts (pure stapfuncties: lopen,
+             scooter, op/afstappen), Game.tsx (spellus, prioriteit −1), horn.ts
+  vehicle/   Scooter.tsx + scooterModel.ts (maten)
+  npc/       pedestrians.ts (pure simulatie + claxon), Pedestrians.tsx (instancing), store.ts
+  world/collision.ts  cirkels tegen gevels/obstakels (gedraaide dozen) en trage zones
+  player/    input.ts (joystick, knoppen, toetsen), Duc.tsx, HornRing.tsx
+  ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
+
+**Spellus.** `Game.tsx` doet per frame: invoer → op/afstappen → lopen of rijden →
+voetgangers → doorkijk-uniforms. Tekencomponenten lezen `game` en `npc` in hun eigen
+`useFrame`; de camera ook. Geen React-state per frame; UI leest via `useGameValue`.
+**Botsingen** zonder fysica-bibliotheek: alles is een cirkel tegen `Colliders`.
+**Afstelwaarden** nooit hard coderen in sim/camera: lees ze uit `tuning`.
 Generatoren zijn **pure functies**. `generateLayout` hangt alleen af van de seed (vorm);
 `buildParts` past dag/nacht en jubileum toe zonder de vorm te veranderen: alle trekkingen
 gebeuren altijd, de instellingen bepalen alleen hoe ze gebruikt worden.

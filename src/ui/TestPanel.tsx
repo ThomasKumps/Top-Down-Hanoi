@@ -1,19 +1,24 @@
 import { PALETTE } from '../core/palette';
 import { useState, type CSSProperties } from 'react';
+import { resetTuning, saveTuning, tuning, TUNING_DEFAULTS, type Tuning } from '../core/tuning';
 import { clampJubileum, type WorldSettings } from '../core/settings';
 
 const paneel: CSSProperties = {
   position: 'fixed',
   top: 'calc(8px + env(safe-area-inset-top))',
-  right: 'calc(8px + env(safe-area-inset-right))',
+  left: 'calc(8px + env(safe-area-inset-left))',
   zIndex: 20,
   background: 'rgba(28,31,38,0.85)',
   color: PALETTE.westerlingen.hoofd,
   borderRadius: 10,
   padding: '8px 10px',
   fontSize: 13,
-  width: 220,
+  width: 236,
   boxSizing: 'border-box',
+  maxHeight: '58vh',
+  overflowY: 'auto',
+  WebkitOverflowScrolling: 'touch',
+  touchAction: 'pan-y',
 };
 const knop: CSSProperties = {
   font: 'inherit',
@@ -32,12 +37,16 @@ type Props = { settings: WorldSettings; onChange: (s: WorldSettings) => void };
 
 /** Testpaneel (3.3): seed, jubileumniveau en dag/nacht. Wijzigingen werken meteen. */
 export function TestPanel({ settings, onChange }: Props) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(() => localStorage.getItem('gta-hanoi:paneel') === 'open');
+  const toggle = (v: boolean) => {
+    setOpen(v);
+    localStorage.setItem('gta-hanoi:paneel', v ? 'open' : 'dicht');
+  };
   const set = (patch: Partial<WorldSettings>) => onChange({ ...settings, ...patch });
 
   if (!open) {
     return (
-      <button style={{ ...paneel, width: 'auto', padding: '6px 12px', ...{ border: 'none', font: 'inherit', fontSize: 13 } }} onClick={() => setOpen(true)}>
+      <button style={{ ...paneel, width: 'auto', padding: '6px 12px', ...{ border: 'none', font: 'inherit', fontSize: 13 } }} onClick={() => toggle(true)}>
         Test ▾
       </button>
     );
@@ -46,7 +55,7 @@ export function TestPanel({ settings, onChange }: Props) {
     <div style={paneel} onPointerDown={(e) => e.stopPropagation()}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <strong>Testpaneel</strong>
-        <button style={{ ...knop, height: 26, minWidth: 30 }} onClick={() => setOpen(false)} aria-label="Sluiten">
+        <button style={{ ...knop, height: 26, minWidth: 30 }} onClick={() => toggle(false)} aria-label="Sluiten">
           ▴
         </button>
       </div>
@@ -97,6 +106,97 @@ export function TestPanel({ settings, onChange }: Props) {
           ☾ Nacht
         </button>
       </div>
+
+      <Afstelling />
     </div>
+  );
+}
+
+type Schuif = { key: keyof Tuning; label: string; min: number; max: number; step: number; eenheid: string };
+
+/** Waarden uit hoofdstuk 4, live bij te stellen. */
+const GROEPEN: { titel: string; schuiven: Schuif[] }[] = [
+  {
+    titel: 'Lopen',
+    schuiven: [
+      { key: 'wandelen', label: 'Wandelen', min: 0.5, max: 3, step: 0.1, eenheid: 'm/s' },
+      { key: 'rennen', label: 'Rennen', min: 2, max: 8, step: 0.1, eenheid: 'm/s' },
+      { key: 'menigteFactor', label: 'In menigte', min: 0.2, max: 1, step: 0.05, eenheid: '×' },
+    ],
+  },
+  {
+    titel: 'Scooter',
+    schuiven: [
+      { key: 'topsnelheid', label: 'Top', min: 4, max: 20, step: 0.5, eenheid: 'm/s' },
+      { key: 'optrekTijd', label: 'Optrekken', min: 0.5, max: 8, step: 0.1, eenheid: 's' },
+      { key: 'remkracht', label: 'Remmen', min: 4, max: 40, step: 1, eenheid: 'm/s²' },
+      { key: 'uitrollen', label: 'Uitrollen', min: 0.5, max: 10, step: 0.5, eenheid: 'm/s²' },
+      { key: 'draaicirkel', label: 'Draaicirkel', min: 1, max: 8, step: 0.1, eenheid: 'm' },
+      { key: 'stoepFactor', label: 'Op de stoep', min: 0.2, max: 1, step: 0.05, eenheid: '×' },
+    ],
+  },
+  {
+    titel: 'Camera',
+    schuiven: [
+      { key: 'cameraVertraging', label: 'Vertraging', min: 0, max: 1, step: 0.02, eenheid: 's' },
+      { key: 'vooruitkijken', label: 'Vooruit', min: 0, max: 12, step: 0.5, eenheid: 'm' },
+      { key: 'zichtMin', label: 'Zicht stil', min: 15, max: 60, step: 1, eenheid: 'm' },
+      { key: 'zichtMax', label: 'Zicht snel', min: 15, max: 70, step: 1, eenheid: 'm' },
+      { key: 'cameraHelling', label: 'Helling', min: 35, max: 89, step: 1, eenheid: '°' },
+      { key: 'doorkijkStraal', label: 'Doorkijk', min: 0.5, max: 5, step: 0.1, eenheid: 'm' },
+    ],
+  },
+];
+
+function Afstelling() {
+  const [, rerender] = useState(0);
+  const zet = (k: keyof Tuning, v: number) => {
+    tuning[k] = v;
+    saveTuning();
+    rerender((n) => n + 1);
+  };
+  return (
+    <>
+      {GROEPEN.map((g) => (
+        <div key={g.titel} style={{ marginTop: 10 }}>
+          <div style={{ fontWeight: 600, opacity: 0.85 }}>{g.titel}</div>
+          {g.schuiven.map((sch) => {
+            const v = tuning[sch.key];
+            const gewijzigd = v !== TUNING_DEFAULTS[sch.key];
+            return (
+              <div key={sch.key} style={{ ...rij, marginTop: 4 }}>
+                <span style={{ width: 70, fontSize: 12 }}>{sch.label}</span>
+                <input
+                  style={{ flex: 1, minWidth: 0 }}
+                  type="range"
+                  min={sch.min}
+                  max={sch.max}
+                  step={sch.step}
+                  value={v}
+                  onChange={(e) => zet(sch.key, Number(e.target.value))}
+                />
+                <span style={{ width: 52, textAlign: 'right', fontSize: 12, color: gewijzigd ? PALETTE.familie.hoofd : undefined }}>
+                  {Number(v.toFixed(2))} {sch.eenheid}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      <div style={rij}>
+        <button
+          style={{ ...knop, flex: 1 }}
+          onClick={() => {
+            resetTuning();
+            rerender((n) => n + 1);
+          }}
+        >
+          Standaardwaarden
+        </button>
+      </div>
+      <div style={{ fontSize: 11, opacity: 0.65, marginTop: 6 }}>
+        Geel = afwijkend van het document. Wordt bewaard op dit toestel.
+      </div>
+    </>
   );
 }
