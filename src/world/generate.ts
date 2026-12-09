@@ -10,6 +10,7 @@ import { keyBuildingsFor, reservedFor, type KeyBuilding } from './keyBuildings';
 import { mergeParts, type PartSet } from './parts';
 import { zijOpeningen } from './collision';
 import { eindpanden, eindpandParts, type Eindpand } from './eindpanden';
+import { jubileumParts } from './jubilee';
 
 export type Layout = {
   street: Street;
@@ -35,5 +36,6 @@ export function buildParts(layout: Layout, settings: WorldSettings): PartSet {
     facadeParts(layout.street, layout.parcels, settings),
     sidewalkParts(layout.street, layout.sidewalk, settings),
     eindpandParts(layout.eindpanden),
+    jubileumParts(layout.street, layout.parcels, settings),
   );
 }

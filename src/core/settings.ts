@@ -7,6 +7,8 @@ export type WorldSettings = {
   /** Aandeel lampen, ramen en borden dat brandt (0–1, stappen van 0,1); volgt de klok (6.1).
    *  Ontbreekt het, dan volgt het uit `nacht` (1 of 0). */
   lampen?: number;
+  /** Maand van de klok (0 = mei … 5 = oktober): de eerste spandoeken hangen vanaf juli (6.1). */
+  maand?: number;
   /** Waar dag/nacht vandaan komt: de klok (5.1) of vast gezet in het testpaneel. */
   tijd: 'klok' | 'dag' | 'nacht';
   /** Voor de flashbacks (1.5). Nog niet gebruikt in de stijltest. */

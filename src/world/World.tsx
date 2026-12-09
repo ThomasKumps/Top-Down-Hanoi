@@ -12,6 +12,9 @@ import { nepLicht, sleutelLichten } from './glow';
 import { weerspiegelingen } from './rain';
 import { Plassen, Regen, Water } from './Rain';
 import { tuning } from '../core/tuning';
+import { spandoeken } from './jubilee';
+import { Banners } from './Banners';
+import { Fireworks } from './Fireworks';
 
 export function World({ layout, settings }: { layout: Layout; settings: WorldSettings }) {
   useMemo(() => setCutStreet(layout.street.def.points, layout.street.frontage + 0.4), [layout]);
@@ -31,8 +34,11 @@ export function World({ layout, settings }: { layout: Layout; settings: WorldSet
     return { ...n, kandidaten: [...n.kandidaten, ...sleutel] };
   }, [parts, lampen, layout]);
   const spiegels = useMemo(() => weerspiegelingen(neplicht.gloed, layout.street, tuning.cameraHelling), [neplicht, layout]);
+  const doeken = useMemo(() => spandoeken(layout.street, settings), [layout, settings]);
   return (
     <group>
+      <Banners items={doeken} />
+      <Fireworks seed={settings.seed} aan={settings.jubileum === 5 && lampen >= 0.7} />
       <Regen />
       <Plassen layout={layout} />
       <Water street={layout.street} />

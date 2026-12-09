@@ -38,7 +38,8 @@ export function App() {
   const klokLampen = useGameValue((g) => lampenStap(lichtOp(uur(g.clock)).lampen));
   const lampen = settings.tijd === 'klok' ? klokLampen : settings.tijd === 'nacht' ? 1 : 0;
   const nacht = lampen >= 0.5;
-  const wereld = useMemo(() => ({ ...settings, nacht, lampen }), [settings, nacht, lampen]);
+  const maand = useGameValue((g) => g.clock.maand);
+  const wereld = useMemo(() => ({ ...settings, nacht, lampen, maand }), [settings, nacht, lampen, maand]);
   return (
     <>
       <Canvas dpr={[1, 2]} shadows>

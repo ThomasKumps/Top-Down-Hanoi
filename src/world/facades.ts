@@ -241,7 +241,9 @@ export function facadeParts(street: Street, parcels: readonly Parcel[], s: World
       box(set, 'rolluik', f, [0, 1.25, 0.03], [ow, 2.5, 0.06], accent && p.nachtRol < 0.3 ? accent : STAD.rolluik);
     }
     if (p.luifel && p.ground !== 'rolluik') {
-      box(set, 'luifel', f, [0, 2.75, 0.55], [w - 0.2, 0.06, 1.1], accent && p.vlagRol > 0.5 ? accent : STAD.luik);
+      // Niveau 5: de hele wijk rood en geel, ook de luifels
+      const luifel = s.jubileum === 5 ? (p.vlagRol < 0.5 ? STAD.vlag : STAD.ster) : accent && p.vlagRol > 0.5 ? accent : STAD.luik;
+      box(set, 'luifel', f, [0, 2.75, 0.55], [w - 0.2, 0.06, 1.1], luifel);
     }
 
     // Uithangbord

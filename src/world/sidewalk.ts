@@ -259,9 +259,9 @@ export function sidewalkParts(street: Street, sw: Sidewalk, s: WorldSettings): P
     sagWire(set, [top[0], top[1] - 0.5, top[2]], [gx, 5.8, gz], 0.3, 2);
   });
 
-  // Jubileum: lampionsnoeren dwars over de straat vanaf niveau 3
-  if (s.jubileum >= 3) {
-    const step = s.jubileum === 3 ? 45 : s.jubileum === 4 ? 28 : 16;
+  // Jubileum: lampionsnoeren dwars over de straat vanaf niveau 4 (september, 6.1)
+  if (s.jubileum >= 4) {
+    const step = s.jubileum === 4 ? 26 : 15;
     let k = 0;
     for (let ss = 12; ss < street.length - 10; ss += step) {
       if (!street.isFree(1, ss - 1, ss + 1) || !street.isFree(-1, ss - 1, ss + 1)) continue;
@@ -303,7 +303,7 @@ function railParts(set: PartSet, street: Street) {
   }
 }
 
-function sagPoints(a: [number, number, number], b: [number, number, number], sag: number, n: number) {
+export function sagPoints(a: [number, number, number], b: [number, number, number], sag: number, n: number) {
   const pts: [number, number, number][] = [];
   for (let i = 0; i <= n; i++) {
     const t = i / n;

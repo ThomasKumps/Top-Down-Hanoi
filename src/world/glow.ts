@@ -19,7 +19,7 @@ export type NepLicht = { gloed: Vlek[]; vlekken: Vlek[]; kandidaten: Kandidaat[]
 
 /** Vanaf welk lampniveau een soort licht geeft (voorstel): straatlampen eerst, borden later.
  *  Ramen en winkels kiest de gevelgenerator zelf, een voor een. */
-export const AAN_VANAF: Partial<Record<PartKind, number>> = { lamp: 0.3, lampion: 0.4, bord: 0.5 };
+export const AAN_VANAF: Partial<Record<PartKind, number>> = { lamp: 0.3, lampion: 0.4, lampje: 0.35, bord: 0.5 };
 
 // Maten (voorstel)
 export const GLOED = {
@@ -59,6 +59,12 @@ export function nepLicht(parts: PartSet, lampen: number): NepLicht {
       const [x, y, z] = it.p;
       gloed.push({ x, y, z, r: GLOED.lampion, c: it.c });
       vlekken.push({ x, y: 0, z, r: GLOED.lampionVlek, c: dim(it.c, 0.55) });
+    }
+  }
+  if (aan('lampje')) {
+    for (const it of parts.lampje ?? []) {
+      const [x, y, z] = it.p;
+      gloed.push({ x, y, z, r: 0.3, c: it.c });
     }
   }
   if (aan('bord')) {

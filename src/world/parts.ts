@@ -40,6 +40,11 @@ export const PART_STYLE = {
   ster: { geo: 'box', cut: true },
   vlagstok: { geo: 'cyl', cut: true },
   lampion: { geo: 'bol', licht: 'nacht', cut: true },
+  // Jubileumversiering (6.1)
+  lampje: { geo: 'bol', licht: 'nacht', cut: true },
+  vlaggetje: { geo: 'box', cut: true },
+  bloem: { geo: 'bol', cut: true },
+  bloembak: { geo: 'box', cut: true },
   draad: { geo: 'cyl' },
   paal: { geo: 'cyl', schaduw: true, cut: true },
   lamp: { geo: 'bol', licht: 'nacht', cut: true },
