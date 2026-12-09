@@ -4,6 +4,9 @@ export type WorldSettings = {
   /** 0 = geen versiering, 1 = één vlag per straat (mei), 5 = de hele wijk rood en geel (oktober). */
   jubileum: 0 | 1 | 2 | 3 | 4 | 5;
   nacht: boolean;
+  /** Aandeel lampen, ramen en borden dat brandt (0–1, stappen van 0,1); volgt de klok (6.1).
+   *  Ontbreekt het, dan volgt het uit `nacht` (1 of 0). */
+  lampen?: number;
   /** Waar dag/nacht vandaan komt: de klok (5.1) of vast gezet in het testpaneel. */
   tijd: 'klok' | 'dag' | 'nacht';
   /** Voor de flashbacks (1.5). Nog niet gebruikt in de stijltest. */
@@ -19,4 +22,9 @@ export const DEFAULT_SETTINGS: WorldSettings = { seed: 1010, jubileum: 0, nacht:
 
 export function clampJubileum(n: number): WorldSettings['jubileum'] {
   return Math.max(0, Math.min(5, Math.round(n))) as WorldSettings['jubileum'];
+}
+
+/** Lampniveau (0–1): uit de klok als het gezet is, anders alles aan bij nacht. */
+export function lampNiveau(s: WorldSettings): number {
+  return s.lampen ?? (s.nacht ? 1 : 0);
 }

@@ -9,18 +9,26 @@ const GEOS = {
   bol: new THREE.SphereGeometry(0.5, 10, 8),
 };
 
-function makeMaterial(kind: PartKind, nacht: boolean): THREE.Material {
+/** Vanaf welk lampniveau een soort licht geeft (voorstel): straatlampen eerst, borden later.
+ *  Ramen en winkels kiest de gevelgenerator zelf, een voor een. */
+const AAN_VANAF: Partial<Record<PartKind, number>> = { lamp: 0.3, lampion: 0.4, bord: 0.5 };
+
+function brandt(kind: PartKind, lampen: number): boolean {
+  const style = PART_STYLE[kind] as { licht?: 'nacht' };
+  return style.licht === 'nacht' && lampen > 0 && lampen >= (AAN_VANAF[kind] ?? 0);
+}
+
+function makeMaterial(kind: PartKind, lit: boolean): THREE.Material {
   const style = PART_STYLE[kind] as { cut?: boolean; licht?: 'nacht' };
-  const lit = style.licht === 'nacht' && nacht;
   // Verlichte onderdelen zijn 's nachts onbelicht: ze lijken zelf licht te geven.
   const mat = lit ? new THREE.MeshBasicMaterial() : new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0 });
   return style.cut ? withCutaway(mat) : mat;
 }
 
-function PartMesh({ kind, items, nacht }: { kind: PartKind; items: Inst[]; nacht: boolean }) {
+function PartMesh({ kind, items, lit, nacht }: { kind: PartKind; items: Inst[]; lit: boolean; nacht: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const style = PART_STYLE[kind] as { geo: keyof typeof GEOS; schaduw?: boolean };
-  const material = useMemo(() => makeMaterial(kind, nacht), [kind, nacht]);
+  const material = useMemo(() => makeMaterial(kind, lit), [kind, lit]);
   useLayoutEffect(() => () => material.dispose(), [material]);
 
   useLayoutEffect(() => {
@@ -53,12 +61,19 @@ function PartMesh({ kind, items, nacht }: { kind: PartKind; items: Inst[]; nacht
 }
 
 /** Tekent een PartSet: één InstancedMesh per soort onderdeel. */
-export function InstancedParts({ parts, nacht }: { parts: PartSet; nacht: boolean }) {
+export function InstancedParts({ parts, lampen }: { parts: PartSet; lampen: number }) {
+  const nacht = lampen >= 0.5;
   return (
     <>
       {(Object.keys(parts) as PartKind[]).map((kind) =>
         parts[kind]!.length ? (
-          <PartMesh key={`${kind}:${parts[kind]!.length}:${nacht}`} kind={kind} items={parts[kind]!} nacht={nacht} />
+          <PartMesh
+            key={`${kind}:${parts[kind]!.length}:${brandt(kind, lampen)}`}
+            kind={kind}
+            items={parts[kind]!}
+            lit={brandt(kind, lampen)}
+            nacht={nacht}
+          />
         ) : null,
       )}
     </>

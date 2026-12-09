@@ -4,6 +4,8 @@ import { readSettingsFromUrl, writeSettingsToUrl } from './core/urlSettings';
 import { WorldCamera } from './camera/WorldCamera';
 import { World } from './world/World';
 import { Lighting } from './world/Lighting';
+import { uur } from './game/clock';
+import { lampenStap, lichtOp } from './world/sky';
 import { generateLayout } from './world/generate';
 import { HANG_BAC } from './world/hangBac';
 import { SPOORSTEEG } from './world/spoorsteeg';
@@ -25,7 +27,6 @@ import { Hud } from './ui/Hud';
 import { Notebook } from './ui/Notebook';
 import { EdgeArrow, TargetMarker } from './player/TargetMarker';
 import { useGameValue } from './ui/useGameValue';
-import { isNacht, uur } from './game/clock';
 
 export function App() {
   const [settings, setSettings] = useState(readSettingsFromUrl);
@@ -33,15 +34,17 @@ export function App() {
   const def = settings.plek === 'spoorsteeg' ? SPOORSTEEG : HANG_BAC;
   const layout = useMemo(() => generateLayout(def, settings.seed), [def, settings.seed]);
   // Dag of nacht volgt de klok, tenzij vast gezet in het testpaneel
-  const klokNacht = useGameValue((g) => isNacht(uur(g.clock)));
-  const nacht = settings.tijd === 'klok' ? klokNacht : settings.tijd === 'nacht';
-  const wereld = useMemo(() => ({ ...settings, nacht }), [settings, nacht]);
+  // Lampen, ramen en borden gaan bij valavond een voor een aan (6.1), in stappen van 0,1
+  const klokLampen = useGameValue((g) => lampenStap(lichtOp(uur(g.clock)).lampen));
+  const lampen = settings.tijd === 'klok' ? klokLampen : settings.tijd === 'nacht' ? 1 : 0;
+  const nacht = lampen >= 0.5;
+  const wereld = useMemo(() => ({ ...settings, nacht, lampen }), [settings, nacht, lampen]);
   return (
     <>
       <Canvas dpr={[1, 2]} shadows>
         <Game layout={layout} />
         <WorldCamera />
-        <Lighting nacht={nacht} />
+        <Lighting tijd={settings.tijd} />
         <World layout={layout} settings={wereld} />
         <Duc />
         <Scooter />

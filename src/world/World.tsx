@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { WorldSettings } from '../core/settings';
+import { lampNiveau, type WorldSettings } from '../core/settings';
 import { buildParts, type Layout } from './generate';
 import { InstancedParts } from './InstancedParts';
 import { StreetGround } from './StreetGround';
@@ -13,7 +13,7 @@ export function World({ layout, settings }: { layout: Layout; settings: WorldSet
   return (
     <group>
       <StreetGround street={layout.street} />
-      <InstancedParts parts={parts} nacht={settings.nacht} />
+      <InstancedParts parts={parts} lampen={lampNiveau(settings)} />
       <KeyBuildings street={layout.street} keys={layout.keys} nacht={settings.nacht} />
       {layout.street.def.soort === 'spoor' && <AlleyProps layout={layout} />}
     </group>

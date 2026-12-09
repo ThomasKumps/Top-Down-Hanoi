@@ -9,7 +9,7 @@
 import { createRng, type Rng } from '../core/rng';
 import { mix } from '../core/color';
 import { PALETTE, STAD } from '../core/palette';
-import type { WorldSettings } from '../core/settings';
+import { lampNiveau, type WorldSettings } from '../core/settings';
 import { Street, type Side } from './street';
 import { LocalFrame, box, rod, type PartSet } from './parts';
 import { zoneAt } from './zones';
@@ -201,6 +201,7 @@ const H = GEVEL.verdiepingHoogte;
 
 /** Zet percelen om in onderdelen voor InstancedMesh. */
 export function facadeParts(street: Street, parcels: readonly Parcel[], s: WorldSettings): PartSet {
+  const lampen = lampNiveau(s);
   const set: PartSet = {};
   for (const p of parcels) {
     const f = parcelFrame(street, p);
@@ -225,7 +226,9 @@ export function facadeParts(street: Street, parcels: readonly Parcel[], s: World
     const open = isOpen(p, s);
     const ow = w - 0.6;
     if (open) {
-      box(set, s.nacht ? 'openingLicht' : 'opening', f, [0, 1.25, 0.02], [ow, 2.5, 0.06], s.nacht ? STAD.raamLicht : STAD.opening);
+      // Winkels gaan bij valavond een voor een aan (de trekking bepaalt wanneer)
+      const winkelLicht = lampen > 0 && lampen >= 0.15 + 0.6 * p.nachtRol;
+      box(set, winkelLicht ? 'openingLicht' : 'opening', f, [0, 1.25, 0.02], [ow, 2.5, 0.06], winkelLicht ? STAD.raamLicht : STAD.opening);
       if (p.ground === 'winkel') {
         // Koopwaar vooraan in de winkel
         const n = Math.max(2, Math.floor(ow / 0.9));
@@ -265,7 +268,7 @@ export function facadeParts(street: Street, parcels: readonly Parcel[], s: World
       const i = idx + 1;
       if (p.terugwijkend && i === p.floors - 1) return; // de terugwijkende verdieping heeft geen gevelversiering
       const y0 = i * H;
-      const lit = s.nacht && fl.lichtRol < GEVEL.kansRaamLichtNacht;
+      const lit = fl.lichtRol < GEVEL.kansRaamLichtNacht * lampen;
       const rw = fl.ramen === 2 ? w * 0.3 : w * 0.45;
       for (let r = 0; r < fl.ramen; r++) {
         const lx = fl.ramen === 2 ? (r === 0 ? -w / 4 : w / 4) : 0;
