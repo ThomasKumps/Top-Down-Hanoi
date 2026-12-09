@@ -252,10 +252,10 @@ export function facadeParts(street: Street, parcels: readonly Parcel[], s: World
         }
       } else {
         const bw = w * 0.85;
-        box(set, 'bord', f, [0, 3.45, 0.12], [bw, 0.75, 0.12], bc);
+        box(set, 'bord', f, [0, 3.2, 0.12], [bw, 0.7, 0.12], bc);
         for (let i = 0; i < p.bord.blokjes; i++) {
           const bx = -bw / 2 + ((i + 0.5) * bw) / p.bord.blokjes;
-          box(set, 'bordBlokje', f, [bx, 3.45, 0.2], [(bw / p.bord.blokjes) * 0.6, 0.3, 0.04], STAD.bordBlokje[p.bord.blokjes % 2]);
+          box(set, 'bordBlokje', f, [bx, 3.2, 0.2], [(bw / p.bord.blokjes) * 0.6, 0.3, 0.04], STAD.bordBlokje[p.bord.blokjes % 2]);
         }
       }
     }
@@ -276,12 +276,13 @@ export function facadeParts(street: Street, parcels: readonly Parcel[], s: World
         }
       }
       if (fl.balkon) {
-        box(set, 'balkon', f, [0, y0 + 0.1, 0.45], [w - 0.4, 0.2, 0.9], STAD.balkon);
-        box(set, 'reling', f, [0, y0 + 0.65, 0.88], [w - 0.4, 0.9, 0.05], STAD.reling);
+        // Balkonvloer iets boven de verdiepingslijn, zodat het uithangbord eronder vrij blijft.
+        box(set, 'balkon', f, [0, y0 + 0.75, 0.45], [w - 0.4, 0.2, 0.9], STAD.balkon);
+        box(set, 'reling', f, [0, y0 + 1.3, 0.88], [w - 0.4, 0.9, 0.05], STAD.reling);
         if (fl.planten) {
           for (const lx of [-w / 2 + 0.6, w / 2 - 0.6]) {
-            box(set, 'pot', f, [lx, y0 + 0.4, 0.6], [0.35, 0.4, 0.35], STAD.pot);
-            box(set, 'plant', f, [lx, y0 + 0.85, 0.6], [0.6, 0.55, 0.6], STAD.plant);
+            box(set, 'pot', f, [lx, y0 + 1.05, 0.6], [0.35, 0.4, 0.35], STAD.pot);
+            box(set, 'plant', f, [lx, y0 + 1.5, 0.6], [0.6, 0.55, 0.6], STAD.plant);
           }
         }
         if (fl.was) {

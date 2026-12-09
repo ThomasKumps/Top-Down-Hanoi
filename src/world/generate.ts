@@ -1,0 +1,33 @@
+/**
+ * Eén ingang voor de hele straat. `generateLayout` hangt alleen af van de seed (vorm van de
+ * straat); `buildParts` past daarna dag/nacht en jubileum toe. Beide zijn pure functies.
+ */
+import type { WorldSettings } from '../core/settings';
+import { Street, type StreetDef } from './street';
+import { facadeParts, generateParcels, type Parcel } from './facades';
+import { generateSidewalk, sidewalkParts, type Sidewalk } from './sidewalk';
+import { keyBuildingsFor, reservedFor, type KeyBuilding } from './keyBuildings';
+import { mergeParts, type PartSet } from './parts';
+
+export type Layout = {
+  street: Street;
+  seed: number;
+  parcels: Parcel[];
+  sidewalk: Sidewalk;
+  keys: KeyBuilding[];
+};
+
+export function generateLayout(def: StreetDef, seed: number): Layout {
+  const street = new Street(def);
+  const keys = keyBuildingsFor(def.id);
+  const parcels = generateParcels(street, seed, reservedFor(def.id));
+  const sidewalk = generateSidewalk(street, seed, parcels, keys);
+  return { street, seed, parcels, sidewalk, keys };
+}
+
+export function buildParts(layout: Layout, settings: WorldSettings): PartSet {
+  return mergeParts(
+    facadeParts(layout.street, layout.parcels, settings),
+    sidewalkParts(layout.street, layout.sidewalk, settings),
+  );
+}

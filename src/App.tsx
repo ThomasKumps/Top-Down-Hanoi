@@ -9,7 +9,7 @@ import { HANG_BAC } from './world/hangBac';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
 
 export function App() {
-  const target = useRef(new THREE.Vector3(-60, 0, -9));
+  const target = useRef(new THREE.Vector3(-36, 0, -4));
   return (
     <>
     <Canvas dpr={[1, 2]}>

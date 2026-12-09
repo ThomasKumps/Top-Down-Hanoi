@@ -8,7 +8,7 @@ export type Zone = { id: string; wereld: Wereld; x: number; z: number; radius: n
 
 export const ZONES: readonly Zone[] = [
   // Rond de zilverwinkel van Bà Hạnh in Hàng Bạc: de oude garde.
-  { id: 'oude-garde-hang-bac', wereld: 'oudeGarde', x: -29, z: -5, radius: 28 },
+  { id: 'oude-garde-hang-bac', wereld: 'oudeGarde', x: -36, z: -8, radius: 26 },
 ];
 
 export function zoneAt(x: number, z: number): Zone | null {
