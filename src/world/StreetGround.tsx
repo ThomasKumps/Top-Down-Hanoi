@@ -27,7 +27,7 @@ function ribbon(street: Street, d0: number, d1: number, y: number, s0 = -6, s1 =
   }
   for (let i = 0; i < samples.length - 1; i++) {
     const a = i * 2;
-    idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

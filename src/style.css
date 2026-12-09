@@ -12,3 +12,13 @@ html, body, #root {
   -webkit-touch-callout: none; touch-action: none;
   overscroll-behavior: none;
 }
+
+.draai-melding {
+  display: none;
+  position: fixed; inset: 0; z-index: 100;
+  align-items: center; justify-content: center; text-align: center;
+  background: #1C1F26; color: #C9A66B; font-size: 18px;
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  .draai-melding { display: flex; }
+}
