@@ -18,6 +18,7 @@ src/
              rng.ts       seedbare willekeur (mulberry32) met fork() voor deelstromen
              settings.ts  seed, jubileum (0–5), nacht, jaar
              urlSettings.ts  instellingen in de URL (?seed=&jubileum=&nacht=)
+             quality.ts   kwaliteit hoog/laag (6.1): keuze van de speler in het menu, bewaard op het toestel
   camera/    WorldCamera.tsx  orthografisch, 55°, noorden boven, 30 m breed
   world/     -- pure generatoren (geen React/three) --
              street.ts       straatmodel: lijn + breedte, frameAt/pointAt/project, zijstraten (gaps)

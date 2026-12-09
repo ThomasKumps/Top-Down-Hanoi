@@ -5,6 +5,7 @@ import { WorldCamera } from './camera/WorldCamera';
 import { World } from './world/World';
 import { Lighting } from './world/Lighting';
 import { jubileumNiveau } from './world/jubilee';
+import { DPR, useKwaliteit } from './core/quality';
 import { uur } from './game/clock';
 import { lampenStap, lichtOp } from './world/sky';
 import { generateLayout } from './world/generate';
@@ -45,13 +46,14 @@ export function App() {
     () => ({ ...settings, nacht, lampen, maand, jubileum: jubileumNiveau(settings, maand) }),
     [settings, nacht, lampen, maand],
   );
+  const kwaliteit = useKwaliteit();
   return (
     <>
-      <Canvas dpr={[1, 2]} shadows>
+      <Canvas dpr={DPR[kwaliteit]} shadows>
         <Game layout={layout} />
         <WorldCamera />
         <Lighting tijd={settings.tijd} />
-        <World layout={layout} settings={wereld} />
+        <World layout={layout} settings={wereld} kwaliteit={kwaliteit} />
         <Duc />
         <Scooter />
         <HornRing />

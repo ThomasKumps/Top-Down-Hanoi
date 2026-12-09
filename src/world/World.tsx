@@ -12,11 +12,12 @@ import { nepLicht, sleutelLichten } from './glow';
 import { weerspiegelingen } from './rain';
 import { Plassen, Regen, Water } from './Rain';
 import { tuning } from '../core/tuning';
+import { DRUPPELS_LAAG, type Kwaliteit } from '../core/quality';
 import { spandoeken } from './jubilee';
 import { Banners } from './Banners';
 import { Fireworks } from './Fireworks';
 
-export function World({ layout, settings }: { layout: Layout; settings: WorldSettings }) {
+export function World({ layout, settings, kwaliteit = 'hoog' }: { layout: Layout; settings: WorldSettings; kwaliteit?: Kwaliteit }) {
   useMemo(() => setCutStreet(layout.street.def.points, layout.street.frontage + 0.4), [layout]);
   const openingen = useMemo(() => zijOpeningen(layout), [layout]);
   const parts = useMemo(() => buildParts(layout, settings), [layout, settings]);
@@ -39,10 +40,11 @@ export function World({ layout, settings }: { layout: Layout; settings: WorldSet
     <group>
       <Banners items={doeken} />
       <Fireworks seed={settings.seed} aan={settings.jubileum === 5 && lampen >= 0.7} />
-      <Regen />
+      <Regen kwaliteit={kwaliteit === 'laag' ? DRUPPELS_LAAG : 1} />
       <Plassen layout={layout} />
       <Water street={layout.street} />
-      <Glow gloed={neplicht.gloed} vlekken={neplicht.vlekken} spiegels={spiegels} tijd={settings.tijd} />
+      {/* Laag: geen gloed en geen weerspiegelingen (6.1) */}
+      {kwaliteit === 'hoog' && <Glow gloed={neplicht.gloed} vlekken={neplicht.vlekken} spiegels={spiegels} tijd={settings.tijd} />}
       <EchteLichten kandidaten={neplicht.kandidaten} extra={layout.street.def.soort === 'spoor' ? 1 : 0} tijd={settings.tijd} />
       <StreetGround street={layout.street} openingen={openingen} />
       <InstancedParts parts={parts} lampen={lampen} />

@@ -6,6 +6,7 @@ import type { Layout } from '../world/generate';
 import { parcelFrame } from '../world/facades';
 import { ZIJSTRAAT_DIEPTE } from '../world/collision';
 import { useGameValue } from './useGameValue';
+import { useKwaliteit, zetKwaliteit } from '../core/quality';
 
 const P = PALETTE;
 
@@ -65,6 +66,34 @@ const blad: CSSProperties = {
   height: '100%',
   overflow: 'hidden',
 };
+
+/** Kwaliteit (6.1): de speler kiest; het spel schakelt nooit vanzelf. */
+function Graphics() {
+  const k = useKwaliteit();
+  const knop = (aan: boolean): CSSProperties => ({
+    flex: 1,
+    height: 32,
+    borderRadius: 6,
+    border: `1px solid ${P.stad.basis}55`,
+    background: aan ? P.stad.basis : 'transparent',
+    color: aan ? P.westerlingen.hoofd : P.stad.basis,
+    font: 'inherit',
+    fontSize: 13,
+  });
+  return (
+    <div style={{ marginTop: 12 }}>
+      <div style={{ fontSize: 13, marginBottom: 4 }}>Graphics</div>
+      <div style={{ display: 'flex', gap: 6 }}>
+        <button style={knop(k === 'hoog')} onClick={() => zetKwaliteit('hoog')}>
+          High
+        </button>
+        <button style={knop(k === 'laag')} onClick={() => zetKwaliteit('laag')}>
+          Low
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
   const klok = useGameValue((g) => ({ ...g.clock }));
@@ -139,6 +168,7 @@ function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
               </div>
             ))}
           </div>
+          <Graphics />
           <button
             style={{ marginTop: 12, width: '100%', height: 36, borderRadius: 6, border: 'none', background: P.stad.basis, color: P.westerlingen.hoofd, font: 'inherit' }}
             onClick={onClose}
