@@ -4,15 +4,17 @@
  */
 import type { Wereld } from '../core/palette';
 
-export type Zone = { id: string; wereld: Wereld; x: number; z: number; radius: number };
+export type Zone = { id: string; straat: string; wereld: Wereld; x: number; z: number; radius: number };
 
 export const ZONES: readonly Zone[] = [
   // Rond de zilverwinkel van Bà Hạnh in Hàng Bạc: de oude garde.
-  { id: 'oude-garde-hang-bac', wereld: 'oudeGarde', x: -36, z: -8, radius: 26 },
+  { id: 'oude-garde-hang-bac', straat: 'hangBac', wereld: 'oudeGarde', x: -36, z: -8, radius: 26 },
 ];
 
-export function zoneAt(x: number, z: number): Zone | null {
+/** Elke testplek heeft haar eigen coördinaten: zones gelden alleen in hun eigen straat. */
+export function zoneAt(x: number, z: number, straat = 'hangBac'): Zone | null {
   for (const zone of ZONES) {
+    if (zone.straat !== straat) continue;
     if (Math.hypot(x - zone.x, z - zone.z) <= zone.radius) return zone;
   }
   return null;

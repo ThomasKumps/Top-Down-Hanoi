@@ -11,6 +11,7 @@ export function readSettingsFromUrl(): WorldSettings {
     jubileum: Number.isFinite(jub) ? clampJubileum(jub) : DEFAULT_SETTINGS.jubileum,
     nacht: q.get('nacht') === '1',
     tijd: q.get('nacht') === '1' ? 'nacht' : q.get('nacht') === '0' ? 'dag' : 'klok',
+    plek: q.get('plek') === 'spoor' ? 'spoorsteeg' : 'hangBac',
   };
 }
 
@@ -18,6 +19,8 @@ export function writeSettingsToUrl(s: WorldSettings) {
   const q = new URLSearchParams(window.location.search);
   q.set('seed', String(s.seed));
   q.set('jubileum', String(s.jubileum));
+  if (s.plek === 'spoorsteeg') q.set('plek', 'spoor');
+  else q.delete('plek');
   if (s.tijd === 'klok') q.delete('nacht');
   else q.set('nacht', s.tijd === 'nacht' ? '1' : '0');
   window.history.replaceState(null, '', `${window.location.pathname}?${q.toString()}`);

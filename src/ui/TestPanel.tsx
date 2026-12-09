@@ -104,6 +104,19 @@ export function TestPanel({ settings, onChange }: Props) {
       </div>
 
       <div style={rij}>
+        <span style={{ width: 62 }}>Plek</span>
+        {(['hangBac', 'spoorsteeg'] as const).map((pl) => (
+          <button
+            key={pl}
+            style={{ ...knop, flex: 1, fontSize: 12, background: settings.plek === pl ? 'rgba(201,166,107,0.5)' : knop.background }}
+            onClick={() => set({ plek: pl })}
+          >
+            {pl === 'hangBac' ? 'Hàng Bạc' : 'Spoorsteeg'}
+          </button>
+        ))}
+      </div>
+
+      <div style={rij}>
         <span style={{ width: 62 }}>Licht</span>
         {(['klok', 'dag', 'nacht'] as const).map((t) => (
           <button

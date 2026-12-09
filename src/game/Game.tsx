@@ -24,6 +24,8 @@ import { SCOOTER_STRAAL } from '../vehicle/scooterModel';
 /** Prestatiedoel (5.4 punt 9) en hoe ver we hooguit terugschalen (voorstel). */
 const MIN_FPS = 30;
 const MIN_SCHAAL = 0.5;
+/** Het steegje is een rustig woonsteegje (3.1): minder voetgangers dan Hàng Bạc (voorstel). */
+const STEEG_DRUKTE = 0.4;
 
 /** Startplek: op de rijweg bij de noordelijke stoep, net voor de zilverwinkel. */
 export const START_S = 106;
@@ -45,7 +47,7 @@ export function Game({ layout }: { layout: Layout }) {
   // Bewaren telkens als de pagina naar de achtergrond gaat of gesloten wordt (5.1).
   useEffect(() => {
     const bewaar = () => {
-      game.laatstBewaard = saveGame(game, layout.seed, game.doel).savedAt;
+      game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id).savedAt;
     };
     const zicht = () => {
       game.pauze = document.hidden || game.pauzeMenu;
@@ -61,7 +63,9 @@ export function Game({ layout }: { layout: Layout }) {
   const sindsBewaard = useRef(0);
 
   useEffect(() => {
-    const [x, z] = layout.street.pointAt(START_S, 1.5);
+    const start = layout.street.def.startS ?? START_S;
+    const spoor = layout.street.def.soort === 'spoor';
+    const [x, z] = layout.street.pointAt(start, spoor ? 2.1 : 1.5);
     game.duc.x = x;
     game.duc.z = z;
     game.duc.yaw = Math.PI / 2; // kijkt naar het oosten
@@ -73,9 +77,9 @@ export function Game({ layout }: { layout: Layout }) {
     npc.eigenaars = nieuweEigenaars();
     npc.groepjes = generateCrowds(layout, layout.seed);
     game.gestolen = null;
-    placeXeOm(npc.verkeer, layout);
+    if (!spoor) placeXeOm(npc.verkeer, layout);
     // Een bewaard spel voor deze seed gaat voor: je bent hooguit een paar minuten kwijt.
-    const save = loadGame(layout.seed);
+    const save = loadGame(layout.seed, layout.street.def.id);
     if (save) {
       game.clock = { ...save.clock };
       Object.assign(game.duc, save.duc);
@@ -89,15 +93,17 @@ export function Game({ layout }: { layout: Layout }) {
     }
     game.helm = 0;
     // Đứcs eigen scooter staat vlak naast hem op de rijweg, met de neus naar het oosten.
-    const [sx, sz] = layout.street.pointAt(START_S - 1.4, 2.3);
+    // In het steegje staat de scooter thuis, op de strook voor de deur (5.1)
+    const [sx, sz] = layout.street.pointAt(start - 1.4, spoor ? 2.3 : 2.3);
     Object.assign(game.scooter, { x: sx, z: sz, yaw: Math.PI / 2 - 0.15, speed: 0, lean: 0, wobble: 0 });
     const f = focus(game);
-    fillTraffic(npc.verkeer, layout, f, Math.round(drukte(uur(game.clock)).scooters * MAX_SCOOTERS * 0.8));
+    if (!spoor) fillTraffic(npc.verkeer, layout, f, Math.round(drukte(uur(game.clock)).scooters * MAX_SCOOTERS * 0.8));
     claxonKlaar.current = 0;
   }, [layout]);
   const claxonKlaar = useRef(0);
 
   const meting = useRef({ beelden: 0, tijd: 0, traag: 0 });
+  const isSpoor = layout.street.def.soort === 'spoor';
   useFrame((_, dtRaw) => {
     // Beelden per seconde en actieve aantallen, twee keer per seconde (testpaneel)
     const mt = meting.current;
@@ -134,7 +140,7 @@ export function Game({ layout }: { layout: Layout }) {
     if (game.verzoek.bewaren || sindsBewaard.current > AUTOSAVE_SEC) {
       game.verzoek.bewaren = false;
       sindsBewaard.current = 0;
-      game.laatstBewaard = saveGame(game, layout.seed, game.doel).savedAt;
+      game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id).savedAt;
     }
     const [mx, mz] = moveVector();
     const rijden = game.mode === 'rijden';
@@ -198,10 +204,11 @@ export function Game({ layout }: { layout: Layout }) {
         sc.wobble = 0.7;
       }
     }
-    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal);
+    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1));
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn
     if (npc.verkeer) {
-      const doel = Math.round(game.drukte.scooters * MAX_SCOOTERS * game.stats.schaal);
+      // In het spoorsteegje rijdt geen scooterstroom (te smal; Đức kan er wel door)
+      const doel = isSpoor ? 0 : Math.round(game.drukte.scooters * MAX_SCOOTERS * game.stats.schaal);
       const vg = npc.peds.filter((pd) => pd.actief).map((pd) => ({ x: pd.x, z: pd.z, r: 0.25 }));
       if (game.mode !== 'rijden') vg.push({ x: game.scooter.x, z: game.scooter.z, r: 0.6 }); // geparkeerde eigen scooter
       const ev = stepTraffic(npc.verkeer, dt, layout, colliders, doel, { x: f.x, z: f.z, r: speler.straal }, vg);

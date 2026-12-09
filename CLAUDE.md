@@ -22,6 +22,7 @@ src/
   world/     -- pure generatoren (geen React/three) --
              street.ts       straatmodel: lijn + breedte, frameAt/pointAt/project, zijstraten (gaps)
              hangBac.ts      tracé van Hàng Bạc uit OpenStreetMap (+ herkomst)
+             spoorsteeg.ts   tweede testplek: 110 m spoorsteegje uit OSM (soort 'spoor'; ?plek=spoor)
              facades.ts      gevelgenerator: percelen → onderdelen (tabel 3.1)
              sidewalk.ts     scooters, krukjes, kraampjes, palen, draden, lampionsnoeren
              keyBuildings.ts sleutelpanden (vaste lijst); generator laat hun perceel vrij
@@ -30,6 +31,7 @@ src/
              generate.ts     generateLayout(def, seed) → buildParts(layout, settings)
              -- tekenen --
              World.tsx, InstancedParts.tsx, StreetGround.tsx, KeyBuildings.tsx, Lighting.tsx
+             AlleyProps.tsx  krukjes op de rails en waslijnen; volgen `trein.opgeruimd` (game/train.ts)
              cutaway.ts      shader-patch: opengewerkte zuidgevels + doorkijkgat rond de speler
   core/tuning.ts  afstelbare waarden uit H4 (snelheden, camera); live via het testpaneel
   game/      state.ts (één veranderlijke spelstatus), sim.ts (pure stapfuncties: lopen,

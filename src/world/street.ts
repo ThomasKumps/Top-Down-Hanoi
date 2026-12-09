@@ -31,6 +31,10 @@ export type StreetDef = {
   gaps: readonly Gap[];
   /** Eenrichtingsverkeer: −1 = naar dalende s (west), +1 = naar stijgende s, 0 = beide. */
   oneway?: -1 | 0 | 1;
+  /** 'spoor': een woonsteegje met rails in plaats van een rijweg (het spoorsteegje, 3.1). */
+  soort?: 'straat' | 'spoor';
+  /** Waar Đức begint (meter langs de lijn). */
+  startS?: number;
 };
 
 export type Frame = {

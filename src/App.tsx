@@ -6,6 +6,7 @@ import { World } from './world/World';
 import { Lighting } from './world/Lighting';
 import { generateLayout } from './world/generate';
 import { HANG_BAC } from './world/hangBac';
+import { SPOORSTEEG } from './world/spoorsteeg';
 import { Game } from './game/Game';
 import { Duc } from './player/Duc';
 import { Scooter } from './vehicle/Scooter';
@@ -28,7 +29,8 @@ import { isNacht, uur } from './game/clock';
 export function App() {
   const [settings, setSettings] = useState(readSettingsFromUrl);
   useEffect(() => writeSettingsToUrl(settings), [settings]);
-  const layout = useMemo(() => generateLayout(HANG_BAC, settings.seed), [settings.seed]);
+  const def = settings.plek === 'spoorsteeg' ? SPOORSTEEG : HANG_BAC;
+  const layout = useMemo(() => generateLayout(def, settings.seed), [def, settings.seed]);
   // Dag of nacht volgt de klok, tenzij vast gezet in het testpaneel
   const klokNacht = useGameValue((g) => isNacht(uur(g.clock)));
   const nacht = settings.tijd === 'klok' ? klokNacht : settings.tijd === 'nacht';

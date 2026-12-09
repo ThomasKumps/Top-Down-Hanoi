@@ -145,7 +145,7 @@ function makeParcel(rng: Rng, street: Street, side: Side, s0: number, width: num
   const blokjes = rng.int(2, 4);
   const vertKant = rng.chance(0.5) ? 1 : -1;
   const [x, z] = street.pointAt(s0 + width / 2, 0);
-  const zone = zoneAt(x, z);
+  const zone = zoneAt(x, z, street.def.id);
   return {
     id: `${street.def.id}:${side}:${n}`,
     side,

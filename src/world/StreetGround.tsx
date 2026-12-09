@@ -72,6 +72,7 @@ export function StreetGround({ street }: { street: Street }) {
     [street],
   );
 
+  const spoor = street.def.soort === 'spoor';
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[street.def.points[0][0] + street.length / 2, -0.05, 0]} receiveShadow>
@@ -79,13 +80,13 @@ export function StreetGround({ street }: { street: Street }) {
         <meshStandardMaterial color={STAD.grond} />
       </mesh>
       <mesh geometry={geos.road} receiveShadow>
-        <meshStandardMaterial color={STAD.asfalt} roughness={0.95} />
+        <meshStandardMaterial color={spoor ? STAD.ballast : STAD.asfalt} roughness={0.95} />
       </mesh>
       <mesh geometry={geos.stoepL} receiveShadow>
-        <meshStandardMaterial color={STAD.stoep} />
+        <meshStandardMaterial color={spoor ? STAD.steegVloer : STAD.stoep} />
       </mesh>
       <mesh geometry={geos.stoepR} receiveShadow>
-        <meshStandardMaterial color={STAD.stoep} />
+        <meshStandardMaterial color={spoor ? STAD.steegVloer : STAD.stoep} />
       </mesh>
       <mesh geometry={geos.randL}>
         <meshStandardMaterial color={STAD.stoeprand} />

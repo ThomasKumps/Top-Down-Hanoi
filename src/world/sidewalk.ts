@@ -10,6 +10,7 @@ import { LocalFrame, box, push, rod, yawQuat, type PartSet } from './parts';
 import type { Street, Side } from './street';
 import type { Parcel } from './facades';
 import type { KeyBuilding } from './keyBuildings';
+import { SPOORWIJDTE } from './spoorsteeg';
 
 /** Voorstel. */
 export const STOEP = {
@@ -28,7 +29,11 @@ export const STOEP = {
 export type Item =
   | { type: 'scooters'; side: Side; s: number; n: number; flips: number[]; jitter: number[]; colors: string[]; d: number }
   | { type: 'krukjes'; side: Side; s: number; n: number; colors: string[]; d: number; tafel: boolean }
-  | { type: 'kraam'; side: Side; s: number; parasol: string; waar: string[]; d: number };
+  | { type: 'kraam'; side: Side; s: number; parasol: string; waar: string[]; d: number }
+  // Spoorsteegje: krukjes en waslijnen op en boven de rails (verplaatsbaar voor de trein), potplanten
+  | { type: 'spoorkrukjes'; side: Side; s: number; n: number; colors: string[]; d: number; tafel: boolean; naar: Side; off: number }
+  | { type: 'waslijn'; side: Side; s: number; d: number; kleren: string[]; hoogte: number; scheef: number }
+  | { type: 'potten'; side: Side; s: number; d: number; n: number };
 
 export type Pole = { side: Side; s: number; draden: number; sag: number[]; jitter: number[] };
 
@@ -43,12 +48,43 @@ function parcelAt(parcels: readonly Parcel[], side: Side, s: number) {
   return parcels.find((p) => p.side === side && s >= p.s0 && s < p.s0 + p.width);
 }
 
+/** Voorstel voor het spoorsteegje: afstanden tussen krukjesgroepen en waslijnen (m). */
+export const STEEG = { krukjesMin: 9, krukjesMax: 18, wasMin: 4, wasMax: 9, kansPotten: 0.35 } as const;
+
+/** Het spoorsteegje: geen geparkeerde scooters of kraampjes, wel het leven op de rails. */
+function generateAlley(street: Street, seed: number): Sidewalk {
+  const items: Item[] = [];
+  const rng = createRng(seed).fork(`steeg:${street.def.id}`);
+  const hr = street.halfRoad;
+  const sw = street.def.sidewalkWidth;
+  for (let s = rng.range(4, 9); s < street.length - 4; s += rng.range(STEEG.krukjesMin, STEEG.krukjesMax)) {
+    const n = rng.int(4, 6);
+    const off = rng.range(-0.25, 0.25);
+    items.push({ type: 'spoorkrukjes', side: 1, s, n, colors: pickN(rng, STAD.kruk, n), d: -hr + off, tafel: rng.chance(0.6), naar: rng.chance(0.5) ? 1 : -1, off });
+  }
+  for (let s = rng.range(2, 5); s < street.length - 3; s += rng.range(STEEG.wasMin, STEEG.wasMax)) {
+    const k = rng.int(3, 6);
+    const item: Item = { type: 'waslijn', side: 1, s, d: 0, kleren: pickN(rng, STAD.was, k), hoogte: rng.range(2.5, 3.0), scheef: rng.range(-1.2, 1.2) };
+    if (street.isFree(1, s - 1, s + 1) && street.isFree(-1, s - 1, s + 1)) items.push(item);
+  }
+  for (const side of [1, -1] as const) {
+    for (let s = rng.range(1, 3); s < street.length - 2; s += rng.range(2.5, 5)) {
+      const n = rng.int(1, 3);
+      const d = rng.range(sw - 0.45, sw - 0.3);
+      if (rng.chance(STEEG.kansPotten) && street.isFree(side, s - 0.5, s + 0.5)) items.push({ type: 'potten', side, s, d, n });
+    }
+  }
+  const lrng = createRng(seed).fork(`lampions:${street.def.id}`);
+  return { items, poles: [], lampionRol: Array.from({ length: 64 }, () => lrng.next()) };
+}
+
 export function generateSidewalk(
   street: Street,
   seed: number,
   parcels: readonly Parcel[],
   keys: readonly KeyBuilding[] = [],
 ): Sidewalk {
+  if (street.def.soort === 'spoor') return generateAlley(street, seed);
   const items: Item[] = [];
   const sw = street.def.sidewalkWidth;
   for (const side of [1, -1] as const) {
@@ -158,6 +194,16 @@ export function sidewalkParts(street: Street, sw: Sidewalk, s: WorldSettings): P
         const lx = (i - (it.n - 1) / 2) * STOEP.scooterAfstand;
         scooter(set, f, lx, it.flips[i], it.jitter[i], it.colors[i]);
       }
+    } else if (it.type === 'spoorkrukjes' || it.type === 'waslijn') {
+      // Verplaatsbaar voor de trein: getekend door AlleyProps.tsx
+      continue;
+    } else if (it.type === 'potten') {
+      const f = curbFrame(street, it.side, it.s, it.d);
+      for (let i = 0; i < it.n; i++) {
+        const lx = (i - (it.n - 1) / 2) * 0.45;
+        push(set, 'pot', { p: f.world(lx, 0.2, 0), q: [0, 0, 0, 1], s: [0.32, 0.4, 0.32], c: STAD.pot });
+        push(set, 'plant', { p: f.world(lx, 0.6, 0), q: [0, 0, 0, 1], s: [0.5, 0.5, 0.5], c: STAD.plant });
+      }
     } else if (it.type === 'krukjes') {
       const f = curbFrame(street, it.side, it.s, it.d);
       if (it.tafel) box(set, 'tafeltje', f, [0, 0.25, 0], [0.7, 0.06, 0.45], STAD.tafeltje);
@@ -166,7 +212,7 @@ export function sidewalkParts(street: Street, sw: Sidewalk, s: WorldSettings): P
         const [x, y, z] = f.world(Math.cos(a) * 0.62, 0.15, Math.sin(a) * 0.48);
         push(set, 'kruk', { p: [x, y, z], q: [0, 0, 0, 1], s: [0.3, 0.3, 0.3], c: it.colors[i] });
       }
-    } else {
+    } else if (it.type === 'kraam') {
       const f = curbFrame(street, it.side, it.s, it.d);
       box(set, 'kraamTafel', f, [0, 0.45, 0], [1.5, 0.9, 0.8], STAD.kraamTafel);
       it.waar.forEach((c, i) => box(set, 'koopwaar', f, [-0.55 + i * 0.37, 0.97, 0], [0.3, 0.14, 0.6], c));
@@ -175,6 +221,8 @@ export function sidewalkParts(street: Street, sw: Sidewalk, s: WorldSettings): P
       push(set, 'parasol', { p: top, q: [0, 0, 0, 1], s: [2.2, 0.1, 2.2], c: it.parasol });
     }
   }
+
+  if (street.def.soort === 'spoor') railParts(set, street);
 
   // Palen, lampen en draadkluwens
   const tops = sw.poles.map((p) => {
@@ -223,6 +271,25 @@ export function sidewalkParts(street: Street, sw: Sidewalk, s: WorldSettings): P
     }
   }
   return set;
+}
+
+/** Rails en bielzen van het meterspoor, langs de hele lijn en een stukje voorbij de uiteinden. */
+function railParts(set: PartSet, street: Street) {
+  const half = SPOORWIJDTE / 2 + 0.035;
+  for (let s = -4; s < street.length + 4; s += 0.65) {
+    const sc = Math.max(0, Math.min(street.length, s));
+    const fr = street.frameAt(sc);
+    const g = new LocalFrame(fr.x + fr.tx * (s - sc), fr.z + fr.tz * (s - sc), Math.atan2(fr.tx, fr.tz));
+    box(set, 'biels', g, [0, 0.06, 0], [1.9, 0.1, 0.22], STAD.biels);
+  }
+  const stuk = 2;
+  for (let s = -4; s < street.length + 4; s += stuk) {
+    const sc = Math.max(0, Math.min(street.length, s + stuk / 2));
+    const fr = street.frameAt(sc);
+    const t = s + stuk / 2 - sc;
+    const g = new LocalFrame(fr.x + fr.tx * t, fr.z + fr.tz * t, Math.atan2(fr.tx, fr.tz));
+    for (const lx of [-half, half]) box(set, 'rail', g, [lx, 0.17, 0], [0.07, 0.12, stuk + 0.02], STAD.rail);
+  }
 }
 
 function sagPoints(a: [number, number, number], b: [number, number, number], sag: number, n: number) {

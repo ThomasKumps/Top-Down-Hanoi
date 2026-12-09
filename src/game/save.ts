@@ -6,11 +6,15 @@ import type { GameState } from './state';
 import type { Clock } from './clock';
 
 const KEY = 'gta-hanoi:save';
+/** Elke testplek bewaart apart; Hàng Bạc houdt de oude sleutel. */
+const sleutel = (plek: string) => (plek === 'hangBac' ? KEY : `${KEY}:${plek}`);
 export const AUTOSAVE_SEC = 120; // echte seconden (voorstel)
 
 export type SaveData = {
   versie: 1;
   seed: number;
+  /** Testplek (straat-id); oude saves zonder plek horen bij Hàng Bạc. */
+  plek?: string;
   savedAt: number;
   clock: Clock;
   mode: GameState['mode'];
@@ -24,10 +28,11 @@ export type SaveData = {
 /** Na 'Nieuw spel' niet meer bewaren tot de pagina herladen is. */
 let uit = false;
 
-export function saveGame(g: GameState, seed: number, doel: SaveData['doel']) {
+export function saveGame(g: GameState, seed: number, doel: SaveData['doel'], plek = 'hangBac') {
   const data: SaveData = {
     versie: 1,
     seed,
+    plek,
     savedAt: Date.now(),
     clock: { ...g.clock },
     // Op een gestolen scooter bewaren we Đức te voet; zijn eigen scooter blijft waar hij stond.
@@ -40,27 +45,27 @@ export function saveGame(g: GameState, seed: number, doel: SaveData['doel']) {
   };
   if (uit) return data;
   try {
-    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem(sleutel(plek), JSON.stringify(data));
   } catch {
     /* opslag vol of geblokkeerd */
   }
   return data;
 }
 
-export function loadGame(seed: number): SaveData | null {
+export function loadGame(seed: number, plek = 'hangBac'): SaveData | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(sleutel(plek));
     if (!raw) return null;
     const d = JSON.parse(raw) as SaveData;
-    return d.versie === 1 && d.seed === seed ? d : null;
+    return d.versie === 1 && d.seed === seed && (d.plek ?? 'hangBac') === plek ? d : null;
   } catch {
     return null;
   }
 }
 
-export function lastSave(): SaveData | null {
+export function lastSave(plek = 'hangBac'): SaveData | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(sleutel(plek));
     return raw ? (JSON.parse(raw) as SaveData) : null;
   } catch {
     return null;
@@ -71,6 +76,7 @@ export function deleteSave() {
   uit = true;
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(sleutel('spoorsteeg'));
   } catch {
     /* negeren */
   }

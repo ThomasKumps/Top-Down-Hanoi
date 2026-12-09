@@ -75,4 +75,13 @@ export const STAD = {
   scooterDucDonker: mix(P.familie.accent, P.stad.basis, 0.5),
   rook: mix(P.ziekenhuis.basis, P.westerlingen.hoofd, 0.5),
   contour: P.macht.basis,
+  // Spoorsteegje en trein (3.1): ballast, bielzen, rails; trein in verbleekt blauw en roest (familie)
+  ballast: mix(P.stad.basis, P.ziekenhuis.basis, 0.45),
+  biels: mix(P.oudeGarde.basis, P.stad.basis, 0.35),
+  rail: mix(P.oudeGarde.hoofd, P.stad.basis, 0.45),
+  steegVloer: mix(P.stad.basis, P.stad.hoofd, 0.3),
+  treinBlauw: mix(P.familie.accent, P.westerlingen.hoofd, 0.3),
+  treinRoest: P.familie.basis,
+  treinDak: mix(P.familie.accent, P.stad.basis, 0.45),
+  treinRaam: mix(P.stad.basis, P.familie.accent, 0.25),
 } as const;

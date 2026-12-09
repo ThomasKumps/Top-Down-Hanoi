@@ -52,6 +52,8 @@ export const PART_STYLE = {
   kraamTafel: { geo: 'box', schaduw: true, cut: true },
   parasol: { geo: 'cyl', schaduw: true, cut: true },
   koopwaar: { geo: 'box' },
+  biels: { geo: 'box' },
+  rail: { geo: 'box' },
 } as const satisfies Record<string, { geo: Geo; cut?: boolean; schaduw?: boolean; licht?: 'nacht' }>;
 
 export type PartKind = keyof typeof PART_STYLE;

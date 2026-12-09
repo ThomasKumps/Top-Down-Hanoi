@@ -190,7 +190,9 @@ export function buildColliders(layout: Layout): Colliders {
       }
     } else if (it.type === 'kraam') {
       boxes.push({ x: f.x, z: f.z, hx: 0.75, hz: 0.4, yaw: f.yaw });
-    } else {
+    } else if (it.type === 'potten') {
+      boxes.push({ x: f.x, z: f.z, hx: 0.2 + it.n * 0.22, hz: 0.2, yaw: f.yaw });
+    } else if (it.type === 'krukjes') {
       slow.push({ x: f.x, z: f.z, r: 1.0 });
     }
   }
