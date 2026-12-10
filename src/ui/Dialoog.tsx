@@ -15,7 +15,7 @@ export const PORTRET_WISSEL = 0.15;
 /** Tik binnen deze afstand (px) van een voorwerp op tafel kiest het (8.1, voorstel: ruim voor de duim). */
 export const RAAK_PX = 70;
 /** Afstand (px) van het midden van een voorwerp tot zijn keuzelabel. */
-const LABEL_AFSTAND: Record<Voorwerp, number> = { theepot: 58, kopje: 40, envelop: 70 };
+const LABEL_AFSTAND: Record<Voorwerp, number> = { theepot: 58, kopje: 40, envelop: 64 };
 /** Hoogte van het tekstvak: hooguit een derde van het scherm (7.1). */
 const VAK_HOOGTE = 'min(32vh, 150px)';
 
@@ -300,7 +300,8 @@ export function Dialoog() {
         <div
           style={{
             position: 'absolute',
-            right: 'calc(8px + env(safe-area-inset-right))',
+            // Met keuzes op voorwerpen staan de gewone knoppen links: rechts ligt de envelop (8.1)
+            ...(opVoorwerp.length ? { left: 'calc(8px + env(safe-area-inset-left))' } : { right: 'calc(8px + env(safe-area-inset-right))' }),
             bottom: regel.soort === 'vers' ? 'calc(8px + env(safe-area-inset-bottom))' : `calc(${VAK_HOOGTE} + 16px + env(safe-area-inset-bottom))`,
             width: 'min(46vw, 340px)',
             display: 'flex',
@@ -353,8 +354,8 @@ export function Dialoog() {
               position: 'absolute',
               left: p.x,
               top: p.y,
-              // Naast het voorwerp, waar de tafel vrij is: theepot en envelop links (rechts staan de keuzeknoppen), het kopje rechts
-              transform: k.v !== 'kopje' ? `translate(calc(-100% - ${LABEL_AFSTAND[k.v]}px), -50%)` : `translate(${LABEL_AFSTAND[k.v]}px, -50%)`,
+              // Naast het voorwerp, waar de tafel vrij is: de theepot links, kopje en envelop rechts (de knoppen staan dan links)
+              transform: k.v === 'theepot' ? `translate(calc(-100% - ${LABEL_AFSTAND[k.v]}px), -50%)` : `translate(${LABEL_AFSTAND[k.v]}px, -50%)`,
               padding: '4px 10px',
               fontSize: 14,
               whiteSpace: 'nowrap',

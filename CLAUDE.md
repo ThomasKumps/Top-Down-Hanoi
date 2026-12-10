@@ -92,6 +92,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              theetekens.ts (puur): verhouding −2…+2 (`game.verhouding[gastheer]`) → vijf tekens (kopje,
              schenken, thee, schaaltje, handen); `schenkRegel` past gevraagde handelingen aan de gastheer aan
              (doeHandeling), `handenGast`/`schaalPlek`/`lekkernij` voor het tafelbeeld. Testpaneel: schuif.
+             Proef-theemoment: ink/hanh.ink `hanh_thee` volgt op `hanh_praten`. Tijdens een gesprek of aan
+             tafel duwt het verkeer Đức niet weg (Game.tsx), zodat hij na de thee op dezelfde plek staat.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

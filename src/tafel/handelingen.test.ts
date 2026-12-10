@@ -97,3 +97,13 @@ describe('handelingen aan tafel (8.4 stap 2)', () => {
     expect(n).toBeGreaterThan((DUUR.schenk + DUUR.drink) / 0.05 - 2);
   });
 });
+
+describe('slokje', () => {
+  it('laat het kopje half vol, ook in de houding aan het einde', async () => {
+    const { naHandeling, pose, DUUR, SLOK } = await import('./handelingen');
+    const vol = { kopjes: { duc: 1, gast: 0 }, envelop: 'duc' as const };
+    const h = { soort: 'drink' as const, wie: 'duc' as const, slok: true };
+    expect(naHandeling(vol, h).kopjes.duc).toBe(1 - SLOK);
+    expect(pose(vol, h, DUUR.drink).kopjes.duc.niveau).toBeCloseTo(1 - SLOK, 5);
+  });
+});

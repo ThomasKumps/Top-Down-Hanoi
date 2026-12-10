@@ -23,9 +23,55 @@ Hạnh (hard): People say you do other work at night. Work that pays.
 Trăm năm trong cõi người ta, chữ tài chữ mệnh khéo là ghét nhau. # vers
 A hundred years in this world of ours: talent and fate love to quarrel. # vertaling
 Hạnh (hard): Talent and fate, cháu. Be careful which one you are spending.
-She picks up the bracelet again. The conversation is over.
--> END
+She looks at him for a long time. Then she folds the cloth and puts it away. # wacht: 0.8
+Hạnh (polite): Sit. Since you are here, you can drink my tea.
+-> hanh_thee
 
 = opnieuw
 Hạnh (polishing): Still here? Buy something, or let a customer stand there.
+-> END
+
+// Proef-theemoment (8.4 stap 6): volgt uit het proefgesprek. Verzonnen testtekst, net als hierboven.
+// Het ritueel (8.1): schenken, drinken, de envelop. Keuzes liggen op de voorwerpen.
+// Wat de gastheer zelf doet (half vol, eerst voor Đức, bijschenken) volgt de theetekens.
+=== hanh_thee ===
+# tafel: zilverwinkel, hanh
+She clears a space between the trays of rings and sets down two cups.
+Hạnh (polite): The pot is by your hand. # tijd: 10
++ [Pour for her #voorwerp: theepot]
+    # schenk: duc
+    ~ verschuif("test", 1)
+    She watches the cup fill. She lets him finish before she speaks.
+    Hạnh (polite): Someone taught you something, at least.
+    # schenk: hanh
++ [Wait #voorwerp: kopje]
+    ~ verschuif("test", -1)
+    The silence lasts a little too long. # wacht: 1
+    Hạnh (hard): Young people wait to be served now. Fine.
+    # schenk: hanh
+    # schenk: hanh, hanh
+- Hạnh (polishing): Drink. Tea is not for looking at.
++ [Drink it all #voorwerp: kopje]
+    # drink: duc
+    Hạnh (polite): Thirsty. Or nervous.
++ [Take a sip]
+    # drink: duc, slok
+    Hạnh (polishing): Good. Slowly.
++ [Leave it]
+    ~ verschuif("test", -1)
+    The tea goes cold between them. # wacht: 1
+- # drink: hanh
+Hạnh (hard): You have something for me in that bag. I can tell by the way you sit. # tijd: 12
++ [Slide it across #voorwerp: envelop]
+    # envelop
+    ~ verschuif("test", 1)
+    She does not open it. She does not need to.
+    Hạnh (polite): Tell your family I said thank you. Only that.
++ [Keep it in the bag]
+    ~ verschuif("test", -1)
+    Đức (guilty): Next week, bà.
+    Hạnh (hard): Next week, then. I am old, cháu. I count weeks.
+- She stands. The tea is over. # wacht: 0.6
+# tafel: uit
+Hàng Bạc is loud again. Behind him, she is already polishing.
 -> END

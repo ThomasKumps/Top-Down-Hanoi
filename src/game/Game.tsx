@@ -51,7 +51,7 @@ export function Game({ layout }: { layout: Layout }) {
   useEffect(() => attachKeyboard(), []);
   // Voor tests in de browser: toestand bekijken via window.__hanoi
   useEffect(() => {
-    (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc, tafelSpel };
+    (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc, tafelSpel, dialoog: dialoogNu, tafel: tafelNu };
   }, []);
 
   // Bewaren telkens als de pagina naar de achtergrond gaat of gesloten wordt (5.1).
@@ -321,12 +321,13 @@ export function Game({ layout }: { layout: Layout }) {
         x: f.x, z: f.z, r: speler.straal, rijdt: rijdt && v.fase === 'geen',
         vx: rijdt ? Math.sin(sc.yaw) * sc.speed : 0, vz: rijdt ? Math.cos(sc.yaw) * sc.speed : 0,
       });
-      if (botsing.dx || botsing.dz) {
+      // Tijdens een gesprek of aan tafel blijft Đức staan waar hij staat (8.1): geen duw, geen val
+      if (!praat && (botsing.dx || botsing.dz)) {
         const r = colliders.resolve(f.x + botsing.dx, f.z + botsing.dz, speler.straal);
         if (rijdt) { sc.x = r.x; sc.z = r.z; sc.speed *= 0.5; }
         else { game.duc.x = r.x; game.duc.z = r.z; }
       }
-      if (botsing.bots) {
+      if (!praat && botsing.bots) {
         const b = botsing.bots;
         // Đức valt weg van de ander
         const lx = Math.cos(sc.yaw), lz = -Math.sin(sc.yaw);

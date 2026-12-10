@@ -8,7 +8,7 @@ import { SCHIKKING, TAFEL } from './sets';
 export type Kant = 'duc' | 'gast';
 export type Handeling =
   | { soort: 'schenk'; wie: Kant; voor: Kant; /** Hoe vol (0–1); standaard vol. */ vol?: number }
-  | { soort: 'drink'; wie: Kant }
+  | { soort: 'drink'; wie: Kant; /** Alleen een slokje: het kopje blijft half vol. */ slok?: boolean }
   | { soort: 'envelop' };
 
 /** Wat er na de handelingen op tafel ligt. Kopjes: 0 = leeg, 1 = vol. */
@@ -23,6 +23,9 @@ export type Pose = {
   straal: null | { van: Vec; naar: Vec };
   envelop: null | Vec;
 };
+
+/** Hoeveel van het kopje een slokje is (voorstel). */
+export const SLOK = 0.5;
 
 /** Duur van elke handeling in seconden (8.2: schenken zelf ongeveer 1,5 s; voorstel). */
 export const DUUR = { schenk: 4.2, drink: 3.2, envelop: 2.3 } as const;
@@ -142,7 +145,8 @@ export function pose(spel: Tafelspel, h: Handeling | null, t: number, rustGast: 
     const op: Vec = h.wie === 'duc' ? [kopje[0] + 0.03, Y + 0.3, kopje[2] + 0.4] : [kopje[0], Y + 0.28, kopje[2] - 0.32];
     const k = fase(t, 0.5, 1.1) - fase(t, 1.9, 2.45);
     const c = mengV(kopje, op, k);
-    p.kopjes[h.wie] = { p: c, niveau: spel.kopjes[h.wie] * (1 - fase(t, 1.1, 1.85)) };
+    const gedronken = h.slok ? SLOK : 1;
+    p.kopjes[h.wie] = { p: c, niveau: spel.kopjes[h.wie] * (1 - gedronken * fase(t, 1.1, 1.85)) };
     const greep = plus(c, [0.045, 0.025, 0]);
     const naar = fase(t, 0, 0.5) - fase(t, 2.5, 3.0);
     const rustHand = h.wie === 'gast' ? rustGast[hand] : HANDEN.duc[hand];
@@ -163,7 +167,7 @@ export function pose(spel: Tafelspel, h: Handeling | null, t: number, rustGast: 
 export function naHandeling(spel: Tafelspel, h: Handeling): Tafelspel {
   const kopjes = { ...spel.kopjes };
   if (h.soort === 'schenk') kopjes[h.voor] = Math.max(kopjes[h.voor], h.vol ?? 1);
-  if (h.soort === 'drink') kopjes[h.wie] = 0;
+  if (h.soort === 'drink') kopjes[h.wie] = h.slok ? kopjes[h.wie] * (1 - SLOK) : 0;
   return { kopjes, envelop: h.soort === 'envelop' ? 'gast' : spel.envelop };
 }
 

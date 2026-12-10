@@ -32,29 +32,50 @@ describe('dialoogstatus', () => {
   });
 });
 
-describe('proefgesprek met Bà Hạnh (7.4 stap 5)', () => {
-  function speel(keuze: number) {
+describe('proefgesprek met Bà Hạnh (7.4 stap 5) en het theemoment (8.4 stap 6)', () => {
+  /** Speelt het gesprek met steeds keuze `keuze` (of de laatste als er minder zijn); laat de tafel lopen. */
+  async function speel(keuze: number) {
+    const { vi } = await import('vitest');
+    const { stapHandelingen, tafelNu, tafelSpel } = await import('../tafel/tafel');
     const teksten: string[] = [];
     const soorten = new Set<string>();
-    startGesprek('hanh_praten');
-    for (let i = 0; i < 40 && dialoogNu().actief; i++) {
-      const d = dialoogNu();
-      teksten.push(d.regel!.tekst);
-      soorten.add(d.regel!.soort);
-      if (d.keuzes) kies(keuze);
-      else verder();
+    let aanTafel = false;
+    vi.useFakeTimers();
+    try {
+      startGesprek('hanh_praten');
+      for (let i = 0; i < 400 && dialoogNu().actief; i++) {
+        if (dialoogNu().bezig) {
+          stapHandelingen(0.05);
+          vi.advanceTimersByTime(50);
+          continue;
+        }
+        const d = dialoogNu();
+        aanTafel ||= tafelNu().open;
+        if (d.regel!.soort !== 'stil') teksten.push(d.regel!.tekst);
+        soorten.add(d.regel!.soort);
+        if (d.keuzes) kies(Math.min(keuze, d.keuzes.lijst.length - 1));
+        else verder();
+      }
+      return { teksten, soorten, aanTafel, tafelOpen: tafelNu().open, spel: tafelSpel.spel };
+    } finally {
+      vi.useRealTimers();
     }
-    return { teksten, soorten };
   }
 
-  it('heeft regie, zinnen en een vers; elke keuze verschuift de testmeter; daarna een korte zin', () => {
+  it('gesprek, vers en dan aan tafel: schenken, drinken, de envelop; daarna terug op straat', async () => {
     game.meters.test = 0;
-    const eerste = speel(0);
+    game.verhouding.hanh = 0;
+    const eerste = await speel(0);
     expect([...eerste.soorten].sort()).toEqual(['regie', 'vers', 'zin']);
-    expect(game.meters.test).toBe(1);
-    const tweede = speel(1);
+    expect(eerste.aanTafel).toBe(true);
+    expect(eerste.tafelOpen).toBe(false);
+    expect(eerste.teksten.at(-1)).toBe('Hàng Bạc is loud again. Behind him, she is already polishing.');
+    // Lachen (+1), schenken voor haar (+1), alles opdrinken, envelop (+1)
+    expect(game.meters.test).toBe(3);
+    expect(eerste.spel).toEqual({ kopjes: { duc: 0, gast: 0 }, envelop: 'gast' });
+    const tweede = await speel(1);
     expect(tweede.teksten).toEqual(['Still here? Buy something, or let a customer stand there.']);
-    expect(game.meters.test).toBe(1);
+    expect(tweede.aanTafel).toBe(false);
     expect(meldingen).toEqual([]);
   });
 });

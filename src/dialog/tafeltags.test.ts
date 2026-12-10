@@ -136,3 +136,12 @@ describe('Gesprek met tafeltags', () => {
     }
   });
 });
+
+describe('een slokje (8.4 stap 6)', () => {
+  it('# drink: duc, slok; een andere tweede waarde is een melding', () => {
+    const s: TafelStand = { open: true, gastheer: 'hanh' };
+    const m: string[] = [];
+    expect(leesActies(['drink: duc, slok', 'drink: hanh, veel'], s, (t) => m.push(t))).toEqual([{ soort: 'drink', wie: 'duc', slok: true }]);
+    expect(m).toEqual(['# drink: tweede waarde moet "slok" zijn, niet "veel"']);
+  });
+});

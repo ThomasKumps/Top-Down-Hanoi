@@ -30,7 +30,7 @@ export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'w
 
 /**
  * Wat een regel aan tafel laat gebeuren (8.1), vóór de tekst van die regel:
- * `# tafel: plek, gastheer`, `# tafel: uit`, `# schenk: wie[, voor wie]`, `# drink: wie`, `# envelop`.
+ * `# tafel: plek, gastheer`, `# tafel: uit`, `# schenk: wie[, voor wie]`, `# drink: wie[, slok]`, `# envelop`.
  */
 export type TafelActie = { soort: 'tafel'; plek: string; gastheer: string } | { soort: 'tafel-uit' } | Handeling;
 
@@ -177,14 +177,17 @@ export function leesActies(ruweTags: readonly string[], stand: TafelStand, meld:
       uit.push({ soort: 'envelop' });
       continue;
     }
-    if (delen.length < 1 || delen.length > (naam === 'schenk' ? 2 : 1)) {
+    if (delen.length < 1 || delen.length > 2) {
       meld(`# ${naam}: verkeerd aantal personen "${delen.join(', ')}"`);
       continue;
     }
     const wie = kant(delen[0]);
     if (!wie) continue;
     if (naam === 'drink') {
-      uit.push({ soort: 'drink', wie });
+      // `# drink: duc, slok`: alleen een slokje
+      const slok = delen[1]?.toLowerCase() === 'slok';
+      if (delen[1] && !slok) meld(`# drink: tweede waarde moet "slok" zijn, niet "${delen[1]}"`);
+      else uit.push(slok ? { soort: 'drink', wie, slok: true } : { soort: 'drink', wie });
       continue;
     }
     // Zonder tweede naam schenkt men voor de ander
