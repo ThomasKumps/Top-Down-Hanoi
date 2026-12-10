@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { buttons, joystick } from '../player/input';
+import { DUUR, naHandeling, type Handeling, type Tafelspel } from './handelingen';
 
 /**
  * Of het tafelbeeld open is (8.1), buiten React. `open` = de scène loopt (klok stil, Đức staat);
@@ -37,8 +38,51 @@ function wissel(na: Partial<TafelToestand>) {
   }, OVERGANG_S * 1000);
 }
 
-export function openTafel(plek: string, gastheer: string) {
+/**
+ * Wat er op tafel ligt en welke handeling loopt. Veranderlijk, buiten React: Tafelbeeld.tsx leest
+ * het elke frame en roept `stapHandelingen` aan.
+ */
+export const tafelSpel: {
+  spel: Tafelspel;
+  rij: Handeling[];
+  nu: Handeling | null;
+  /** Seconden sinds het begin van `nu`. */
+  t: number;
+} = { spel: { kopjes: { duc: 0, gast: 0 }, envelop: 'weg' }, rij: [], nu: null, t: 0 };
+
+/** Zet een handeling in de rij; ze begint zodra de vorige klaar is. */
+export function doeHandeling(h: Handeling) {
+  tafelSpel.rij.push(h);
+}
+
+/** Loopt er nog een handeling, of staat er een klaar? (Ink wacht hierop, stap 3.) */
+export function handelingBezig(): boolean {
+  return tafelSpel.nu !== null || tafelSpel.rij.length > 0;
+}
+
+/** Laat de tijd lopen. Geeft de handeling en de tijd vóór en na deze stap, voor de geluiden. */
+export function stapHandelingen(dt: number): { h: Handeling; t0: number; t1: number } | null {
+  const s = tafelSpel;
+  if (!s.nu) {
+    s.nu = s.rij.shift() ?? null;
+    s.t = 0;
+    if (!s.nu) return null;
+  }
+  const h = s.nu;
+  const t0 = s.t;
+  s.t += dt;
+  if (s.t >= DUUR[h.soort]) {
+    s.spel = naHandeling(s.spel, h);
+    s.nu = null;
+  }
+  return { h, t0, t1: Math.min(s.t, DUUR[h.soort]) };
+}
+
+export function openTafel(plek: string, gastheer: string, spel: Partial<Tafelspel> = {}) {
   if (toestand.open) return;
+  tafelSpel.spel = { kopjes: { duc: 0, gast: 0 }, envelop: 'duc', ...spel };
+  tafelSpel.rij = [];
+  tafelSpel.nu = null;
   joystick.x = joystick.y = 0;
   buttons.action = buttons.horn = buttons.run = false;
   zet({ open: true, set: 'tafel', plek, gastheer });

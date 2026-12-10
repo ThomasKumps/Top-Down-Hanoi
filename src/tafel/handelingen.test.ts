@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { DUUR, HANDEN, KOPJE_PLEK, klankenTussen, naHandeling, pose, type Handeling, type Tafelspel } from './handelingen';
+import { SCHIKKING, TAFEL } from './sets';
+import { doeHandeling, handelingBezig, stapHandelingen, tafelSpel } from './tafel';
+
+const leeg: Tafelspel = { kopjes: { duc: 0, gast: 0 }, envelop: 'duc' };
+const afstand = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+describe('handelingen aan tafel (8.4 stap 2)', () => {
+  const alle: Handeling[] = [
+    { soort: 'schenk', wie: 'gast', voor: 'duc' },
+    { soort: 'schenk', wie: 'duc', voor: 'gast' },
+    { soort: 'drink', wie: 'duc' },
+    { soort: 'drink', wie: 'gast' },
+    { soort: 'envelop' },
+  ];
+
+  it('elke handeling begint en eindigt in rust: niets springt', () => {
+    for (const h of alle) {
+      const voor = pose(leeg, null, 0);
+      const begin = pose(leeg, h, 0);
+      const na = naHandeling(leeg, h);
+      const eind = pose(leeg, h, DUUR[h.soort]);
+      const rust = pose(na, null, 0);
+      for (const k of ['duc', 'gast'] as const)
+        for (const i of [0, 1]) {
+          expect(afstand(begin.handen[k][i], voor.handen[k][i]), `${h.soort} begin`).toBeLessThan(1e-6);
+          expect(afstand(eind.handen[k][i], rust.handen[k][i]), `${h.soort} eind`).toBeLessThan(1e-6);
+        }
+      expect(afstand(eind.pot.p, rust.pot.p)).toBeLessThan(1e-6);
+      expect(eind.pot.kantel).toBeCloseTo(0);
+    }
+  });
+
+  it('schenken vult het kopje, het straaltje valt in het kopje', () => {
+    const h: Handeling = { soort: 'schenk', wie: 'gast', voor: 'duc' };
+    let straal = 0;
+    for (let t = 0; t <= DUUR.schenk; t += 0.05) {
+      const p = pose(leeg, h, t);
+      if (!p.straal) continue;
+      straal++;
+      const kopje = KOPJE_PLEK.duc;
+      expect(Math.hypot(p.straal.naar[0] - kopje[0], p.straal.naar[2] - kopje[2])).toBeLessThan(SCHIKKING.kopje.r);
+      expect(p.straal.naar[1]).toBeGreaterThan(TAFEL.hoogte);
+    }
+    expect(straal).toBeGreaterThan(10);
+    expect(pose(leeg, h, DUUR.schenk).kopjes.duc.niveau).toBeCloseTo(1);
+    expect(naHandeling(leeg, h).kopjes).toEqual({ duc: 1, gast: 0 });
+  });
+
+  it('drinken leegt het kopje; de envelop schuift naar de gastheer', () => {
+    const vol: Tafelspel = { ...leeg, kopjes: { duc: 1, gast: 1 } };
+    expect(pose(vol, { soort: 'drink', wie: 'duc' }, DUUR.drink).kopjes.duc.niveau).toBeCloseTo(0);
+    expect(naHandeling(vol, { soort: 'drink', wie: 'duc' }).kopjes).toEqual({ duc: 0, gast: 1 });
+    const e = pose(leeg, { soort: 'envelop' }, DUUR.envelop).envelop!;
+    expect(e[2]).toBeLessThan(0); // aan de kant van de gastheer
+    expect(naHandeling(leeg, { soort: 'envelop' }).envelop).toBe('gast');
+  });
+
+  it('de envelop schuift niet over het schaaltje of de kopjes', () => {
+    const { b, d } = SCHIKKING.envelop;
+    const rond = [{ ...SCHIKKING.schaaltje }, ...SCHIKKING.kopjes.map((k) => ({ ...k, r: SCHIKKING.kopje.r }))];
+    for (let t = 0; t <= DUUR.envelop; t += 0.05) {
+      const e = pose(leeg, { soort: 'envelop' }, t).envelop!;
+      for (const c of rond) {
+        // Dichtste punt van de rechthoek tot het midden van het ronde voorwerp
+        const dx = Math.max(Math.abs(c.x - e[0]) - b / 2, 0);
+        const dz = Math.max(Math.abs(c.z - e[2]) - d / 2, 0);
+        expect(Math.hypot(dx, dz), `t=${t.toFixed(2)}`).toBeGreaterThan(c.r);
+      }
+    }
+  });
+
+  it('de handen blijven boven het tafelblad of erboven', () => {
+    for (const h of alle)
+      for (let t = 0; t <= DUUR[h.soort]; t += 0.1) {
+        const p = pose(leeg, h, t);
+        for (const k of ['duc', 'gast'] as const) for (const hand of p.handen[k]) expect(hand[1]).toBeGreaterThanOrEqual(HANDEN.duc[0][1] - 0.03);
+      }
+  });
+
+  it('geluiden vallen één keer, op hun moment', () => {
+    const h: Handeling = { soort: 'schenk', wie: 'gast', voor: 'duc' };
+    const alleKlanken: string[] = [];
+    for (let t = 0; t < DUUR.schenk; t += 0.1) alleKlanken.push(...klankenTussen(h, t, t + 0.1));
+    expect(alleKlanken).toEqual(['schenk', 'tik']);
+  });
+
+  it('de rij speelt handelingen na elkaar af en past de tafel aan', () => {
+    tafelSpel.spel = { ...leeg };
+    doeHandeling({ soort: 'schenk', wie: 'gast', voor: 'duc' });
+    doeHandeling({ soort: 'drink', wie: 'duc' });
+    expect(handelingBezig()).toBe(true);
+    let n = 0;
+    while (handelingBezig() && n++ < 1000) stapHandelingen(0.05);
+    expect(tafelSpel.spel.kopjes.duc).toBe(0);
+    expect(n).toBeGreaterThan((DUUR.schenk + DUUR.drink) / 0.05 - 2);
+  });
+});

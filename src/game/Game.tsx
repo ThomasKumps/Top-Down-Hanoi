@@ -15,7 +15,7 @@ import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
 import { OMGEVING_IN_GESPREK, playHorn, zetOmgeving } from './horn';
 import { dialoogNu, startGesprek } from '../dialog/dialoog';
-import { tafelNu } from '../tafel/tafel';
+import { tafelNu, tafelSpel } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
 import { drukte, endDay, tick, uur } from './clock';
 import { buiNu, drukteBijRegen, planDag, weerOp, zonderRegen } from './weather';
@@ -51,7 +51,7 @@ export function Game({ layout }: { layout: Layout }) {
   useEffect(() => attachKeyboard(), []);
   // Voor tests in de browser: toestand bekijken via window.__hanoi
   useEffect(() => {
-    (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc };
+    (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc, tafelSpel };
   }, []);
 
   // Bewaren telkens als de pagina naar de achtergrond gaat of gesloten wordt (5.1).

@@ -20,9 +20,11 @@ export const SCHIKKING = {
     { x: 0.02, z: -0.12 },
   ],
   kopje: { r: 0.03, h: 0.042 },
-  schaaltje: { x: 0.27, z: -0.05, r: 0.075 },
+  schaaltje: { x: 0.31, z: -0.05, r: 0.075 },
   kaars: { x: -0.34, z: -0.2 },
-  envelop: { x: 0.24, z: 0.17, b: 0.17, d: 0.1 },
+  envelop: { x: 0.14, z: 0.17, b: 0.17, d: 0.1 },
+  /** Waar de envelop eindigt, bij de hand van de gastheer. */
+  envelopGast: { x: 0.14, z: -0.2 },
 } as const;
 
 /** Waar de camera staat en waarheen ze kijkt (perspectief, schuin van boven; voorstel). */

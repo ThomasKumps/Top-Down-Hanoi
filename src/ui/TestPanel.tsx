@@ -12,7 +12,7 @@ import { deleteSave } from '../game/save';
 import { useGameValue } from './useGameValue';
 import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
 import { Gesprek, type Regel } from '../dialog/reader';
-import { openTafel, sluitTafel, tafelNu } from '../tafel/tafel';
+import { doeHandeling, openTafel, sluitTafel, useTafel } from '../tafel/tafel';
 import { herstelVerhaal, meldingen, startGesprek, useDialoog } from '../dialog/dialoog';
 
 const paneel: CSSProperties = {
@@ -128,6 +128,7 @@ export function TestPanel({ settings, onChange }: Props) {
       <WeerSectie />
       <SpelSectie />
       <InkSectie settings={settings} />
+      <TafelSectie />
       <Afstelling />
     </div>
   );
@@ -494,12 +495,6 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
         <button style={{ ...knop, flex: 1, fontSize: 12 }} onClick={herstelVerhaal}>
           Verhaal opnieuw
         </button>
-        <button
-          style={{ ...knop, flex: 1, fontSize: 12 }}
-          onClick={() => (tafelNu().open ? sluitTafel() : openTafel('zilverwinkel', 'hanh'))}
-        >
-          Tafelbeeld
-        </button>
       </div>
       <div style={{ ...rij, opacity: 0.7, fontSize: 11 }}>Vergeet wie je al sprak (bezoektellers en keuzes).</div>
       <div style={{ ...rij, fontWeight: 600 }}>
@@ -577,5 +572,44 @@ function MeterSectie() {
         </div>
       ))}
     </>
+  );
+}
+
+/** Tafelbeeld (8.4 stap 2): handelingen afspelen; ze komen in een rij en wachten op elkaar. */
+function TafelSectie() {
+  const t = useTafel();
+  const k = { ...knop, flex: 1, minWidth: 0, fontSize: 12 };
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
+      <div style={{ ...rij, fontWeight: 600 }}>
+        <span style={{ flex: 1 }}>Tafelbeeld</span>
+        <button style={{ ...knop, height: 26, fontSize: 12 }} onClick={() => (t.open ? sluitTafel() : openTafel('zilverwinkel', 'hanh'))}>
+          {t.open ? 'Sluiten' : 'Openen'}
+        </button>
+      </div>
+      {t.open && (
+        <>
+          <div style={rij}>
+            <button style={k} onClick={() => doeHandeling({ soort: 'schenk', wie: 'gast', voor: 'duc' })}>
+              Hạnh schenkt
+            </button>
+            <button style={k} onClick={() => doeHandeling({ soort: 'schenk', wie: 'duc', voor: 'gast' })}>
+              Đức schenkt
+            </button>
+          </div>
+          <div style={rij}>
+            <button style={k} onClick={() => doeHandeling({ soort: 'drink', wie: 'duc' })}>
+              Đức drinkt
+            </button>
+            <button style={k} onClick={() => doeHandeling({ soort: 'drink', wie: 'gast' })}>
+              Hạnh drinkt
+            </button>
+            <button style={k} onClick={() => doeHandeling({ soort: 'envelop' })}>
+              Envelop
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

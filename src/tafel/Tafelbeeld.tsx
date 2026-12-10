@@ -5,7 +5,9 @@ import { mix } from '../core/color';
 import { PALETTE as P, STAD } from '../core/palette';
 import { personage } from '../dialog/personages';
 import { SCHIKKING, TAFEL, TAFEL_CAMERA, tafelStijl, wereldVanPlek, type TafelStijl } from './sets';
-import { tafelNu, useTafel } from './tafel';
+import { stapHandelingen, tafelNu, tafelSpel, useTafel } from './tafel';
+import { klankenTussen, pose } from './handelingen';
+import { speelKlank } from './klanken';
 
 /**
  * Het tafelbeeld (8.1, 8.2): een eigen scène met een perspectiefcamera. Zolang het in beeld is,
@@ -39,10 +41,10 @@ function Tafel({ s }: { s: TafelStijl }) {
   );
 }
 
-function Theepot({ s }: { s: TafelStijl }) {
-  const { x, z, r } = SCHIKKING.theepot;
+function Theepot({ s, refje }: { s: TafelStijl; refje: React.RefObject<THREE.Group | null> }) {
+  const { r } = SCHIKKING.theepot;
   return (
-    <group position={[x, Y + r * 0.85, z]}>
+    <group ref={refje}>
       <mesh castShadow scale={[1, 0.85, 1]}>
         <sphereGeometry args={[r, 20, 14]} />
         <meshStandardMaterial color={s.porselein} roughness={0.35} />
@@ -64,10 +66,10 @@ function Theepot({ s }: { s: TafelStijl }) {
   );
 }
 
-function Kopje({ s, x, z }: { s: TafelStijl; x: number; z: number }) {
+function Kopje({ s, refje, thee }: { s: TafelStijl; refje: React.RefObject<THREE.Group | null>; thee: React.RefObject<THREE.Mesh | null> }) {
   const { r, h } = SCHIKKING.kopje;
   return (
-    <group position={[x, Y, z]}>
+    <group ref={refje}>
       <mesh castShadow position-y={h / 2}>
         <cylinderGeometry args={[r, r * 0.75, h, 16, 1, true]} />
         <meshStandardMaterial color={s.porselein} roughness={0.35} side={THREE.DoubleSide} />
@@ -76,9 +78,9 @@ function Kopje({ s, x, z }: { s: TafelStijl; x: number; z: number }) {
         <cylinderGeometry args={[r * 0.75, r * 0.75, 0.006, 16]} />
         <meshStandardMaterial color={s.porselein} roughness={0.35} />
       </mesh>
-      {/* Thee: een plat schijfje in barnsteen */}
-      <mesh position-y={h * 0.7}>
-        <cylinderGeometry args={[r * 0.93, r * 0.93, 0.002, 16]} />
+      {/* Thee: een plat schijfje in barnsteen; hoogte en straal volgen het niveau */}
+      <mesh ref={thee}>
+        <cylinderGeometry args={[r, r, 0.002, 16]} />
         <meshStandardMaterial color={s.thee} roughness={0.15} />
       </mesh>
     </group>
@@ -142,10 +144,10 @@ function Kaars({ s }: { s: TafelStijl }) {
 }
 
 /** Een hand (8.2): platte doos met een duim, aan een capsule als onderarm in de kleur van de mouw. */
-function Hand({ mouw, x, z, naarVoren, spiegel }: { mouw: string; x: number; z: number; naarVoren: 1 | -1; spiegel: 1 | -1 }) {
+function Hand({ mouw, naarVoren, spiegel, refje }: { mouw: string; naarVoren: 1 | -1; spiegel: 1 | -1; refje: React.RefObject<THREE.Group | null> }) {
   // naarVoren: richting waarin de vingers wijzen (−1 = naar de gastheer, +1 = naar Đức)
   return (
-    <group position={[x, Y + 0.025, z]} rotation-y={naarVoren === 1 ? 0 : Math.PI}>
+    <group ref={refje} rotation-y={naarVoren === 1 ? 0 : Math.PI}>
       <mesh castShadow position={[0, 0.012, -0.15]} rotation-x={Math.PI / 2}>
         <capsuleGeometry args={[0.034, 0.2, 4, 10]} />
         <meshStandardMaterial color={mouw} roughness={0.85} />
@@ -160,6 +162,54 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
   const s = useMemo(() => tafelStijl(wereldVanPlek(plek)), [plek]);
   const mouwGast = personage(gastheer)?.silhouet[0] ?? P.stad.accent;
   const sx = SCHIKKING;
+  const pot = useRef<THREE.Group>(null);
+  const kopjes = { duc: useRef<THREE.Group>(null), gast: useRef<THREE.Group>(null) };
+  const thee = { duc: useRef<THREE.Mesh>(null), gast: useRef<THREE.Mesh>(null) };
+  const handen = {
+    gast: [useRef<THREE.Group>(null), useRef<THREE.Group>(null)],
+    duc: [useRef<THREE.Group>(null), useRef<THREE.Group>(null)],
+  };
+  const straal = useRef<THREE.Mesh>(null);
+  const envelop = useRef<THREE.Mesh>(null);
+
+  useFrame((_, dtRaw) => {
+    const stap = stapHandelingen(Math.min(dtRaw, 0.1));
+    if (stap) for (const k of klankenTussen(stap.h, stap.t0, stap.t1)) speelKlank(k);
+    const p = pose(tafelSpel.spel, tafelSpel.nu, tafelSpel.t);
+    if (pot.current) {
+      pot.current.position.set(...p.pot.p);
+      pot.current.rotation.z = -p.pot.kantel;
+    }
+    const { h } = SCHIKKING.kopje;
+    for (const k of ['duc', 'gast'] as const) {
+      const g = kopjes[k].current;
+      if (g) g.position.set(...p.kopjes[k].p);
+      const m = thee[k].current;
+      if (m) {
+        const n = p.kopjes[k].niveau;
+        m.visible = n > 0.03;
+        m.position.y = h * (0.15 + 0.55 * n);
+        const rr = (0.78 + 0.15 * n) * 0.97;
+        m.scale.set(rr, 1, rr);
+      }
+      for (const i of [0, 1] as const) handen[k][i].current?.position.set(...p.handen[k][i]);
+    }
+    const st = straal.current;
+    if (st) {
+      st.visible = !!p.straal;
+      if (p.straal) {
+        const lengte = Math.max(0.001, p.straal.van[1] - p.straal.naar[1]);
+        st.position.set(p.straal.van[0], (p.straal.van[1] + p.straal.naar[1]) / 2, p.straal.van[2]);
+        st.scale.set(1, lengte, 1);
+      }
+    }
+    const e = envelop.current;
+    if (e) {
+      e.visible = !!p.envelop;
+      if (p.envelop) e.position.set(...p.envelop);
+    }
+  });
+
   return (
     <>
       <hemisphereLight args={[mix(P.familie.accent, s.achtergrond, 0.3), s.achtergrond, 0.55]} />
@@ -181,17 +231,25 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
         <boxGeometry args={[sx.dienblad.b, 0.012, sx.dienblad.d]} />
         <meshStandardMaterial color={s.houtDonker} roughness={0.6} />
       </mesh>
-      <Theepot s={s} />
-      {sx.kopjes.map((k, i) => (
-        <Kopje key={i} s={s} x={k.x} z={k.z} />
-      ))}
+      <Theepot s={s} refje={pot} />
+      <Kopje s={s} refje={kopjes.duc} thee={thee.duc} />
+      <Kopje s={s} refje={kopjes.gast} thee={thee.gast} />
+      {/* Het straaltje thee: een dunne cilinder, alleen tijdens het schenken */}
+      <mesh ref={straal} visible={false}>
+        <cylinderGeometry args={[0.0035, 0.0035, 1, 6]} />
+        <meshStandardMaterial color={s.thee} roughness={0.1} transparent opacity={0.85} />
+      </mesh>
+      <mesh ref={envelop} castShadow receiveShadow visible={false}>
+        <boxGeometry args={[sx.envelop.b, 0.006, sx.envelop.d]} />
+        <meshStandardMaterial color={mix(P.westerlingen.hoofd, P.stad.hoofd, 0.3)} roughness={0.9} />
+      </mesh>
       <Schaaltje s={s} />
       {s.kaars && <Kaars s={s} />}
       {/* De handen van de gastheer aan de overkant, die van Đức vooraan */}
-      <Hand mouw={mouwGast} x={-0.15} z={-0.25} naarVoren={1} spiegel={1} />
-      <Hand mouw={mouwGast} x={0.16} z={-0.26} naarVoren={1} spiegel={-1} />
-      <Hand mouw={STAD.windbreaker} x={-0.17} z={0.26} naarVoren={-1} spiegel={-1} />
-      <Hand mouw={STAD.windbreaker} x={0.13} z={0.27} naarVoren={-1} spiegel={1} />
+      <Hand mouw={mouwGast} naarVoren={1} spiegel={1} refje={handen.gast[0]} />
+      <Hand mouw={mouwGast} naarVoren={1} spiegel={-1} refje={handen.gast[1]} />
+      <Hand mouw={STAD.windbreaker} naarVoren={-1} spiegel={-1} refje={handen.duc[0]} />
+      <Hand mouw={STAD.windbreaker} naarVoren={-1} spiegel={1} refje={handen.duc[1]} />
     </>
   );
 }
