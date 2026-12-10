@@ -2,6 +2,7 @@ import { Story } from 'inkjs';
 import json from 'virtual:ink-story';
 import type { GameState } from '../game/state';
 import { koppel, type Wereld } from './reader';
+import { isMeter, METERS, verschuifMeter, type MeterNaam } from '../game/meters';
 
 /** Een nieuw verhaal uit de gecompileerde Ink (hoofdstuk 7), met de functies uit `wereld`. */
 export function maakStory(wereld?: Wereld): Story {
@@ -16,28 +17,19 @@ export function knopen(story: Story): string[] {
   return namen.filter((n) => !n.startsWith('.') && n !== 'global decl').sort();
 }
 
-/** Meternamen in Ink (7.1) → waar ze in de spelstatus staan. */
-export const METERS = ['geld', 'test', 'gewoon', 'onderwereld'] as const;
+/** Meternamen in Ink (7.1): de lijst uit hoofdstuk 9 (game/meters.ts). */
+export { METERS };
 
 /** De wereld zoals Ink haar ziet, uit de spelstatus. Een onbekende meter is een fout. */
 export function spelWereld(g: GameState, jubileum: () => number): Wereld {
-  const plek = (naam: string): { lees(): number; zet(v: number): void } => {
-    switch (naam) {
-      case 'geld':
-      case 'test':
-        return { lees: () => g.meters[naam], zet: (v) => (g.meters[naam] = v) };
-      case 'gewoon':
-        return { lees: () => g.repGewoon, zet: (v) => (g.repGewoon = v) };
-      case 'onderwereld':
-        return { lees: () => g.repOnderwereld, zet: (v) => (g.repOnderwereld = v) };
-    }
-    throw new Error(`onbekende meter "${naam}" (bekend: ${METERS.join(', ')})`);
+  const naam = (n: string): MeterNaam => {
+    if (!isMeter(n)) throw new Error(`onbekende meter "${n}" (bekend: ${METERS.join(', ')})`);
+    return n;
   };
   return {
-    meter: (n) => plek(n).lees(),
+    meter: (n) => g.meters[naam(n)],
     verschuif: (n, s) => {
-      const m = plek(n);
-      m.zet(m.lees() + s);
+      verschuifMeter(g.meters, naam(n), s);
     },
     maand: () => g.clock.maand + 1,
     dag: () => g.clock.dag + 1,

@@ -2,6 +2,7 @@
  * Toestand van de speler en zijn scooter. Eén veranderlijk object dat elk frame door de
  * simulatie (sim.ts) wordt bijgewerkt en door de tekencomponenten gelezen.
  */
+import { startMeters, type Meters } from './meters';
 import { drukte, newClock, type Clock, type Drukte } from './clock';
 import { newTrein, type TreinState } from './train';
 import { DROOG, type Weer, type WeerPlan } from './weather';
@@ -58,14 +59,10 @@ export type GameState = {
   pauze: boolean;
   /** Een menu (notitieboek) staat open. */
   pauzeMenu: boolean;
-  /** Reputatie (voorlopig als teller, 5.4 punt 7). */
-  repGewoon: number;
-  repOnderwereld: number;
-  /**
-   * Meters die Ink kan lezen en verschuiven (7.1). Welke er zijn, beslist hoofdstuk 9; tot dan
-   * Geld en een testmeter. De twee reputaties hierboven heten in Ink 'gewoon' en 'onderwereld'.
-   */
-  meters: { geld: number; test: number };
+  /** De meters (hoofdstuk 9, game/meters.ts); Ink leest en verschuift ze (7.1). */
+  meters: Meters;
+  /** Speldag (maand × 3 + dag) waarop een daad in de straat het laatst Rep kostte (9.1: hooguit één per dag). */
+  repStraatDag: number;
   /**
    * Verhouding met elke gastheer, −2 (vijandig) … +2 (warm), per personage-id (8.1). Bepaalt de
    * theetekens. Welke meter erachter zit, beslist hoofdstuk 9; tot dan zet het testpaneel ze.
@@ -130,9 +127,8 @@ export function createGameState(): GameState {
     klokVersnelling: 1,
     pauze: false,
     pauzeMenu: false,
-    repGewoon: 0,
-    repOnderwereld: 0,
-    meters: { geld: 0, test: 0 },
+    meters: startMeters(),
+    repStraatDag: -1,
     verhouding: {},
     doel: null,
     verzoek: { slapen: false, bewaren: false },

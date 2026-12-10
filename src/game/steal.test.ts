@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGameState } from './state';
-import { laatScooterStaan, pakScooter, pakbareScooter } from './steal';
+import { laatScooterStaan, pakScooter, pakbareScooter, repStraat } from './steal';
 import { createTraffic } from '../npc/traffic';
 import { eigenaarErbij, nieuweEigenaars, stepEigenaars, UIT_ZICHT } from '../npc/owners';
 import { generateLayout } from '../world/generate';
@@ -31,8 +31,27 @@ describe('scooter stelen', () => {
     expect(r.eigenaar).not.toBeNull();
     expect(g.mode).toBe('rijden');
     expect(b.fase).toBe('gestolen');
-    expect(g.repGewoon).toBe(-1);
-    expect(g.repOnderwereld).toBe(1);
+    // 9.1: Rep −1 (startwaarde 5); de onderwereld is OG en NG en blijft ongemoeid
+    expect(g.meters.rep).toBe(4);
+    expect(g.meters.og).toBe(3);
+    expect(g.meters.ng).toBe(1);
+  });
+
+  it('daden in de straat kosten hooguit één Rep per speldag', () => {
+    const { g } = opzet();
+    expect(repStraat(g)).toBe(true);
+    expect(repStraat(g)).toBe(false);
+    expect(g.meters.rep).toBe(4);
+    g.clock.dag += 1;
+    expect(repStraat(g)).toBe(true);
+    expect(g.meters.rep).toBe(3);
+    // Rep zakt niet onder 0
+    for (let d = 0; d < 20; d++) {
+      g.clock.maand = Math.floor(d / 3);
+      g.clock.dag = d % 3;
+      repStraat(g);
+    }
+    expect(g.meters.rep).toBe(0);
   });
 
   it('afstappen: de gestolen scooter blijft staan, de eigen scooter staat nog waar hij was', () => {
@@ -46,7 +65,7 @@ describe('scooter stelen', () => {
     // een achtergelaten scooter opnieuw pakken kost geen reputatie meer
     Object.assign(g.duc, { x: b.x + 1, z: b.z });
     expect(pakScooter(g, t, 0).eigenaar).toBeNull();
-    expect(g.repGewoon).toBe(-1);
+    expect(g.meters.rep).toBe(4);
   });
 
   it('de eigenaar haalt je in als je stilstaat, en geeft op als je wegrijdt', () => {

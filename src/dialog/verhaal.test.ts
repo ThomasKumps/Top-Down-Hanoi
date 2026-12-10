@@ -51,6 +51,9 @@ describe('de controle vangt elke soort fout', () => {
 
   it('een onbekende meter', () => {
     expect(controleer('=== start ===\nHi.\n~ verschuif("geluk", 1)\n-> END\n')[0]).toMatch(/onbekende meter "geluk"/);
+    // 9.1: een keuze duwt hooguit 3
+    expect(controleer('=== start ===\nHi.\n~ verschuif("og", -3)\n-> END\n')).toEqual([]);
+    expect(controleer('=== start ===\nHi.\n~ verschuif("og", 4)\n-> END\n')[0]).toMatch(/hooguit 3/);
   });
 
   it('een gesprek dat niet eindigt', () => {

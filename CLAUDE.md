@@ -58,8 +58,12 @@ src/
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
   game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut
+  game/meters.ts  de meters (hoofdstuk 9, uit de verhaalbijbel): Th, Tí, Bu, OG, NG, Ag, Geld (munten), Rep
+             + testmeter; enige lijst voor spel, Ink (`meter`/`verschuif`, story.ts), controle (stap ≤ 3)
+             en testpaneel; begrenzing (Th ≤ 7, Geld ≥ 0), `geldTekst` (1 munt = 500.000 ₫), `leesMeters` (save).
   game/steal.ts  scooter pakken/achterlaten; `game.scooter` is wat Đức berijdt, `game.eigen` zijn eigen
-             scooter zolang hij op een gestolen rijdt (`game.gestolen` = index in het verkeer)
+             scooter zolang hij op een gestolen rijdt (`game.gestolen` = index in het verkeer); `repStraat`:
+             scooter nemen of iemand omverrijden kost Rep −1, hooguit één keer per speldag
   world/collision.ts  cirkels tegen gevels/obstakels (gedraaide dozen) en trage zones
   player/    input.ts (joystick, knoppen, toetsen), Duc.tsx, HornRing.tsx
   dialog/    Ink (hoofdstuk 7): inkCompile.ts (pure compiler-aanroep), inkPlugin.ts (Vite-plugin:

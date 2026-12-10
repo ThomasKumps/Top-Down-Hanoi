@@ -12,7 +12,8 @@ import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { duwWeg, generateCrowds, ruimSpoorOp } from '../npc/crowds';
 import { TREIN_VAL_TIJD, duwVanSpoor, newTrein, startTrein, stepTrein, treinDelen, treinGepland } from './train';
 import { bel, treinHoorn, treinRommel } from './trainSound';
-import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
+import { pakScooter, laatScooterStaan, pakbareScooter, repStraat } from './steal';
+import { leesMeters } from './meters';
 import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn';
 import { dialoogNu, startGesprek } from '../dialog/dialoog';
 import { tafelNu, tafelSpel } from '../tafel/tafel';
@@ -99,8 +100,8 @@ export function Game({ layout }: { layout: Layout }) {
       Object.assign(game.scooter, save.scooter, { speed: 0, lean: 0, wobble: 0 });
       game.mode = save.mode;
       game.helm = save.mode === 'rijden' ? 1 : 0;
-      game.repGewoon = save.repGewoon;
-      game.repOnderwereld = save.repOnderwereld;
+      game.meters = leesMeters(save.meters);
+      game.repStraatDag = save.repStraatDag ?? -1;
       game.doel = save.doel;
       game.laatstBewaard = save.savedAt;
     }
@@ -310,7 +311,7 @@ export function Game({ layout }: { layout: Layout }) {
       const sc = game.scooter;
       const omver = scooterTussenVoetgangers(npc.peds, { ...speler, fx: Math.sin(sc.yaw), fz: Math.cos(sc.yaw), speed: sc.speed });
       for (const p of omver) {
-        game.repGewoon -= 1;
+        repStraat(game);
         scheld(p.x, p.z, game.time + 1.6, 2.4);
         sc.speed *= 0.6;
         sc.wobble = 0.7;

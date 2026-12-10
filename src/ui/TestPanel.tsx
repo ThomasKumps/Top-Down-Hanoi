@@ -11,6 +11,7 @@ import { DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
 import { deleteSave } from '../game/save';
 import { useGameValue } from './useGameValue';
 import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
+import { geldTekst, METER_DEFS, startMeters } from '../game/meters';
 import { Gesprek, type Regel } from '../dialog/reader';
 import { doeHandeling, openTafel, sluitTafel, useTafel } from '../tafel/tafel';
 import { theetekens } from '../tafel/theetekens';
@@ -537,45 +538,36 @@ function beschrijf(r: Regel): string {
   return kop + tekst + (extra ? `  [${extra}]` : '');
 }
 
-const METER_NL: Record<(typeof METERS)[number], string> = {
-  geld: 'Geld',
-  test: 'Testmeter',
-  gewoon: 'Gewone mensen',
-  onderwereld: 'Onderwereld',
-};
-/** Stap per tik: geld in dong, de rest in punten (voorstel tot hoofdstuk 9). */
-const METER_STAP: Record<(typeof METERS)[number], number> = { geld: 100000, test: 1, gewoon: 1, onderwereld: 1 };
-
-/** Meters die Ink kan lezen en verschuiven (7.4 stap 7). Verborgen in het spel (pijler 3), hier zichtbaar. */
+/** Meters (hoofdstuk 9). Verborgen in het spel (pijler 3), hier zichtbaar en te verschuiven. */
 function MeterSectie() {
-  const waarden = useGameValue((g) => [g.meters.geld, g.meters.test, g.repGewoon, g.repOnderwereld].join(','));
+  const waarden = useGameValue((g) => METERS.map((m) => g.meters[m]).join(','));
   const w = spelWereld(game, () => 0);
-  const getal = (n: number) => n.toLocaleString('nl-BE');
   return (
     <>
       <div style={{ ...rij, fontWeight: 600, marginTop: 8 }}>
         <span style={{ flex: 1 }}>Meters</span>
-        <button
-          style={{ ...knop, height: 26, fontSize: 12 }}
-          onClick={() => {
-            for (const m of METERS) w.verschuif(m, -w.meter(m));
-          }}
-        >
-          Alles op 0
+        <button style={{ ...knop, height: 26, fontSize: 12 }} onClick={() => Object.assign(game.meters, startMeters())}>
+          Startwaarden (mei)
         </button>
       </div>
-      {METERS.map((m) => (
-        <div key={m} style={rij} data-waarden={waarden}>
-          <span style={{ flex: 1 }}>{METER_NL[m]}</span>
-          <button style={{ ...knop, height: 26, minWidth: 28 }} onClick={() => w.verschuif(m, -METER_STAP[m])}>
+      {METER_DEFS.map((d) => (
+        <div key={d.naam} style={rij} data-waarden={waarden}>
+          <span style={{ flex: 1 }}>
+            <b>{d.code}</b> {d.label !== d.code && d.label}
+            <span style={{ opacity: 0.6, fontSize: 11 }}> {d.max === Infinity ? `≥ ${d.min}` : `${d.min}–${d.max}`}</span>
+          </span>
+          <button style={{ ...knop, height: 26, minWidth: 28 }} onClick={() => w.verschuif(d.naam, -1)}>
             −
           </button>
-          <b style={{ minWidth: 64, textAlign: 'right' }}>{getal(w.meter(m))}</b>
-          <button style={{ ...knop, height: 26, minWidth: 28 }} onClick={() => w.verschuif(m, METER_STAP[m])}>
+          <b style={{ minWidth: 28, textAlign: 'right' }}>{w.meter(d.naam)}</b>
+          <button style={{ ...knop, height: 26, minWidth: 28 }} onClick={() => w.verschuif(d.naam, 1)}>
             +
           </button>
         </div>
       ))}
+      <div style={{ ...rij, opacity: 0.7, fontSize: 12 }} data-waarden={waarden}>
+        Geld op het scherm: {geldTekst(game.meters.geld)}
+      </div>
     </>
   );
 }

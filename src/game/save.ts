@@ -4,6 +4,7 @@
  */
 import type { GameState } from './state';
 import type { Clock } from './clock';
+import type { Meters } from './meters';
 
 const KEY = 'gta-hanoi:save';
 /** Elke testplek bewaart apart; Hàng Bạc houdt de oude sleutel. */
@@ -20,8 +21,9 @@ export type SaveData = {
   mode: GameState['mode'];
   duc: { x: number; z: number; yaw: number };
   scooter: { x: number; z: number; yaw: number };
-  repGewoon: number;
-  repOnderwereld: number;
+  /** Hoofdstuk 9; oude saves zonder meters beginnen met de startwaarden (leesMeters). */
+  meters?: Partial<Meters>;
+  repStraatDag?: number;
   doel: null | { x: number; z: number; naam?: string };
 };
 
@@ -39,8 +41,8 @@ export function saveGame(g: GameState, seed: number, doel: SaveData['doel'], ple
     mode: g.gestolen !== null ? 'lopen' : g.mode,
     duc: g.gestolen !== null ? { x: g.scooter.x, z: g.scooter.z, yaw: g.scooter.yaw } : { x: g.duc.x, z: g.duc.z, yaw: g.duc.yaw },
     scooter: g.gestolen !== null ? { ...g.eigen } : { x: g.scooter.x, z: g.scooter.z, yaw: g.scooter.yaw },
-    repGewoon: g.repGewoon,
-    repOnderwereld: g.repOnderwereld,
+    meters: { ...g.meters },
+    repStraatDag: g.repStraatDag,
     doel,
   };
   if (uit) return data;

@@ -195,7 +195,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 6 | Regen, licht en jubileumversiering | 1. Stijltest | 4 | Goedgekeurd |
 | 7 | Dialoog en Ink | 2. Tafelbeeld | 2, 3 | Goedgekeurd |
 | 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Goedgekeurd |
-| 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Concept |
+| 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Goedgekeurd |
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Te schrijven |
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Te schrijven |
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Te schrijven |
@@ -773,7 +773,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ## 9. Meters en maandregels
 
-> **Concept (10 dec. 2026), nog niet goedgekeurd.** De meters, startwaarden en maandregels komen uit de verhaalbijbel (tabblad Missies, legende en "Startwaarden en maandregels"; tabblad 1, "Eindes" en "Keuzeboom"). Dit hoofdstuk herhaalt ze niet als ontwerp maar legt vast hoe het spel ze uitvoert. Wat de verhaalbijbel openlaat, staat als voorstel aangeduid en verzameld in 9.5.
+> **Goedgekeurd op 10 dec. 2026**, met de voorstellen uit 9.5. De meters, startwaarden en maandregels komen uit de verhaalbijbel (tabblad Missies, legende en "Startwaarden en maandregels"; tabblad 1, "Eindes" en "Keuzeboom"). Dit hoofdstuk herhaalt ze niet als ontwerp maar legt vast hoe het spel ze uitvoert. Wat de verhaalbijbel openlaat, staat als voorstel aangeduid en verzameld in 9.5.
 
 **Doel:** één plek waar elk gevolg van een keuze bewaard wordt, met de regels van de verhaalbijbel voor het einde van elke maand, zodat de eindes in oktober vanzelf volgen uit wat de speler deed. **Pijler:** 2 (niets is gratis). Pijler 3 blijft gelden: behalve Geld ziet de speler geen enkele meter. **Mijlpaal:** 2, tafelbeeld. Dit hoofdstuk beslist ook welke meter achter de thee zit (hoofdstuk 8) en hoe de twee reputaties passen (Open beslissingen).
 
@@ -863,14 +863,14 @@ Opdracht:
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
 
-### 9.5 Nog te beslissen
+### 9.5 Beslist op 10 december 2026
 
-- [ ] **Waarde van een munt** op het scherm (voorstel: 500.000 ₫).
-- [ ] **Volgorde van de maandregels** (voorstel in 9.1). Ze doet ertoe: zakt Ag eerst door betrapt en telt dubbelspel daarna, dan is de uitkomst anders.
-- [ ] **Betrapt bij gelijke stand** van OG en NG (voorstel: het kamp van de laatste factieklus).
-- [ ] **Thee bij Delacroix en Chính:** geen eigen meter in de verhaalbijbel. Voorstel: hun scène bepaalt de thee (Chính schenkt in oktober altijd eerst voor Đức), niet een meter.
-- [ ] **De twee reputaties:** het voorstel in 9.1 (Rep voor gewone mensen, geen nieuwe onderwereldmeter), of toch een aparte meter zoals bij de afwijkingen staat.
-- [ ] **Keuzes die meer Geld kosten dan Đức heeft:** niet aanbieden (voorstel), of aanbieden en op 0 laten staan.
+- [x] **Waarde van een munt** op het scherm: 500.000 ₫.
+- [x] **Volgorde van de maandregels:** zoals in 9.1.
+- [x] **Betrapt bij gelijke stand** van OG en NG: het kamp van de laatste factieklus.
+- [x] **Thee bij Delacroix en Chính:** hun scène bepaalt de thee, niet een meter.
+- [x] **De twee reputaties:** Rep voor gewone mensen (een scooter nemen: Rep −1, hooguit één keer per speldag), geen nieuwe onderwereldmeter.
+- [x] **Keuzes die meer Geld kosten dan Đức heeft:** Ink biedt ze niet aan.
 
 ## Afwijkingen en aanvullingen op de verhaalbijbel
 
@@ -884,7 +884,7 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 | Portretten | Geen | 8 personages × 3 uitdrukkingen, gemaakt met Gemini | 2 |
 | Helm | Helmplicht als tijdsgeest | Idee voor later: zonder helm rijden valt op bij agenten (voorstel) | 4 |
 | Tijd en lengte van een maand | Geen klok; deadlines als "eind van de maand" | Vrije klok (30 echte minuten is 12 speluren) en een vast aantal speldagen per maand, met de deadline op de laatste dag | 5 |
-| Twee reputaties | Rep is de gidsreputatie; de onderwereldreputatie bestaat alleen als idee (de identiteitsas) | Reputatie bij gewone mensen en reputatie in de onderwereld bewegen tegen elkaar in, onder meer door scooters te nemen. Voorstel: gewone mensen = Rep; onderwereld = een nieuwe verborgen meter die de identiteitsas meetbaar maakt | 5 |
+| Twee reputaties | Rep is de gidsreputatie; de onderwereldreputatie bestaat alleen als idee (de identiteitsas) | Reputatie bij gewone mensen en reputatie in de onderwereld bewegen tegen elkaar in, onder meer door scooters te nemen. Beslist (hoofdstuk 9): gewone mensen = Rep (een scooter nemen: Rep −1, hooguit één keer per speldag); de onderwereld is het vertrouwen van de facties (OG en NG), zonder nieuwe meter | 5, 9 |
 | Agenten op straat | Agenten alleen als personages in het verhaal (kapitein Bảo) | Ook een licht straatsysteem: agenten die wangedrag zien, fluiten en kort achtervolgen; ontsnappen of een envelop betalen | Open beslissingen |
 | Zijmissies | Geen; alleen kernmissies en factie- en toeristenklussen | Extra gidstours, koerierritten, buurtverhalen, verkennen en verzamelen, om de 3 speldagen per maand te vullen | Open beslissingen |
 
@@ -906,4 +906,4 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 **Nog open:**
 
 - [x] **Kleurcodes en camerahoek** bevestigen na de stijltest (zie hierboven).
-- [ ] **De twee reputaties in de meters** (gewone mensen en onderwereld): beslissen in hoofdstuk 9, samen met de balans. Voorstel in het concept van 9.1: Rep voor gewone mensen, geen nieuwe onderwereldmeter.
+- [x] **De twee reputaties in de meters** (gewone mensen en onderwereld): beslist in hoofdstuk 9 (10 dec. 2026): Rep voor gewone mensen, geen nieuwe onderwereldmeter; de onderwereld is OG en NG.

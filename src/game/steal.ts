@@ -3,6 +3,7 @@
  * duwen; een achtergelaten scooter neem je zo mee. Đứcs eigen scooter blijft staan waar hij hem liet.
  */
 import type { GameState } from './state';
+import { verschuifMeter } from './meters';
 import type { Traffic } from '../npc/traffic';
 
 /** Trager dan dit (m/s) en alleen op de scooter: te pakken. */
@@ -38,8 +39,7 @@ export function pakScooter(g: GameState, t: Traffic, i: number): { eigenaar: nul
   b.speed = 0;
   b.fase = 'gestolen';
   if (!hadEigenaar) return { eigenaar: null };
-  g.repGewoon -= 1;
-  g.repOnderwereld += 1;
+  repStraat(g);
   // De rijder staat ernaast (aan de linkerkant)
   const lx = Math.cos(b.yaw), lz = -Math.sin(b.yaw);
   return { eigenaar: { x: b.x + lx * 0.8, z: b.z + lz * 0.8 } };
@@ -54,4 +54,16 @@ export function laatScooterStaan(g: GameState, t: Traffic) {
   g.gestolen = null;
   g.mode = 'lopen';
   g.wilAfstappen = false;
+}
+
+/**
+ * Een daad in de straat die gewone mensen zien (een scooter nemen, iemand omverrijden): Rep −1,
+ * hooguit één keer per speldag (9.1, beslist). Geeft true als het meetelde.
+ */
+export function repStraat(g: GameState): boolean {
+  const dag = g.clock.maand * 3 + g.clock.dag;
+  if (g.repStraatDag === dag) return false;
+  g.repStraatDag = dag;
+  verschuifMeter(g.meters, 'rep', -1);
+  return true;
 }

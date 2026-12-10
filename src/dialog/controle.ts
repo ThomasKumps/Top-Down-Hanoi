@@ -1,3 +1,4 @@
+import { STAP_MAX } from '../game/meters';
 import { Story } from 'inkjs';
 import { Gesprek, koppel, type Regel, type Wereld } from './reader';
 
@@ -56,8 +57,10 @@ function speel(json: string, v: Variant, opties: ControleOpties, knoop: string, 
       if (!opties.meters.includes(n)) throw new Error(`onbekende meter "${n}"`);
       return 0;
     },
-    verschuif: (n) => {
+    verschuif: (n, stap) => {
       if (!opties.meters.includes(n)) throw new Error(`onbekende meter "${n}"`);
+      // 9.1: een keuze duwt hooguit 3; groter is een schrijffout (de maandregels mogen meer)
+      if (Math.abs(stap) > STAP_MAX) fouten.push(`verschuif("${n}", ${stap}): hooguit ${STAP_MAX} per keer`);
     },
   };
   const story = new Story(json);
