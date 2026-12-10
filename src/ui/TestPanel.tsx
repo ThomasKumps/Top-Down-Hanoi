@@ -1,5 +1,5 @@
 import { nieuweMaandStand, meldKlus, envelopNu, sluitMaand } from '../game/maandSpel';
-import { bereikbareEindes, envelopPrijs, OKTOBER, SPOREN } from '../game/maand';
+import { eindeOverzicht, envelopPrijs, OKTOBER, SPOREN } from '../game/maand';
 import { PALETTE } from '../core/palette';
 import { useState, type CSSProperties } from 'react';
 import { resetTuning, saveTuning, tuning, TUNING_DEFAULTS, type Tuning } from '../core/tuning';
@@ -585,7 +585,6 @@ function MaandregelSectie() {
   const s = game.maandStand;
   const k = { ...knop, height: 26, fontSize: 12, flex: 1, minWidth: 0 };
   const aan = (b: boolean) => (b ? { background: 'rgba(243,238,226,0.35)' } : {});
-  const eindes = bereikbareEindes(game.meters, s.betrapt, s.sporen);
   return (
     <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }} data-stand={stand}>
       <div style={{ ...rij, fontWeight: 600 }}>
@@ -621,10 +620,8 @@ function MaandregelSectie() {
         >
           Maand afsluiten
         </button>
-        <span style={{ flex: 1, fontSize: 11, opacity: 0.8 }}>
-          {s.betrapt >= 2 ? 'Niets over' : eindes.length ? eindes.map((e) => e.naam).join(' · ') : 'geen einde bereikbaar'}
-        </span>
       </div>
+      <EindeLijst />
       {log && (
         <div style={{ fontSize: 11, opacity: 0.85, lineHeight: 1.35 }}>
           <div style={{ fontWeight: 600 }}>Afsluiting {MAANDEN[log.maand]}</div>
@@ -634,6 +631,40 @@ function MaandregelSectie() {
               {r.meter && ` — ${r.meter.toUpperCase()} ${r.van} → ${r.naar}`}
             </div>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Eindes (9.1): welke Chính nu zou aanbieden, en wat er per einde nog ontbreekt. */
+const INZET_CODE = { th: 'Th', ti: 'Tí', bu: 'Bu' } as const;
+function EindeLijst() {
+  const sleutel = useGameValue((g) => JSON.stringify([g.meters.th, g.meters.ti, g.meters.bu, g.maandStand.betrapt, g.maandStand.sporen]));
+  const o = eindeOverzicht(game.meters, game.maandStand.betrapt, game.maandStand.sporen);
+  return (
+    <div style={{ fontSize: 12, margin: '4px 0', lineHeight: 1.4 }} data-sleutel={sleutel}>
+      <div style={{ fontWeight: 600 }}>
+        Eindes nu
+        <span style={{ fontWeight: 400, opacity: 0.7 }}>
+          {' '}
+          · redbaar vanaf {(['th', 'ti', 'bu'] as const).map((k) => `${INZET_CODE[k]} ${o.grens[k]}`).join(', ')}
+          {o.hefboom && ' (hefboom)'}
+        </span>
+      </div>
+      {o.eindes.map((e) => (
+        <div key={e.einde.naam} style={{ opacity: e.bereikbaar ? 1 : 0.55 }}>
+          {e.bereikbaar ? '✓' : '✗'} {e.einde.naam}
+          <span style={{ opacity: 0.75 }}>
+            {' '}
+            ({e.einde.gered.map((k) => INZET_CODE[k]).join(' + ')})
+            {e.tekort.length > 0 && ` — ${e.tekort.map((t) => `${INZET_CODE[t.inzet]} ${t.nu}/${t.nodig}`).join(', ')}`}
+          </span>
+        </div>
+      ))}
+      {o.nietsOver && (
+        <div style={{ fontWeight: 600 }}>
+          → Niets over {o.reden === 'betrapt' ? '(twee keer betrapt)' : '(geen twee inzetten redbaar)'}
         </div>
       )}
     </div>

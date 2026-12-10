@@ -139,16 +139,39 @@ export function heeftHefboom(sporen: Sporen): boolean {
   return !!sporen.dossier && (!!sporen.chinh || !!sporen.schrift);
 }
 
+/** Per einde: haalbaar of niet, en welke inzet nog tekort komt (voor het testpaneel). */
+export type EindeStand = { einde: Einde; bereikbaar: boolean; tekort: { inzet: Inzet; nu: number; nodig: number }[] };
+export type EindeOverzicht = {
+  /** Vanaf welke waarde elke inzet redbaar is (6, of 5 voor de zwakste met de hefboom). */
+  grens: Record<Inzet, number>;
+  hefboom: boolean;
+  eindes: EindeStand[];
+  /** Geen enkel einde: "Niets over"; `reden` zegt waarom. */
+  nietsOver: boolean;
+  reden: 'betrapt' | 'te zwak' | null;
+};
+
 /**
  * Welke eindes Chính in oktober aanbiedt: beide inzetten redbaar (vanaf 6; met de hefboom de
- * zwakste inzet vanaf 5). Twee keer betrapt, of geen enkele combinatie: leeg, dus "Niets over".
+ * zwakste inzet vanaf 5). Twee keer betrapt, of geen enkele combinatie: "Niets over".
  */
-export function bereikbareEindes(m: Meters, betrapt: number, sporen: Sporen): Einde[] {
-  if (betrapt >= 2) return [];
+export function eindeOverzicht(m: Meters, betrapt: number, sporen: Sporen): EindeOverzicht {
   const grens: Record<Inzet, number> = { th: REDBAAR, ti: REDBAAR, bu: REDBAAR };
-  if (heeftHefboom(sporen)) {
+  const hefboom = heeftHefboom(sporen);
+  if (hefboom) {
     const zwakste = (['th', 'ti', 'bu'] as const).reduce((a, b) => (waarde(m, b) < waarde(m, a) ? b : a));
     grens[zwakste] = REDBAAR_HEFBOOM;
   }
-  return EINDES.filter((e) => e.gered.every((k) => waarde(m, k) >= grens[k]));
+  const dubbel = betrapt >= 2;
+  const eindes = EINDES.map((einde) => {
+    const tekort = einde.gered.filter((k) => waarde(m, k) < grens[k]).map((k) => ({ inzet: k, nu: waarde(m, k), nodig: grens[k] }));
+    return { einde, bereikbaar: !dubbel && tekort.length === 0, tekort };
+  });
+  const nietsOver = !eindes.some((e) => e.bereikbaar);
+  return { grens, hefboom, eindes, nietsOver, reden: !nietsOver ? null : dubbel ? 'betrapt' : 'te zwak' };
+}
+
+/** De eindes die Chính aanbiedt; leeg = "Niets over". */
+export function bereikbareEindes(m: Meters, betrapt: number, sporen: Sporen): Einde[] {
+  return eindeOverzicht(m, betrapt, sporen).eindes.filter((e) => e.bereikbaar).map((e) => e.einde);
 }

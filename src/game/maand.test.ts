@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import balans from './balanstest.json';
-import { betaalEnvelop, bereikbareEindes, envelopPrijs, maandAfsluiting, nieuwVerloop, type Sporen } from './maand';
+import { betaalEnvelop, bereikbareEindes, eindeOverzicht, envelopPrijs, maandAfsluiting, nieuwVerloop, type Sporen } from './maand';
 import { startMeters, verschuifMeter, type MeterNaam, type Meters } from './meters';
 
 /** Code in de metersimulator → naam in het spel. */
@@ -107,5 +107,26 @@ describe('maandregels', () => {
     expect(bereikbareEindes(m, 2, {})).toEqual([]);
     expect(bereikbareEindes(m, 0, { dossier: true, schrift: true }).map((e) => e.naam)).toEqual(['De nieuwe fixer', 'Het huis blijft staan', 'De rekening']);
     expect(bereikbareEindes(m, 0, { dossier: true }).map((e) => e.naam)).toEqual(['De nieuwe fixer']);
+  });
+
+  it('eindeOverzicht: wat ontbreekt, en waarom niets over', () => {
+    const m = startMeters();
+    Object.assign(m, { th: 6, ti: 4, bu: 7 });
+    const o = eindeOverzicht(m, 0, {});
+    expect(o.eindes.map((e) => e.bereikbaar)).toEqual([false, false, true]);
+    expect(o.eindes[0].tekort).toEqual([{ inzet: 'ti', nu: 4, nodig: 6 }]);
+    expect(o.nietsOver).toBe(false);
+    Object.assign(m, { th: 3 });
+    expect(eindeOverzicht(m, 0, {}).reden).toBe('te zwak');
+    Object.assign(m, { th: 7, ti: 7, bu: 7 });
+    const twee = eindeOverzicht(m, 2, {});
+    expect(twee.reden).toBe('betrapt');
+    expect(twee.eindes.every((e) => e.tekort.length === 0 && !e.bereikbaar)).toBe(true);
+    // Hefboom: de zwakste (Tí op 5) telt vanaf 5
+    Object.assign(m, { ti: 5 });
+    const h = eindeOverzicht(m, 0, { dossier: true, chinh: true });
+    expect(h.hefboom).toBe(true);
+    expect(h.grens).toEqual({ th: 6, ti: 5, bu: 6 });
+    expect(h.eindes.every((e) => e.bereikbaar)).toBe(true);
   });
 });

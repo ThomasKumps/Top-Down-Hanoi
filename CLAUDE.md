@@ -63,7 +63,7 @@ src/
              en testpaneel; begrenzing (Th ≤ 7, Geld ≥ 0), `geldTekst` (1 munt = 500.000 ₫), `leesMeters` (save).
              Binnen de maand ruw (mag buiten de schaal), `waarde` = begrensd; de afsluiting begrenst.
   game/maand.ts  maandregels (puur, volgorde van de metersimulator): `betaalEnvelop`, `maandAfsluiting`,
-             `bereikbareEindes` (+ hefboom); maand.test.ts speelt de balanstest na (balanstest.json).
+             `eindeOverzicht`/`bereikbareEindes` (+ hefboom, wat per einde ontbreekt); maand.test.ts speelt de balanstest na (balanstest.json).
              maandSpel.ts: `game.maandStand` (klussen, sporen, betrapt, log); Ink `klus()`/`spoor()`;
              `naKlok` sluit de maand af na de laatste speldag (Game.tsx); testpaneel: Maandregels.
   game/steal.ts  scooter pakken/achterlaten; `game.scooter` is wat Đức berijdt, `game.eigen` zijn eigen

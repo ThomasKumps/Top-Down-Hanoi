@@ -841,11 +841,11 @@ Daarmee vervalt het voorstel bij de afwijkingen (een nieuwe onderwereldmeter), t
 
 ### 9.3 Klaar als
 
-- [ ] Het testpaneel toont alle acht meters met hun schaal en startwaarde en laat ze verschuiven; de thee bij Bà Hạnh volgt OG.
+- [x] Het testpaneel toont alle acht meters met hun schaal en startwaarde en laat ze verschuiven; de thee bij Bà Hạnh volgt OG.
 - [ ] In het proef-theemoment met Bà Hạnh verschuiven keuzes OG, en bij een tweede bezoek ziet de tafel er anders uit.
-- [ ] Een knop in het testpaneel sluit de maand af; het logboek toont welke regel welke meter verschoof, en de volgende maand begint.
-- [ ] Met de waarden van de balanstest uit de verhaalbijbel komt de afsluiting op dezelfde standen uit (een test speelt de vier routes na).
-- [ ] Het testpaneel toont welke eindes binnen bereik liggen.
+- [x] Een knop in het testpaneel sluit de maand af; het logboek toont welke regel welke meter verschoof, en de volgende maand begint.
+- [x] Met de waarden van de balanstest uit de verhaalbijbel komt de afsluiting op dezelfde standen uit (een test speelt de vier routes na).
+- [x] Het testpaneel toont welke eindes binnen bereik liggen.
 - [ ] Na herladen van de pagina staan alle meters nog zoals ze waren. Op het scherm staat alleen Geld, in đồng.
 
 ### 9.4 Bouwopdracht voor Claude Code
