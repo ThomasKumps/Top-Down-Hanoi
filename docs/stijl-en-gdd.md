@@ -196,7 +196,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 7 | Dialoog en Ink | 2. Tafelbeeld | 2, 3 | Goedgekeurd |
 | 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Goedgekeurd |
 | 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Goedgekeurd |
-| 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Te schrijven |
+| 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Concept, ter goedkeuring |
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Te schrijven |
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Te schrijven |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2 | Te schrijven |
@@ -876,6 +876,107 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 - [x] **Thee bij Delacroix en Chính:** hun scène bepaalt de thee, niet een meter.
 - [x] **De twee reputaties:** Rep voor gewone mensen (een scooter nemen: Rep −1, hooguit één keer per speldag), geen nieuwe onderwereldmeter.
 - [x] **Keuzes die meer Geld kosten dan Đức heeft:** Ink biedt ze niet aan.
+
+## 10. Zichtkegel en aandachtsmeter
+
+> **Concept van 10 dec. 2026, ter goedkeuring.** Gebaseerd op de verhaalbijbel. Het systeem van aandacht komt uit de kernmissie van mei, *Bún chả en een envelop*, waar het wordt geïntroduceerd. Volgen komt uit juni (*Het lege bed*), zakkenrollen uit *De fotograaf* (juni) en de omgekeerde aandacht uit *Verkenning* (juli). Getallen zijn voorstellen (10.5).
+
+**Doel:** de fixerlaag speelbaar maken. De speler ziet wie kijkt en waarheen, en leert zich te verbergen achter zijn klanten, in de drukte en in de regen. **Pijler:** 1 (twee lagen tegelijk: de toeristen zijn de dekmantel, zonder dat ze het weten). Pijler 3 blijft gelden: er staat geen getal of balkje in beeld, alleen de lichtvlek van een blik. **Mijlpaal:** 3, missietest. Dit hoofdstuk bouwt het gereedschap. Hoofdstuk 11 (missiesjabloon) koppelt het aan Ink en aan de missietabellen.
+
+### 10.1 Ontwerp
+
+**Kijkers.** Niet iedereen kijkt. Een *kijker* is een figuur die in een missie iets mag merken. Gewone voetgangers en scooters zijn geen kijkers: dat houdt het beeld leesbaar en de telefoon snel. Een missie zet hooguit 6 kijkers tegelijk neer. De soorten komen uit de verhaalbijbel:
+
+| Soort | Voorbeeld (verhaalbijbel) | Wat hij niet mag zien |
+| --- | --- | --- |
+| Klant | Mark en Jodie (mei), de toeristen bij de verkenning (juli) | Een handeling: de overdracht, tellen, stelen |
+| Doelwit | Cò Lực die Đức volgt (juni) | Đức zelf, als die te dichtbij komt |
+| Slachtoffer | Jonas en zijn camera (juni) | De hand in zijn tas |
+| Bewaker | De mannen van de oude garde bij de opslagplaats (juli) | Đức die rondkijkt of telt waar hij niet hoort |
+| Agent | De controlepost (juni) en later de straatagenten (Open beslissingen) | Wangedrag, lading, een gestolen scooter |
+
+**De zichtkegel.** Elke kijker kijkt in één richting, met een hoek en een bereik per soort (10.5). Gevels en eindpanden houden de blik tegen. De kegel wordt afgesneden waar de blik een gevel raakt, met dezelfde botsvormen als in `world/collision.ts`. Stilstaande drukte (eters, kraampjes) houdt de blik niet tegen, maar verbergt wel (zie *De massa*).
+
+- **Regen** maakt het bereik korter: bij een bui tot 60% (voorstel), geleidelijk met `game.weer.regen`. Zo staat het in de verhaalbijbel: "In de regen is het zicht korter".
+- **Nacht** maakt het bereik korter buiten het licht van lampen en neon: 70% (voorstel). Onder een lamp ziet iedereen alles.
+- **Omdraaien.** Een kijker draait zijn hoofd niet in één ruk. Een nieuwe kijkrichting volgt met hooguit 120° per seconde (voorstel), zodat de speler een draai ziet aankomen.
+
+**Wat een kijker merkt.** Iedere kijker heeft een verborgen *merken*-waarde van 0 tot 1. Zolang Đức in de kegel staat en iets doet wat deze kijker niet mag zien, stijgt ze. Daarbuiten zakt ze langzaam terug. Hoe snel ze stijgt, hangt af van:
+
+- **Afstand en plek in de kegel:** dichtbij en midden in de blik gaat snel, aan de rand en ver weg traag.
+- **Wat Đức doet:** een *verdachte handeling* (de overdracht, zakkenrollen, tellen) telt voluit. Rennen, claxonneren of op een gestolen scooter rijden telt half, alleen bij een agent of bewaker. Gewoon lopen telt alleen bij een doelwit, en dan pas op korte afstand.
+- **De massa:** staat Đức in de drukte (`duc.crowded`, hoofdstuk 5), dan merken kijkers hem veel trager (40%, voorstel). Achter zijn eigen klanten telt hij voor bewakers ook als "in de massa" (juli: de toeristen zijn zijn dekmantel).
+
+Drie standen, die de speler alleen afleest aan de kegel en aan het lichaam van de kijker:
+
+1. **Rustig** (onder 0,5): de kijker doet zijn eigen ding.
+2. **Argwanend** (vanaf 0,5): hij stopt, draait zich naar Đức en kijkt langer en verder (bereik +30%).
+3. **Gezien** (bij 1): de missie krijgt een gebeurtenis en beslist wat er gebeurt, volgens de missietabel (mislukking: nooit game over, altijd een prijs). De kijker blijft daarna argwanend.
+
+**De aandacht van klanten (mei).** De verhaalbijbel: "Tijdens fixeracties moet Đức zijn klanten bezighouden met verhalen, eten of een tussenstop. Loopt hun aandacht op, dan zien ze wat ze niet mogen zien." Elke klantengroep (meestal twee mensen) heeft één verborgen *aandacht* van 0 tot 1. Die bepaalt waar ze kijken.
+
+- **Bezig** (aandacht laag): ze kijken naar wat Đức hun gaf, het eten, de gevel, de rivier. Hun kegel is kort en wijst daarheen.
+- **Rusteloos** (aandacht hoog): ze kijken rond en zoeken Đức. Hun kegel wordt langer, draait mee met waar Đức is, en ze lopen hem achterna als hij te ver weggaat (meer dan 15 m, voorstel).
+- **Wat de aandacht laat stijgen:** tijd zonder gids. Staat Đức verder dan 6 m van zijn klanten, dan stijgt ze van 0 naar 1 in 40 seconden (voorstel). Dichtbij stijgt ze niet.
+- **Wat haar laat dalen** (de drie middelen uit de verhaalbijbel):
+  - **Vertellen:** de actieknop bij de klanten start een kort gidsverhaal (Ink, 1 à 3 zinnen). De aandacht valt naar 0 en blijft 20 seconden laag.
+  - **Eten:** Đức zet ze aan een kraampje of eetstalletje. Zolang ze eten (60 seconden, voorstel) blijft de aandacht laag en kijken ze naar hun bord.
+  - **Een tussenstop:** ze ergens laten wachten of fotograferen, bijvoorbeeld bij de bia hơi. Wat dat kost (een rondje: Geld −1), staat in de missie en niet hier.
+- Een missie kan de aandacht ook zelf zetten. Jodie die "Karaoke! We have to!" roept, is een scène in Ink die de aandacht naar 1 zet.
+
+**Volgen (juni).** Het doelwit loopt of rijdt een route. Om de 6 tot 10 seconden kijkt hij om (seedbaar), 1,5 seconden lang: zijn kegel draait naar achter. Staat Đức dan binnen 5 m in zijn blik, dan merkt hij. Raakt Đức hem kwijt, dan mislukt het volgen: meer dan 25 m ver, of 6 seconden uit zicht achter gevels. De verhaalbijbel: "te dichtbij en Lực kijkt om, te ver en hij verdwijnt in een steeg". In de regen is het bereik van het doelwit korter, en Đức mag dan claxonneren zonder op te vallen ("het geluid van de scooters dekt Đức af").
+
+**Zakkenrollen (juni)** gebruikt hetzelfde: het slachtoffer heeft een kegel. Đức leidt hem af met een gidsverhaal of een gebaar, zodat zijn blik wegdraait. In dat venster grijpt hij met de actieknop ("de juiste seconde"). Het moment zelf en de keuze staan in hoofdstuk 11.
+
+**Wat Ink krijgt.** In dit hoofdstuk nog niets. Hoofdstuk 11 bepaalt hoe een missie kijkers neerzet en welke gebeurtenis (*argwanend*, *gezien*, *kwijt*) welke knoop start. Voor het testen komt er een proefscène in het testpaneel (10.4).
+
+### 10.2 Stijl
+
+- **De kegel is een lichtvlek op de grond** (1.7): een plat waaiervormig vlak zonder textuur, met een kleur uit het palet die naar de rand en naar het einde toe vervaagt. Hij hangt net boven het wegdek, zoals de lichtvlekken uit hoofdstuk 6, en wordt bij gevels afgesneden.
+- **Kleur per stand** (voorstel): rustig in het warme stadsgoud (`stad.hoofd`) en heel zacht; argwanend in het familiegeel (`familie.hoofd`) en duidelijker; gezien kort in het rood van de oude garde (`oudeGarde.accent`), dan terug naar argwanend. Hoe hoog *merken* staat, toont de vlek alleen door helderder te worden. Er komt geen balkje en geen uitroepteken.
+- **Alleen in een missie.** Buiten missies (en buiten de proefscène) zijn er geen kegels. Het testpaneel kan ze tonen of verbergen.
+- **Het lichaam vertelt het ook:** een argwanende kijker stopt en draait zijn hoofd en schouders naar Đức. Rusteloze klanten kijken op van hun bord en zoeken om zich heen.
+- **De speler in de massa:** staat Đức verborgen in de drukte, dan wordt zijn dikkere contour (1.7) iets zachter. Dat is het enige teken dat hij opgaat in de massa.
+- **Geluid:** geen alarmtoon. Bij *argwanend* klinkt alleen de omgeving iets zachter (de stad houdt de adem in, via de bestaande omgevingsbus). Bij *gezien* beslist de missie.
+
+### 10.3 Klaar als
+
+- [ ] In de proefscène zie je de kegels van Mark, Jodie en Lâm op de grond; gevels snijden ze af.
+- [ ] Doe je de overdracht in hun blik, dan kleurt de kegel van argwanend naar gezien en draait de kijker zich naar Đức. Buiten hun blik merkt niemand iets.
+- [ ] In de drukte of achter je klanten duurt het merkbaar langer voor iemand je ziet.
+- [ ] Laat je de klanten alleen, dan worden ze rusteloos en zoeken ze je. Een gidsverhaal of een eetstalletje maakt ze weer rustig.
+- [ ] Bij een bui en 's nachts buiten de lampen zijn de kegels zichtbaar korter.
+- [ ] Een doelwit volgen: kom je te dichtbij als hij omkijkt, dan merkt hij je; blijf je te ver, dan ben je hem kwijt.
+- [ ] Met 6 kijkers in beeld haalt het spel nog 30 beelden per seconde op je iPhone.
+
+### 10.4 Bouwopdracht voor Claude Code
+
+```text
+Eerste deel van mijlpaal 3 (missietest). Lees hoofdstuk 10 (Zichtkegel en aandachtsmeter) in docs/stijl-en-gdd.md, plus 1.7, 5.1 en 6.1.
+
+Opdracht:
+1. Zicht: een pure module src/npc/zicht.ts. Een kijker (soort, positie, kijkrichting, hoek, bereik) en een functie die zegt of een punt in de kegel ligt en hoe goed (afstand, plek in de blik), met gevels als blokkade (world/collision.ts), en bereik volgens regen en nacht. Tests.
+2. Merken: per kijker de waarde 0–1 en de drie standen (rustig, argwanend, gezien), met de factoren uit 10.1 (handeling, rennen, massa) en het langzaam omdraaien. Pure stapfunctie en tests.
+3. Tekenen: de kegels als lichtvlek op de grond, afgesneden door gevels, met de kleuren uit 10.2. Hooguit 6 kijkers; testpaneel: kegels tonen of verbergen.
+4. Klanten: een klantengroep met aandacht (bezig, rusteloos), die volgt als Đức te ver gaat. Vertellen met de actieknop en eten aan een stalletje laten de aandacht zakken.
+5. Proefscène in het testpaneel, "De overdracht" (mei): Mark en Jodie aan een bún chả-stalletje, Lâm in een deuropening verderop. De overdracht = de actieknop 2 seconden vasthouden bij Lâm. Het paneel toont merken en aandacht als getal (alleen daar).
+6. Volgen: een doelwit dat een route loopt en omkijkt; merken bij te dichtbij, kwijt bij te ver of te lang uit zicht. Proefscène in het testpaneel.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+### 10.5 Voorstellen om te beslissen
+
+| Onderwerp | Voorstel |
+| --- | --- |
+| Kegel per soort (hoek, bereik) | Klant 70°, 8 m · doelwit 90°, 7 m (alleen tijdens omkijken) · slachtoffer 60°, 4 m · bewaker 60°, 12 m · agent 70°, 14 m |
+| Snelheid van merken | Van 0 naar 1 in 1,5 s bij een verdachte handeling dichtbij en midden in de blik; aan de rand of ver weg 4 s; zakt 0,15 per seconde |
+| De massa | Kijkers merken Đức in de drukte aan 40% van de snelheid |
+| Regen en nacht | Bereik tot 60% bij een volle bui; 70% 's nachts buiten het licht van lampen |
+| Aandacht van klanten | Stijgt van 0 naar 1 in 40 s als Đức verder dan 6 m weg is; vertellen zet ze op 0 voor 20 s; eten houdt ze 60 s laag; ze volgen vanaf 15 m |
+| Volgen | Omkijken om de 6–10 s, 1,5 s lang; merken binnen 5 m; kwijt bij meer dan 25 m of 6 s uit zicht |
+| Gewone voetgangers | Zijn geen kijkers. Een scooter nemen of iemand aanrijden blijft geregeld zoals in hoofdstuk 5 (Rep −1), zonder kegels |
+| Hoeveel kijkers | Hooguit 6 tegelijk |
 
 ## Afwijkingen en aanvullingen op de verhaalbijbel
 
