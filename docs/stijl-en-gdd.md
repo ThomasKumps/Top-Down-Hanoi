@@ -609,7 +609,7 @@ Hạnh (polishing): You are late, cháu.
     ~ verschuif("rep", 1)
 * [Put the envelope on the counter]
     The envelope slides across the glass.
-    ~ verschuif("geld", -500000)
+    ~ verschuif("geld", -1)
 - Hạnh (hard): End of the month. Not a day later.
 -> END
 ```
@@ -773,79 +773,79 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ## 9. Meters en maandregels
 
-> **Concept (10 dec. 2026), nog niet goedgekeurd.** De verhaalbijbel stond niet ter beschikking bij het schrijven. Namen, bereiken en stappen hieronder zijn voorstellen, gebouwd op wat dit document al noemt (Geld, Rep, argwaan, Thanh −1, de twee reputaties, de verhouding aan tafel). Alles wat met de verhaalbijbel moet kloppen, staat in 9.5.
+> **Concept (10 dec. 2026), nog niet goedgekeurd.** De meters, startwaarden en maandregels komen uit de verhaalbijbel (tabblad Missies, legende en "Startwaarden en maandregels"; tabblad 1, "Eindes" en "Keuzeboom"). Dit hoofdstuk herhaalt ze niet als ontwerp maar legt vast hoe het spel ze uitvoert. Wat de verhaalbijbel openlaat, staat als voorstel aangeduid en verzameld in 9.5.
 
-**Doel:** één plek waar elk gevolg van een keuze bewaard wordt, met vaste regels voor hoe ver een keuze mag duwen en wat er aan het einde van elke maand gebeurt. **Pijler:** 2 (niets is gratis). Pijler 3 blijft gelden: behalve Geld ziet de speler geen enkele meter; hij leest ze af aan tekens die andere hoofdstukken bouwen. **Mijlpaal:** 2, tafelbeeld. Dit hoofdstuk beslist ook welke meter achter de thee zit (hoofdstuk 8) en hoe de twee reputaties in de meters passen (Open beslissingen).
+**Doel:** één plek waar elk gevolg van een keuze bewaard wordt, met de regels van de verhaalbijbel voor het einde van elke maand, zodat de eindes in oktober vanzelf volgen uit wat de speler deed. **Pijler:** 2 (niets is gratis). Pijler 3 blijft gelden: behalve Geld ziet de speler geen enkele meter. **Mijlpaal:** 2, tafelbeeld. Dit hoofdstuk beslist ook welke meter achter de thee zit (hoofdstuk 8) en hoe de twee reputaties passen (Open beslissingen).
 
 ### 9.1 Ontwerp
 
-**De meters (voorstel).** Alle meters zijn gehele getallen. Een meter heeft een vast bereik; een verschuiving voorbij de rand blijft op de rand staan.
+**De meters (verhaalbijbel).** Alle meters zijn gehele getallen en verborgen, behalve Geld. In Ink heten ze naar hun code in kleine letters.
 
-| Meter | Naam in Ink | Bereik | Start (mei) | Wat ze meet | Waar de speler ze afleest |
-| --- | --- | --- | --- | --- | --- |
-| Geld | `geld` | 0 en hoger (đồng) | voorstel: 2.000.000 | Wat Đức op zak heeft | Op het scherm (1.8), het enige getal |
-| Thanh | `thanh` | 0 tot 10 | 7 | Hoe het met Thanh gaat | Het ziekenhuisbed (hoofdstuk 13), Thanhs uitdrukking, zijn verval (pijler 4) |
-| Reputatie | `rep` | −5 tot +5 | 0 | Wat gewone mensen van Đức vinden: buren, verkopers, toeristen | Wie nog groet en wat ze zeggen (straatpraat, 7.1), de thee bij gewone mensen |
-| Onderwereld | `onderwereld` | −5 tot +5 | 0 | Hoe de onderwereld Đức ziet: bruikbaar, gevaarlijk, of niemand | Wie hem klussen aanbiedt, hoe facties hem aanspreken |
-| Argwaan | `argwaan` | 0 tot 10 | 0 | Hoeveel de facties en de politie vermoeden dat hij voor meer dan één kant werkt | Xin xăm (hoofdstuk 12), hoe kapitein Bảo kijkt, later de zichtkegels (hoofdstuk 10) |
-| Band per gastheer | `band_hanh`, `band_chinh` … | −10 tot +10 | per persoon, voorstel 0 | Hoe die persoon over Đức denkt | De thee (8.1) |
+| Code | Naam in Ink | Meter | Schaal | Start (mei) | Wat het betekent | Waar de speler het afleest |
+| --- | --- | --- | --- | --- | --- | --- |
+| Th | `th` | Thanh | 0–10, nooit boven 7 | 6 | Gezondheid en kansen van de vader | Het ziekenhuisbed (hoofdstuk 13), Xin xăm |
+| Tí | `ti` | Tí | 0–10 | 2 | Kans dat de broer vrijkomt | Xin xăm |
+| Bu | `bu` | Buurt | 0–10 | 4 | Kans dat het huizenblok blijft staan | Xin xăm, de buren in het spoorsteegje |
+| OG | `og` | Vertrouwen oude garde | 0–10 | 3 | Wat Bà Hạnh van Đức denkt; voedt Bu | De thee bij Bà Hạnh |
+| NG | `ng` | Vertrouwen nieuw geld | 0–10 | 1 | Wat kapitein Bảo van Đức denkt; voedt Tí | De thee bij Bảo |
+| Ag | `ag` | Argwaan | 0–10 | 0 | Stijgt bij dubbelspel; vanaf 7 betrapt | Bói Kiều (hoofdstuk 13) |
+| Geld | `geld` | Geld | munten, 0 en hoger | 2 | Betaalt schulden en enveloppen | Op het scherm (1.8), het enige getal |
+| Rep | `rep` | Gidsreputatie | 0–10 | 5 | Bepaalt fooien en welke toeristen Đức krijgt | De fooien, het soort klanten |
 
-**De twee reputaties (voorstel voor de open beslissing).** Reputatie en onderwereld zijn twee aparte meters en geen tegenpolen van één as. Sommige daden duwen ze tegen elkaar in (een scooter nemen: `rep` −1, `onderwereld` +1), andere niet (een toerist eerlijk helpen raakt de onderwereld niet). Zo kan Đức bij allebei slecht staan, of bij allebei goed, en dat is precies de spanning van pijler 1. De identiteitsas uit de verhaalbijbel is dan het verschil tussen beide; Ink kan het zelf uitrekenen met `meter("onderwereld") - meter("rep")`.
+**Geld in munten.** De verhaalbijbel rekent in munten (een envelop kost 2 of 3). Het spel rekent ook zo; alleen het scherm zet een munt om naar đồng (voorstel: 1 munt = 500.000 ₫), zodat de speler een echt bedrag ziet. Het voorbeeld in 7.1 rekent daarom ook in munten.
 
-**De thee leest de band.** Elke persoon die thee schenkt, heeft een eigen band. Het tafelbeeld zet die om naar de verhouding uit 8.1 (voorstel):
+**Hoe ver een keuze duwt.** De missietabellen gebruiken stappen van 1 en 2 (bijvoorbeeld NG +2, OG −1, Ag +1), en −2 bij een mislukking. Het spel begrenst een stap in Ink op 3; groter meldt de controle uit hoofdstuk 7. Alleen de maandregels mogen meer (betrapt: vertrouwen naar 0). Een meter blijft binnen zijn schaal; Geld zakt nooit onder 0 (verhaalbijbel). Een keuze die meer kost dan Đức heeft, biedt Ink niet aan; de schrijver toetst daarvoor `meter("geld")` (voorstel).
 
-| Band | −10 tot −6 | −5 tot −2 | −1 tot +1 | +2 tot +5 | +6 tot +10 |
+**De envelop in het ziekenhuis.** Die hoort bij het ziekenhuisbezoek (hoofdstuk 13), niet bij de afsluiting: 2 Geld in mei en juni, 3 vanaf juli (2 vanaf augustus als verpleegster Hằng een bondgenoot is), en Th +1. Heeft Đức te weinig, dan is er geen envelop en Th −1 extra.
+
+**De maandafsluiting.** Na het ziekenhuisbezoek (of aan het einde van de laatste speldag, 5.1) voert het spel de regels van de verhaalbijbel uit, altijd in deze volgorde (de volgorde is een voorstel; de regels zelf niet):
+
+1. **Dubbelspel:** beide factieklussen in deze maand: Ag +1 extra. De lading in juli stelen én escorteren: Ag +2 extra.
+2. **Betrapt:** bij Ag 7 of hoger ontdekt het kamp met het laagste vertrouwen (OG of NG) het dubbelspel. Dat vertrouwen zakt naar 0 en Ag naar 3. Bij gelijke stand: het kamp van de laatste factieklus (voorstel). Het spel telt hoe vaak Đức betrapt werd.
+3. **De oude garde betaalt:** OG 6 of hoger: Geld +2 (rente-uitstel). Dat klussen voor de oude garde vanaf juni Geld +1 opleveren, staat in Ink bij de klus zelf.
+4. **Vertrouwen voedt de inzetten** (vanaf juni): NG ≥ 6: Tí +1; NG ≤ 2: Tí −1. OG ≥ 6: Bu +1; OG ≤ 2: Bu −1.
+5. **De eigen arts van Bà Hạnh:** OG 7 of hoger eind september: Th +1.
+6. **De klok:** Th −1, ook in oktober.
+7. **Plafond:** Th nooit boven 7.
+8. **Genadegrens (alleen mei):** OG en NG niet onder 1.
+9. **Volgende maand:** de klok gaat naar de eerste dag van de volgende maand (5.1) en het spel wordt bewaard. Na oktober volgt de eindkeuze.
+
+Wat de afsluiting doet, staat in een logboek (welke regel, welke meter, van hoeveel naar hoeveel), alleen zichtbaar in het testpaneel. Meters vallen nooit vanzelf terug: wat je doet, blijft (pijler 2).
+
+**De eindes.** Een inzet (Th, Tí, Bu) is redbaar vanaf 6. Ông Chính biedt alleen de eindes aan waarvan beide inzetten redbaar zijn: *De nieuwe fixer* (Th en Tí), *Het huis blijft staan* (Tí en Bu), *De rekening* (Th en Bu). *Niets over* volgt als geen enkele combinatie haalbaar is, of als Đức twee keer betrapt werd. Het spel rekent dat uit met één pure functie; het testpaneel toont welke eindes nu binnen bereik liggen. Hoe de eindkeuze eruitziet, is voor een later hoofdstuk.
+
+**De thee leest het vertrouwen.** Het tafelbeeld (8.1) leest de verhouding met de gastheer uit diens meter: bij Bà Hạnh OG, bij kapitein Bảo NG. De omzetting van de schaal 0–10 naar −2…+2 (voorstel):
+
+| Meter | 0–1 | 2–3 | 4–5 | 6–7 | 8–10 |
 | --- | --- | --- | --- | --- | --- |
 | Verhouding (thee) | −2 | −1 | 0 | +1 | +2 |
 
-De drempels zijn ongelijk breed: rond nul verandert de thee snel, aan de randen pas na meerdere keuzes. Eén keuze verandert de thee dus zelden meteen, maar drie keuzes in dezelfde richting wel. De `game.verhouding` uit hoofdstuk 8 wordt afgeleid uit de band; het testpaneel zet voortaan de band.
+De grenzen vallen samen met die van de maandregels: wie op 2 of lager staat ("laag" in de verhaalbijbel), krijgt koele thee; wie op 6 of hoger staat ("hoog"), krijgt goede thee. De eigen signalen per scène uit de verhaalbijbel (Bảo betaalt de ijsthee bij hoog NG, Bà Hạnh schenkt in of laat Đức staan) schrijft de schrijver in Ink met `meter("ng")` en `meter("og")`. Bij Delacroix en Chính volgt de thee de scène, niet een meter (9.5). Het testpaneel zet voortaan de meter, niet de verhouding.
 
-**Hoe ver een keuze duwt (voorstel).**
+**De twee reputaties (voorstel voor de open beslissing).** De verhaalbijbel kent alleen Rep (gidsreputatie); de onderwereldreputatie bestaat er als idee, de identiteitsas: "hoe hoger zijn reputatie in de onderwereld, hoe verder hij afdrijft van zijn buurt en familie". Voorstel, zonder de balans van de verhaalbijbel te raken:
 
-| Stap | Wanneer | Voorbeeld |
-| --- | --- | --- |
-| 1 | Een gewone keuze in een gesprek of aan tafel | Wachten tot Bà Hạnh schenkt: `band_hanh` +1 |
-| 2 | De afloop van een klus | Een factieklus slaagt: `onderwereld` +2 |
-| 3 | Alleen de beslissende keuze van een kernmissie | Iemand verraden of niet |
+- **Gewone mensen = Rep.** Een scooter nemen kost Rep −1, hooguit één keer per speldag (dus hooguit 3 per maand). Rep weegt niet mee in de eindes, dus de balanstest blijft gelden.
+- **Onderwereld = geen nieuwe meter.** Wat de onderwereld van Đức vindt, is al NG en OG. Een scooter nemen raakt die niet: de facties belonen klussen, geen kruimeldiefstal.
+- **De identiteitsas** wordt zichtbaar in wat er al is: hoe hoger NG en hoe lager Bu, hoe meer Đức de man van het systeem wordt. Ink kan dat lezen; er komt geen extra getal bij.
 
-Een grotere stap dan 3 in één keer kan niet; de controle uit hoofdstuk 7 meldt het. Geld is de uitzondering: dat verschuift in đồng.
+Daarmee vervalt het voorstel bij de afwijkingen (een nieuwe onderwereldmeter), tenzij je die toch wilt.
 
-**Daden in de straat (voorstel).** Sommige meters verschuiven zonder Ink, door wat Đức in de stad doet:
-
-| Daad | Gevolg | Grens |
-| --- | --- | --- |
-| Een scooter nemen (5.1) | `rep` −1, `onderwereld` +1 | Hooguit één keer per speldag telt mee |
-| Ingehaald worden door de eigenaar | `rep` −1 | Hooguit één keer per speldag |
-| Een voetganger omverrijden | `rep` −1 | Hooguit twee keer per speldag |
-
-De daggrens voorkomt dat de speler met tien scooters per avond zijn meters "kweekt" of onbedoeld vernielt.
-
-**De maandafsluiting.** Na het ziekenhuisbezoek (of aan het einde van de laatste speldag, 5.1) sluit de maand af, altijd in deze volgorde:
-
-1. **Thanh −1.** Elke maand, wat er ook gebeurt (hoofdstuk 0).
-2. **Het ziekenhuis.** Is de envelop van deze maand niet (helemaal) betaald, dan `thanh` nog eens −1. De rekening per maand staat in 9.5.
-3. **Argwaan.** Beide factieklussen gedaan in deze maand: `argwaan` +2. Geen enkele factieklus: `argwaan` −1.
-4. **Banden.** Wie een afspraak had met Đức (zoals Bà Hạnh: "eind van de maand") en die werd niet nagekomen: die band −2. Dat staat in Ink, niet in de code; het spel roept daarvoor een vaste knoop aan, `maandafsluiting`, waarin de schrijver de afspraken van die maand nakijkt.
-5. **Volgende maand.** De klok gaat naar de eerste dag van de volgende maand (5.1), het spel wordt bewaard.
-
-Meters vallen nooit vanzelf terug naar nul: wat je doet, blijft (pijler 2). Er is ook geen game over: `thanh` op 0 is een verhaalmoment dat de verhaalbijbel invult, geen einde van het spel.
-
-**Ink.** Er komen geen nieuwe functies; `meter(naam)` en `verschuif(naam, stap)` uit 7.1 kennen voortaan alle meters hierboven. Eén lijst in de code (`src/game/meters.ts`) is de enige bron: het spel, de controle en het testpaneel lezen ze daaruit. Een onbekende naam blijft een fout.
+**Ink.** Er komen geen nieuwe functies; `meter(naam)` en `verschuif(naam, stap)` uit 7.1 kennen voortaan alle meters hierboven. Eén lijst in de code (`src/game/meters.ts`) is de enige bron: het spel, de controle en het testpaneel lezen ze daaruit. Een onbekende naam blijft een fout. Het spel houdt ook bij welke factieklussen in de maand gedaan zijn (voor regel 1); Ink meldt dat met een functie `klus(soort)` (`og`, `ng`, `toerist`, voorstel).
 
 ### 9.2 Stijl
 
 - Er verschijnt nooit een getal, balkje of pijltje voor een andere meter dan Geld, ook niet bij de maandafsluiting.
-- Geld verandert zichtbaar: het getal telt in een halve seconde op of af, zonder geluid dat "goed" of "slecht" betekent.
-- **De maandafsluiting** is een zwart beeld met de naam van de nieuwe maand in Be Vietnam Pro (bijvoorbeeld *Tháng Sáu*, met *June* eronder), twee seconden, en daarna de stad in die maand: ander weer, andere versiering, een vuilere windbreaker (pijler 4). Wat er met de meters gebeurde, vertelt de stad, niet het scherm.
+- Geld telt in een halve seconde op of af, zonder geluid dat "goed" of "slecht" betekent.
+- **De maandafsluiting** is een zwart beeld met de naam van de nieuwe maand in Be Vietnam Pro (bijvoorbeeld *Tháng Sáu*, met *June* eronder), twee seconden, en daarna de stad in die maand: ander weer, andere versiering, een vuilere windbreaker (pijler 4). Wat er met de meters gebeurde, vertellen de thee, Xin xăm en Bói Kiều, niet het scherm.
 
 ### 9.3 Klaar als
 
-- [ ] Het testpaneel toont alle meters met hun bereik en laat ze verschuiven; de thee volgt de band van de gastheer.
-- [ ] In het proef-theemoment met Bà Hạnh verschuift elke keuze `band_hanh`, en bij een tweede bezoek ziet de tafel er anders uit als de keuzes in dezelfde richting gingen.
-- [ ] Een scooter nemen verschuift `rep` en `onderwereld`, hooguit één keer per speldag.
-- [ ] Een knop in het testpaneel sluit de maand af; een logboek toont welke regel welke meter verschoof, en daarna begint de volgende maand.
-- [ ] Na herladen van de pagina staan alle meters nog zoals ze waren.
-- [ ] Op het scherm staat nog altijd alleen Geld.
+- [ ] Het testpaneel toont alle acht meters met hun schaal en startwaarde en laat ze verschuiven; de thee bij Bà Hạnh volgt OG.
+- [ ] In het proef-theemoment met Bà Hạnh verschuiven keuzes OG, en bij een tweede bezoek ziet de tafel er anders uit.
+- [ ] Een knop in het testpaneel sluit de maand af; het logboek toont welke regel welke meter verschoof, en de volgende maand begint.
+- [ ] Met de waarden van de balanstest uit de verhaalbijbel komt de afsluiting op dezelfde standen uit (een test speelt de vier routes na).
+- [ ] Het testpaneel toont welke eindes binnen bereik liggen.
+- [ ] Na herladen van de pagina staan alle meters nog zoals ze waren. Op het scherm staat alleen Geld, in đồng.
 
 ### 9.4 Bouwopdracht voor Claude Code
 
@@ -853,27 +853,24 @@ Meters vallen nooit vanzelf terug naar nul: wat je doet, blijft (pijler 2). Er i
 Derde deel van mijlpaal 2. Lees hoofdstuk 9 (Meters en maandregels) in docs/stijl-en-gdd.md, plus 0, 5.1, 7.1 en 8.1.
 
 Opdracht:
-1. Meters: een pure module src/game/meters.ts met alle meters uit 9.1 (naam, bereik, start), verschuiven met begrenzing, en de stapgrens. Spel, Ink-functies, controle en testpaneel lezen hieruit. Tests.
-2. Band en thee: de verhouding aan tafel volgt uit band_<gastheer> volgens de tabel in 9.1. Het testpaneel zet de band in plaats van de verhouding.
-3. Daden in de straat: scooter nemen, ingehaald worden, omverrijden, met de daggrens uit 9.1.
-4. Maandafsluiting: een pure functie met de vijf regels uit 9.1 die een logboek teruggeeft, de Ink-knoop maandafsluiting, en een knop in het testpaneel. Daarna het zwarte beeld met de nieuwe maand (9.2).
-5. Bewaren: de meters gaan mee in het bewaarde spel.
-6. Laat de keuzes in hanh_praten en hanh_thee band_hanh verschuiven volgens de stappen in 9.1.
+1. Meters: een pure module src/game/meters.ts met de acht meters uit 9.1 (naam, schaal, start), verschuiven met begrenzing (Th nooit boven 7, Geld nooit onder 0) en de stapgrens. Spel, Ink-functies, controle en testpaneel lezen hieruit. Tests.
+2. Thee: de verhouding aan tafel volgt uit de meter van de gastheer volgens de tabel in 9.1 (Bà Hạnh: OG, Bảo: NG). Het testpaneel zet de meter in plaats van de verhouding.
+3. Maandafsluiting: een pure functie met de regels uit 9.1 in die volgorde, die een logboek teruggeeft; klus(soort) voor Ink; een knop in het testpaneel. Een test speelt de vier routes van de balanstest uit de verhaalbijbel na.
+4. Eindes: een pure functie die zegt welke eindes binnen bereik liggen; tonen in het testpaneel.
+5. Scherm en bewaren: Geld in đồng op het scherm (1 munt = 500.000 ₫), het zwarte beeld met de nieuwe maand (9.2), en de meters in het bewaarde spel.
+6. Laat de keuzes in hanh_praten en hanh_thee OG en Ag verschuiven zoals in het kernmoment "De rente slaapt niet" (verhaalbijbel, mei), en Rep −1 bij een gestolen scooter (hooguit één keer per speldag).
 
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
 
-### 9.5 Na te kijken in de verhaalbijbel
+### 9.5 Nog te beslissen
 
-Dit concept vult gaten met voorstellen. Voor het goedkeuren:
-
-- [ ] **Welke meters de verhaalbijbel kent**, met hun namen. Ontbreekt er een (bijvoorbeeld een meter per factie in plaats van per persoon), of is er een te veel?
-- [ ] **Band per persoon of per factie.** Dit concept kiest per persoon, omdat de thee per gastheer werkt. Hebben twee gastheren van dezelfde factie (Lâm en kapitein Bảo?) één band?
-- [ ] **Startwaarden** in mei, vooral `thanh` en de banden (kent Bà Hạnh Đức al van vroeger?).
-- [ ] **De ziekenhuisrekening per maand** en wat klussen opbrengen. Zonder die bedragen kan de balans van Geld niet bepaald worden; tot dan gebruikt het spel testbedragen.
-- [ ] **Argwaan:** klopt "beide factieklussen in één maand" (+2) met het tabblad Missies, en zakt ze ooit?
-- [ ] **`thanh` op 0:** wat gebeurt er dan in het verhaal?
-- [ ] **De identiteitsas** als verschil tussen onderwereld en reputatie: past dat bij hoe de eindkeuze bij Chính werkt?
+- [ ] **Waarde van een munt** op het scherm (voorstel: 500.000 ₫).
+- [ ] **Volgorde van de maandregels** (voorstel in 9.1). Ze doet ertoe: zakt Ag eerst door betrapt en telt dubbelspel daarna, dan is de uitkomst anders.
+- [ ] **Betrapt bij gelijke stand** van OG en NG (voorstel: het kamp van de laatste factieklus).
+- [ ] **Thee bij Delacroix en Chính:** geen eigen meter in de verhaalbijbel. Voorstel: hun scène bepaalt de thee (Chính schenkt in oktober altijd eerst voor Đức), niet een meter.
+- [ ] **De twee reputaties:** het voorstel in 9.1 (Rep voor gewone mensen, geen nieuwe onderwereldmeter), of toch een aparte meter zoals bij de afwijkingen staat.
+- [ ] **Keuzes die meer Geld kosten dan Đức heeft:** niet aanbieden (voorstel), of aanbieden en op 0 laten staan.
 
 ## Afwijkingen en aanvullingen op de verhaalbijbel
 
@@ -909,4 +906,4 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 **Nog open:**
 
 - [x] **Kleurcodes en camerahoek** bevestigen na de stijltest (zie hierboven).
-- [ ] **De twee reputaties in de meters** (gewone mensen en onderwereld): beslissen in hoofdstuk 9, samen met de balans. Voorstel staat in het concept van 9.1.
+- [ ] **De twee reputaties in de meters** (gewone mensen en onderwereld): beslissen in hoofdstuk 9, samen met de balans. Voorstel in het concept van 9.1: Rep voor gewone mensen, geen nieuwe onderwereldmeter.
