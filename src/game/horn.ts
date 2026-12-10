@@ -17,6 +17,16 @@ export function audio(): AudioContext | null {
 
 /** Volume van de omgeving tijdens een gesprek (7.1: zachter, niet weg; voorstel). */
 export const OMGEVING_IN_GESPREK = 0.35;
+/** Volume van de omgeving aan tafel (8.1 en 1.9: de stilte, bijna niets; voorstel). */
+export const OMGEVING_AAN_TAFEL = 0.1;
+
+/**
+ * Hoe luid de stad klinkt (claxons, trein). Aan tafel blijft bijna niets over, behalve de
+ * handelingen zelf (schenken, tik, papier), die niet via de omgevingsbus lopen.
+ */
+export function omgevingsNiveau(s: { gesprek: boolean; tafel: boolean }): number {
+  return s.tafel ? OMGEVING_AAN_TAFEL : s.gesprek ? OMGEVING_IN_GESPREK : 1;
+}
 let bus: GainNode | null = null;
 
 /**

@@ -13,7 +13,7 @@ import { duwWeg, generateCrowds, ruimSpoorOp } from '../npc/crowds';
 import { TREIN_VAL_TIJD, duwVanSpoor, newTrein, startTrein, stepTrein, treinDelen, treinGepland } from './train';
 import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
-import { OMGEVING_IN_GESPREK, playHorn, zetOmgeving } from './horn';
+import { omgevingsNiveau, playHorn, zetOmgeving } from './horn';
 import { dialoogNu, startGesprek } from '../dialog/dialoog';
 import { tafelNu, tafelSpel } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
@@ -149,9 +149,11 @@ export function Game({ layout }: { layout: Layout }) {
     const minVoor = game.clock.minuut;
     // Tijdens een gesprek staat de klok stil en wordt de stad zachter (7.1); de wereld beweegt door
     // Een gesprek of het tafelbeeld (8.1): de scène loopt, de straat wacht
-    const praat = dialoogNu().actief || tafelNu().open;
+    const aanTafel = tafelNu().open;
+    const praat = dialoogNu().actief || aanTafel;
     if (!praat) praatMet.current = null;
-    zetOmgeving(praat ? OMGEVING_IN_GESPREK : 1);
+    // Aan tafel de stilte (8.1): de stad op 10%, de handelingen blijven hoorbaar
+    zetOmgeving(omgevingsNiveau({ gesprek: praat, tafel: aanTafel }));
     if (!praat) tick(game.clock, dt, game.klokVersnelling);
     // De trein (5.1): om de 2 speluren, zolang Đức bij het spoorsteegje is
     if (isSpoor) {
