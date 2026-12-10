@@ -194,7 +194,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 5 | Verkeer en drukte | 1. Stijltest | 4 | Goedgekeurd |
 | 6 | Regen, licht en jubileumversiering | 1. Stijltest | 4 | Goedgekeurd |
 | 7 | Dialoog en Ink | 2. Tafelbeeld | 2, 3 | Goedgekeurd |
-| 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Concept |
+| 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Goedgekeurd |
 | 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Te schrijven |
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Te schrijven |
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Te schrijven |

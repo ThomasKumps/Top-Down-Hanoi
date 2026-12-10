@@ -15,6 +15,7 @@ import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
 import { OMGEVING_IN_GESPREK, playHorn, zetOmgeving } from './horn';
 import { dialoogNu, startGesprek } from '../dialog/dialoog';
+import { tafelNu } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
 import { drukte, endDay, tick, uur } from './clock';
 import { buiNu, drukteBijRegen, planDag, weerOp, zonderRegen } from './weather';
@@ -147,7 +148,8 @@ export function Game({ layout }: { layout: Layout }) {
     // Klok (5.1): loopt alleen terwijl er gespeeld wordt
     const minVoor = game.clock.minuut;
     // Tijdens een gesprek staat de klok stil en wordt de stad zachter (7.1); de wereld beweegt door
-    const praat = dialoogNu().actief;
+    // Een gesprek of het tafelbeeld (8.1): de scène loopt, de straat wacht
+    const praat = dialoogNu().actief || tafelNu().open;
     if (!praat) praatMet.current = null;
     zetOmgeving(praat ? OMGEVING_IN_GESPREK : 1);
     if (!praat) tick(game.clock, dt, game.klokVersnelling);

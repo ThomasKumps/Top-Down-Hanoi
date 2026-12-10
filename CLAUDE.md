@@ -79,6 +79,9 @@ src/
              ook een tweede bezoek); faalt bij meldingen, zin > 160 / keuze > 40 tekens, geen einde,
              onbekende meter, of een knoop die niemand start (`PERSOON_KNOOP`, `-> knoop`, of test_*).
 ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
+  tafel/     Tafelbeeld (hoofdstuk 8): sets.ts (puur: set `tafel`, schikking, camera, stijl per wereld),
+             tafel.ts (open/toon/zwart, overgang via zwart), Tafelbeeld.tsx (eigen scène + perspectief-
+             camera; useFrame prioriteit 1 tekent de tafel óf de stad), ui/TafelLaag.tsx (vignet, zwart).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

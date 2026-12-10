@@ -12,6 +12,7 @@ import { deleteSave } from '../game/save';
 import { useGameValue } from './useGameValue';
 import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
 import { Gesprek, type Regel } from '../dialog/reader';
+import { openTafel, sluitTafel, tafelNu } from '../tafel/tafel';
 import { herstelVerhaal, meldingen, startGesprek, useDialoog } from '../dialog/dialoog';
 
 const paneel: CSSProperties = {
@@ -492,6 +493,12 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
       <div style={rij}>
         <button style={{ ...knop, flex: 1, fontSize: 12 }} onClick={herstelVerhaal}>
           Verhaal opnieuw
+        </button>
+        <button
+          style={{ ...knop, flex: 1, fontSize: 12 }}
+          onClick={() => (tafelNu().open ? sluitTafel() : openTafel('zilverwinkel', 'hanh'))}
+        >
+          Tafelbeeld
         </button>
       </div>
       <div style={{ ...rij, opacity: 0.7, fontSize: 11 }}>Vergeet wie je al sprak (bezoektellers en keuzes).</div>
