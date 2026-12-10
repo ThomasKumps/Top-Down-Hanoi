@@ -8,6 +8,7 @@ import { SCHIKKING, TAFEL, TAFEL_CAMERA, tafelStijl, wereldVanPlek, type TafelSt
 import { stapHandelingen, tafelKeuze, tafelNu, tafelSpel, tekensNu, useTafel } from './tafel';
 import { GROOT_KOPJE, handenGast, lekkernij, schaalPlek, theetekens, type Theetekens } from './theetekens';
 import { useGameValue } from '../ui/useGameValue';
+import { useKwaliteit } from '../core/quality';
 import { klankenTussen, pose } from './handelingen';
 import { speelKlank } from './klanken';
 
@@ -279,6 +280,8 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
   const tekens = useMemo(() => theetekens(verhouding), [verhouding]);
   const thee_kleur = theeKleur(s, tekens.thee.kleur);
   const damp = useRef<THREE.InstancedMesh>(null);
+  // Kwaliteit laag (6.1): geen schaduw aan tafel, de duurste stap van het tafelbeeld
+  const schaduw = useKwaliteit() === 'hoog';
   const mouwGast = personage(gastheer)?.silhouet[0] ?? P.stad.accent;
   const sx = SCHIKKING;
   const pot = useRef<THREE.Group>(null);
@@ -395,7 +398,7 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
         penumbra={0.7}
         decay={1.5}
         distance={4}
-        castShadow
+        castShadow={schaduw}
         shadow-mapSize={[512, 512]}
         shadow-bias={-0.0005}
       />

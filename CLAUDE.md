@@ -94,6 +94,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              (doeHandeling), `handenGast`/`schaalPlek`/`lekkernij` voor het tafelbeeld. Testpaneel: schuif.
              Proef-theemoment: ink/hanh.ink `hanh_thee` volgt op `hanh_praten`. Tijdens een gesprek of aan
              tafel duwt het verkeer Đức niet weg (Game.tsx), zodat hij na de thee op dezelfde plek staat.
+             Prestaties aan tafel: `game.stats.tafelFps`/`tafelLaagste` (testpaneel); aan tafel past de stad
+             `stats.schaal` niet aan; kwaliteit laag = tafel zonder schaduw (en pixeldichtheid 1).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

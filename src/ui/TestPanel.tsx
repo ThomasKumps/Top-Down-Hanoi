@@ -596,6 +596,8 @@ function TafelSectie() {
   const [gekozen, setGekozen] = useState('hanh');
   const gast = t.open ? t.gastheer : gekozen;
   const v = useGameValue((g) => g.verhouding[gast] ?? 0);
+  const tafelFps = useGameValue((g) => g.stats.tafelFps);
+  const tafelLaagste = useGameValue((g) => g.stats.tafelLaagste);
   const tk = theetekens(v);
   const k = { ...knop, flex: 1, minWidth: 0, fontSize: 12 };
   return (
@@ -605,6 +607,13 @@ function TafelSectie() {
         <button style={{ ...knop, height: 26, fontSize: 12 }} onClick={() => (t.open ? sluitTafel() : openTafel(GAST_PLEK[gekozen] ?? 'thuis', gekozen))}>
           {t.open ? 'Sluiten' : 'Openen'}
         </button>
+      </div>
+      {/* 8.4 stap 7: beelden per seconde aan tafel (doel ≥ 30); de laagste sinds het openen */}
+      <div style={rij}>
+        <span style={{ flex: 1, fontSize: 12 }}>FPS aan tafel (laagste)</span>
+        <b style={{ color: tafelLaagste && tafelLaagste < 30 ? PALETTE.jubileum.hoofd : PALETTE.ziekenhuis.hoofd }}>
+          {tafelFps ? `${tafelFps} (${tafelLaagste})` : '–'}
+        </b>
       </div>
       <div style={rij}>
         <span style={{ fontSize: 12 }}>Gastheer</span>

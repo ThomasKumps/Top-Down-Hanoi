@@ -95,7 +95,16 @@ export type GameState = {
   gesprekMet: null | { x: number; z: number };
   /** Voor het testpaneel (5.4 punt 9): beelden per seconde en actieve aantallen. */
   /** `schaal` daalt automatisch als de telefoon het niet bijhoudt (minder figuren, 5.4 punt 9). */
-  stats: { fps: number; scooters: number; lopers: number; zitters: number; schaal: number };
+  stats: {
+    fps: number;
+    scooters: number;
+    lopers: number;
+    zitters: number;
+    schaal: number;
+    /** Beelden per seconde aan tafel (8.4 stap 7), en de laagste meting sinds de tafel openging; 0 = geen. */
+    tafelFps: number;
+    tafelLaagste: number;
+  };
   /** De trein in het spoorsteegje (5.1). */
   trein: TreinState;
   /** Testpaneel: trein laten komen (met of zonder waarschuwing). */
@@ -135,7 +144,7 @@ export function createGameState(): GameState {
     pakbaar: null,
     praatbaar: null,
     gesprekMet: null,
-    stats: { fps: 0, scooters: 0, lopers: 0, zitters: 0, schaal: 1 },
+    stats: { fps: 0, scooters: 0, lopers: 0, zitters: 0, schaal: 1, tafelFps: 0, tafelLaagste: 0 },
     trein: newTrein(),
     treinNu: null,
     weer: DROOG,

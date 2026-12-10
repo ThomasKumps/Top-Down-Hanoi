@@ -115,7 +115,7 @@ export function Game({ layout }: { layout: Layout }) {
   const claxonKlaar = useRef(0);
   const praatMet = useRef<Persoon | null>(null);
 
-  const meting = useRef({ beelden: 0, tijd: 0, traag: 0 });
+  const meting = useRef({ beelden: 0, tijd: 0, traag: 0, aanTafel: 0 });
   const isSpoor = layout.street.def.soort === 'spoor';
   useFrame((_, dtRaw) => {
     // Beelden per seconde en actieve aantallen, twee keer per seconde (testpaneel)
@@ -124,8 +124,18 @@ export function Game({ layout }: { layout: Layout }) {
     mt.tijd += dtRaw;
     if (mt.tijd >= 0.5) {
       game.stats.fps = Math.round(mt.beelden / mt.tijd);
-      // Te traag (doel ≥ 30 fps): minder figuren; weer ruim genoeg: geleidelijk terug
-      if (!game.pauze && !document.hidden && game.time > 5) {
+      // Aan tafel (8.4 stap 7): apart meten, zonder de overgang via zwart; de eerste halve seconde telt niet
+      const tf = tafelNu();
+      const aanTafel = tf.toon && !tf.zwart;
+      mt.aanTafel = aanTafel ? mt.aanTafel + 1 : 0;
+      if (mt.aanTafel === 1) game.stats.tafelLaagste = 0;
+      if (mt.aanTafel >= 2 && !document.hidden) {
+        game.stats.tafelFps = game.stats.fps;
+        game.stats.tafelLaagste = game.stats.tafelLaagste ? Math.min(game.stats.tafelLaagste, game.stats.fps) : game.stats.fps;
+      }
+      // Te traag (doel ≥ 30 fps): minder figuren; weer ruim genoeg: geleidelijk terug.
+      // Niet aan tafel: dan wordt de stad niet getekend en zegt de meting niets over haar.
+      if (!game.pauze && !document.hidden && game.time > 5 && !tf.open) {
         if (game.stats.fps < MIN_FPS) mt.traag++;
         else mt.traag = 0;
         if (mt.traag >= 3) {
