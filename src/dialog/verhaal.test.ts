@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { compileerInk } from './inkCompile';
+import { leesInkMap } from './inkPlugin';
+import { beschrijfFout, controleerVerhaal, MAX_KEUZE, MAX_ZIN } from './controle';
+import { METERS } from './story';
+import { PERSOON_KNOOP } from '../npc/personen';
+
+const EXTERN = 'EXTERNAL meter(n)\nEXTERNAL verschuif(n, s)\nEXTERNAL weer()\n';
+
+function controleer(ink: string, startKnopen: string[] = ['start']) {
+  const bronnen = { 'main.ink': EXTERN + ink };
+  const r = compileerInk(bronnen);
+  expect(r.fouten).toEqual([]);
+  return controleerVerhaal(r.json!, { meters: METERS, startKnopen, bronnen }).map(beschrijfFout);
+}
+
+describe('het verhaal in ink/ (7.4 stap 6)', () => {
+  it('elke knoop is bereikbaar en eindigt; sprekers, uitdrukkingen en lengtes kloppen', () => {
+    const bronnen = leesInkMap('ink');
+    const json = compileerInk(bronnen).json!;
+    const fouten = controleerVerhaal(json, { meters: METERS, startKnopen: Object.values(PERSOON_KNOOP), bronnen });
+    expect(fouten.map(beschrijfFout)).toEqual([]);
+  });
+});
+
+describe('de controle vangt elke soort fout', () => {
+  it('een goed gesprek met keuzes en een tweede bezoek', () => {
+    expect(controleer('=== start ===\n{ start > 1: Hạnh: Again. -> END }\nĐức: Hi.\n* [A] Đức: A.\n* [B]\n  ~ verschuif("test", 1)\n- -> END\n')).toEqual([]);
+  });
+
+  it('een onbekend personage', () => {
+    expect(controleer('=== start ===\nNobody: Hello.\n-> END\n')).toEqual(['start (mei, droog, ochtend): onbekend personage "Nobody"']);
+  });
+
+  it('een onbekende uitdrukking, ook pas na een keuze', () => {
+    const f = controleer('=== start ===\nĐức: Hi.\n* [A] -> END\n* [B]\n  Đức (angry): No.\n  -> END\n');
+    expect(f).toEqual(['start (mei, droog, ochtend, keuzes 2): Đức heeft geen uitdrukking "angry"']);
+  });
+
+  it('een tak die alleen bij regen leest', () => {
+    const f = controleer('=== start ===\n{ weer() == "bui": Stranger: Wet. }\n-> END\n');
+    expect(f).toEqual(['start (oktober, bui, nacht): onbekend personage "Stranger"']);
+  });
+
+  it('een te lange zin en een te lange keuze', () => {
+    const f = controleer(`=== start ===\nĐức: ${'a'.repeat(MAX_ZIN + 1)}\n+ [${'b'.repeat(MAX_KEUZE + 1)}] -> END\n`);
+    expect(f).toHaveLength(2);
+    expect(f[0]).toMatch(/zin langer dan 160/);
+    expect(f[1]).toMatch(/keuze langer dan 40/);
+  });
+
+  it('een onbekende meter', () => {
+    expect(controleer('=== start ===\nHi.\n~ verschuif("geluk", 1)\n-> END\n')[0]).toMatch(/onbekende meter "geluk"/);
+  });
+
+  it('een gesprek dat niet eindigt', () => {
+    expect(controleer('=== start ===\n- (rond) Again.\n-> rond\n')[0]).toMatch(/eindigt niet/);
+  });
+
+  it('een knoop die niemand start, en een startknoop die niet bestaat', () => {
+    const f = controleer('=== start ===\nHi.\n-> END\n=== vergeten ===\nHi.\n-> END\n', ['start', 'bestaat_niet']);
+    expect(f).toEqual([
+      'vergeten: niemand start deze knoop en geen knoop verwijst ernaar',
+      'bestaat_niet: het spel start deze knoop, maar hij bestaat niet in Ink',
+    ]);
+  });
+
+  it('een gewone keuze die bij een tweede bezoek op is: het gesprek loopt dood', () => {
+    expect(controleer('=== start ===\nHi.\n* [Once] -> END\n')[0]).toMatch(/bezoek 2.*ran out of content/);
+  });
+
+  it('een knoop waarnaar verwezen wordt is wel bereikbaar', () => {
+    expect(controleer('=== start ===\nHi.\n-> verder\n=== verder ===\nBye.\n-> END\n')).toEqual([]);
+  });
+});

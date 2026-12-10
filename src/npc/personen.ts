@@ -13,6 +13,9 @@ export const NAAM_AFSTAND = 9;
 /** Bà Hạnh staat zo ver vóór haar gevel: vóór de vitrines, op de stoep, in het licht (m). */
 export const HANH_VOOR_GEVEL = 1.35;
 
+/** Welke Ink-knoop begint als Đức een personage aanspreekt (de controle in dialog/ gebruikt dit). */
+export const PERSOON_KNOOP: Record<string, string> = { hanh: 'hanh_praten' };
+
 export type Persoon = {
   /** Id uit dialog/personages.ts. */
   id: string;
@@ -33,7 +36,7 @@ export function plaatsPersonen(layout: Layout): Persoon[] {
     // viel ze weg in het donker achter de vitrines.
     const f = parcelFrame(layout.street, k);
     const [x, , z] = f.world(0, 0, HANH_VOOR_GEVEL);
-    uit.push({ id: 'hanh', knoop: 'hanh_praten', x, z, yaw: f.yaw, rustYaw: f.yaw });
+    uit.push({ id: 'hanh', knoop: PERSOON_KNOOP.hanh, x, z, yaw: f.yaw, rustYaw: f.yaw });
   }
   return uit;
 }

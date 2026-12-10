@@ -75,6 +75,9 @@ src/
              public/portretten/<id>_<uitdrukking>.webp; ontbreekt het bestand, dan het silhouet.
              Tijdens een gesprek (Game.tsx): klok stil, Đức staat en kijkt naar de spreker, omgeving
              zachter via `omgevingBus` (game/horn.ts), camera kadert beide (`game.gesprekMet`).
+             controle.ts + verhaal.test.ts: speelt elke knoop langs alle keuzepaden (twee werelden,
+             ook een tweede bezoek); faalt bij meldingen, zin > 160 / keuze > 40 tekens, geen einde,
+             onbekende meter, of een knoop die niemand start (`PERSOON_KNOOP`, `-> knoop`, of test_*).
 ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
