@@ -747,11 +747,11 @@ Hạnh (polite): Drink, before it gets cold.
 
 ### 8.3 Klaar als
 
-- [ ] Uit het gesprek met Bà Hạnh gaat het beeld naar haar theetafel en na het theemoment terug naar de straat, zonder schok.
-- [ ] De tafel leest als tafel: theepot, kopjes, schaaltje, twee paar handen, warm licht en donkere randen.
-- [ ] Schenken, drinken en de envelop spelen af met geluid; tikken op de pulserende theepot of het kopje kiest.
-- [ ] In het testpaneel zet je de verhouding van −2 tot +2, en de vijf tekens veranderen zichtbaar.
-- [ ] De stad is stil tijdens het theemoment, op de handelingen na.
+- [x] Uit het gesprek met Bà Hạnh gaat het beeld naar haar theetafel en na het theemoment terug naar de straat, zonder schok.
+- [x] De tafel leest als tafel: theepot, kopjes, schaaltje, twee paar handen, warm licht en donkere randen.
+- [x] Schenken, drinken en de envelop spelen af met geluid; tikken op de pulserende theepot of het kopje kiest.
+- [x] In het testpaneel zet je de verhouding van −2 tot +2, en de vijf tekens veranderen zichtbaar.
+- [x] De stad is stil tijdens het theemoment, op de handelingen na.
 - [x] Het tafelbeeld haalt op de iPhone minstens 30 beelden per seconde (gemeten: 50–60, 10 dec. 2026).
 
 ### 8.4 Bouwopdracht voor Claude Code
