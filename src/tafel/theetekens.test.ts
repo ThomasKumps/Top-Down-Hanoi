@@ -105,3 +105,25 @@ describe('handen en schaaltje per teken blijven op tafel en vrij van de rest', (
     expect(pose(leeg, null, 0, handenGast(theetekens(-2))).handen.gast).toEqual(handenGast(theetekens(-2)));
   });
 });
+
+describe('de thee leest de meter van de gastheer (9.1)', () => {
+  it('0–1 → −2, 2–3 → −1, 4–5 → 0, 6–7 → +1, 8–10 → +2', async () => {
+    const { meterNaarVerhouding } = await import('./theetekens');
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(meterNaarVerhouding)).toEqual([-2, -2, -1, -1, 0, 0, 1, 1, 2, 2, 2]);
+    // "laag" (≤ 2) in de maandregels is altijd koele thee, "hoog" (≥ 6) altijd goede
+    expect(meterNaarVerhouding(2)).toBeLessThan(0);
+    expect(meterNaarVerhouding(6)).toBeGreaterThan(0);
+  });
+
+  it('Bà Hạnh volgt OG, Bảo NG; Delacroix en Chính hun scène', async () => {
+    const { verhoudingVan } = await import('./theetekens');
+    const { startMeters } = await import('../game/meters');
+    const g = { meters: { ...startMeters(), og: 8, ng: 0 }, verhouding: { hanh: -2, delacroix: 1 } };
+    expect(verhoudingVan('hanh', g)).toBe(2);
+    expect(verhoudingVan('bao', g)).toBe(-2);
+    expect(verhoudingVan('delacroix', g)).toBe(1);
+    expect(verhoudingVan('chinh', g)).toBe(0);
+    // In mei (OG 3): Đức is voor Bà Hạnh nog niemand, de thee is koel
+    expect(verhoudingVan('hanh', { meters: startMeters(), verhouding: {} })).toBe(-1);
+  });
+});

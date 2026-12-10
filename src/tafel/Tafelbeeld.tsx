@@ -6,7 +6,7 @@ import { PALETTE as P, STAD } from '../core/palette';
 import { personage } from '../dialog/personages';
 import { SCHIKKING, TAFEL, TAFEL_CAMERA, tafelStijl, wereldVanPlek, type TafelStijl, type Voorwerp } from './sets';
 import { stapHandelingen, tafelKeuze, tafelNu, tafelSpel, tekensNu, useTafel } from './tafel';
-import { GROOT_KOPJE, handenGast, lekkernij, schaalPlek, theetekens, type Theetekens } from './theetekens';
+import { GROOT_KOPJE, handenGast, lekkernij, schaalPlek, theetekens, verhoudingVan, type Theetekens } from './theetekens';
 import { useGameValue } from '../ui/useGameValue';
 import { useKwaliteit } from '../core/quality';
 import { ARM_R, armIn, greepDelen, HAND_MAAT, klankenTussen, pose } from './handelingen';
@@ -306,8 +306,8 @@ function Hand({ mouw, spiegel, refje, armRef, armBuis }: {
 
 function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
   const s = useMemo(() => tafelStijl(wereldVanPlek(plek)), [plek]);
-  // De theetekens volgen de verhouding met de gastheer (testpaneel: ook terwijl de tafel open is)
-  const verhouding = useGameValue((g) => g.verhouding[gastheer] ?? 0);
+  // De theetekens volgen de meter van de gastheer (9.1; testpaneel: ook terwijl de tafel open is)
+  const verhouding = useGameValue((g) => verhoudingVan(gastheer, g));
   const tekens = useMemo(() => theetekens(verhouding), [verhouding]);
   const thee_kleur = theeKleur(s, tekens.thee.kleur);
   const damp = useRef<THREE.InstancedMesh>(null);

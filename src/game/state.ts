@@ -64,8 +64,8 @@ export type GameState = {
   /** Speldag (maand × 3 + dag) waarop een daad in de straat het laatst Rep kostte (9.1: hooguit één per dag). */
   repStraatDag: number;
   /**
-   * Verhouding met elke gastheer, −2 (vijandig) … +2 (warm), per personage-id (8.1). Bepaalt de
-   * theetekens. Welke meter erachter zit, beslist hoofdstuk 9; tot dan zet het testpaneel ze.
+   * Verhouding (−2 … +2) met een gastheer zonder eigen meter (Delacroix, Chính): de scène bepaalt
+   * ze (9.5). Bà Hạnh en Bảo volgen OG en NG (`verhoudingVan` in tafel/theetekens.ts).
    */
   verhouding: Record<string, number>;
   /** Doel aangeduid op de kaart in het notitieboek (5.1, navigatie). */

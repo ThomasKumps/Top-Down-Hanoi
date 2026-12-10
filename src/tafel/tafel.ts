@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { game } from '../game/state';
 import { buttons, joystick } from '../player/input';
-import { schenkRegel, theetekens, type Theetekens } from './theetekens';
+import { schenkRegel, theetekens, verhoudingVan, type Theetekens } from './theetekens';
 import { DUUR, naHandeling, type Handeling, type Tafelspel } from './handelingen';
 import type { Voorwerp } from './sets';
 
@@ -57,9 +57,9 @@ export const tafelSpel: {
   kijk: null | { positie: [number, number, number]; doel: [number, number, number] };
 } = { spel: { kopjes: { duc: 0, gast: 0 }, envelop: 'weg' }, rij: [], nu: null, t: 0, tempo: 1, kijk: null };
 
-/** De theetekens van de huidige gastheer (8.1): volgen `game.verhouding`, ook terwijl de tafel open is. */
+/** De theetekens van de huidige gastheer (8.1): volgen zijn meter (9.1), ook terwijl de tafel open is. */
 export function tekensNu(): Theetekens {
-  return theetekens(game.verhouding[toestand.gastheer] ?? 0);
+  return theetekens(verhoudingVan(toestand.gastheer, game));
 }
 
 /** Wat er op tafel ligt als alles in de rij gedaan is. */

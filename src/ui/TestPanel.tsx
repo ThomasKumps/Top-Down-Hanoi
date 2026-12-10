@@ -11,10 +11,10 @@ import { DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
 import { deleteSave } from '../game/save';
 import { useGameValue } from './useGameValue';
 import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
-import { geldTekst, METER_DEFS, startMeters } from '../game/meters';
+import { begrens, geldTekst, METER_DEFS, meterDef, startMeters } from '../game/meters';
 import { Gesprek, type Regel } from '../dialog/reader';
 import { doeHandeling, openTafel, sluitTafel, useTafel } from '../tafel/tafel';
-import { theetekens } from '../tafel/theetekens';
+import { GASTHEER_METER, theetekens, verhoudingVan } from '../tafel/theetekens';
 import { PERSONAGES, personage } from '../dialog/personages';
 import { herstelVerhaal, meldingen, startGesprek, useDialoog } from '../dialog/dialoog';
 
@@ -587,7 +587,10 @@ function TafelSectie() {
   const t = useTafel();
   const [gekozen, setGekozen] = useState('hanh');
   const gast = t.open ? t.gastheer : gekozen;
-  const v = useGameValue((g) => g.verhouding[gast] ?? 0);
+  // 9.1: Bà Hạnh en Bảo volgen hun meter (OG, NG); de anderen hun scène (verhouding)
+  const meter = GASTHEER_METER[gast];
+  const w = useGameValue((g) => (meter ? g.meters[meter] : (g.verhouding[gast] ?? 0)));
+  const v = useGameValue((g) => verhoudingVan(gast, g));
   const tafelFps = useGameValue((g) => g.stats.tafelFps);
   const tafelLaagste = useGameValue((g) => g.stats.tafelLaagste);
   const tk = theetekens(v);
@@ -617,19 +620,26 @@ function TafelSectie() {
           ))}
         </select>
       </div>
-      {/* Verhouding −2 … +2 (8.1): de vijf theetekens volgen meteen, ook met de tafel open */}
+      {/* De meter van de gastheer (9.1) of, zonder meter, de verhouding uit de scène; de tekens volgen meteen */}
       <div style={rij}>
-        <span style={{ fontSize: 12, width: 70 }}>Verhouding</span>
+        <span style={{ fontSize: 12, width: 70 }}>{meter ? meterDef(meter).code : 'Scène'}</span>
         <input
           type="range"
-          min={-2}
-          max={2}
+          min={meter ? 0 : -2}
+          max={meter ? 10 : 2}
           step={1}
-          value={v}
-          onChange={(e) => (game.verhouding[gast] = Number(e.target.value))}
+          value={w}
+          onChange={(e) => {
+            const x = Number(e.target.value);
+            if (meter) game.meters[meter] = begrens(meter, x);
+            else game.verhouding[gast] = x;
+          }}
           style={{ flex: 1 }}
         />
-        <span style={{ fontSize: 12, width: 22, textAlign: 'right' }}>{v > 0 ? `+${v}` : v}</span>
+        <span style={{ fontSize: 12, width: 64, textAlign: 'right', whiteSpace: 'nowrap' }}>
+          {meter ? `${w} → ` : ''}
+          {v > 0 ? `+${v}` : v}
+        </span>
       </div>
       <div style={{ ...rij, fontSize: 11, opacity: 0.75, display: 'block' }}>
         Kopje {TEKENS_NL.kopje[tk.kopje]} · {TEKENS_NL.schenken[tk.schenken]} · thee {tk.thee.kleur < 0.3 ? 'bleek' : tk.thee.kleur > 0.7 ? 'donker' : 'gewoon'}

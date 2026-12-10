@@ -5,6 +5,7 @@
  */
 import type { Handeling, Tafelspel, Vec } from './handelingen';
 import { SCHIKKING, TAFEL } from './sets';
+import type { MeterNaam, Meters } from '../game/meters';
 
 export type Verhouding = -2 | -1 | 0 | 1 | 2;
 export const VERHOUDINGEN: readonly Verhouding[] = [-2, -1, 0, 1, 2];
@@ -36,6 +37,28 @@ const TABEL = {
 export function naarVerhouding(x: number): Verhouding {
   if (!Number.isFinite(x)) return 0;
   return Math.max(-2, Math.min(2, Math.round(x))) as Verhouding;
+}
+
+/**
+ * Welke meter achter de thee van een gastheer zit (9.1): Bà Hạnh toont het vertrouwen van de oude
+ * garde, kapitein Bảo dat van nieuw geld. Wie hier niet staat (Delacroix, Chính), schenkt volgens
+ * de scène: daar geldt `game.verhouding` (9.5, beslist).
+ */
+export const GASTHEER_METER: Partial<Record<string, MeterNaam>> = { hanh: 'og', bao: 'ng' };
+
+/**
+ * Van de schaal 0–10 naar −2…+2 (9.1): 0–1 → −2, 2–3 → −1, 4–5 → 0, 6–7 → +1, 8–10 → +2. De grenzen
+ * vallen samen met "laag" (2 of minder) en "hoog" (6 of meer) uit de maandregels.
+ */
+export function meterNaarVerhouding(w: number): Verhouding {
+  if (!Number.isFinite(w)) return 0;
+  return naarVerhouding(Math.min(2, Math.floor(Math.max(0, w) / 2) - 2));
+}
+
+/** De verhouding met een gastheer: uit zijn meter, of (zonder meter) uit de scène. */
+export function verhoudingVan(gastheer: string, g: { meters: Meters; verhouding: Record<string, number> }): Verhouding {
+  const m = GASTHEER_METER[gastheer];
+  return m ? meterNaarVerhouding(g.meters[m]) : naarVerhouding(g.verhouding[gastheer] ?? 0);
 }
 
 export function theetekens(x: number): Theetekens {

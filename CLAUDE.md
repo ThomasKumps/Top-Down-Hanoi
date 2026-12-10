@@ -94,9 +94,10 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `# envelop` `acties` op een regel (een regel met alleen tags = soort `stil`); `# voorwerp:` staat
              binnen de haken van een keuze (`Keuze.voorwerp`). dialoog.ts voert acties uit en wacht (`bezig`);
              Dialoog.tsx kiest bij een tik op het voorwerp (`tafelKeuze` in tafel.ts), Tafelbeeld laat het pulseren.
-             theetekens.ts (puur): verhouding −2…+2 (`game.verhouding[gastheer]`) → vijf tekens (kopje,
+             theetekens.ts (puur): verhouding −2…+2 → vijf tekens; `verhoudingVan`: Bà Hạnh volgt OG, Bảo NG
+             (`GASTHEER_METER`, 0–1 → −2 … 8–10 → +2), anderen `game.verhouding` (de scène); (kopje,
              schenken, thee, schaaltje, handen); `schenkRegel` past gevraagde handelingen aan de gastheer aan
-             (doeHandeling), `handenGast`/`schaalPlek`/`lekkernij` voor het tafelbeeld. Testpaneel: schuif.
+             (doeHandeling), `handenGast`/`schaalPlek`/`lekkernij` voor het tafelbeeld. Testpaneel: schuif voor de meter van de gastheer.
              Proef-theemoment: ink/hanh.ink `hanh_thee` volgt op `hanh_praten`. Tijdens een gesprek of aan
              tafel duwt het verkeer Đức niet weg (Game.tsx), zodat hij na de thee op dezelfde plek staat.
              Prestaties aan tafel: `game.stats.tafelFps`/`tafelLaagste` (testpaneel); aan tafel past de stad

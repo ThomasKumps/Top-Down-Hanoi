@@ -64,7 +64,7 @@ describe('proefgesprek met Bà Hạnh (7.4 stap 5) en het theemoment (8.4 stap 6
 
   it('gesprek, vers en dan aan tafel: schenken, drinken, de envelop; daarna terug op straat', async () => {
     game.meters.test = 0;
-    game.verhouding.hanh = 0;
+    game.meters.og = 4; // verhouding 0 (9.1)
     const eerste = await speel(0);
     expect([...eerste.soorten].sort()).toEqual(['regie', 'vers', 'zin']);
     expect(eerste.aanTafel).toBe(true);
