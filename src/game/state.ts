@@ -66,6 +66,8 @@ export type GameState = {
   repStraatDag: number;
   /** Wat er deze maand gebeurde, sporen en betrapt (9.1, game/maandSpel.ts). */
   maandStand: MaandStand;
+  /** Telt elke overgang naar een nieuwe maand; het zwarte maandbeeld (9.2) luistert hiernaar. */
+  maandWissel: number;
   /**
    * Verhouding (−2 … +2) met een gastheer zonder eigen meter (Delacroix, Chính): de scène bepaalt
    * ze (9.5). Bà Hạnh en Bảo volgen OG en NG (`verhoudingVan` in tafel/theetekens.ts).
@@ -133,6 +135,7 @@ export function createGameState(): GameState {
     meters: startMeters(),
     repStraatDag: -1,
     maandStand: nieuweMaandStand(),
+    maandWissel: 0,
     verhouding: {},
     doel: null,
     verzoek: { slapen: false, bewaren: false },

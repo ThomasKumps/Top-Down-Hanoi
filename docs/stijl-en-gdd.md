@@ -833,6 +833,10 @@ Daarmee vervalt het voorstel bij de afwijkingen (een nieuwe onderwereldmeter), t
 
 **Ink.** Er komen geen nieuwe functies; `meter(naam)` en `verschuif(naam, stap)` uit 7.1 kennen voortaan alle meters hierboven. Eén lijst in de code (`src/game/meters.ts`) is de enige bron: het spel, de controle en het testpaneel lezen ze daaruit. Een onbekende naam blijft een fout. Het spel houdt ook bij welke factieklussen in de maand gedaan zijn (voor regel 1); Ink meldt dat met een functie `klus(soort)` (`og`, `ng`, `toerist`). **Sporen** zijn blijvende feiten die regels raken; Ink zet ze met `spoor(naam)`: `foto`, `escort`, `lading_gestolen`, `verpleegster`, `schrift`, `chinh`, `video`, `sabotage`, `dossier` (de lijst van de metersimulator). Een onbekende klus of een onbekend spoor is een fout, net als een onbekende meter.
 
+**Bewaren.** Het bewaarde spel bevat de meters, wat er deze maand gebeurde (klussen, envelop), de sporen, hoe vaak Đức betrapt werd, en Inks eigen stand (variabelen en bezoektellers). Zonder die laatste zou een scène na herladen opnieuw beginnen en de meters een tweede keer verschuiven.
+
+**Het proefmoment bij Bà Hạnh** (9.4 stap 6) volgt het kernmoment *De rente slaapt niet* (verhaalbijbel, mei): eerst de thee, dan de vraag over de karaokebar. Alleen die vraag verschuift meters, zoals in de bijbel: liegen ("Guide work.") Ag +1; de halve waarheid ("A policeman has my brother.") OG +1 en Ag +1. De keuzes van het ritueel (schenken, drinken) kleuren de scène maar tellen niet, zodat de balans van mei klopt. Bij een tweede bezoek schenkt ze alleen thee, en de tafel leest de nieuwe OG.
+
 ### 9.2 Stijl
 
 - Er verschijnt nooit een getal, balkje of pijltje voor een andere meter dan Geld, ook niet bij de maandafsluiting.
@@ -842,11 +846,11 @@ Daarmee vervalt het voorstel bij de afwijkingen (een nieuwe onderwereldmeter), t
 ### 9.3 Klaar als
 
 - [x] Het testpaneel toont alle acht meters met hun schaal en startwaarde en laat ze verschuiven; de thee bij Bà Hạnh volgt OG.
-- [ ] In het proef-theemoment met Bà Hạnh verschuiven keuzes OG, en bij een tweede bezoek ziet de tafel er anders uit.
+- [x] In het proef-theemoment met Bà Hạnh verschuiven keuzes OG, en bij een tweede bezoek ziet de tafel er anders uit.
 - [x] Een knop in het testpaneel sluit de maand af; het logboek toont welke regel welke meter verschoof, en de volgende maand begint.
 - [x] Met de waarden van de balanstest uit de verhaalbijbel komt de afsluiting op dezelfde standen uit (een test speelt de vier routes na).
 - [x] Het testpaneel toont welke eindes binnen bereik liggen.
-- [ ] Na herladen van de pagina staan alle meters nog zoals ze waren. Op het scherm staat alleen Geld, in đồng.
+- [x] Na herladen van de pagina staan alle meters nog zoals ze waren. Op het scherm staat alleen Geld, in đồng.
 
 ### 9.4 Bouwopdracht voor Claude Code
 

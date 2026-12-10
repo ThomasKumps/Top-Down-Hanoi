@@ -66,6 +66,9 @@ src/
              `eindeOverzicht`/`bereikbareEindes` (+ hefboom, wat per einde ontbreekt); maand.test.ts speelt de balanstest na (balanstest.json).
              maandSpel.ts: `game.maandStand` (klussen, sporen, betrapt, log); Ink `klus()`/`spoor()`;
              `naKlok` sluit de maand af na de laatste speldag (Game.tsx); testpaneel: Maandregels.
+             `game.maandWissel` telt overgangen: ui/MaandScherm.tsx (zwart, *Tháng Sáu* / June, 2 s, klok stil).
+             ui/Geld.tsx: Geld in đồng in de Hud, telt in 0,5 s. dialoog.ts `verhaalStand`/`laadVerhaal`: Inks
+             stand gaat mee in de save (anders telt een scène na herladen opnieuw).
   game/steal.ts  scooter pakken/achterlaten; `game.scooter` is wat Đức berijdt, `game.eigen` zijn eigen
              scooter zolang hij op een gestolen rijdt (`game.gestolen` = index in het verkeer); `repStraat`:
              scooter nemen of iemand omverrijden kost Rep −1, hooguit één keer per speldag
@@ -103,7 +106,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              (`GASTHEER_METER`, 0–1 → −2 … 8–10 → +2), anderen `game.verhouding` (de scène); (kopje,
              schenken, thee, schaaltje, handen); `schenkRegel` past gevraagde handelingen aan de gastheer aan
              (doeHandeling), `handenGast`/`schaalPlek`/`lekkernij` voor het tafelbeeld. Testpaneel: schuif voor de meter van de gastheer.
-             Proef-theemoment: ink/hanh.ink `hanh_thee` volgt op `hanh_praten`. Tijdens een gesprek of aan
+             Proef-theemoment: ink/hanh.ink `hanh_thee` volgt op `hanh_praten` (kernmoment K2 uit de
+             verhaalbijbel: de karaokevraag verschuift Ag/OG; tweede bezoek alleen thee, `VAR hanh_k2`). Tijdens een gesprek of aan
              tafel duwt het verkeer Đức niet weg (Game.tsx), zodat hij na de thee op dezelfde plek staat.
              Prestaties aan tafel: `game.stats.tafelFps`/`tafelLaagste` (testpaneel); aan tafel past de stad
              `stats.schaal` niet aan; kwaliteit laag = tafel zonder schaduw (en pixeldichtheid 1).

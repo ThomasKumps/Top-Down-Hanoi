@@ -62,21 +62,54 @@ describe('proefgesprek met Bà Hạnh (7.4 stap 5) en het theemoment (8.4 stap 6
     }
   }
 
-  it('gesprek, vers en dan aan tafel: schenken, drinken, de envelop; daarna terug op straat', async () => {
-    game.meters.test = 0;
-    game.meters.og = 4; // verhouding 0 (9.1)
-    const eerste = await speel(0);
+  it('kernmoment "De rente slaapt niet": liegen kost Ag +1; daarna alleen de thee', async () => {
+    const { herstelVerhaal } = await import('./dialoog');
+    herstelVerhaal();
+    Object.assign(game.meters, { og: 4, ag: 0, test: 0 });
+    const eerste = await speel(0); // schenken, alles opdrinken, liegen
     expect([...eerste.soorten].sort()).toEqual(['regie', 'vers', 'zin']);
     expect(eerste.aanTafel).toBe(true);
     expect(eerste.tafelOpen).toBe(false);
+    expect(eerste.teksten).toContain('The interest does not sleep, cháu. Not even when your father sleeps.');
     expect(eerste.teksten.at(-1)).toBe('Hàng Bạc is loud again. Behind him, she is already polishing.');
-    // Lachen (+1), schenken voor haar (+1), alles opdrinken, envelop (+1)
-    expect(game.meters.test).toBe(3);
-    expect(eerste.spel).toEqual({ kopjes: { duc: 0, gast: 0 }, envelop: 'gast' });
+    expect(game.meters.ag).toBe(1);
+    expect(game.meters.og).toBe(4);
+    expect(eerste.spel.kopjes).toEqual({ duc: 0, gast: 0 });
+    // Tweede bezoek: de thee, geen vraag meer over de karaokebar, geen meters
     const tweede = await speel(1);
-    expect(tweede.teksten).toEqual(['Still here? Buy something, or let a customer stand there.']);
-    expect(tweede.aanTafel).toBe(false);
+    expect(tweede.aanTafel).toBe(true);
+    expect(tweede.teksten).toContain('Cô Lan is still waiting for you. Go.');
+    expect(tweede.teksten.some((t) => t.includes('karaoke'))).toBe(false);
+    expect(game.meters.ag).toBe(1);
     expect(meldingen).toEqual([]);
+  });
+
+  it('de halve waarheid: OG +1 en Ag +1, en bij het tweede bezoek leest de thee de nieuwe OG', async () => {
+    const { herstelVerhaal } = await import('./dialoog');
+    const { verhoudingVan } = await import('../tafel/theetekens');
+    herstelVerhaal();
+    Object.assign(game.meters, { og: 5, ag: 0 });
+    expect(verhoudingVan('hanh', game)).toBe(0);
+    await speel(1); // wachten, een slokje, de halve waarheid
+    expect(game.meters.og).toBe(6);
+    expect(game.meters.ag).toBe(1);
+    expect(verhoudingVan('hanh', game)).toBe(1);
+    expect(meldingen).toEqual([]);
+  });
+
+  it('de verhaalstand gaat mee in het bewaarde spel', async () => {
+    const { herstelVerhaal, verhaalStand, laadVerhaal } = await import('./dialoog');
+    herstelVerhaal();
+    await speel(0);
+    const stand = verhaalStand()!;
+    herstelVerhaal();
+    laadVerhaal(stand);
+    const ag = game.meters.ag;
+    const tweede = await speel(0);
+    expect(tweede.teksten).toContain('Cô Lan is still waiting for you. Go.');
+    expect(game.meters.ag).toBe(ag);
+    laadVerhaal('{kapot');
+    expect(verhaalStand()).toBeNull();
   });
 });
 

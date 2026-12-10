@@ -9,6 +9,7 @@ import {
   KLUSSEN,
   maandAfsluiting,
   nieuwVerloop,
+  OKTOBER,
   SPOREN,
   type Logregel,
   type Maandverloop,
@@ -84,6 +85,7 @@ export function sluitMaand(g: GameState, maand: number) {
   s.afgesloten = maand + 1;
   s.verloop = nieuwVerloop();
   s.log = { maand, regels };
+  if (maand < OKTOBER) g.maandWissel += 1;
 }
 
 /** Na een stap van de klok: was dat het einde van de laatste speldag, dan sluit de maand af. */

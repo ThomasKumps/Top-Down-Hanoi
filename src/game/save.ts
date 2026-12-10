@@ -5,6 +5,7 @@
 import type { GameState } from './state';
 import type { Clock } from './clock';
 import type { Meters } from './meters';
+import { verhaalStand } from '../dialog/dialoog';
 
 const KEY = 'gta-hanoi:save';
 /** Elke testplek bewaart apart; Hàng Bạc houdt de oude sleutel. */
@@ -26,6 +27,8 @@ export type SaveData = {
   repStraatDag?: number;
   /** Maandverloop, sporen, betrapt (9.1); zonder: opnieuw. */
   maandStand?: unknown;
+  /** Inks eigen stand (variabelen, bezoektellers, 7.1), zodat een scène na herladen niet opnieuw telt. */
+  verhaal?: string;
   doel: null | { x: number; z: number; naam?: string };
 };
 
@@ -46,6 +49,7 @@ export function saveGame(g: GameState, seed: number, doel: SaveData['doel'], ple
     meters: { ...g.meters },
     repStraatDag: g.repStraatDag,
     maandStand: { ...g.maandStand, log: null },
+    verhaal: verhaalStand() ?? undefined,
     doel,
   };
   if (uit) return data;

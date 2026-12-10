@@ -27,6 +27,7 @@ import { Controls } from './ui/Controls';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
 import { TestPanel } from './ui/TestPanel';
 import { Hud } from './ui/Hud';
+import { MaandScherm } from './ui/MaandScherm';
 import { Notebook } from './ui/Notebook';
 import { EdgeArrow, TargetMarker } from './player/TargetMarker';
 import { useGameValue } from './ui/useGameValue';
@@ -83,6 +84,7 @@ export function App() {
       <Dialoog />
       {!tafel && <Hud />}
       {!tafel && <EdgeArrow />}
+      <MaandScherm />
       <Notebook layout={layout} />
       <TestPanel settings={settings} onChange={setSettings} />
       <OsmAttributie />

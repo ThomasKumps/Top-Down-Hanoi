@@ -1,8 +1,9 @@
 import { PALETTE } from '../core/palette';
 import { MAANDEN, isNacht, uur } from '../game/clock';
 import { useGameValue } from './useGameValue';
+import { Geld } from './Geld';
 
-/** In beeld volgens 1.8: alleen Geld (later), de maand en een icoon voor dag of nacht. */
+/** In beeld volgens 1.8: alleen Geld (in đồng, 9.2), de maand en een icoon voor dag of nacht. */
 export function Hud() {
   const maand = useGameValue((g) => MAANDEN[g.clock.maand]);
   const nacht = useGameValue((g) => isNacht(uur(g.clock)));
@@ -24,8 +25,11 @@ export function Hud() {
         color: PALETTE.westerlingen.hoofd,
         fontSize: 14,
         pointerEvents: 'none',
+        whiteSpace: 'nowrap',
       }}
     >
+      <Geld />
+      <span style={{ opacity: 0.5, margin: '0 8px' }}>·</span>
       {maand} {weer === 'regen' ? '🌧' : weer === 'wolk' ? '☁' : nacht ? '☾' : '☀'}
       {trein && <span style={{ marginLeft: 8, color: PALETTE.familie.hoofd }}>🔔 Train</span>}
     </div>

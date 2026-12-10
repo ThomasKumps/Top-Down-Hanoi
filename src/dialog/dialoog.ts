@@ -160,6 +160,24 @@ export function herstelVerhaal() {
   story = null;
 }
 
+/** De verhaalstand (variabelen, bezoektellers) als JSON, om te bewaren; null als er nog geen is. */
+export function verhaalStand(): string | null {
+  return story ? story.state.ToJson() : null;
+}
+
+/** Een bewaarde verhaalstand terugzetten. Past ze niet (Ink veranderd), dan een nieuw verhaal. */
+export function laadVerhaal(json: string | undefined) {
+  sluit();
+  story = null;
+  if (!json) return;
+  try {
+    verhaal().state.LoadJson(json);
+  } catch (e) {
+    console.warn(`[ink] bewaarde verhaalstand past niet: ${String(e)}`);
+    story = null;
+  }
+}
+
 export function dialoogNu(): DialoogToestand {
   return toestand;
 }

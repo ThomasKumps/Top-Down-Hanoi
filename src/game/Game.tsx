@@ -16,7 +16,7 @@ import { pakScooter, laatScooterStaan, pakbareScooter, repStraat } from './steal
 import { leesMeters } from './meters';
 import { leesMaandStand, naKlok } from './maandSpel';
 import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn';
-import { dialoogNu, startGesprek } from '../dialog/dialoog';
+import { dialoogNu, laadVerhaal, startGesprek } from '../dialog/dialoog';
 import { tafelNu, tafelSpel } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
 import { drukte, endDay, tick, uur } from './clock';
@@ -104,6 +104,7 @@ export function Game({ layout }: { layout: Layout }) {
       game.meters = leesMeters(save.meters);
       game.repStraatDag = save.repStraatDag ?? -1;
       game.maandStand = leesMaandStand(save.maandStand);
+      laadVerhaal(save.verhaal);
       game.doel = save.doel;
       game.laatstBewaard = save.savedAt;
     }
