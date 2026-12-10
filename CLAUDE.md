@@ -85,6 +85,10 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              handelingen.ts (puur: schenk/drink/envelop, duur, houding van handen en pot per tijdstip,
              `naHandeling`); tafel.ts houdt de wachtrij (`tafelSpel`, `doeHandeling`); klanken.ts:
              tijdelijke WebAudio-geluiden (schenken, tik, papier).
+             Ink-tags (8.1): de lezer maakt van `# tafel: plek, gastheer` / `uit`, `# schenk`, `# drink`,
+             `# envelop` `acties` op een regel (een regel met alleen tags = soort `stil`); `# voorwerp:` staat
+             binnen de haken van een keuze (`Keuze.voorwerp`). dialoog.ts voert acties uit en wacht (`bezig`);
+             Dialoog.tsx kiest bij een tik op het voorwerp (`tafelKeuze` in tafel.ts), Tafelbeeld laat het pulseren.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

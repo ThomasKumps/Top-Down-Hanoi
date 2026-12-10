@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { buttons, joystick } from '../player/input';
 import { DUUR, naHandeling, type Handeling, type Tafelspel } from './handelingen';
+import type { Voorwerp } from './sets';
 
 /**
  * Of het tafelbeeld open is (8.1), buiten React. `open` = de scène loopt (klok stil, Đức staat);
@@ -110,3 +111,13 @@ export function useTafel(): TafelToestand {
     () => toestand,
   );
 }
+
+/**
+ * Keuzes op voorwerpen (8.1). Het tekstvak zet `voorwerpen` zolang zulke keuzes in beeld zijn
+ * (die pulseren dan); het tafelbeeld zet `scherm`: waar een voorwerp op het scherm staat, in
+ * CSS-pixels van het venster, of null als het er niet is.
+ */
+export const tafelKeuze: {
+  voorwerpen: Voorwerp[];
+  scherm: ((v: Voorwerp) => { x: number; y: number } | null) | null;
+} = { voorwerpen: [], scherm: null };

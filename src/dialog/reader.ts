@@ -1,5 +1,7 @@
 import type { Story } from 'inkjs';
-import { personageOpNaam, type Personage } from './personages';
+import type { Handeling, Kant } from '../tafel/handelingen';
+import { VOORWERPEN, type Voorwerp } from '../tafel/sets';
+import { personage, personageOpNaam, type Personage } from './personages';
 
 /**
  * De lezer (7.4 stap 2): een laag tussen inkjs en het spel. Ze splitst elke zin in spreker,
@@ -26,7 +28,18 @@ export type Wereld = {
 /** Ink-functies die de schrijver moet declareren met EXTERNAL (zie ink/main.ink). */
 export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen'] as const;
 
+/**
+ * Wat een regel aan tafel laat gebeuren (8.1), vóór de tekst van die regel:
+ * `# tafel: plek, gastheer`, `# tafel: uit`, `# schenk: wie[, voor wie]`, `# drink: wie`, `# envelop`.
+ */
+export type TafelActie = { soort: 'tafel'; plek: string; gastheer: string } | { soort: 'tafel-uit' } | Handeling;
+
+/** Tags die een handeling aan tafel zijn; ze komen in `acties`, niet in `tags`. */
+const ACTIE_TAGS = new Set(['tafel', 'schenk', 'drink', 'envelop']);
+
 export type Opmaak = {
+  /** Handelingen aan tafel, in de volgorde van de tags. */
+  acties?: TafelActie[];
   /** Seconden stilte vóór de regel (`# wacht: 1.5`). */
   wacht?: number;
   /** Geluid uit 2.2 (`# geluid: thee_schenken`). */
@@ -38,11 +51,16 @@ export type Opmaak = {
 export type Regel =
   | ({ soort: 'zin'; personage: Personage; uitdrukking: string | null; tekst: string } & Opmaak)
   | ({ soort: 'regie'; tekst: string } & Opmaak)
-  | ({ soort: 'vers'; tekst: string; vertaling: string | null } & Opmaak);
+  | ({ soort: 'vers'; tekst: string; vertaling: string | null } & Opmaak)
+  /** Een regel zonder tekst, alleen met acties (bijvoorbeeld `# tafel: uit` op een eigen regel). */
+  | ({ soort: 'stil'; tekst: '' } & Opmaak);
+
+/** Een keuze: tekst, en eventueel het voorwerp op tafel waarop je tikt (8.1). */
+export type Keuze = { tekst: string; voorwerp: Voorwerp | null };
 
 export type Stap =
   | { soort: 'regel'; regel: Regel }
-  | { soort: 'keuzes'; keuzes: string[]; /** seconden, of null zonder limiet */ tijd: number | null }
+  | { soort: 'keuzes'; keuzes: Keuze[]; /** seconden, of null zonder limiet */ tijd: number | null }
   | { soort: 'einde' };
 
 export type Melding = { knoop: string; tekst: string };
@@ -78,7 +96,7 @@ export function ontleed(
       if (Number.isFinite(s) && s >= 0) opmaak.wacht = s;
       else meld(`wacht zonder geldig getal: "${v}"`);
     } else if (k === 'geluid') opmaak.geluid = v;
-    else if (k !== 'vers' && k !== 'vertaling' && k !== 'tijd') opmaak.tags[k] = v;
+    else if (k !== 'vers' && k !== 'vertaling' && k !== 'tijd' && !ACTIE_TAGS.has(k)) opmaak.tags[k] = v;
   }
   if ('vers' in tags) return { soort: 'vers', tekst, vertaling: null, ...opmaak };
 
@@ -97,6 +115,99 @@ export function ontleed(
     vorige.set(p.id, uitdrukking);
   } else if (m[2]) meld(`${p.naam} heeft geen portretten; uitdrukking "${m[2]}" genegeerd`);
   return { soort: 'zin', personage: p, uitdrukking, tekst: m[3].trim(), ...opmaak };
+}
+
+/** Of het tafelbeeld open is, en met wie: de lezer houdt het bij om fouten in Ink te vinden. */
+export type TafelStand = { open: boolean; gastheer: string };
+
+/** Personage-id uit een tag (id of naam). */
+function persoonId(x: string): string | null {
+  return (personage(x.trim().toLowerCase()) ?? personageOpNaam(x))?.id ?? null;
+}
+
+/**
+ * De acties uit de tags van één regel (8.1). Werkt `stand` bij; wat niet klopt, wordt een melding
+ * en geen actie (een handeling zonder tafel, een onbekende persoon, iemand die niet aan tafel zit).
+ */
+export function leesActies(ruweTags: readonly string[], stand: TafelStand, meld: (tekst: string) => void): TafelActie[] {
+  const uit: TafelActie[] = [];
+  const kant = (x: string): Kant | null => {
+    const id = persoonId(x);
+    if (!id) {
+      meld(`onbekend personage "${x.trim()}" aan tafel`);
+      return null;
+    }
+    if (id === 'duc') return 'duc';
+    if (id === stand.gastheer) return 'gast';
+    meld(`${personage(id)!.naam} zit niet aan tafel`);
+    return null;
+  };
+  for (const t of ruweTags) {
+    const i = t.indexOf(':');
+    const naam = (i < 0 ? t : t.slice(0, i)).trim().toLowerCase();
+    if (!ACTIE_TAGS.has(naam)) continue;
+    const delen = (i < 0 ? '' : t.slice(i + 1)).split(',').map((d) => d.trim()).filter(Boolean);
+    if (naam === 'tafel') {
+      if (delen.length === 1 && delen[0].toLowerCase() === 'uit') {
+        if (!stand.open) meld('# tafel: uit, maar het tafelbeeld is niet open');
+        else uit.push({ soort: 'tafel-uit' });
+        stand.open = false;
+        continue;
+      }
+      if (delen.length !== 2) {
+        meld(`# tafel verwacht "plek, gastheer" of "uit", niet "${delen.join(', ')}"`);
+        continue;
+      }
+      const gast = persoonId(delen[1]);
+      if (!gast || gast === 'duc') {
+        meld(`onbekende gastheer "${delen[1]}"`);
+        continue;
+      }
+      if (stand.open) meld('# tafel, maar het tafelbeeld is al open');
+      else uit.push({ soort: 'tafel', plek: delen[0], gastheer: gast });
+      stand.open = true;
+      stand.gastheer = gast;
+      continue;
+    }
+    if (!stand.open) {
+      meld(`# ${naam} zonder tafelbeeld (eerst # tafel: plek, gastheer)`);
+      continue;
+    }
+    if (naam === 'envelop') {
+      uit.push({ soort: 'envelop' });
+      continue;
+    }
+    if (delen.length < 1 || delen.length > (naam === 'schenk' ? 2 : 1)) {
+      meld(`# ${naam}: verkeerd aantal personen "${delen.join(', ')}"`);
+      continue;
+    }
+    const wie = kant(delen[0]);
+    if (!wie) continue;
+    if (naam === 'drink') {
+      uit.push({ soort: 'drink', wie });
+      continue;
+    }
+    // Zonder tweede naam schenkt men voor de ander
+    const voor = delen[1] ? kant(delen[1]) : wie === 'duc' ? 'gast' : 'duc';
+    if (voor) uit.push({ soort: 'schenk', wie, voor });
+  }
+  return uit;
+}
+
+/** Leest `# voorwerp:` op een keuze. */
+function leesVoorwerp(tags: readonly string[], stand: TafelStand, meld: (tekst: string) => void): Voorwerp | null {
+  const v = leesTags(tags).voorwerp;
+  if (v === undefined) return null;
+  const naam = v.trim().toLowerCase();
+  if (!(VOORWERPEN as readonly string[]).includes(naam)) {
+    meld(`onbekend voorwerp "${v}" (${VOORWERPEN.join(', ')})`);
+    return null;
+  }
+  if (!stand.open) {
+    meld(`keuze op voorwerp "${naam}" zonder tafelbeeld`);
+    return null;
+  }
+  return naam as Voorwerp;
 }
 
 /** Koppelt de functies uit `Wereld` aan een verhaal. Eén keer per Story. */
@@ -121,6 +232,8 @@ export class Gesprek {
   private tijd: number | null = null;
   private wacht: Regel | null = null;
   private kapot = false;
+  /** Het tafelbeeld zoals Ink het tot hier opent en sluit. */
+  readonly tafel: TafelStand = { open: false, gastheer: '' };
 
   constructor(
     private story: Story,
@@ -149,12 +262,20 @@ export class Gesprek {
         if (Number.isFinite(s) && s > 0) this.tijd = s;
         else this.meld(`tijd zonder geldig getal: "${tags.tijd}"`);
       }
-      if (!ruw.trim()) continue;
+      const ruweTags = this.story.currentTags ?? [];
+      if ('voorwerp' in tags) this.meld(`# voorwerp hoort binnen de haken van een keuze: * [Tekst # voorwerp: ${tags.voorwerp}]`);
+      const acties = leesActies(ruweTags, this.tafel, this.meld);
+      if (!ruw.trim()) {
+        if (acties.length) return { soort: 'stil', tekst: '', acties, tags: {} };
+        continue;
+      }
       if ('vertaling' in tags) {
         this.meld(`vertaling zonder vers ervoor: "${ruw.trim()}"`);
         return { soort: 'regie', tekst: ruw.trim(), tags: {} };
       }
-      return ontleed(ruw, tags, this.vorige, this.meld);
+      const r = ontleed(ruw, tags, this.vorige, this.meld);
+      if (acties.length) r.acties = acties;
+      return r;
     }
     return null;
   }
@@ -167,7 +288,11 @@ export class Gesprek {
         const na = this.story.Continue() ?? '';
         const tags = leesTags(this.story.currentTags ?? []);
         if ('vertaling' in tags) regel.vertaling = na.trim();
-        else if (na.trim()) this.wacht = ontleed(na, tags, this.vorige, this.meld);
+        else if (na.trim()) {
+          this.wacht = ontleed(na, tags, this.vorige, this.meld);
+          const acties = leesActies(this.story.currentTags ?? [], this.tafel, this.meld);
+          if (acties.length) this.wacht.acties = acties;
+        }
       }
       return { soort: 'regel', regel };
     }
@@ -175,7 +300,14 @@ export class Gesprek {
     if (keuzes.length && !this.kapot) {
       const tijd = this.tijd;
       this.tijd = null;
-      return { soort: 'keuzes', keuzes: keuzes.map((k) => k.text), tijd };
+      const lijst = keuzes.map((k) => ({ tekst: k.text, voorwerp: leesVoorwerp(k.tags ?? [], this.tafel, this.meld) }));
+      const dubbel = lijst.map((k) => k.voorwerp).filter((v, i, a) => v && a.indexOf(v) !== i);
+      for (const v of new Set(dubbel)) this.meld(`twee keuzes op hetzelfde voorwerp "${v}"`);
+      return { soort: 'keuzes', keuzes: lijst, tijd };
+    }
+    if (this.tafel.open && !this.kapot) {
+      this.meld('het gesprek eindigt met het tafelbeeld nog open (# tafel: uit ontbreekt)');
+      this.tafel.open = false;
     }
     return { soort: 'einde' };
   }

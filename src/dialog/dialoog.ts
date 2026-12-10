@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { game } from '../game/state';
 import { buttons, joystick } from '../player/input';
-import { Gesprek, type Melding, type Regel, type Stap } from './reader';
+import { doeHandeling, handelingBezig, openTafel, sluitTafel, tafelNu } from '../tafel/tafel';
+import { Gesprek, type Keuze, type Melding, type Regel, type Stap, type TafelActie } from './reader';
 import { maakStory, spelWereld } from './story';
 
 /**
@@ -10,18 +11,26 @@ import { maakStory, spelWereld } from './story';
  *
  * Na elke regel leest de status één stap vooruit: zo verschijnen keuzes zodra de laatste zin
  * er staat, zonder extra tik (7.1).
+ *
+ * Acties aan tafel (8.1) spelen vóór de tekst van hun regel: zolang ze lopen is `bezig` waar en
+ * wacht het tekstvak. Een regel zonder tekst (`stil`) gaat daarna vanzelf verder.
  */
 export type DialoogToestand = {
   actief: boolean;
   knoop: string;
   regel: Regel | null;
   /** Keuzes bij de huidige regel (te tonen zodra die volledig staat), of null. */
-  keuzes: { lijst: string[]; tijd: number | null } | null;
+  keuzes: { lijst: Keuze[]; tijd: number | null } | null;
+  /** Een handeling of overgang aan tafel loopt; de tekst wacht. */
+  bezig: boolean;
   /** Telt elke nieuwe regel of keuzeset, zodat het tekstvak weet wanneer het opnieuw begint. */
   teller: number;
 };
 
-const LEEG: DialoogToestand = { actief: false, knoop: '', regel: null, keuzes: null, teller: 0 };
+const LEEG: DialoogToestand = { actief: false, knoop: '', regel: null, keuzes: null, bezig: false, teller: 0 };
+/** Hoe vaak (ms) het gesprek kijkt of de handelingen klaar zijn. */
+const WACHT_MS = 50;
+let wachtTimer: ReturnType<typeof setTimeout> | undefined;
 let toestand = LEEG;
 let gesprek: Gesprek | null = null;
 let vooruit: Stap | null = null;
@@ -55,6 +64,38 @@ function lees(): Stap {
   return s;
 }
 
+/** Zet de acties in gang. Geeft terug of er iets loopt waarop de tekst moet wachten. */
+function voerUit(acties: readonly TafelActie[]): boolean {
+  let iets = false;
+  for (const a of acties) {
+    if (a.soort === 'tafel') openTafel(a.plek, a.gastheer);
+    else if (a.soort === 'tafel-uit') sluitTafel();
+    else if (tafelNu().open) doeHandeling(a);
+    else {
+      console.warn(`[ink] ${toestand.knoop}: ${a.soort} zonder tafelbeeld`);
+      continue;
+    }
+    iets = true;
+  }
+  return iets;
+}
+
+/** Klaar als er geen handeling meer loopt en het beeld niet in een overgang zit. */
+function tafelRustig() {
+  return !handelingBezig() && !tafelNu().zwart;
+}
+
+/** Wacht tot de tafel rustig is; dan de tekst, of bij een stille regel meteen verder. */
+function wacht() {
+  clearTimeout(wachtTimer);
+  wachtTimer = setTimeout(() => {
+    if (!toestand.actief) return;
+    if (!tafelRustig()) return wacht();
+    zet({ bezig: false });
+    if (toestand.regel?.soort === 'stil' && !toestand.keuzes) verder();
+  }, WACHT_MS);
+}
+
 /** Toont stap `s` en leest na een regel één stap vooruit. */
 function toon(s: Stap) {
   if (s.soort === 'einde') return sluit();
@@ -62,13 +103,17 @@ function toon(s: Stap) {
     vooruit = null;
     return zet({ keuzes: { lijst: s.keuzes, tijd: s.tijd }, teller: toestand.teller + 1 });
   }
+  const bezig = voerUit(s.regel.acties ?? []);
   const na = lees();
   vooruit = na.soort === 'keuzes' ? null : na;
   zet({
     regel: s.regel,
     keuzes: na.soort === 'keuzes' ? { lijst: na.keuzes, tijd: na.tijd } : null,
+    bezig,
     teller: toestand.teller + 1,
   });
+  if (bezig) wacht();
+  else if (s.regel.soort === 'stil' && !toestand.keuzes) verder();
 }
 
 export function startGesprek(knoop: string) {
@@ -86,7 +131,7 @@ export function startGesprek(knoop: string) {
 
 /** Naar de volgende regel (tikken als de zin volledig staat). Niets bij openstaande keuzes. */
 export function verder() {
-  if (!toestand.actief || toestand.keuzes) return;
+  if (!toestand.actief || toestand.keuzes || toestand.bezig) return;
   if (!vooruit) return sluit();
   const s = vooruit;
   vooruit = null;
@@ -94,7 +139,7 @@ export function verder() {
 }
 
 export function kies(i: number) {
-  if (!gesprek || !toestand.keuzes || i < 0 || i >= toestand.keuzes.lijst.length) return;
+  if (!gesprek || !toestand.keuzes || toestand.bezig || i < 0 || i >= toestand.keuzes.lijst.length) return;
   gesprek.kies(i);
   zet({ keuzes: null });
   toon(lees());
@@ -103,6 +148,9 @@ export function kies(i: number) {
 export function sluit() {
   gesprek = null;
   vooruit = null;
+  clearTimeout(wachtTimer);
+  // Een gesprek laat de speler nooit aan tafel achter
+  if (tafelNu().open) sluitTafel();
   zet({ ...LEEG, teller: toestand.teller + 1 });
 }
 

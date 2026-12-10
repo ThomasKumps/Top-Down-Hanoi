@@ -5,11 +5,17 @@ import { kies, useDialoog, verder } from '../dialog/dialoog';
 import { tik } from '../dialog/klank';
 import type { Personage } from '../dialog/personages';
 import type { Regel } from '../dialog/reader';
+import type { Voorwerp } from '../tafel/sets';
+import { tafelKeuze } from '../tafel/tafel';
 
 /** Letters per seconde (7.1, voorstel). */
 export const TEKENS_PER_SEC = 45;
 /** Duur van de overgang tussen twee portretten, s (7.2, voorstel). */
 export const PORTRET_WISSEL = 0.15;
+/** Tik binnen deze afstand (px) van een voorwerp op tafel kiest het (8.1, voorstel: ruim voor de duim). */
+export const RAAK_PX = 70;
+/** Afstand (px) van het midden van een voorwerp tot zijn keuzelabel. */
+const LABEL_AFSTAND: Record<Voorwerp, number> = { theepot: 58, kopje: 40, envelop: 70 };
 /** Hoogte van het tekstvak: hooguit een derde van het scherm (7.1). */
 const VAK_HOOGTE = 'min(32vh, 150px)';
 
@@ -69,13 +75,22 @@ export function Dialoog() {
   const [getoond, setGetoond] = useState(0);
   const [wachten, setWachten] = useState(false);
   const [resterend, setResterend] = useState<number | null>(null);
-  const klaar = !!regel && getoond >= tekens.length && !wachten;
+  const klaar = !!regel && getoond >= tekens.length && !wachten && !d.bezig;
   const keuzesZichtbaar = klaar && !!d.keuzes;
+  const opVoorwerp = keuzesZichtbaar && d.keuzes ? d.keuzes.lijst.flatMap((k, i) => (k.voorwerp ? [{ i, v: k.voorwerp, tekst: k.tekst }] : [])) : [];
+  const voorwerpSleutel = opVoorwerp.map((k) => k.v).join(',');
+  const [plekken, setPlekken] = useState<Partial<Record<Voorwerp, { x: number; y: number }>>>({});
 
   // Nieuwe regel: eerst de stilte uit `# wacht`, dan letter voor letter. Tikken zet `getoond`
   // meteen op het einde; de animatie verlaagt het nooit.
   useEffect(() => {
     if (!regel) return;
+    // Eerst de handelingen aan tafel; de tekst wacht (8.1)
+    if (d.bezig) {
+      setGetoond(0);
+      setWachten(true);
+      return;
+    }
     if (regel.soort === 'vers') {
       setGetoond(Infinity);
       setWachten(false);
@@ -105,12 +120,37 @@ export function Dialoog() {
       clearTimeout(t);
       cancelAnimationFrame(raf);
     };
-  }, [regel]);
+  }, [regel, d.bezig]);
+
+  // Keuzes op voorwerpen: die pulseren in het tafelbeeld; hier volgen we waar ze op het scherm staan
+  useEffect(() => {
+    const lijst = voorwerpSleutel ? (voorwerpSleutel.split(',') as Voorwerp[]) : [];
+    tafelKeuze.voorwerpen = lijst;
+    if (!lijst.length) {
+      setPlekken({});
+      return;
+    }
+    let raf = 0;
+    const stap = () => {
+      const nieuw: Partial<Record<Voorwerp, { x: number; y: number }>> = {};
+      for (const v of lijst) {
+        const p = tafelKeuze.scherm?.(v);
+        if (p) nieuw[v] = { x: Math.round(p.x), y: Math.round(p.y) };
+      }
+      setPlekken((oud) => (JSON.stringify(oud) === JSON.stringify(nieuw) ? oud : nieuw));
+      raf = requestAnimationFrame(stap);
+    };
+    stap();
+    return () => {
+      cancelAnimationFrame(raf);
+      tafelKeuze.voorwerpen = [];
+    };
+  }, [voorwerpSleutel]);
 
   // Tikje als de zin volledig staat
   const getikt = useRef<Regel | null>(null);
   useEffect(() => {
-    if (klaar && regel && getikt.current !== regel && regel.soort !== 'vers') {
+    if (klaar && regel && getikt.current !== regel && regel.soort !== 'vers' && regel.soort !== 'stil') {
       getikt.current = regel;
       tik();
     }
@@ -137,7 +177,7 @@ export function Dialoog() {
   }, [keuzesZichtbaar, d.keuzes]);
 
   const tikken = () => {
-    if (!regel || wachten) return;
+    if (!regel || wachten || d.bezig) return;
     if (getoond < tekens.length) setGetoond(tekens.length);
     else if (!d.keuzes) verder();
   };
@@ -165,7 +205,22 @@ export function Dialoog() {
 
   if (!d.actief || !regel) return null;
 
+  /** Een tik op of vlak bij een pulserend voorwerp kiest het. */
+  const raakVoorwerp = (x: number, y: number): boolean => {
+    let beste: { i: number; afstand: number } | null = null;
+    for (const k of opVoorwerp) {
+      const p = plekken[k.v];
+      if (!p) continue;
+      const afstand = Math.hypot(p.x - x, p.y - y);
+      if (afstand <= RAAK_PX && (!beste || afstand < beste.afstand)) beste = { i: k.i, afstand };
+    }
+    if (!beste) return false;
+    kies(beste.i);
+    return true;
+  };
+
   const tekst = tekens.slice(0, Math.floor(getoond)).join('');
+  const vakZichtbaar = regel.soort !== 'stil' && !d.bezig;
   const spreker = regel.soort === 'zin' ? regel.personage : null;
   const rand = spreker ? spreker.rand : REGIE_RAND;
 
@@ -181,10 +236,10 @@ export function Dialoog() {
       }}
       onPointerDown={(e) => {
         e.stopPropagation();
-        tikken();
+        if (!raakVoorwerp(e.clientX, e.clientY)) tikken();
       }}
     >
-      {regel.soort === 'vers' ? (
+      {!vakZichtbaar ? null : regel.soort === 'vers' ? (
         <div
           key={d.teller}
           style={{
@@ -258,7 +313,8 @@ export function Dialoog() {
               <div style={{ height: '100%', width: `${resterend * 100}%`, background: rand, borderRadius: 2 }} />
             </div>
           )}
-          {d.keuzes.lijst.map((k, i) => (
+          {d.keuzes.lijst.map((k, i) =>
+            k.voorwerp ? null : (
             <button
               key={`${d.teller}-${i}`}
               onPointerDown={(e) => {
@@ -280,11 +336,40 @@ export function Dialoog() {
               }}
             >
               <span style={{ opacity: 0.5, marginRight: 8 }}>{i + 1}</span>
-              {k}
+              {k.tekst}
             </button>
-          ))}
+            ),
+          )}
         </div>
       )}
+      {/* Bij elk pulserend voorwerp staat de keuze eronder (8.1); tikken op het voorwerp kiest */}
+      {opVoorwerp.map((k) => {
+        const p = plekken[k.v];
+        if (!p) return null;
+        return (
+          <div
+            key={`${d.teller}-v${k.i}`}
+            style={{
+              position: 'absolute',
+              left: p.x,
+              top: p.y,
+              // Naast het voorwerp, waar de tafel vrij is: theepot en envelop links (rechts staan de keuzeknoppen), het kopje rechts
+              transform: k.v !== 'kopje' ? `translate(calc(-100% - ${LABEL_AFSTAND[k.v]}px), -50%)` : `translate(${LABEL_AFSTAND[k.v]}px, -50%)`,
+              padding: '4px 10px',
+              fontSize: 14,
+              whiteSpace: 'nowrap',
+              color: TEKST,
+              background: 'rgba(28,31,38,0.7)',
+              borderRadius: 8,
+              pointerEvents: 'none',
+              animation: 'dlg-fade 0.3s ease-out',
+            }}
+          >
+            <span style={{ opacity: 0.5, marginRight: 6 }}>{k.i + 1}</span>
+            {k.tekst}
+          </div>
+        );
+      })}
     </div>
   );
 }

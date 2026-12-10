@@ -444,7 +444,7 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
         if (s.soort === 'keuzes') regels.push(`⟶ keuzes${s.tijd ? ` (${s.tijd} s)` : ''}`);
         else regels.push('— einde —');
         for (const m of g.meldingen.splice(0)) regels.push(`⚠ ${m.tekst}`);
-        setKeuzes(s.soort === 'keuzes' ? s.keuzes : []);
+        setKeuzes(s.soort === 'keuzes' ? s.keuzes.map((k) => (k.voorwerp ? `${k.tekst} (${k.voorwerp})` : k.tekst)) : []);
         setLog([...regels]);
         return;
       }
@@ -524,10 +524,13 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
 
 /** Eén regel zoals de lezer haar ziet, voor het testpaneel. */
 function beschrijf(r: Regel): string {
-  const extra = [r.wacht !== undefined && `wacht ${r.wacht}s`, r.geluid && `geluid ${r.geluid}`, ...Object.entries(r.tags).map(([k, v]) => `${k} ${v}`)]
+  const acties = (r.acties ?? []).map((a) =>
+    a.soort === 'tafel' ? `tafel ${a.plek}, ${a.gastheer}` : a.soort === 'tafel-uit' ? 'tafel uit' : a.soort === 'schenk' ? `${a.wie} schenkt voor ${a.voor}` : a.soort === 'drink' ? `${a.wie} drinkt` : 'envelop',
+  );
+  const extra = [...acties, r.wacht !== undefined && `wacht ${r.wacht}s`, r.geluid && `geluid ${r.geluid}`, ...Object.entries(r.tags).map(([k, v]) => `${k} ${v}`)]
     .filter(Boolean)
     .join(', ');
-  const kop = r.soort === 'zin' ? `${r.personage.naam}${r.uitdrukking ? ` (${r.uitdrukking})` : ''}: ` : r.soort === 'vers' ? '(vers) ' : '(regie) ';
+  const kop = r.soort === 'zin' ? `${r.personage.naam}${r.uitdrukking ? ` (${r.uitdrukking})` : ''}: ` : r.soort === 'vers' ? '(vers) ' : r.soort === 'stil' ? '(handeling) ' : '(regie) ';
   const tekst = r.soort === 'vers' && r.vertaling ? `${r.tekst} / ${r.vertaling}` : r.tekst;
   return kop + tekst + (extra ? `  [${extra}]` : '');
 }

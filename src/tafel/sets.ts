@@ -76,3 +76,7 @@ export function tafelStijl(wereld: Wereld): TafelStijl {
 export function wereldVanPlek(plek: string): Wereld {
   return SLEUTELPANDEN.find((k) => k.id === plek)?.wereld ?? 'stad';
 }
+
+/** Voorwerpen waarop een keuze kan liggen (8.1: `# voorwerp:` op een keuze). `kopje` is dat van Đức. */
+export const VOORWERPEN = ['theepot', 'kopje', 'envelop'] as const;
+export type Voorwerp = (typeof VOORWERPEN)[number];

@@ -706,9 +706,10 @@ De tekens volgen alleen de waarde, zonder toeval: dezelfde verhouding geeft alti
 **Ink.** Nieuwe tags, naast die van 7.1:
 
 - `# tafel: zilverwinkel, hanh` opent het tafelbeeld met set `tafel` in de stijl van die plek, met die gastheer. `# tafel: uit` sluit het.
-- `# schenk: hanh` of `# schenk: duc` laat die persoon schenken; `# drink: duc` heft en zet een kopje neer.
+- `# schenk: hanh` of `# schenk: duc` laat die persoon schenken, voor de ander; `# schenk: hanh, hanh` schenkt voor zichzelf. `# drink: duc` heft en zet een kopje neer.
 - `# envelop` schuift de envelop over tafel.
-- Op een keuze: `# voorwerp: theepot`, `kopje` of `envelop` maakt van de keuze een tik op dat voorwerp.
+- Op een keuze: `# voorwerp: theepot`, `kopje` (dat van Đức) of `envelop` maakt van de keuze een tik op dat voorwerp. De tag staat **binnen de haken**: `* [Wait #voorwerp: kopje]`. Na de `]` hoort hij in Ink bij de tekst ná de keuze; de controle meldt dat.
+- Een regel met alleen tags (zoals `# tafel: uit`) is een stille regel: de handeling speelt, daarna gaat het gesprek vanzelf verder. Eindigt een gesprek met de tafel nog open, dan meldt de controle het (het spel sluit ze toch).
 
 Een handeling speelt af vóór de tekst van dezelfde regel, en de tekst wacht tot ze klaar is. Zo blijft de volgorde in Ink leesbaar:
 
@@ -716,12 +717,12 @@ Een handeling speelt af vóór de tekst van dezelfde regel, en de tekst wacht to
 === hanh_thee ===
 # tafel: zilverwinkel, hanh
 She clears a space on the counter and sets down two cups.
-* [Pour for her first] # voorwerp: theepot
+* [Pour for her first #voorwerp: theepot]
     # schenk: duc
     ~ verschuif("test", 1)
     She watches the cup fill. She says nothing.
-* [Wait] # voorwerp: kopje
-    # schenk: hanh
+* [Wait #voorwerp: kopje]
+    # schenk: hanh, hanh
     She pours. Her own cup first.
 - # drink: duc
 Hạnh (polite): Drink, before it gets cold.

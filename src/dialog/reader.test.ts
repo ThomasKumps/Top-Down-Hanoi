@@ -76,8 +76,8 @@ describe('ontleed', () => {
   });
 
   it('leest de tags', () => {
-    const r = ontleed('Hạnh: Sit.', leesTags(['wacht: 1.5', 'geluid: thee_schenken', 'tafel: kopje']), v());
-    expect(r).toMatchObject({ wacht: 1.5, geluid: 'thee_schenken', tags: { tafel: 'kopje' } });
+    const r = ontleed('Hạnh: Sit.', leesTags(['wacht: 1.5', 'geluid: thee_schenken', 'stem: zacht']), v());
+    expect(r).toMatchObject({ wacht: 1.5, geluid: 'thee_schenken', tags: { stem: 'zacht' } });
   });
 });
 
@@ -90,7 +90,7 @@ describe('Gesprek', () => {
     expect(a.regels[3]).toMatchObject({ wacht: 1.5, uitdrukking: 'hard' });
     expect(a.regels[4].tekst).toBe('Rain drums on the awning.'); // weer() == "bui"
     expect(a.regels[5]).toMatchObject({ tekst: 'Month 2, day 3.', geluid: 'thee_schenken' });
-    expect(a.stap).toEqual({ soort: 'keuzes', keuzes: ['Apologise', 'Say nothing'], tijd: 8 });
+    expect(a.stap).toEqual({ soort: 'keuzes', keuzes: [{ tekst: 'Apologise', voorwerp: null }, { tekst: 'Say nothing', voorwerp: null }], tijd: 8 });
 
     g.kies(0);
     const b = tot(g);

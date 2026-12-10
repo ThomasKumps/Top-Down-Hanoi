@@ -82,7 +82,7 @@ function speel(json: string, v: Variant, opties: ControleOpties, knoop: string, 
         continue;
       }
       if (laatste)
-        for (const c of s.keuzes) if ([...c].length > MAX_KEUZE) fouten.push(`keuze langer dan ${MAX_KEUZE} tekens: "${c}"`);
+        for (const { tekst: c } of s.keuzes) if ([...c].length > MAX_KEUZE) fouten.push(`keuze langer dan ${MAX_KEUZE} tekens: "${c}"`);
       if (!laatste) g.kies(0);
       else if (k < pad.length) g.kies(pad[k++]);
       else {

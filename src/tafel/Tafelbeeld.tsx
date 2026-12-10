@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { mix } from '../core/color';
 import { PALETTE as P, STAD } from '../core/palette';
 import { personage } from '../dialog/personages';
-import { SCHIKKING, TAFEL, TAFEL_CAMERA, tafelStijl, wereldVanPlek, type TafelStijl } from './sets';
-import { stapHandelingen, tafelNu, tafelSpel, useTafel } from './tafel';
+import { SCHIKKING, TAFEL, TAFEL_CAMERA, tafelStijl, wereldVanPlek, type TafelStijl, type Voorwerp } from './sets';
+import { stapHandelingen, tafelKeuze, tafelNu, tafelSpel, useTafel } from './tafel';
 import { klankenTussen, pose } from './handelingen';
 import { speelKlank } from './klanken';
 
@@ -14,6 +14,22 @@ import { speelKlank } from './klanken';
  * tekent de renderer deze scène in plaats van de stad (prioriteit 1 neemt het tekenen over).
  */
 const Y = TAFEL.hoogte; // bovenkant van het tafelblad
+/** Kleur van de pulserende contour (1.7), zoals bij personages. */
+const CONTOUR = P.westerlingen.hoofd;
+/** Hoe snel en hoe sterk een voorwerp pulseert als je erop kunt tikken (voorstel). */
+const PULS = { snelheid: 4, min: 0.3, max: 0.8 };
+
+type Randen = Record<Voorwerp, React.RefObject<THREE.MeshBasicMaterial | null>>;
+
+/** Een iets grotere schil met alleen de achterkant: een contour die pulseert als het voorwerp een keuze is. */
+function Rand({ refje, children, ...props }: { refje: Randen[Voorwerp]; children: React.ReactNode } & React.ComponentProps<'mesh'>) {
+  return (
+    <mesh {...props} renderOrder={-1}>
+      {children}
+      <meshBasicMaterial ref={refje} color={CONTOUR} transparent opacity={0} side={THREE.BackSide} depthWrite={false} />
+    </mesh>
+  );
+}
 
 function Doos({ maat, kleur, ...props }: { maat: [number, number, number]; kleur: string } & React.ComponentProps<'mesh'>) {
   return (
@@ -41,10 +57,13 @@ function Tafel({ s }: { s: TafelStijl }) {
   );
 }
 
-function Theepot({ s, refje }: { s: TafelStijl; refje: React.RefObject<THREE.Group | null> }) {
+function Theepot({ s, refje, rand }: { s: TafelStijl; refje: React.RefObject<THREE.Group | null>; rand: Randen['theepot'] }) {
   const { r } = SCHIKKING.theepot;
   return (
     <group ref={refje}>
+      <Rand refje={rand} scale={[1.22, 1.22 * 0.85, 1.22]}>
+        <sphereGeometry args={[r, 20, 14]} />
+      </Rand>
       <mesh castShadow scale={[1, 0.85, 1]}>
         <sphereGeometry args={[r, 20, 14]} />
         <meshStandardMaterial color={s.porselein} roughness={0.35} />
@@ -66,10 +85,15 @@ function Theepot({ s, refje }: { s: TafelStijl; refje: React.RefObject<THREE.Gro
   );
 }
 
-function Kopje({ s, refje, thee }: { s: TafelStijl; refje: React.RefObject<THREE.Group | null>; thee: React.RefObject<THREE.Mesh | null> }) {
+function Kopje({ s, refje, thee, rand }: { s: TafelStijl; refje: React.RefObject<THREE.Group | null>; thee: React.RefObject<THREE.Mesh | null>; rand?: Randen['kopje'] }) {
   const { r, h } = SCHIKKING.kopje;
   return (
     <group ref={refje}>
+      {rand && (
+        <Rand refje={rand} position-y={h / 2}>
+          <cylinderGeometry args={[r + 0.012, r * 0.75 + 0.012, h + 0.016, 16]} />
+        </Rand>
+      )}
       <mesh castShadow position-y={h / 2}>
         <cylinderGeometry args={[r, r * 0.75, h, 16, 1, true]} />
         <meshStandardMaterial color={s.porselein} roughness={0.35} side={THREE.DoubleSide} />
@@ -171,8 +195,33 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
   };
   const straal = useRef<THREE.Mesh>(null);
   const envelop = useRef<THREE.Mesh>(null);
+  const randen: Randen = { theepot: useRef(null), kopje: useRef(null), envelop: useRef(null) };
+  const camera = useThree((st) => st.camera);
+  const gl = useThree((st) => st.gl);
 
-  useFrame((_, dtRaw) => {
+  // Waar een voorwerp op het scherm staat (voor het tikken in ui/Dialoog.tsx)
+  useLayoutEffect(() => {
+    const v3 = new THREE.Vector3();
+    tafelKeuze.scherm = (v) => {
+      const obj = v === 'theepot' ? pot.current : v === 'kopje' ? kopjes.duc.current : envelop.current;
+      if (!obj || !obj.visible) return null;
+      obj.getWorldPosition(v3);
+      if (v === 'kopje') v3.y += SCHIKKING.kopje.h / 2;
+      v3.project(camera);
+      const r = gl.domElement.getBoundingClientRect();
+      return { x: r.left + ((v3.x + 1) / 2) * r.width, y: r.top + ((1 - v3.y) / 2) * r.height };
+    };
+    return () => {
+      tafelKeuze.scherm = null;
+    };
+  });
+
+  useFrame(({ clock }, dtRaw) => {
+    const puls = PULS.min + (PULS.max - PULS.min) * (0.5 + 0.5 * Math.sin(clock.elapsedTime * PULS.snelheid));
+    for (const v of ['theepot', 'kopje', 'envelop'] as const) {
+      const m = randen[v].current;
+      if (m) m.opacity = tafelKeuze.voorwerpen.includes(v) ? puls : 0;
+    }
     const stap = stapHandelingen(Math.min(dtRaw, 0.1));
     if (stap) for (const k of klankenTussen(stap.h, stap.t0, stap.t1)) speelKlank(k);
     const p = pose(tafelSpel.spel, tafelSpel.nu, tafelSpel.t);
@@ -231,8 +280,8 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
         <boxGeometry args={[sx.dienblad.b, 0.012, sx.dienblad.d]} />
         <meshStandardMaterial color={s.houtDonker} roughness={0.6} />
       </mesh>
-      <Theepot s={s} refje={pot} />
-      <Kopje s={s} refje={kopjes.duc} thee={thee.duc} />
+      <Theepot s={s} refje={pot} rand={randen.theepot} />
+      <Kopje s={s} refje={kopjes.duc} thee={thee.duc} rand={randen.kopje} />
       <Kopje s={s} refje={kopjes.gast} thee={thee.gast} />
       {/* Het straaltje thee: een dunne cilinder, alleen tijdens het schenken */}
       <mesh ref={straal} visible={false}>
@@ -242,6 +291,9 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
       <mesh ref={envelop} castShadow receiveShadow visible={false}>
         <boxGeometry args={[sx.envelop.b, 0.006, sx.envelop.d]} />
         <meshStandardMaterial color={mix(P.westerlingen.hoofd, P.stad.hoofd, 0.3)} roughness={0.9} />
+        <Rand refje={randen.envelop}>
+          <boxGeometry args={[sx.envelop.b + 0.024, 0.014, sx.envelop.d + 0.024]} />
+        </Rand>
       </mesh>
       <Schaaltje s={s} />
       {s.kaars && <Kaars s={s} />}
@@ -280,5 +332,6 @@ export function Tafelbeeld() {
     else gl.render(stad, camera);
   }, 1);
 
-  return <>{t.toon && createPortal(<Inhoud plek={t.plek} gastheer={t.gastheer} />, scene)}</>;
+  // De portal krijgt de tafelcamera, zodat useThree daarbinnen die camera geeft
+  return <>{t.toon && createPortal(<Inhoud plek={t.plek} gastheer={t.gastheer} />, scene, { camera: cam })}</>;
 }
