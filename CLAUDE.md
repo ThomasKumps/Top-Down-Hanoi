@@ -89,6 +89,9 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `# envelop` `acties` op een regel (een regel met alleen tags = soort `stil`); `# voorwerp:` staat
              binnen de haken van een keuze (`Keuze.voorwerp`). dialoog.ts voert acties uit en wacht (`bezig`);
              Dialoog.tsx kiest bij een tik op het voorwerp (`tafelKeuze` in tafel.ts), Tafelbeeld laat het pulseren.
+             theetekens.ts (puur): verhouding −2…+2 (`game.verhouding[gastheer]`) → vijf tekens (kopje,
+             schenken, thee, schaaltje, handen); `schenkRegel` past gevraagde handelingen aan de gastheer aan
+             (doeHandeling), `handenGast`/`schaalPlek`/`lekkernij` voor het tafelbeeld. Testpaneel: schuif.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

@@ -7,7 +7,7 @@ import { SCHIKKING, TAFEL } from './sets';
 
 export type Kant = 'duc' | 'gast';
 export type Handeling =
-  | { soort: 'schenk'; wie: Kant; voor: Kant }
+  | { soort: 'schenk'; wie: Kant; voor: Kant; /** Hoe vol (0–1); standaard vol. */ vol?: number }
   | { soort: 'drink'; wie: Kant }
   | { soort: 'envelop' };
 
@@ -96,9 +96,13 @@ function rust(spel: Tafelspel): Pose {
   };
 }
 
-/** Waar alles is, `t` seconden in handeling `h` (of in rust als `h` null is). */
-export function pose(spel: Tafelspel, h: Handeling | null, t: number): Pose {
+/**
+ * Waar alles is, `t` seconden in handeling `h` (of in rust als `h` null is). `rustGast`: waar de
+ * handen van de gastheer rusten (de theetekens, theetekens.ts).
+ */
+export function pose(spel: Tafelspel, h: Handeling | null, t: number, rustGast: [Vec, Vec] = HANDEN.gast): Pose {
   const p = rust(spel);
+  p.handen.gast = [[...rustGast[0]], [...rustGast[1]]];
   if (!h) return p;
 
   if (h.soort === 'schenk') {
@@ -116,11 +120,11 @@ export function pose(spel: Tafelspel, h: Handeling | null, t: number): Pose {
     // De hand gaat naar het hengsel, houdt vast, en gaat terug
     const [hx, hy] = draai(HENGSEL, kantel);
     const greep = plus(pot, [hx, hy - 0.02, 0]);
-    const rustHand = HANDEN[h.wie][0];
+    const rustHand = h.wie === 'gast' ? rustGast[0] : HANDEN.duc[0];
     const naar = fase(t, 0, 0.6) - fase(t, 3.6, 4.2);
     p.handen[h.wie][0] = t < 0.6 || t > 3.6 ? mengV(rustHand, greep, naar) : greep;
     // De thee loopt zolang de pot ver genoeg gekanteld is
-    const vul = fase(t, 1.5, 2.8);
+    const vul = fase(t, 1.5, 2.8) * (h.vol ?? 1);
     p.kopjes[h.voor].niveau = Math.max(spel.kopjes[h.voor], vul);
     if (kantel > 0.45) {
       const [tx, ty] = draai(TUIT, kantel);
@@ -141,7 +145,8 @@ export function pose(spel: Tafelspel, h: Handeling | null, t: number): Pose {
     p.kopjes[h.wie] = { p: c, niveau: spel.kopjes[h.wie] * (1 - fase(t, 1.1, 1.85)) };
     const greep = plus(c, [0.045, 0.025, 0]);
     const naar = fase(t, 0, 0.5) - fase(t, 2.5, 3.0);
-    p.handen[h.wie][hand] = t < 0.5 || t > 2.5 ? mengV(HANDEN[h.wie][hand], greep, naar) : greep;
+    const rustHand = h.wie === 'gast' ? rustGast[hand] : HANDEN.duc[hand];
+    p.handen[h.wie][hand] = t < 0.5 || t > 2.5 ? mengV(rustHand, greep, naar) : greep;
     return p;
   }
 
@@ -157,7 +162,7 @@ export function pose(spel: Tafelspel, h: Handeling | null, t: number): Pose {
 /** De toestand na een handeling. */
 export function naHandeling(spel: Tafelspel, h: Handeling): Tafelspel {
   const kopjes = { ...spel.kopjes };
-  if (h.soort === 'schenk') kopjes[h.voor] = 1;
+  if (h.soort === 'schenk') kopjes[h.voor] = Math.max(kopjes[h.voor], h.vol ?? 1);
   if (h.soort === 'drink') kopjes[h.wie] = 0;
   return { kopjes, envelop: h.soort === 'envelop' ? 'gast' : spel.envelop };
 }

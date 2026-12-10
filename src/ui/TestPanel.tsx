@@ -13,6 +13,8 @@ import { useGameValue } from './useGameValue';
 import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
 import { Gesprek, type Regel } from '../dialog/reader';
 import { doeHandeling, openTafel, sluitTafel, useTafel } from '../tafel/tafel';
+import { theetekens } from '../tafel/theetekens';
+import { PERSONAGES, personage } from '../dialog/personages';
 import { herstelVerhaal, meldingen, startGesprek, useDialoog } from '../dialog/dialoog';
 
 const paneel: CSSProperties = {
@@ -579,22 +581,65 @@ function MeterSectie() {
 }
 
 /** Tafelbeeld (8.4 stap 2): handelingen afspelen; ze komen in een rij en wachten op elkaar. */
+/** Gastheren: de personages met portretten, behalve Đức. Plek bepaalt hout en licht. */
+const GASTHEREN = PERSONAGES.filter((p) => p.id !== 'duc' && p.uitdrukkingen.length).map((p) => p.id);
+const GAST_PLEK: Record<string, string> = { hanh: 'zilverwinkel', thanh: 'familiehuis' };
+const TEKENS_NL = {
+  kopje: { gebarsten: 'gebarsten', groot: 'te groot', effen: 'effen', goed: 'goed porselein', familie: 'van de familie' },
+  schenken: { niet: 'schenkt niet', half: 'half vol', vol: 'vol', eerst: 'eerst voor Đức', bij: 'schenkt bij' },
+  schaaltje: { leeg: 'leeg', weg: 'weggeschoven', pitten: 'pitten', gember: 'gember', lotus: 'lotuszaad' },
+  handen: { plat: 'plat bij zich', eigenKop: 'bij eigen kop', rustig: 'rustig', naarDuc: 'naar Đức', aanbieden: 'biedt aan' },
+} as const;
+
 function TafelSectie() {
   const t = useTafel();
+  const [gekozen, setGekozen] = useState('hanh');
+  const gast = t.open ? t.gastheer : gekozen;
+  const v = useGameValue((g) => g.verhouding[gast] ?? 0);
+  const tk = theetekens(v);
   const k = { ...knop, flex: 1, minWidth: 0, fontSize: 12 };
   return (
     <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
       <div style={{ ...rij, fontWeight: 600 }}>
         <span style={{ flex: 1 }}>Tafelbeeld</span>
-        <button style={{ ...knop, height: 26, fontSize: 12 }} onClick={() => (t.open ? sluitTafel() : openTafel('zilverwinkel', 'hanh'))}>
+        <button style={{ ...knop, height: 26, fontSize: 12 }} onClick={() => (t.open ? sluitTafel() : openTafel(GAST_PLEK[gekozen] ?? 'thuis', gekozen))}>
           {t.open ? 'Sluiten' : 'Openen'}
         </button>
+      </div>
+      <div style={rij}>
+        <span style={{ fontSize: 12 }}>Gastheer</span>
+        <select value={gast} disabled={t.open} onChange={(e) => setGekozen(e.target.value)} style={{ ...knop, flex: 1, minWidth: 0, fontSize: 12 }}>
+          {GASTHEREN.map((id) => (
+            <option key={id} value={id}>
+              {personage(id)!.naam}
+            </option>
+          ))}
+        </select>
+      </div>
+      {/* Verhouding −2 … +2 (8.1): de vijf theetekens volgen meteen, ook met de tafel open */}
+      <div style={rij}>
+        <span style={{ fontSize: 12, width: 70 }}>Verhouding</span>
+        <input
+          type="range"
+          min={-2}
+          max={2}
+          step={1}
+          value={v}
+          onChange={(e) => (game.verhouding[gast] = Number(e.target.value))}
+          style={{ flex: 1 }}
+        />
+        <span style={{ fontSize: 12, width: 22, textAlign: 'right' }}>{v > 0 ? `+${v}` : v}</span>
+      </div>
+      <div style={{ ...rij, fontSize: 11, opacity: 0.75, display: 'block' }}>
+        Kopje {TEKENS_NL.kopje[tk.kopje]} · {TEKENS_NL.schenken[tk.schenken]} · thee {tk.thee.kleur < 0.3 ? 'bleek' : tk.thee.kleur > 0.7 ? 'donker' : 'gewoon'}
+        {tk.thee.damp ? ', damp' : ', geen damp'}
+        {tk.thee.verseBladeren ? ', verse bladeren' : ''} · schaaltje {TEKENS_NL.schaaltje[tk.schaaltje]} · handen {TEKENS_NL.handen[tk.handen]}
       </div>
       {t.open && (
         <>
           <div style={rij}>
             <button style={k} onClick={() => doeHandeling({ soort: 'schenk', wie: 'gast', voor: 'duc' })}>
-              Hạnh schenkt
+              {personage(t.gastheer)?.naam ?? 'Gast'} schenkt
             </button>
             <button style={k} onClick={() => doeHandeling({ soort: 'schenk', wie: 'duc', voor: 'gast' })}>
               Đức schenkt
@@ -605,7 +650,7 @@ function TafelSectie() {
               Đức drinkt
             </button>
             <button style={k} onClick={() => doeHandeling({ soort: 'drink', wie: 'gast' })}>
-              Hạnh drinkt
+              {personage(t.gastheer)?.naam ?? 'Gast'} drinkt
             </button>
             <button style={k} onClick={() => doeHandeling({ soort: 'envelop' })}>
               Envelop

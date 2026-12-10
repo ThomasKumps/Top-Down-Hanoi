@@ -5,7 +5,9 @@ import { mix } from '../core/color';
 import { PALETTE as P, STAD } from '../core/palette';
 import { personage } from '../dialog/personages';
 import { SCHIKKING, TAFEL, TAFEL_CAMERA, tafelStijl, wereldVanPlek, type TafelStijl, type Voorwerp } from './sets';
-import { stapHandelingen, tafelKeuze, tafelNu, tafelSpel, useTafel } from './tafel';
+import { stapHandelingen, tafelKeuze, tafelNu, tafelSpel, tekensNu, useTafel } from './tafel';
+import { GROOT_KOPJE, handenGast, lekkernij, schaalPlek, theetekens, type Theetekens } from './theetekens';
+import { useGameValue } from '../ui/useGameValue';
 import { klankenTussen, pose } from './handelingen';
 import { speelKlank } from './klanken';
 
@@ -14,6 +16,7 @@ import { speelKlank } from './klanken';
  * tekent de renderer deze scène in plaats van de stad (prioriteit 1 neemt het tekenen over).
  */
 const Y = TAFEL.hoogte; // bovenkant van het tafelblad
+type Vec3 = [number, number, number];
 /** Kleur van de pulserende contour (1.7), zoals bij personages. */
 const CONTOUR = P.westerlingen.hoofd;
 /** Hoe snel en hoe sterk een voorwerp pulseert als je erop kunt tikken (voorstel). */
@@ -85,10 +88,46 @@ function Theepot({ s, refje, rand }: { s: TafelStijl; refje: React.RefObject<THR
   );
 }
 
-function Kopje({ s, refje, thee, rand }: { s: TafelStijl; refje: React.RefObject<THREE.Group | null>; thee: React.RefObject<THREE.Mesh | null>; rand?: Randen['kopje'] }) {
+/** Kleur van de thee: 0 = bleek, 0,5 = gewoon, 1 = donker (theetekens). */
+function theeKleur(s: TafelStijl, k: number): string {
+  const bleek = mix(s.thee, s.porselein, 0.55);
+  const donker = mix(s.thee, P.oudeGarde.basis, 0.45);
+  return k < 0.5 ? mix(bleek, s.thee, k / 0.5) : mix(s.thee, donker, (k - 0.5) / 0.5);
+}
+
+/** Een ring rond het kopje op hoogte `y` (het kopje loopt van r·0,75 onderaan naar r bovenaan). */
+function Ring({ y, dik, kleur }: { y: number; dik: number; kleur: string }) {
   const { r, h } = SCHIKKING.kopje;
+  const straal = r * 0.75 + r * 0.25 * (y / h) + dik * 0.5;
+  return (
+    <mesh position-y={y} rotation-x={Math.PI / 2}>
+      <torusGeometry args={[straal, dik, 5, 20]} />
+      <meshStandardMaterial color={kleur} roughness={0.4} />
+    </mesh>
+  );
+}
+
+function Kopje({
+  s,
+  refje,
+  thee,
+  rand,
+  soort = 'effen',
+  kleur,
+}: {
+  s: TafelStijl;
+  refje: React.RefObject<THREE.Group | null>;
+  thee: React.RefObject<THREE.Mesh | null>;
+  rand?: Randen['kopje'];
+  soort?: Theetekens['kopje'];
+  kleur: string;
+}) {
+  const { r, h } = SCHIKKING.kopje;
+  // Het kopje voor Đức (theetekens): gebarsten en grauw, iets te groot, effen, goed porselein, of dat van de familie
+  const porselein = soort === 'gebarsten' ? mix(s.porselein, P.ziekenhuis.basis, 0.5) : soort === 'goed' ? P.westerlingen.hoofd : s.porselein;
   return (
     <group ref={refje}>
+      <group scale={soort === 'groot' ? GROOT_KOPJE : 1}>
       {rand && (
         <Rand refje={rand} position-y={h / 2}>
           <cylinderGeometry args={[r + 0.012, r * 0.75 + 0.012, h + 0.016, 16]} />
@@ -96,26 +135,49 @@ function Kopje({ s, refje, thee, rand }: { s: TafelStijl; refje: React.RefObject
       )}
       <mesh castShadow position-y={h / 2}>
         <cylinderGeometry args={[r, r * 0.75, h, 16, 1, true]} />
-        <meshStandardMaterial color={s.porselein} roughness={0.35} side={THREE.DoubleSide} />
+        <meshStandardMaterial color={porselein} roughness={soort === 'gebarsten' ? 0.6 : 0.35} side={THREE.DoubleSide} />
       </mesh>
       <mesh position-y={0.003}>
         <cylinderGeometry args={[r * 0.75, r * 0.75, 0.006, 16]} />
-        <meshStandardMaterial color={s.porselein} roughness={0.35} />
+        <meshStandardMaterial color={porselein} roughness={0.35} />
       </mesh>
+      {soort === 'gebarsten' && (
+        // Een barst aan de kant van Đức: twee dunne donkere streepjes
+        <group position={[0.004, h * 0.55, r * 0.9]}>
+          <Doos maat={[0.0045, h * 0.9, 0.004]} kleur={P.stad.basis} rotation-z={0.35} />
+          <Doos maat={[0.004, h * 0.45, 0.004]} kleur={P.stad.basis} position={[0.007, -0.006, 0]} rotation-z={-0.55} />
+          {/* en een schilfer uit de rand */}
+          <Doos maat={[0.012, 0.006, 0.006]} kleur={P.stad.basis} position={[-0.006, h * 0.44, -0.001]} />
+        </group>
+      )}
+      {soort === 'goed' && <Ring y={h * 0.78} dik={0.0032} kleur={P.familie.accent} />}
+      {soort === 'familie' && (
+        <>
+          <Ring y={h * 0.5} dik={0.0035} kleur={P.oudeGarde.accent} />
+          <Ring y={h * 0.98} dik={0.0022} kleur={P.macht.accent} />
+        </>
+      )}
       {/* Thee: een plat schijfje in barnsteen; hoogte en straal volgen het niveau */}
       <mesh ref={thee}>
         <cylinderGeometry args={[r, r, 0.002, 16]} />
-        <meshStandardMaterial color={s.thee} roughness={0.15} />
+        <meshStandardMaterial color={kleur} roughness={0.15} />
       </mesh>
+      </group>
     </group>
   );
 }
 
-/** Zonnebloempitten in het schaaltje: één InstancedMesh (regel 4). */
-function Schaaltje({ s }: { s: TafelStijl }) {
-  const { x, z, r } = SCHIKKING.schaaltje;
+/** Lekkernijen in het schaaltje (theetekens): vorm en kleur per soort, één InstancedMesh (regel 4). */
+const LEKKER = {
+  pitten: { n: 14, kleur: mix(P.stad.basis, P.westerlingen.hoofd, 0.35) },
+  gember: { n: 10, kleur: mix(P.familie.hoofd, P.westerlingen.hoofd, 0.45) },
+  lotus: { n: 11, kleur: mix(P.westerlingen.hoofd, P.ziekenhuis.accent, 0.5) },
+} as const;
+
+function Schaaltje({ s, plek, soort }: { s: TafelStijl; plek: { x: number; z: number; r: number }; soort: ReturnType<typeof lekkernij> }) {
+  const { x, z, r } = plek;
   const pitten = useRef<THREE.InstancedMesh>(null);
-  const N = 14;
+  const N = soort ? LEKKER[soort].n : 0;
   useLayoutEffect(() => {
     const m = pitten.current;
     if (!m) return;
@@ -125,26 +187,54 @@ function Schaaltje({ s }: { s: TafelStijl }) {
       const a = i * 2.4;
       const rr = Math.sqrt(i / N) * r * 0.7;
       o.position.set(Math.cos(a) * rr, 0.018 + (i % 3) * 0.004, Math.sin(a) * rr);
-      o.rotation.set(0, a, 0.3);
-      o.scale.set(1, 0.5, 0.6);
+      o.rotation.set(soort === 'gember' ? a * 0.7 : 0, a, soort === 'pitten' ? 0.3 : a * 0.3);
+      if (soort === 'pitten') o.scale.set(1, 0.5, 0.6);
+      else o.scale.set(1, 1, 1);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
     }
     m.instanceMatrix.needsUpdate = true;
-  }, [r]);
+  }, [r, N, soort]);
   return (
     <group position={[x, Y, z]}>
       <mesh castShadow receiveShadow position-y={0.008}>
         <cylinderGeometry args={[r, r * 0.7, 0.016, 20]} />
         <meshStandardMaterial color={s.porselein} roughness={0.4} />
       </mesh>
-      <instancedMesh ref={pitten} args={[undefined, undefined, N]} castShadow>
-        <sphereGeometry args={[0.011, 6, 4]} />
-        <meshStandardMaterial color={mix(P.stad.basis, P.westerlingen.hoofd, 0.35)} roughness={0.8} />
-      </instancedMesh>
+      {soort && (
+        <instancedMesh key={soort} ref={pitten} args={[undefined, undefined, N]} castShadow>
+          {soort === 'gember' ? <boxGeometry args={[0.016, 0.012, 0.014]} /> : <sphereGeometry args={[soort === 'lotus' ? 0.012 : 0.011, 8, 6]} />}
+          <meshStandardMaterial color={LEKKER[soort].kleur} roughness={soort === 'gember' ? 0.5 : 0.8} />
+        </instancedMesh>
+      )}
     </group>
   );
 }
+
+/** Theebladeren naast de pot: vers en groen (+2) of die van gisteren, bruin (−2). */
+function Bladeren({ vers }: { vers: boolean }) {
+  const pot = SCHIKKING.theepot;
+  const plekken: [number, number, number][] = [
+    [pot.x - 0.03, pot.z + 0.12, 0.3],
+    [pot.x + 0.01, pot.z + 0.14, 1.9],
+    [pot.x - 0.06, pot.z + 0.15, 1.1],
+    [pot.x + 0.035, pot.z + 0.115, 2.6],
+  ];
+  return (
+    <>
+      {plekken.map(([x, z, a]) => (
+        <mesh key={a} position={[x, Y + 0.016, z]} rotation-y={a} scale={[1, 0.18, 0.5]} castShadow>
+          <sphereGeometry args={[0.018, 8, 5]} />
+          <meshStandardMaterial color={vers ? P.westerlingen.basis : mix(P.oudeGarde.basis, P.stad.basis, 0.3)} roughness={0.7} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+/** Damp (8.2): een handvol kleine, halfdoorzichtige bolletjes die opstijgen en vervagen. */
+const DAMP_PER_BRON = 6;
+const DAMP_BRONNEN = 3; // tuit, kopje van Đức, kopje van de gastheer
 
 function Kaars({ s }: { s: TafelStijl }) {
   const { x, z } = SCHIKKING.kaars;
@@ -184,6 +274,11 @@ function Hand({ mouw, naarVoren, spiegel, refje }: { mouw: string; naarVoren: 1 
 
 function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
   const s = useMemo(() => tafelStijl(wereldVanPlek(plek)), [plek]);
+  // De theetekens volgen de verhouding met de gastheer (testpaneel: ook terwijl de tafel open is)
+  const verhouding = useGameValue((g) => g.verhouding[gastheer] ?? 0);
+  const tekens = useMemo(() => theetekens(verhouding), [verhouding]);
+  const thee_kleur = theeKleur(s, tekens.thee.kleur);
+  const damp = useRef<THREE.InstancedMesh>(null);
   const mouwGast = personage(gastheer)?.silhouet[0] ?? P.stad.accent;
   const sx = SCHIKKING;
   const pot = useRef<THREE.Group>(null);
@@ -216,6 +311,7 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
     };
   });
 
+  const dampObj = useMemo(() => new THREE.Object3D(), []);
   useFrame(({ clock }, dtRaw) => {
     const puls = PULS.min + (PULS.max - PULS.min) * (0.5 + 0.5 * Math.sin(clock.elapsedTime * PULS.snelheid));
     for (const v of ['theepot', 'kopje', 'envelop'] as const) {
@@ -224,7 +320,8 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
     }
     const stap = stapHandelingen(Math.min(dtRaw, 0.1));
     if (stap) for (const k of klankenTussen(stap.h, stap.t0, stap.t1)) speelKlank(k);
-    const p = pose(tafelSpel.spel, tafelSpel.nu, tafelSpel.t);
+    const tk = tekensNu();
+    const p = pose(tafelSpel.spel, tafelSpel.nu, tafelSpel.t, handenGast(tk));
     if (pot.current) {
       pot.current.position.set(...p.pot.p);
       pot.current.rotation.z = -p.pot.kantel;
@@ -257,6 +354,33 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
       e.visible = !!p.envelop;
       if (p.envelop) e.position.set(...p.envelop);
     }
+    // Damp uit de tuit en uit volle kopjes; hoeveel volgt de theetekens
+    const dm = damp.current;
+    if (dm) {
+      const hoeveel = Math.round(tk.thee.damp * DAMP_PER_BRON);
+      dm.visible = hoeveel > 0;
+      if (hoeveel > 0) {
+        const tijd = clock.elapsedTime;
+        const pr = SCHIKKING.theepot.r;
+        const bronnen: [Vec3, number][] = [
+          [[p.pot.p[0] + pr + 0.03, p.pot.p[1] + 0.035, p.pot.p[2]], 1],
+          [[p.kopjes.duc.p[0], p.kopjes.duc.p[1] + h * 0.8, p.kopjes.duc.p[2]], p.kopjes.duc.niveau],
+          [[p.kopjes.gast.p[0], p.kopjes.gast.p[1] + h * 0.8, p.kopjes.gast.p[2]], p.kopjes.gast.niveau],
+        ];
+        let n = 0;
+        for (const [b, sterk] of bronnen)
+          for (let i = 0; i < DAMP_PER_BRON; i++, n++) {
+            const fase = (tijd * 0.3 + i / DAMP_PER_BRON + n * 0.137) % 1;
+            const zichtbaar = i < hoeveel && sterk > 0.3;
+            const grootte = zichtbaar ? (0.006 + 0.014 * fase) * Math.sin(Math.PI * fase) : 0;
+            dampObj.position.set(b[0] + Math.sin(tijd * 1.3 + n) * 0.012 * fase, b[1] + fase * 0.17, b[2] + Math.cos(tijd + n * 1.7) * 0.008 * fase);
+            dampObj.scale.setScalar(Math.max(grootte, 1e-4));
+            dampObj.updateMatrix();
+            dm.setMatrixAt(n, dampObj.matrix);
+          }
+        dm.instanceMatrix.needsUpdate = true;
+      }
+    }
   });
 
   return (
@@ -281,12 +405,17 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
         <meshStandardMaterial color={s.houtDonker} roughness={0.6} />
       </mesh>
       <Theepot s={s} refje={pot} rand={randen.theepot} />
-      <Kopje s={s} refje={kopjes.duc} thee={thee.duc} rand={randen.kopje} />
-      <Kopje s={s} refje={kopjes.gast} thee={thee.gast} />
+      <Kopje s={s} refje={kopjes.duc} thee={thee.duc} rand={randen.kopje} soort={tekens.kopje} kleur={thee_kleur} />
+      <Kopje s={s} refje={kopjes.gast} thee={thee.gast} kleur={thee_kleur} />
+      {Math.abs(tekens.verhouding) === 2 && <Bladeren vers={tekens.verhouding === 2} />}
+      <instancedMesh ref={damp} args={[undefined, undefined, DAMP_PER_BRON * DAMP_BRONNEN]} frustumCulled={false} visible={false}>
+        <sphereGeometry args={[1, 8, 6]} />
+        <meshBasicMaterial color={P.westerlingen.hoofd} transparent opacity={0.22} depthWrite={false} />
+      </instancedMesh>
       {/* Het straaltje thee: een dunne cilinder, alleen tijdens het schenken */}
       <mesh ref={straal} visible={false}>
         <cylinderGeometry args={[0.0035, 0.0035, 1, 6]} />
-        <meshStandardMaterial color={s.thee} roughness={0.1} transparent opacity={0.85} />
+        <meshStandardMaterial color={thee_kleur} roughness={0.1} transparent opacity={0.85} />
       </mesh>
       <mesh ref={envelop} castShadow receiveShadow visible={false}>
         <boxGeometry args={[sx.envelop.b, 0.006, sx.envelop.d]} />
@@ -295,7 +424,7 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
           <boxGeometry args={[sx.envelop.b + 0.024, 0.014, sx.envelop.d + 0.024]} />
         </Rand>
       </mesh>
-      <Schaaltje s={s} />
+      <Schaaltje s={s} plek={schaalPlek(tekens)} soort={lekkernij(tekens)} />
       {s.kaars && <Kaars s={s} />}
       {/* De handen van de gastheer aan de overkant, die van Đức vooraan */}
       <Hand mouw={mouwGast} naarVoren={1} spiegel={1} refje={handen.gast[0]} />

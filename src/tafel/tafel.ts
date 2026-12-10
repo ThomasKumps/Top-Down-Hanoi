@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
+import { game } from '../game/state';
 import { buttons, joystick } from '../player/input';
+import { schenkRegel, theetekens, type Theetekens } from './theetekens';
 import { DUUR, naHandeling, type Handeling, type Tafelspel } from './handelingen';
 import type { Voorwerp } from './sets';
 
@@ -51,9 +53,24 @@ export const tafelSpel: {
   t: number;
 } = { spel: { kopjes: { duc: 0, gast: 0 }, envelop: 'weg' }, rij: [], nu: null, t: 0 };
 
-/** Zet een handeling in de rij; ze begint zodra de vorige klaar is. */
+/** De theetekens van de huidige gastheer (8.1): volgen `game.verhouding`, ook terwijl de tafel open is. */
+export function tekensNu(): Theetekens {
+  return theetekens(game.verhouding[toestand.gastheer] ?? 0);
+}
+
+/** Wat er op tafel ligt als alles in de rij gedaan is. */
+function naRij(): Tafelspel {
+  let spel = tafelSpel.spel;
+  for (const h of [...(tafelSpel.nu ? [tafelSpel.nu] : []), ...tafelSpel.rij]) spel = naHandeling(spel, h);
+  return spel;
+}
+
+/**
+ * Zet een handeling in de rij; ze begint zodra de vorige klaar is. De gastheer voegt zijn
+ * houding toe (theetekens: half vol, niet schenken, eerst voor Đức, bijschenken).
+ */
 export function doeHandeling(h: Handeling) {
-  tafelSpel.rij.push(h);
+  tafelSpel.rij.push(...schenkRegel(h, tekensNu(), naRij()));
 }
 
 /** Loopt er nog een handeling, of staat er een klaar? (Ink wacht hierop, stap 3.) */
