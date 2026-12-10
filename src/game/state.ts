@@ -3,6 +3,7 @@
  * simulatie (sim.ts) wordt bijgewerkt en door de tekencomponenten gelezen.
  */
 import { startMeters, type Meters } from './meters';
+import { nieuweMaandStand, type MaandStand } from './maandSpel';
 import { drukte, newClock, type Clock, type Drukte } from './clock';
 import { newTrein, type TreinState } from './train';
 import { DROOG, type Weer, type WeerPlan } from './weather';
@@ -63,6 +64,8 @@ export type GameState = {
   meters: Meters;
   /** Speldag (maand × 3 + dag) waarop een daad in de straat het laatst Rep kostte (9.1: hooguit één per dag). */
   repStraatDag: number;
+  /** Wat er deze maand gebeurde, sporen en betrapt (9.1, game/maandSpel.ts). */
+  maandStand: MaandStand;
   /**
    * Verhouding (−2 … +2) met een gastheer zonder eigen meter (Delacroix, Chính): de scène bepaalt
    * ze (9.5). Bà Hạnh en Bảo volgen OG en NG (`verhoudingVan` in tafel/theetekens.ts).
@@ -129,6 +132,7 @@ export function createGameState(): GameState {
     pauzeMenu: false,
     meters: startMeters(),
     repStraatDag: -1,
+    maandStand: nieuweMaandStand(),
     verhouding: {},
     doel: null,
     verzoek: { slapen: false, bewaren: false },

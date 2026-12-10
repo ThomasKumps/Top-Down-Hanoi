@@ -794,25 +794,26 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 **Geld in munten.** De verhaalbijbel rekent in munten (een envelop kost 2 of 3). Het spel rekent ook zo; alleen het scherm zet een munt om naar đồng (voorstel: 1 munt = 500.000 ₫), zodat de speler een echt bedrag ziet. Het voorbeeld in 7.1 rekent daarom ook in munten.
 
-**Hoe ver een keuze duwt.** De missietabellen gebruiken stappen van 1 en 2 (bijvoorbeeld NG +2, OG −1, Ag +1), en −2 bij een mislukking. Het spel begrenst een stap in Ink op 3; groter meldt de controle uit hoofdstuk 7. Alleen de maandregels mogen meer (betrapt: vertrouwen naar 0). Een meter blijft binnen zijn schaal; Geld zakt nooit onder 0 (verhaalbijbel). Een keuze die meer kost dan Đức heeft, biedt Ink niet aan; de schrijver toetst daarvoor `meter("geld")` (voorstel).
+**Hoe ver een keuze duwt.** De missietabellen gebruiken stappen van 1 en 2 (bijvoorbeeld NG +2, OG −1, Ag +1), en −2 bij een mislukking. Het spel begrenst een stap in Ink op 3; groter meldt de controle uit hoofdstuk 7. Alleen de maandregels mogen meer (betrapt: vertrouwen naar 0). Binnen de maand mag een meter even buiten zijn schaal staan (zoals in de metersimulator); Ink en het tafelbeeld lezen altijd de begrensde waarde. Bij de envelop zakt Geld terug naar minstens 0 en bij de afsluiting komt alles terug binnen de schaal (verhaalbijbel: Geld nooit onder 0). Een keuze die meer kost dan Đức heeft, biedt Ink niet aan; de schrijver toetst daarvoor `meter("geld")` (voorstel).
 
 **De envelop in het ziekenhuis.** Die hoort bij het ziekenhuisbezoek (hoofdstuk 13), niet bij de afsluiting: 2 Geld in mei en juni, 3 vanaf juli (2 vanaf augustus als verpleegster Hằng een bondgenoot is), en Th +1. Heeft Đức te weinig, dan is er geen envelop en Th −1 extra.
 
-**De maandafsluiting.** Na het ziekenhuisbezoek (of aan het einde van de laatste speldag, 5.1) voert het spel de regels van de verhaalbijbel uit, altijd in deze volgorde (de volgorde is een voorstel; de regels zelf niet):
+**De maandafsluiting.** Na het ziekenhuisbezoek (of aan het einde van de laatste speldag, 5.1) voert het spel de regels van de verhaalbijbel uit, altijd in deze volgorde. Dat is de volgorde van de metersimulator (versie 4), waarmee de balanstest van de verhaalbijbel is doorgerekend; een test speelt de vier routes van die balanstest maand per maand na (`src/game/maand.test.ts`). Is de envelop die maand nog niet afgehandeld, dan gebeurt dat eerst.
 
-1. **Dubbelspel:** beide factieklussen in deze maand: Ag +1 extra. De lading in juli stelen én escorteren: Ag +2 extra.
-2. **Betrapt:** bij Ag 7 of hoger ontdekt het kamp met het laagste vertrouwen (OG of NG) het dubbelspel. Dat vertrouwen zakt naar 0 en Ag naar 3. Bij gelijke stand: het kamp van de laatste factieklus (voorstel). Het spel telt hoe vaak Đức betrapt werd.
+1. **De lading in juli** stelen én escorteren (sporen `escort` en `lading_gestolen`): Ag +2.
+2. **De klok:** Th −1, ook in oktober.
 3. **De oude garde betaalt:** OG 6 of hoger: Geld +2 (rente-uitstel). Dat klussen voor de oude garde vanaf juni Geld +1 opleveren, staat in Ink bij de klus zelf.
 4. **Vertrouwen voedt de inzetten** (vanaf juni): NG ≥ 6: Tí +1; NG ≤ 2: Tí −1. OG ≥ 6: Bu +1; OG ≤ 2: Bu −1.
-5. **De eigen arts van Bà Hạnh:** OG 7 of hoger eind september: Th +1.
-6. **De klok:** Th −1, ook in oktober.
-7. **Plafond:** Th nooit boven 7.
+5. **Dubbelspel:** beide factieklussen in deze maand: Ag +1.
+6. **De eigen arts van Bà Hạnh:** OG 7 of hoger eind september: Th +1.
+7. **Terug binnen de schaal**, en het plafond: Th nooit boven 7.
 8. **Genadegrens (alleen mei):** OG en NG niet onder 1.
-9. **Volgende maand:** de klok gaat naar de eerste dag van de volgende maand (5.1) en het spel wordt bewaard. Na oktober volgt de eindkeuze.
+9. **Betrapt:** bij Ag 7 of hoger ontdekt het kamp met het laagste vertrouwen (OG of NG) het dubbelspel. Dat vertrouwen zakt naar 0 en Ag naar 3. Bij gelijke stand: het kamp van de laatste factieklus (9.5). Het spel telt hoe vaak Đức betrapt werd.
+10. **Volgende maand:** de klok gaat naar de eerste dag van de volgende maand (5.1) en het spel wordt bewaard. Na oktober volgt de eindkeuze; oktober sluit één keer af.
 
 Wat de afsluiting doet, staat in een logboek (welke regel, welke meter, van hoeveel naar hoeveel), alleen zichtbaar in het testpaneel. Meters vallen nooit vanzelf terug: wat je doet, blijft (pijler 2).
 
-**De eindes.** Een inzet (Th, Tí, Bu) is redbaar vanaf 6. Ông Chính biedt alleen de eindes aan waarvan beide inzetten redbaar zijn: *De nieuwe fixer* (Th en Tí), *Het huis blijft staan* (Tí en Bu), *De rekening* (Th en Bu). *Niets over* volgt als geen enkele combinatie haalbaar is, of als Đức twee keer betrapt werd. Het spel rekent dat uit met één pure functie; het testpaneel toont welke eindes nu binnen bereik liggen. Hoe de eindkeuze eruitziet, is voor een later hoofdstuk.
+**De eindes.** Een inzet (Th, Tí, Bu) is redbaar vanaf 6. Ông Chính biedt alleen de eindes aan waarvan beide inzetten redbaar zijn: *De nieuwe fixer* (Th en Tí), *Het huis blijft staan* (Tí en Bu), *De rekening* (Th en Bu). *Niets over* volgt als geen enkele combinatie haalbaar is, of als Đức twee keer betrapt werd. **De hefboom** (metersimulator): met het verborgen dossier (spoor `dossier`) én Chính die tekende of Thanhs schrift (`chinh` of `schrift`) is de zwakste inzet al redbaar vanaf 5. Het spel rekent dat uit met één pure functie; het testpaneel toont welke eindes nu binnen bereik liggen. Hoe de eindkeuze eruitziet, is voor een later hoofdstuk.
 
 **De thee leest het vertrouwen.** Het tafelbeeld (8.1) leest de verhouding met de gastheer uit diens meter: bij Bà Hạnh OG, bij kapitein Bảo NG. De omzetting van de schaal 0–10 naar −2…+2 (voorstel):
 
@@ -830,7 +831,7 @@ De grenzen vallen samen met die van de maandregels: wie op 2 of lager staat ("la
 
 Daarmee vervalt het voorstel bij de afwijkingen (een nieuwe onderwereldmeter), tenzij je die toch wilt.
 
-**Ink.** Er komen geen nieuwe functies; `meter(naam)` en `verschuif(naam, stap)` uit 7.1 kennen voortaan alle meters hierboven. Eén lijst in de code (`src/game/meters.ts`) is de enige bron: het spel, de controle en het testpaneel lezen ze daaruit. Een onbekende naam blijft een fout. Het spel houdt ook bij welke factieklussen in de maand gedaan zijn (voor regel 1); Ink meldt dat met een functie `klus(soort)` (`og`, `ng`, `toerist`, voorstel).
+**Ink.** Er komen geen nieuwe functies; `meter(naam)` en `verschuif(naam, stap)` uit 7.1 kennen voortaan alle meters hierboven. Eén lijst in de code (`src/game/meters.ts`) is de enige bron: het spel, de controle en het testpaneel lezen ze daaruit. Een onbekende naam blijft een fout. Het spel houdt ook bij welke factieklussen in de maand gedaan zijn (voor regel 1); Ink meldt dat met een functie `klus(soort)` (`og`, `ng`, `toerist`). **Sporen** zijn blijvende feiten die regels raken; Ink zet ze met `spoor(naam)`: `foto`, `escort`, `lading_gestolen`, `verpleegster`, `schrift`, `chinh`, `video`, `sabotage`, `dossier` (de lijst van de metersimulator). Een onbekende klus of een onbekend spoor is een fout, net als een onbekende meter.
 
 ### 9.2 Stijl
 

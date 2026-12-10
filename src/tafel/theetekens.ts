@@ -5,7 +5,7 @@
  */
 import type { Handeling, Tafelspel, Vec } from './handelingen';
 import { SCHIKKING, TAFEL } from './sets';
-import type { MeterNaam, Meters } from '../game/meters';
+import { waarde, type MeterNaam, type Meters } from '../game/meters';
 
 export type Verhouding = -2 | -1 | 0 | 1 | 2;
 export const VERHOUDINGEN: readonly Verhouding[] = [-2, -1, 0, 1, 2];
@@ -58,7 +58,7 @@ export function meterNaarVerhouding(w: number): Verhouding {
 /** De verhouding met een gastheer: uit zijn meter, of (zonder meter) uit de scène. */
 export function verhoudingVan(gastheer: string, g: { meters: Meters; verhouding: Record<string, number> }): Verhouding {
   const m = GASTHEER_METER[gastheer];
-  return m ? meterNaarVerhouding(g.meters[m]) : naarVerhouding(g.verhouding[gastheer] ?? 0);
+  return m ? meterNaarVerhouding(waarde(g.meters, m)) : naarVerhouding(g.verhouding[gastheer] ?? 0);
 }
 
 export function theetekens(x: number): Theetekens {

@@ -61,6 +61,11 @@ src/
   game/meters.ts  de meters (hoofdstuk 9, uit de verhaalbijbel): Th, Tí, Bu, OG, NG, Ag, Geld (munten), Rep
              + testmeter; enige lijst voor spel, Ink (`meter`/`verschuif`, story.ts), controle (stap ≤ 3)
              en testpaneel; begrenzing (Th ≤ 7, Geld ≥ 0), `geldTekst` (1 munt = 500.000 ₫), `leesMeters` (save).
+             Binnen de maand ruw (mag buiten de schaal), `waarde` = begrensd; de afsluiting begrenst.
+  game/maand.ts  maandregels (puur, volgorde van de metersimulator): `betaalEnvelop`, `maandAfsluiting`,
+             `bereikbareEindes` (+ hefboom); maand.test.ts speelt de balanstest na (balanstest.json).
+             maandSpel.ts: `game.maandStand` (klussen, sporen, betrapt, log); Ink `klus()`/`spoor()`;
+             `naKlok` sluit de maand af na de laatste speldag (Game.tsx); testpaneel: Maandregels.
   game/steal.ts  scooter pakken/achterlaten; `game.scooter` is wat Đức berijdt, `game.eigen` zijn eigen
              scooter zolang hij op een gestolen rijdt (`game.gestolen` = index in het verkeer); `repStraat`:
              scooter nemen of iemand omverrijden kost Rep −1, hooguit één keer per speldag

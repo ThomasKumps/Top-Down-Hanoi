@@ -15,6 +15,8 @@ const WERELD: Wereld = {
   weer: () => 'droog',
   jubileum: () => 0,
   gestolen: () => false,
+  klus: () => {},
+  spoor: () => {},
 };
 
 function gesprekUit(json: string, knoop: string) {

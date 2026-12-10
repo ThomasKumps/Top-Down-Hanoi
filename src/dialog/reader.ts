@@ -23,10 +23,14 @@ export type Wereld = {
   weer(): string;
   jubileum(): number;
   gestolen(): boolean;
+  /** Een factieklus of de toeristenklus is gedaan deze maand (9.1): 'og', 'ng' of 'toerist'. */
+  klus(soort: string): void;
+  /** Een blijvend spoor uit het verhaal (9.1, `SPOREN` in game/maand.ts), bijvoorbeeld 'dossier'. */
+  spoor(naam: string): void;
 };
 
 /** Ink-functies die de schrijver moet declareren met EXTERNAL (zie ink/main.ink). */
-export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen'] as const;
+export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen', 'klus', 'spoor'] as const;
 
 /**
  * Wat een regel aan tafel laat gebeuren (8.1), vóór de tekst van die regel:
@@ -223,6 +227,8 @@ export function koppel(story: Story, wereld: Wereld) {
   story.BindExternalFunction('weer', () => wereld.weer(), true);
   story.BindExternalFunction('jubileum', () => wereld.jubileum(), true);
   story.BindExternalFunction('gestolen', () => wereld.gestolen(), true);
+  story.BindExternalFunction('klus', (s: string) => wereld.klus(s), false);
+  story.BindExternalFunction('spoor', (n: string) => wereld.spoor(n), false);
 }
 
 /**

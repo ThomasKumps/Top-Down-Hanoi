@@ -23,6 +23,8 @@ function testWereld(over: Partial<Wereld> = {}) {
     weer: () => 'bui',
     jubileum: () => 2,
     gestolen: () => false,
+    klus: () => {},
+    spoor: () => {},
     ...over,
   };
   return { w, meters };

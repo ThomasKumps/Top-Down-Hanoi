@@ -20,7 +20,8 @@ export type MeterDef = {
 };
 
 export const METER_DEFS = [
-  { naam: 'th', code: 'Th', label: 'Thanh', min: 0, max: 7, start: 6 },
+  // Th: het plafond van 7 geldt aan het einde van de maand (maand.ts), zoals in de metersimulator
+  { naam: 'th', code: 'Th', label: 'Thanh', min: 0, max: 10, start: 6 },
   { naam: 'ti', code: 'Tí', label: 'Tí', min: 0, max: 10, start: 2 },
   { naam: 'bu', code: 'Bu', label: 'Buurt', min: 0, max: 10, start: 4 },
   { naam: 'og', code: 'OG', label: 'Vertrouwen oude garde', min: 0, max: 10, start: 3 },
@@ -43,9 +44,6 @@ export const STAP_MAX = 3;
 /** Wat één munt op het scherm waard is, in đồng (9.5, beslist). */
 export const MUNT_DONG = 500_000;
 
-/** Thanh komt nooit boven 7: een leverziekte geneest niet (verhaalbijbel). Zit in de schaal van `th`. */
-export const TH_PLAFOND = 7;
-
 export function isMeter(naam: string): naam is MeterNaam {
   return (METERS as readonly string[]).includes(naam);
 }
@@ -59,23 +57,44 @@ export function startMeters(): Meters {
   return Object.fromEntries(METER_DEFS.map((d) => [d.naam, d.start])) as Meters;
 }
 
-/** Een waarde binnen de schaal van de meter. */
+/** Een getal binnen de schaal van de meter. */
 export function begrens(naam: MeterNaam, waarde: number): number {
   const d = meterDef(naam);
   return Math.max(d.min, Math.min(d.max, Math.round(waarde)));
 }
 
-/** Verschuift een meter en blijft binnen de schaal. Geeft de nieuwe waarde. */
+/**
+ * Verschuift een meter. Binnen de maand mag de opgeslagen waarde buiten de schaal komen (NG 1 − 3
+ * = −2); wie de meter leest, ziet hem begrensd (`waarde`), en de maandafsluiting zet hem terug in
+ * de schaal. Zo rekent ook de metersimulator van de verhaalbijbel, waarmee de balans gemaakt is.
+ * Geeft de begrensde waarde.
+ */
 export function verschuifMeter(m: Meters, naam: MeterNaam, stap: number): number {
-  m[naam] = begrens(naam, m[naam] + stap);
-  return m[naam];
+  m[naam] = Math.round(m[naam] + stap);
+  return waarde(m, naam);
+}
+
+/** Een meter zoals Ink, de thee en het scherm hem zien: binnen de schaal. */
+export function waarde(m: Meters, naam: MeterNaam): number {
+  return begrens(naam, m[naam]);
+}
+
+/** Alle meters terug binnen hun schaal (de maandafsluiting). Geeft de meters die veranderden. */
+export function begrensAlles(m: Meters): { naam: MeterNaam; van: number; naar: number }[] {
+  const veranderd: { naam: MeterNaam; van: number; naar: number }[] = [];
+  for (const d of METER_DEFS) {
+    const naar = begrens(d.naam, m[d.naam]);
+    if (naar !== m[d.naam]) veranderd.push({ naam: d.naam, van: m[d.naam], naar });
+    m[d.naam] = naar;
+  }
+  return veranderd;
 }
 
 /** Bewaarde meters terug inlezen: onbekende namen weg, ontbrekende op hun startwaarde. */
 export function leesMeters(bewaard: unknown): Meters {
   const m = startMeters();
   if (bewaard && typeof bewaard === 'object')
-    for (const [k, v] of Object.entries(bewaard)) if (isMeter(k) && typeof v === 'number' && Number.isFinite(v)) m[k] = begrens(k, v);
+    for (const [k, v] of Object.entries(bewaard)) if (isMeter(k) && typeof v === 'number' && Number.isFinite(v)) m[k] = Math.round(v);
   return m;
 }
 

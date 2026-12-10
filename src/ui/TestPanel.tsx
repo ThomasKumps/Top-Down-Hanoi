@@ -1,3 +1,5 @@
+import { nieuweMaandStand, meldKlus, envelopNu, sluitMaand } from '../game/maandSpel';
+import { bereikbareEindes, envelopPrijs, OKTOBER, SPOREN } from '../game/maand';
 import { PALETTE } from '../core/palette';
 import { useState, type CSSProperties } from 'react';
 import { resetTuning, saveTuning, tuning, TUNING_DEFAULTS, type Tuning } from '../core/tuning';
@@ -7,11 +9,11 @@ import { game } from '../game/state';
 import { MAX_SCOOTERS } from '../npc/traffic';
 import { TREIN_INTERVAL_MIN } from '../game/train';
 import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
-import { DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
+import { DAG_START, DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
 import { deleteSave } from '../game/save';
 import { useGameValue } from './useGameValue';
 import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
-import { begrens, geldTekst, METER_DEFS, meterDef, startMeters } from '../game/meters';
+import { begrens, geldTekst, METER_DEFS, meterDef, startMeters, waarde } from '../game/meters';
 import { Gesprek, type Regel } from '../dialog/reader';
 import { doeHandeling, openTafel, sluitTafel, useTafel } from '../tafel/tafel';
 import { GASTHEER_METER, theetekens, verhoudingVan } from '../tafel/theetekens';
@@ -521,6 +523,7 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
         ))
       )}
       <MeterSectie />
+      <MaandregelSectie />
     </div>
   );
 }
@@ -546,7 +549,10 @@ function MeterSectie() {
     <>
       <div style={{ ...rij, fontWeight: 600, marginTop: 8 }}>
         <span style={{ flex: 1 }}>Meters</span>
-        <button style={{ ...knop, height: 26, fontSize: 12 }} onClick={() => Object.assign(game.meters, startMeters())}>
+        <button style={{ ...knop, height: 26, fontSize: 12 }} onClick={() => {
+            Object.assign(game.meters, startMeters());
+            game.maandStand = nieuweMaandStand();
+          }}>
           Startwaarden (mei)
         </button>
       </div>
@@ -556,19 +562,81 @@ function MeterSectie() {
             <b>{d.code}</b> {d.label !== d.code && d.label}
             <span style={{ opacity: 0.6, fontSize: 11 }}> {d.max === Infinity ? `≥ ${d.min}` : `${d.min}–${d.max}`}</span>
           </span>
-          <button style={{ ...knop, height: 26, minWidth: 28 }} onClick={() => w.verschuif(d.naam, -1)}>
+          <button style={{ ...knop, height: 26, minWidth: 28 }} onClick={() => (game.meters[d.naam] = begrens(d.naam, w.meter(d.naam) - 1))}>
             −
           </button>
           <b style={{ minWidth: 28, textAlign: 'right' }}>{w.meter(d.naam)}</b>
-          <button style={{ ...knop, height: 26, minWidth: 28 }} onClick={() => w.verschuif(d.naam, 1)}>
+          <button style={{ ...knop, height: 26, minWidth: 28 }} onClick={() => (game.meters[d.naam] = begrens(d.naam, w.meter(d.naam) + 1))}>
             +
           </button>
         </div>
       ))}
       <div style={{ ...rij, opacity: 0.7, fontSize: 12 }} data-waarden={waarden}>
-        Geld op het scherm: {geldTekst(game.meters.geld)}
+        Geld op het scherm: {geldTekst(w.meter('geld'))}
       </div>
     </>
+  );
+}
+
+/** Maandregels (9.1): klussen en sporen melden, de envelop, de maand afsluiten, het logboek. */
+function MaandregelSectie() {
+  const stand = useGameValue((g) => JSON.stringify([g.maandStand.verloop, g.maandStand.sporen, g.maandStand.betrapt, g.maandStand.afgesloten, g.clock.maand]));
+  const log = useGameValue((g) => g.maandStand.log);
+  const s = game.maandStand;
+  const k = { ...knop, height: 26, fontSize: 12, flex: 1, minWidth: 0 };
+  const aan = (b: boolean) => (b ? { background: 'rgba(243,238,226,0.35)' } : {});
+  const eindes = bereikbareEindes(game.meters, s.betrapt, s.sporen);
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }} data-stand={stand}>
+      <div style={{ ...rij, fontWeight: 600 }}>
+        <span style={{ flex: 1 }}>Maand: {MAANDEN[game.clock.maand]}</span>
+        <span style={{ fontWeight: 400, fontSize: 12 }}>betrapt {s.betrapt}×</span>
+      </div>
+      <div style={rij}>
+        <button style={{ ...k, ...aan(s.verloop.klussen.og) }} onClick={() => meldKlus(game, 'og')}>Klus OG</button>
+        <button style={{ ...k, ...aan(s.verloop.klussen.ng) }} onClick={() => meldKlus(game, 'ng')}>Klus NG</button>
+        <button style={{ ...k, ...aan(s.verloop.envelop) }} disabled={s.verloop.envelop} onClick={() => envelopNu(game)}>
+          Envelop ({envelopPrijs(game.clock.maand, s.sporen)})
+        </button>
+      </div>
+      <div style={{ ...rij, flexWrap: 'wrap', gap: 4 }}>
+        {SPOREN.map((n) => (
+          <button key={n} style={{ ...knop, height: 24, fontSize: 11, padding: '0 6px', ...aan(!!s.sporen[n]) }} onClick={() => (s.sporen[n] = !s.sporen[n])}>
+            {n}
+          </button>
+        ))}
+      </div>
+      <div style={rij}>
+        <button
+          style={{ ...k, flex: 'none', padding: '0 10px' }}
+          onClick={() => {
+            const c = game.clock;
+            sluitMaand(game, c.maand);
+            if (c.maand < OKTOBER) {
+              c.maand += 1;
+              c.dag = 0;
+              c.minuut = DAG_START;
+            }
+          }}
+        >
+          Maand afsluiten
+        </button>
+        <span style={{ flex: 1, fontSize: 11, opacity: 0.8 }}>
+          {s.betrapt >= 2 ? 'Niets over' : eindes.length ? eindes.map((e) => e.naam).join(' · ') : 'geen einde bereikbaar'}
+        </span>
+      </div>
+      {log && (
+        <div style={{ fontSize: 11, opacity: 0.85, lineHeight: 1.35 }}>
+          <div style={{ fontWeight: 600 }}>Afsluiting {MAANDEN[log.maand]}</div>
+          {log.regels.map((r, i) => (
+            <div key={i}>
+              {r.regel}
+              {r.meter && ` — ${r.meter.toUpperCase()} ${r.van} → ${r.naar}`}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -589,7 +657,7 @@ function TafelSectie() {
   const gast = t.open ? t.gastheer : gekozen;
   // 9.1: Bà Hạnh en Bảo volgen hun meter (OG, NG); de anderen hun scène (verhouding)
   const meter = GASTHEER_METER[gast];
-  const w = useGameValue((g) => (meter ? g.meters[meter] : (g.verhouding[gast] ?? 0)));
+  const w = useGameValue((g) => (meter ? waarde(g.meters, meter) : (g.verhouding[gast] ?? 0)));
   const v = useGameValue((g) => verhoudingVan(gast, g));
   const tafelFps = useGameValue((g) => g.stats.tafelFps);
   const tafelLaagste = useGameValue((g) => g.stats.tafelLaagste);

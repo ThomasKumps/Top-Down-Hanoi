@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { begrens, geldTekst, isMeter, leesMeters, METER_DEFS, METERS, startMeters, verschuifMeter } from './meters';
+import { begrens, begrensAlles, geldTekst, isMeter, leesMeters, METER_DEFS, METERS, startMeters, verschuifMeter, waarde } from './meters';
 
 describe('meters (hoofdstuk 9, uit de verhaalbijbel)', () => {
   it('de acht meters met hun startwaarden in mei, plus de testmeter', () => {
@@ -9,18 +9,22 @@ describe('meters (hoofdstuk 9, uit de verhaalbijbel)', () => {
     expect(isMeter('geluk')).toBe(false);
   });
 
-  it('elke meter blijft binnen zijn schaal: Th nooit boven 7, Geld nooit onder 0', () => {
+  it('binnen de maand mag een meter buiten zijn schaal; lezen en de maandafsluiting begrenzen', () => {
     const m = startMeters();
-    expect(verschuifMeter(m, 'th', 3)).toBe(7);
-    expect(verschuifMeter(m, 'geld', -5)).toBe(0);
-    expect(verschuifMeter(m, 'geld', 40)).toBe(40);
+    expect(verschuifMeter(m, 'ng', -3)).toBe(0);
+    expect(m.ng).toBe(-2);
+    expect(verschuifMeter(m, 'ng', 3)).toBe(1); // zoals in de metersimulator: −2 + 3 = 1
     expect(verschuifMeter(m, 'og', 20)).toBe(10);
-    expect(verschuifMeter(m, 'ag', -1)).toBe(0);
+    expect(waarde(m, 'og')).toBe(10);
+    m.geld = -3;
+    expect(waarde(m, 'geld')).toBe(0);
+    expect(begrensAlles(m).map((b) => b.naam).sort()).toEqual(['geld', 'og']);
+    expect([m.og, m.geld]).toEqual([10, 0]);
     expect(begrens('rep', 11)).toBe(10);
   });
 
-  it('bewaarde meters: onbekende namen weg, ontbrekende op de startwaarde, alles begrensd', () => {
-    expect(leesMeters({ og: 8, th: 9, geluk: 3, ng: 'x' })).toEqual({ ...startMeters(), og: 8, th: 7 });
+  it('bewaarde meters: onbekende namen weg, ontbrekende op de startwaarde', () => {
+    expect(leesMeters({ og: 8, th: 12, geluk: 3, ng: 'x' })).toEqual({ ...startMeters(), og: 8, th: 12 });
     expect(leesMeters(undefined)).toEqual(startMeters());
   });
 

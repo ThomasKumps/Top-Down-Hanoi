@@ -1,4 +1,5 @@
 import { STAP_MAX } from '../game/meters';
+import { KLUSSEN, SPOREN } from '../game/maand';
 import { Story } from 'inkjs';
 import { Gesprek, koppel, type Regel, type Wereld } from './reader';
 
@@ -19,7 +20,7 @@ const MAX_PADEN = 300;
 
 export type Fout = { knoop: string; pad: string; tekst: string };
 
-type Variant = { naam: string; wereld: Omit<Wereld, 'meter' | 'verschuif'> };
+type Variant = { naam: string; wereld: Omit<Wereld, 'meter' | 'verschuif' | 'klus' | 'spoor'> };
 
 /** Twee werelden, zodat ook takken op weer, maand en uur gelezen worden. */
 export const VARIANTEN: Variant[] = [
@@ -61,6 +62,12 @@ function speel(json: string, v: Variant, opties: ControleOpties, knoop: string, 
       if (!opties.meters.includes(n)) throw new Error(`onbekende meter "${n}"`);
       // 9.1: een keuze duwt hooguit 3; groter is een schrijffout (de maandregels mogen meer)
       if (Math.abs(stap) > STAP_MAX) fouten.push(`verschuif("${n}", ${stap}): hooguit ${STAP_MAX} per keer`);
+    },
+    klus: (k) => {
+      if (!(KLUSSEN as readonly string[]).includes(k)) throw new Error(`onbekende klus "${k}" (bekend: ${KLUSSEN.join(', ')})`);
+    },
+    spoor: (n) => {
+      if (!(SPOREN as readonly string[]).includes(n)) throw new Error(`onbekend spoor "${n}" (bekend: ${SPOREN.join(', ')})`);
     },
   };
   const story = new Story(json);

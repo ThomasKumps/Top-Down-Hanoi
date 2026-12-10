@@ -14,6 +14,7 @@ import { TREIN_VAL_TIJD, duwVanSpoor, newTrein, startTrein, stepTrein, treinDele
 import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter, repStraat } from './steal';
 import { leesMeters } from './meters';
+import { leesMaandStand, naKlok } from './maandSpel';
 import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn';
 import { dialoogNu, startGesprek } from '../dialog/dialoog';
 import { tafelNu, tafelSpel } from '../tafel/tafel';
@@ -102,6 +103,7 @@ export function Game({ layout }: { layout: Layout }) {
       game.helm = save.mode === 'rijden' ? 1 : 0;
       game.meters = leesMeters(save.meters);
       game.repStraatDag = save.repStraatDag ?? -1;
+      game.maandStand = leesMaandStand(save.maandStand);
       game.doel = save.doel;
       game.laatstBewaard = save.savedAt;
     }
@@ -166,6 +168,7 @@ export function Game({ layout }: { layout: Layout }) {
     if (!praat) praatMet.current = null;
     // Aan tafel de stilte (8.1): de stad op 10%, de handelingen blijven hoorbaar
     zetOmgeving(omgevingsNiveau({ gesprek: praat, tafel: aanTafel }));
+    const maandVoor = game.clock.maand, dagVoor = game.clock.dag;
     if (!praat) tick(game.clock, dt, game.klokVersnelling);
     // De trein (5.1): om de 2 speluren, zolang Đức bij het spoorsteegje is
     if (isSpoor) {
@@ -210,6 +213,8 @@ export function Game({ layout }: { layout: Layout }) {
       endDay(game.clock);
       game.verzoek.bewaren = true;
     }
+    // Na de laatste speldag: de maandregels (9.1)
+    naKlok(game, maandVoor, dagVoor);
     sindsBewaard.current += dt;
     if (game.verzoek.bewaren || sindsBewaard.current > AUTOSAVE_SEC) {
       game.verzoek.bewaren = false;

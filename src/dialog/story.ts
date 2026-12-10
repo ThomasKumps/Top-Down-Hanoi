@@ -2,7 +2,8 @@ import { Story } from 'inkjs';
 import json from 'virtual:ink-story';
 import type { GameState } from '../game/state';
 import { koppel, type Wereld } from './reader';
-import { isMeter, METERS, verschuifMeter, type MeterNaam } from '../game/meters';
+import { meldKlus, zetSpoor } from '../game/maandSpel';
+import { isMeter, METERS, verschuifMeter, waarde, type MeterNaam } from '../game/meters';
 
 /** Een nieuw verhaal uit de gecompileerde Ink (hoofdstuk 7), met de functies uit `wereld`. */
 export function maakStory(wereld?: Wereld): Story {
@@ -27,7 +28,7 @@ export function spelWereld(g: GameState, jubileum: () => number): Wereld {
     return n;
   };
   return {
-    meter: (n) => g.meters[naam(n)],
+    meter: (n) => waarde(g.meters, naam(n)),
     verschuif: (n, s) => {
       verschuifMeter(g.meters, naam(n), s);
     },
@@ -37,5 +38,7 @@ export function spelWereld(g: GameState, jubileum: () => number): Wereld {
     weer: () => g.weer.fase,
     jubileum,
     gestolen: () => g.gestolen !== null,
+    klus: (k) => meldKlus(g, k),
+    spoor: (n) => zetSpoor(g, n),
   };
 }

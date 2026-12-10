@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGameState } from './state';
 import { laatScooterStaan, pakScooter, pakbareScooter, repStraat } from './steal';
+import { waarde } from './meters';
 import { createTraffic } from '../npc/traffic';
 import { eigenaarErbij, nieuweEigenaars, stepEigenaars, UIT_ZICHT } from '../npc/owners';
 import { generateLayout } from '../world/generate';
@@ -45,13 +46,13 @@ describe('scooter stelen', () => {
     g.clock.dag += 1;
     expect(repStraat(g)).toBe(true);
     expect(g.meters.rep).toBe(3);
-    // Rep zakt niet onder 0
+    // Rep zakt niet onder 0 (wie de meter leest, ziet hem begrensd)
     for (let d = 0; d < 20; d++) {
       g.clock.maand = Math.floor(d / 3);
       g.clock.dag = d % 3;
       repStraat(g);
     }
-    expect(g.meters.rep).toBe(0);
+    expect(waarde(g.meters, 'rep')).toBe(0);
   });
 
   it('afstappen: de gestolen scooter blijft staan, de eigen scooter staat nog waar hij was', () => {

@@ -24,6 +24,8 @@ export type SaveData = {
   /** Hoofdstuk 9; oude saves zonder meters beginnen met de startwaarden (leesMeters). */
   meters?: Partial<Meters>;
   repStraatDag?: number;
+  /** Maandverloop, sporen, betrapt (9.1); zonder: opnieuw. */
+  maandStand?: unknown;
   doel: null | { x: number; z: number; naam?: string };
 };
 
@@ -43,6 +45,7 @@ export function saveGame(g: GameState, seed: number, doel: SaveData['doel'], ple
     scooter: g.gestolen !== null ? { ...g.eigen } : { x: g.scooter.x, z: g.scooter.z, yaw: g.scooter.yaw },
     meters: { ...g.meters },
     repStraatDag: g.repStraatDag,
+    maandStand: { ...g.maandStand, log: null },
     doel,
   };
   if (uit) return data;

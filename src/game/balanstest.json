@@ -1,0 +1,2471 @@
+{
+ "familie": {
+  "trace": [
+   {
+    "maand": "Mei",
+    "keuzes": [
+     {
+      "k": "mei-o1",
+      "t": "Fooi geven voor een betere plek",
+      "e": {
+       "Th": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-o2",
+      "t": "Meteen nemen",
+      "e": {},
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-k",
+      "t": "Meenemen naar binnen",
+      "e": {
+       "NG": 2,
+       "Rep": 1,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-k2",
+      "t": "Negeren en doorrijden",
+      "e": {
+       "OG": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-t",
+      "t": "Half de waarheid: een agent heeft Tí",
+      "e": {
+       "OG": 1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-og",
+      "t": "Cô Lan uitstel geven",
+      "e": {
+       "OG": -1,
+       "Bu": 1
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-ng",
+      "t": "Zwijgen en commissie innen",
+      "e": {
+       "NG": 2,
+       "Geld": 2,
+       "Rep": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-to",
+      "t": "Versje vertalen als goed nieuws",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-z",
+      "t": "De waarheid: van een agent",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Juni",
+    "keuzes": [
+     {
+      "k": "jun-k",
+      "t": "Tussenpersoon chanteren",
+      "e": {
+       "Th": 2,
+       "Bu": -1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-t",
+      "t": "Zwijgen",
+      "e": {
+       "NG": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-og",
+      "t": "Toerist overtuigen te wissen (kopie bewaren)",
+      "e": {
+       "OG": 1,
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": "foto",
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-ng",
+      "t": "Alles leveren",
+      "e": {
+       "NG": 2,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-to",
+      "t": "Danny redden",
+      "e": {
+       "Rep": 1,
+       "OG": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-z",
+      "t": "Luisteren",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Juli",
+    "keuzes": [
+     {
+      "k": "jul-og",
+      "t": "Lading escorteren",
+      "e": {
+       "OG": 2,
+       "Geld": 1
+      },
+      "flag": "escort",
+      "klus": "og",
+      "steal": false,
+      "escort": true
+     },
+     {
+      "k": "jul-k",
+      "t": "Deel voor Thanh, rest naar Bảo",
+      "e": {
+       "NG": 2,
+       "Th": 2,
+       "OG": -2,
+       "Ag": 2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": true,
+      "escort": false
+     },
+     {
+      "k": "jul-t",
+      "t": "Hem misleiden over het blok",
+      "e": {
+       "Bu": 1,
+       "NG": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-ng",
+      "t": "Half werk",
+      "e": {
+       "NG": 1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-to",
+      "t": "Rondleiding in de regen",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-f",
+      "t": "Thanh noteert het in een schrift",
+      "e": {},
+      "flag": "schrift",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-z",
+      "t": "Eerlijk over de herkomst",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": true
+   },
+   {
+    "maand": "Augustus",
+    "keuzes": [
+     {
+      "k": "aug-k",
+      "t": "Buren eerst waarschuwen",
+      "e": {
+       "Bu": 2,
+       "NG": -2,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-t",
+      "t": "Haar de lijst geven",
+      "e": {
+       "OG": 3,
+       "NG": -1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-og",
+      "t": "Overslaan",
+      "e": {
+       "OG": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-ng",
+      "t": "Overslaan",
+      "e": {},
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-to",
+      "t": "Rondleiding geven",
+      "e": {
+       "Geld": 2,
+       "Rep": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-f",
+      "t": "Chính tekent",
+      "e": {},
+      "flag": "chinh",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-z",
+      "t": "Ernaar vragen",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": false,
+    "stealEscort": false
+   },
+   {
+    "maand": "September",
+    "keuzes": [
+     {
+      "k": "sep-k",
+      "t": "Danny inleveren voor Tí",
+      "e": {
+       "Ti": 2,
+       "NG": 2,
+       "Rep": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-t",
+      "t": "Zwijgend blijven staan",
+      "e": {
+       "NG": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-og",
+      "t": "De boodschapper ontmaskeren met de foto",
+      "e": {
+       "OG": 3,
+       "Ag": -2,
+       "Geld": 1,
+       "NG": -1
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-ng",
+      "t": "Escorteren",
+      "e": {
+       "NG": 2,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-to",
+      "t": "Rondleiding geven",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-f",
+      "t": "Uit mededogen",
+      "e": {
+       "OG": 2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-z",
+      "t": "Blijven tot hij slaapt",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Oktober",
+    "keuzes": [
+     {
+      "k": "okt-t",
+      "t": "De thee aannemen",
+      "e": {
+       "NG": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-og",
+      "t": "Overslaan",
+      "e": {
+       "OG": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-ng",
+      "t": "Beveiligen",
+      "e": {
+       "NG": 2,
+       "Ti": 1,
+       "Bu": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-f",
+      "t": "Thanh verstopt het dossier",
+      "e": {},
+      "flag": "dossier",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": false,
+    "stealEscort": false
+   }
+  ],
+  "eind": {
+   "l": "Oktober",
+   "Th": 7,
+   "Ti": 9,
+   "Bu": 4,
+   "OG": 3,
+   "NG": 10,
+   "Ag": 1,
+   "Geld": 2,
+   "Rep": 9
+  },
+  "rows": [
+   {
+    "l": "Start",
+    "Th": 6,
+    "Ti": 2,
+    "Bu": 4,
+    "OG": 3,
+    "NG": 1,
+    "Ag": 0,
+    "Geld": 2,
+    "Rep": 5
+   },
+   {
+    "l": "Mei",
+    "Th": 7,
+    "Ti": 2,
+    "Bu": 5,
+    "OG": 1,
+    "NG": 5,
+    "Ag": 1,
+    "Geld": 5,
+    "Rep": 6
+   },
+   {
+    "l": "Juni",
+    "Th": 7,
+    "Ti": 3,
+    "Bu": 3,
+    "OG": 1,
+    "NG": 6,
+    "Ag": 2,
+    "Geld": 6,
+    "Rep": 8
+   },
+   {
+    "l": "Juli",
+    "Th": 7,
+    "Ti": 4,
+    "Bu": 3,
+    "OG": 1,
+    "NG": 8,
+    "Ag": 6,
+    "Geld": 5,
+    "Rep": 9
+   },
+   {
+    "l": "Augustus",
+    "Th": 7,
+    "Ti": 4,
+    "Bu": 5,
+    "OG": 0,
+    "NG": 5,
+    "Ag": 3,
+    "Geld": 4,
+    "Rep": 10
+   },
+   {
+    "l": "September",
+    "Th": 7,
+    "Ti": 7,
+    "Bu": 5,
+    "OG": 5,
+    "NG": 9,
+    "Ag": 1,
+    "Geld": 5,
+    "Rep": 9
+   },
+   {
+    "l": "Oktober",
+    "Th": 7,
+    "Ti": 9,
+    "Bu": 4,
+    "OG": 3,
+    "NG": 10,
+    "Ag": 1,
+    "Geld": 2,
+    "Rep": 9
+   }
+  ],
+  "ev": [
+   "Augustus: betrapt door OG (OG 3, NG 5)",
+   "hefboom Bu"
+  ],
+  "ends": [
+   "De nieuwe fixer"
+  ],
+  "caught": 1,
+  "flags": [
+   "foto",
+   "escort",
+   "schrift",
+   "chinh",
+   "dossier"
+  ]
+ },
+ "og": {
+  "trace": [
+   {
+    "maand": "Mei",
+    "keuzes": [
+     {
+      "k": "mei-o1",
+      "t": "Fooi geven voor een betere plek",
+      "e": {
+       "Th": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-o2",
+      "t": "Meteen nemen",
+      "e": {},
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-k",
+      "t": "Meenemen naar binnen",
+      "e": {
+       "NG": 2,
+       "Rep": 1,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-k2",
+      "t": "Liegen: toeristen naar de karaoke",
+      "e": {
+       "OG": -1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-t",
+      "t": "Half de waarheid: een agent heeft Tí",
+      "e": {
+       "OG": 1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-og",
+      "t": "Zelf het tekort bijleggen",
+      "e": {
+       "OG": 1,
+       "Bu": 1,
+       "Geld": -2
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-ng",
+      "t": "Zwijgen en commissie innen",
+      "e": {
+       "NG": 2,
+       "Geld": 2,
+       "Rep": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-to",
+      "t": "Versje vertalen als goed nieuws",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-z",
+      "t": "De waarheid: van een agent",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Juni",
+    "keuzes": [
+     {
+      "k": "jun-k",
+      "t": "Bed kopen",
+      "e": {
+       "Th": 1,
+       "Geld": -3
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-t",
+      "t": "Zwijgen",
+      "e": {
+       "NG": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-og",
+      "t": "Camera stelen (kopie van de foto bewaren)",
+      "e": {
+       "OG": 2,
+       "Rep": -1,
+       "Geld": 1
+      },
+      "flag": "foto",
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-ng",
+      "t": "Alles leveren",
+      "e": {
+       "NG": 2,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-to",
+      "t": "Laten zitten",
+      "e": {
+       "Rep": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-z",
+      "t": "Luisteren",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Juli",
+    "keuzes": [
+     {
+      "k": "jul-og",
+      "t": "Lading escorteren",
+      "e": {
+       "OG": 2,
+       "Geld": 1
+      },
+      "flag": "escort",
+      "klus": "og",
+      "steal": false,
+      "escort": true
+     },
+     {
+      "k": "jul-k",
+      "t": "De lading beschermen (alleen met de escorte)",
+      "e": {
+       "OG": 1,
+       "NG": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-t",
+      "t": "Hem misleiden over het blok",
+      "e": {
+       "Bu": 1,
+       "NG": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-ng",
+      "t": "Half werk",
+      "e": {
+       "NG": 1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-to",
+      "t": "Rondleiding in de regen",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-f",
+      "t": "Thanh noteert het in een schrift",
+      "e": {},
+      "flag": "schrift",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-z",
+      "t": "Eerlijk over de herkomst",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Augustus",
+    "keuzes": [
+     {
+      "k": "aug-k",
+      "t": "Buren eerst waarschuwen",
+      "e": {
+       "Bu": 2,
+       "NG": -2,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-t",
+      "t": "Haar de lijst geven",
+      "e": {
+       "OG": 3,
+       "NG": -1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-og",
+      "t": "Innen tijdens de spookmaand",
+      "e": {
+       "OG": 2,
+       "Bu": -1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-ng",
+      "t": "Overslaan",
+      "e": {},
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-to",
+      "t": "Rondleiding geven",
+      "e": {
+       "Geld": 2,
+       "Rep": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-f",
+      "t": "Thanh tekent zelf",
+      "e": {},
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-z",
+      "t": "Ernaar vragen",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": false,
+    "stealEscort": false
+   },
+   {
+    "maand": "September",
+    "keuzes": [
+     {
+      "k": "sep-k",
+      "t": "Danny veilig de stad uit (hij geeft zijn video)",
+      "e": {
+       "Rep": 1,
+       "NG": -2,
+       "Ti": -1
+      },
+      "flag": "video",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-t",
+      "t": "Zwijgend blijven staan",
+      "e": {
+       "NG": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-og",
+      "t": "De boodschapper ontmaskeren met de foto",
+      "e": {
+       "OG": 3,
+       "Ag": -2,
+       "Geld": 1,
+       "NG": -1
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-ng",
+      "t": "Escorteren",
+      "e": {
+       "NG": 2,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-to",
+      "t": "Rondleiding geven",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-f",
+      "t": "Uit mededogen",
+      "e": {
+       "OG": 2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-z",
+      "t": "Blijven tot hij slaapt",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Oktober",
+    "keuzes": [
+     {
+      "k": "okt-t",
+      "t": "De thee aannemen",
+      "e": {
+       "NG": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-og",
+      "t": "Saboteren",
+      "e": {
+       "Bu": 2,
+       "NG": -3,
+       "Ti": -2,
+       "Ag": 2,
+       "Geld": 1
+      },
+      "flag": "sabotage",
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-ng",
+      "t": "Overslaan",
+      "e": {},
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-f",
+      "t": "Thanh verstopt het dossier",
+      "e": {},
+      "flag": "dossier",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": false,
+    "stealEscort": false
+   }
+  ],
+  "eind": {
+   "l": "Oktober",
+   "Th": 7,
+   "Ti": 0,
+   "Bu": 10,
+   "OG": 10,
+   "NG": 0,
+   "Ag": 3,
+   "Geld": 9,
+   "Rep": 8
+  },
+  "rows": [
+   {
+    "l": "Start",
+    "Th": 6,
+    "Ti": 2,
+    "Bu": 4,
+    "OG": 3,
+    "NG": 1,
+    "Ag": 0,
+    "Geld": 2,
+    "Rep": 5
+   },
+   {
+    "l": "Mei",
+    "Th": 7,
+    "Ti": 2,
+    "Bu": 5,
+    "OG": 4,
+    "NG": 5,
+    "Ag": 2,
+    "Geld": 3,
+    "Rep": 6
+   },
+   {
+    "l": "Juni",
+    "Th": 7,
+    "Ti": 3,
+    "Bu": 6,
+    "OG": 6,
+    "NG": 6,
+    "Ag": 2,
+    "Geld": 3,
+    "Rep": 4
+   },
+   {
+    "l": "Juli",
+    "Th": 7,
+    "Ti": 3,
+    "Bu": 8,
+    "OG": 9,
+    "NG": 4,
+    "Ag": 2,
+    "Geld": 4,
+    "Rep": 5
+   },
+   {
+    "l": "Augustus",
+    "Th": 7,
+    "Ti": 2,
+    "Bu": 10,
+    "OG": 10,
+    "NG": 1,
+    "Ag": 3,
+    "Geld": 6,
+    "Rep": 6
+   },
+   {
+    "l": "September",
+    "Th": 7,
+    "Ti": 0,
+    "Bu": 10,
+    "OG": 10,
+    "NG": 1,
+    "Ag": 1,
+    "Geld": 9,
+    "Rep": 8
+   },
+   {
+    "l": "Oktober",
+    "Th": 7,
+    "Ti": 0,
+    "Bu": 10,
+    "OG": 10,
+    "NG": 0,
+    "Ag": 3,
+    "Geld": 9,
+    "Rep": 8
+   }
+  ],
+  "ev": [
+   "arts",
+   "hefboom Ti"
+  ],
+  "ends": [
+   "De rekening"
+  ],
+  "caught": 0,
+  "flags": [
+   "foto",
+   "escort",
+   "schrift",
+   "video",
+   "sabotage",
+   "dossier"
+  ]
+ },
+ "ng": {
+  "trace": [
+   {
+    "maand": "Mei",
+    "keuzes": [
+     {
+      "k": "mei-o1",
+      "t": "Fooi geven voor een betere plek",
+      "e": {
+       "Th": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-o2",
+      "t": "Meteen nemen",
+      "e": {},
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-k",
+      "t": "Meenemen naar binnen",
+      "e": {
+       "NG": 2,
+       "Rep": 1,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-k2",
+      "t": "Negeren en doorrijden",
+      "e": {
+       "OG": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-t",
+      "t": "Liegen: gidswerk",
+      "e": {
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-og",
+      "t": "Dreigen en alles innen",
+      "e": {
+       "OG": 2,
+       "Bu": -1
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-ng",
+      "t": "Zwijgen en commissie innen",
+      "e": {
+       "NG": 2,
+       "Geld": 2,
+       "Rep": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-to",
+      "t": "Versje vertalen als goed nieuws",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-z",
+      "t": "De waarheid: van een agent",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Juni",
+    "keuzes": [
+     {
+      "k": "jun-k",
+      "t": "Tussenpersoon chanteren",
+      "e": {
+       "Th": 2,
+       "Bu": -1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-t",
+      "t": "Kleine info over Bà Hạnh",
+      "e": {
+       "NG": 2,
+       "OG": -1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-og",
+      "t": "Camera stelen (kopie van de foto bewaren)",
+      "e": {
+       "OG": 2,
+       "Rep": -1,
+       "Geld": 1
+      },
+      "flag": "foto",
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-ng",
+      "t": "Alles leveren",
+      "e": {
+       "NG": 2,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-to",
+      "t": "Danny redden",
+      "e": {
+       "Rep": 1,
+       "OG": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-z",
+      "t": "Luisteren",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Juli",
+    "keuzes": [
+     {
+      "k": "jul-og",
+      "t": "Lading escorteren",
+      "e": {
+       "OG": 2,
+       "Geld": 1
+      },
+      "flag": "escort",
+      "klus": "og",
+      "steal": false,
+      "escort": true
+     },
+     {
+      "k": "jul-k",
+      "t": "Hele lading aan Bảo geven",
+      "e": {
+       "NG": 3,
+       "OG": -2,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": true,
+      "escort": false
+     },
+     {
+      "k": "jul-t",
+      "t": "Mooie privétour langs het blok",
+      "e": {
+       "Geld": 3,
+       "Bu": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-ng",
+      "t": "Volledig in kaart brengen",
+      "e": {
+       "NG": 2,
+       "Bu": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-to",
+      "t": "Rondleiding in de regen",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-f",
+      "t": "Thanh noteert het in een schrift",
+      "e": {},
+      "flag": "schrift",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-z",
+      "t": "Eerlijk over de herkomst",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": true
+   },
+   {
+    "maand": "Augustus",
+    "keuzes": [
+     {
+      "k": "aug-k",
+      "t": "Brieven bezorgen",
+      "e": {
+       "NG": 2,
+       "Bu": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-t",
+      "t": "Weigeren",
+      "e": {
+       "OG": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-og",
+      "t": "Innen tijdens de spookmaand",
+      "e": {
+       "OG": 2,
+       "Bu": -1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-ng",
+      "t": "Namen van de oude garde toevoegen",
+      "e": {
+       "NG": 3,
+       "OG": -1,
+       "Bu": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-to",
+      "t": "Rondleiding geven",
+      "e": {
+       "Geld": 2,
+       "Rep": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-f",
+      "t": "Chính tekent",
+      "e": {},
+      "flag": "chinh",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-z",
+      "t": "Ernaar vragen",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "September",
+    "keuzes": [
+     {
+      "k": "sep-k",
+      "t": "Danny inleveren voor Tí",
+      "e": {
+       "Ti": 2,
+       "NG": 2,
+       "Rep": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-t",
+      "t": "Zwijgend blijven staan",
+      "e": {
+       "NG": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-og",
+      "t": "De boodschapper ontmaskeren met de foto",
+      "e": {
+       "OG": 3,
+       "Ag": -2,
+       "Geld": 1,
+       "NG": -1
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-ng",
+      "t": "Escorteren",
+      "e": {
+       "NG": 2,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-to",
+      "t": "Rondleiding geven",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-f",
+      "t": "Uit mededogen",
+      "e": {
+       "OG": 2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-z",
+      "t": "Blijven tot hij slaapt",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Oktober",
+    "keuzes": [
+     {
+      "k": "okt-t",
+      "t": "De thee aannemen",
+      "e": {
+       "NG": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-og",
+      "t": "Overslaan",
+      "e": {
+       "OG": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-ng",
+      "t": "Beveiligen",
+      "e": {
+       "NG": 2,
+       "Ti": 1,
+       "Bu": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-f",
+      "t": "Thanh verbrandt het dossier",
+      "e": {},
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": false,
+    "stealEscort": false
+   }
+  ],
+  "eind": {
+   "l": "Oktober",
+   "Th": 7,
+   "Ti": 10,
+   "Bu": 0,
+   "OG": 5,
+   "NG": 10,
+   "Ag": 4,
+   "Geld": 8,
+   "Rep": 7
+  },
+  "rows": [
+   {
+    "l": "Start",
+    "Th": 6,
+    "Ti": 2,
+    "Bu": 4,
+    "OG": 3,
+    "NG": 1,
+    "Ag": 0,
+    "Geld": 2,
+    "Rep": 5
+   },
+   {
+    "l": "Mei",
+    "Th": 7,
+    "Ti": 2,
+    "Bu": 3,
+    "OG": 3,
+    "NG": 5,
+    "Ag": 1,
+    "Geld": 5,
+    "Rep": 6
+   },
+   {
+    "l": "Juni",
+    "Th": 7,
+    "Ti": 3,
+    "Bu": 2,
+    "OG": 3,
+    "NG": 9,
+    "Ag": 3,
+    "Geld": 6,
+    "Rep": 6
+   },
+   {
+    "l": "Juli",
+    "Th": 7,
+    "Ti": 4,
+    "Bu": 0,
+    "OG": 3,
+    "NG": 10,
+    "Ag": 6,
+    "Geld": 8,
+    "Rep": 7
+   },
+   {
+    "l": "Augustus",
+    "Th": 7,
+    "Ti": 5,
+    "Bu": 0,
+    "OG": 2,
+    "NG": 10,
+    "Ag": 6,
+    "Geld": 8,
+    "Rep": 8
+   },
+   {
+    "l": "September",
+    "Th": 7,
+    "Ti": 8,
+    "Bu": 1,
+    "OG": 7,
+    "NG": 10,
+    "Ag": 4,
+    "Geld": 11,
+    "Rep": 7
+   },
+   {
+    "l": "Oktober",
+    "Th": 7,
+    "Ti": 10,
+    "Bu": 0,
+    "OG": 5,
+    "NG": 10,
+    "Ag": 4,
+    "Geld": 8,
+    "Rep": 7
+   }
+  ],
+  "ev": [
+   "arts"
+  ],
+  "ends": [
+   "De nieuwe fixer"
+  ],
+  "caught": 0,
+  "flags": [
+   "foto",
+   "escort",
+   "schrift",
+   "chinh"
+  ]
+ },
+ "dub": {
+  "trace": [
+   {
+    "maand": "Mei",
+    "keuzes": [
+     {
+      "k": "mei-o1",
+      "t": "Fooi geven voor een betere plek",
+      "e": {
+       "Th": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-o2",
+      "t": "Meteen nemen",
+      "e": {},
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-k",
+      "t": "Meenemen naar binnen",
+      "e": {
+       "NG": 2,
+       "Rep": 1,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-k2",
+      "t": "Liegen: toeristen naar de karaoke",
+      "e": {
+       "OG": -1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-t",
+      "t": "Half de waarheid: een agent heeft Tí",
+      "e": {
+       "OG": 1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-og",
+      "t": "Dreigen en alles innen",
+      "e": {
+       "OG": 2,
+       "Bu": -1
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-ng",
+      "t": "Zwijgen en commissie innen",
+      "e": {
+       "NG": 2,
+       "Geld": 2,
+       "Rep": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-to",
+      "t": "Versje vertalen als goed nieuws",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "mei-z",
+      "t": "Liegen over het geld",
+      "e": {},
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Juni",
+    "keuzes": [
+     {
+      "k": "jun-k",
+      "t": "Tussenpersoon chanteren",
+      "e": {
+       "Th": 2,
+       "Bu": -1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-t",
+      "t": "Kleine info over Bà Hạnh",
+      "e": {
+       "NG": 2,
+       "OG": -1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-og",
+      "t": "Camera stelen (kopie van de foto bewaren)",
+      "e": {
+       "OG": 2,
+       "Rep": -1,
+       "Geld": 1
+      },
+      "flag": "foto",
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-ng",
+      "t": "Alles leveren",
+      "e": {
+       "NG": 2,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-to",
+      "t": "Laten zitten",
+      "e": {
+       "Rep": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jun-z",
+      "t": "Luisteren",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Juli",
+    "keuzes": [
+     {
+      "k": "jul-og",
+      "t": "Lading escorteren",
+      "e": {
+       "OG": 2,
+       "Geld": 1
+      },
+      "flag": "escort",
+      "klus": "og",
+      "steal": false,
+      "escort": true
+     },
+     {
+      "k": "jul-k",
+      "t": "Deel voor Thanh, rest naar Bảo",
+      "e": {
+       "NG": 2,
+       "Th": 2,
+       "OG": -2,
+       "Ag": 2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": true,
+      "escort": false
+     },
+     {
+      "k": "jul-t",
+      "t": "Info over hem verkopen aan Bà Hạnh",
+      "e": {
+       "OG": 2,
+       "Geld": 1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-ng",
+      "t": "Volledig in kaart brengen",
+      "e": {
+       "NG": 2,
+       "Bu": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-to",
+      "t": "Rondleiding in de regen",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-f",
+      "t": "Thanh noteert het in een schrift",
+      "e": {},
+      "flag": "schrift",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "jul-z",
+      "t": "Eerlijk over de herkomst",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": true
+   },
+   {
+    "maand": "Augustus",
+    "keuzes": [
+     {
+      "k": "aug-k",
+      "t": "Brieven bezorgen",
+      "e": {
+       "NG": 2,
+       "Bu": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-t",
+      "t": "Haar de lijst geven",
+      "e": {
+       "OG": 3,
+       "NG": -1,
+       "Ag": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-og",
+      "t": "Innen tijdens de spookmaand",
+      "e": {
+       "OG": 2,
+       "Bu": -1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-ng",
+      "t": "Namen van de oude garde toevoegen",
+      "e": {
+       "NG": 3,
+       "OG": -1,
+       "Bu": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-to",
+      "t": "Rondleiding geven",
+      "e": {
+       "Geld": 2,
+       "Rep": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-f",
+      "t": "Chính tekent",
+      "e": {},
+      "flag": "chinh",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "aug-z",
+      "t": "Ernaar vragen",
+      "e": {
+       "Ag": -1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "September",
+    "keuzes": [
+     {
+      "k": "sep-k",
+      "t": "Danny inleveren voor Tí",
+      "e": {
+       "Ti": 2,
+       "NG": 2,
+       "Rep": -2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-t",
+      "t": "Zwijgend blijven staan",
+      "e": {
+       "NG": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-og",
+      "t": "Jeugdvriend aanwijzen",
+      "e": {
+       "OG": 3,
+       "Bu": -1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-ng",
+      "t": "Escorteren",
+      "e": {
+       "NG": 2,
+       "Geld": 2
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-to",
+      "t": "Rondleiding geven",
+      "e": {
+       "Rep": 1,
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-f",
+      "t": "Uit mededogen",
+      "e": {
+       "OG": 2
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "sep-z",
+      "t": "Weggaan voor een klus",
+      "e": {
+       "Geld": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   },
+   {
+    "maand": "Oktober",
+    "keuzes": [
+     {
+      "k": "okt-t",
+      "t": "De thee aannemen",
+      "e": {
+       "NG": 1
+      },
+      "flag": null,
+      "klus": null,
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-og",
+      "t": "Saboteren",
+      "e": {
+       "Bu": 2,
+       "NG": -3,
+       "Ti": -2,
+       "Ag": 2,
+       "Geld": 1
+      },
+      "flag": "sabotage",
+      "klus": "og",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-ng",
+      "t": "Daders zoeken: iemand aanwijzen",
+      "e": {
+       "NG": 1,
+       "Bu": -1
+      },
+      "flag": null,
+      "klus": "ng",
+      "steal": false,
+      "escort": false
+     },
+     {
+      "k": "okt-f",
+      "t": "Thanh verstopt het dossier",
+      "e": {},
+      "flag": "dossier",
+      "klus": null,
+      "steal": false,
+      "escort": false
+     }
+    ],
+    "dubbel": true,
+    "stealEscort": false
+   }
+  ],
+  "eind": {
+   "l": "Oktober",
+   "Th": 7,
+   "Ti": 7,
+   "Bu": 2,
+   "OG": 0,
+   "NG": 9,
+   "Ag": 3,
+   "Geld": 14,
+   "Rep": 5
+  },
+  "rows": [
+   {
+    "l": "Start",
+    "Th": 6,
+    "Ti": 2,
+    "Bu": 4,
+    "OG": 3,
+    "NG": 1,
+    "Ag": 0,
+    "Geld": 2,
+    "Rep": 5
+   },
+   {
+    "l": "Mei",
+    "Th": 7,
+    "Ti": 2,
+    "Bu": 3,
+    "OG": 5,
+    "NG": 5,
+    "Ag": 3,
+    "Geld": 5,
+    "Rep": 6
+   },
+   {
+    "l": "Juni",
+    "Th": 7,
+    "Ti": 3,
+    "Bu": 3,
+    "OG": 6,
+    "NG": 9,
+    "Ag": 5,
+    "Geld": 8,
+    "Rep": 4
+   },
+   {
+    "l": "Juli",
+    "Th": 7,
+    "Ti": 4,
+    "Bu": 3,
+    "OG": 0,
+    "NG": 10,
+    "Ag": 3,
+    "Geld": 10,
+    "Rep": 5
+   },
+   {
+    "l": "Augustus",
+    "Th": 7,
+    "Ti": 5,
+    "Bu": 0,
+    "OG": 4,
+    "NG": 10,
+    "Ag": 4,
+    "Geld": 10,
+    "Rep": 6
+   },
+   {
+    "l": "September",
+    "Th": 7,
+    "Ti": 8,
+    "Bu": 0,
+    "OG": 9,
+    "NG": 10,
+    "Ag": 5,
+    "Geld": 14,
+    "Rep": 5
+   },
+   {
+    "l": "Oktober",
+    "Th": 7,
+    "Ti": 7,
+    "Bu": 2,
+    "OG": 0,
+    "NG": 9,
+    "Ag": 3,
+    "Geld": 14,
+    "Rep": 5
+   }
+  ],
+  "ev": [
+   "Juli: betrapt door OG (OG 8, NG 10)",
+   "arts",
+   "Oktober: betrapt door OG (OG 9, NG 9)",
+   "hefboom Bu"
+  ],
+  "ends": [],
+  "caught": 2,
+  "flags": [
+   "foto",
+   "escort",
+   "schrift",
+   "chinh",
+   "sabotage",
+   "dossier"
+  ]
+ }
+}
