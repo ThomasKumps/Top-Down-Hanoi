@@ -107,3 +107,47 @@ describe('slokje', () => {
     expect(pose(vol, h, DUUR.drink).kopjes.duc.niveau).toBeCloseTo(1 - SLOK, 5);
   });
 });
+
+describe('armen van schouder naar hand', () => {
+  it('de schouders liggen buiten beeld, ook op een smal of breed scherm', async () => {
+    const THREE = await import('three');
+    const { SCHOUDERS } = await import('./handelingen');
+    const { TAFEL_CAMERA } = await import('./sets');
+    for (const aspect of [844 / 390, 4 / 3, 21 / 9]) {
+      const cam = new THREE.PerspectiveCamera(TAFEL_CAMERA.fov, aspect, 0.05, 20);
+      cam.position.set(...TAFEL_CAMERA.positie);
+      cam.lookAt(...TAFEL_CAMERA.doel);
+      cam.updateMatrixWorld();
+      for (const kant of ['duc', 'gast'] as const)
+        for (const s of SCHOUDERS[kant]) {
+          const p = new THREE.Vector3(...s).project(cam);
+          expect(Math.abs(p.y) > 1 || Math.abs(p.x) > 1 || p.z > 1, `${kant} ${s} bij ${aspect.toFixed(2)}`).toBe(true);
+        }
+    }
+  });
+
+  // De arm wordt langer, niet dunner: zoals een echte arm die zich bij de elleboog strekt. Alleen
+  // een absurde rek (de schouder te dichtbij gekozen) is een fout. De envelop over tafel schuiven is de langste reik (~1,8×).
+  it('de onderarm wordt in geen enkele handeling meer dan twee keer zo lang', async () => {
+    const { arm, pose, DUUR, HANDEN } = await import('./handelingen');
+    const handelingen = [
+      { soort: 'schenk', wie: 'gast', voor: 'duc' },
+      { soort: 'schenk', wie: 'duc', voor: 'gast' },
+      { soort: 'schenk', wie: 'duc', voor: 'duc' },
+      { soort: 'drink', wie: 'duc' },
+      { soort: 'drink', wie: 'gast' },
+      { soort: 'envelop' },
+    ] as const;
+    const spel = { kopjes: { duc: 1, gast: 1 }, envelop: 'duc' as const };
+    for (const k of ['duc', 'gast'] as const)
+      for (const i of [0, 1] as const) {
+        const rust = arm(k, i, HANDEN[k][i]).lengte;
+        for (const h of handelingen)
+          for (let t = 0; t <= DUUR[h.soort]; t += 0.1) {
+            const l = arm(k, i, pose(spel, h, t).handen[k][i]).lengte;
+            expect(l / rust, `${k}${i} ${h.soort} t=${t.toFixed(1)}`).toBeLessThan(2);
+            expect(l / rust).toBeGreaterThan(0.6);
+          }
+      }
+  });
+});

@@ -9,7 +9,7 @@ import { stapHandelingen, tafelKeuze, tafelNu, tafelSpel, tekensNu, useTafel } f
 import { GROOT_KOPJE, handenGast, lekkernij, schaalPlek, theetekens, type Theetekens } from './theetekens';
 import { useGameValue } from '../ui/useGameValue';
 import { useKwaliteit } from '../core/quality';
-import { klankenTussen, pose } from './handelingen';
+import { arm, klankenTussen, pose } from './handelingen';
 import { speelKlank } from './klanken';
 
 /**
@@ -258,18 +258,39 @@ function Kaars({ s }: { s: TafelStijl }) {
   );
 }
 
-/** Een hand (8.2): platte doos met een duim, aan een capsule als onderarm in de kleur van de mouw. */
-function Hand({ mouw, naarVoren, spiegel, refje }: { mouw: string; naarVoren: 1 | -1; spiegel: 1 | -1; refje: React.RefObject<THREE.Group | null> }) {
-  // naarVoren: richting waarin de vingers wijzen (−1 = naar de gastheer, +1 = naar Đức)
+/** Dikte van de onderarm (straal, m). */
+const ARM_R = 0.034;
+
+/**
+ * Een hand (8.2): platte doos met een duim, aan een onderarm in de kleur van de mouw. De onderarm
+ * is een cilinder van de schouder (buiten beeld) naar de pols, met een bolletje als pols; elke
+ * frame gericht en uitgerekt (`arm` in handelingen.ts).
+ */
+function Hand({ mouw, spiegel, refje, armRef, armBuis }: {
+  mouw: string;
+  spiegel: 1 | -1;
+  refje: React.RefObject<THREE.Group | null>;
+  armRef: React.RefObject<THREE.Group | null>;
+  armBuis: React.RefObject<THREE.Mesh | null>;
+}) {
   return (
-    <group ref={refje} rotation-y={naarVoren === 1 ? 0 : Math.PI}>
-      <mesh castShadow position={[0, 0.012, -0.15]} rotation-x={Math.PI / 2}>
-        <capsuleGeometry args={[0.034, 0.2, 4, 10]} />
-        <meshStandardMaterial color={mouw} roughness={0.85} />
-      </mesh>
+    <>
+      <group ref={armRef}>
+        <mesh castShadow>
+          <sphereGeometry args={[ARM_R, 12, 8]} />
+          <meshStandardMaterial color={mouw} roughness={0.85} />
+        </mesh>
+        {/* Lengte 1, langs +y; de frame zet positie en schaal */}
+        <mesh ref={armBuis} castShadow>
+          <cylinderGeometry args={[ARM_R * 1.15, ARM_R, 1, 12, 1, true]} />
+          <meshStandardMaterial color={mouw} roughness={0.85} />
+        </mesh>
+      </group>
+    <group ref={refje}>
       <Doos maat={[0.068, 0.02, 0.08]} kleur={STAD.huid} position={[0, 0, 0.0]} />
       <Doos maat={[0.022, 0.02, 0.05]} kleur={STAD.huid} position={[spiegel * 0.045, 0, -0.012]} rotation-y={spiegel * 0.5} />
     </group>
+    </>
   );
 }
 
@@ -291,6 +312,16 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
     gast: [useRef<THREE.Group>(null), useRef<THREE.Group>(null)],
     duc: [useRef<THREE.Group>(null), useRef<THREE.Group>(null)],
   };
+  const armen = {
+    gast: [useRef<THREE.Group>(null), useRef<THREE.Group>(null)],
+    duc: [useRef<THREE.Group>(null), useRef<THREE.Group>(null)],
+  };
+  const buizen = {
+    gast: [useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null)],
+    duc: [useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null)],
+  };
+  const omhoog = useMemo(() => new THREE.Vector3(0, 1, 0), []);
+  const richting = useMemo(() => new THREE.Vector3(), []);
   const straal = useRef<THREE.Mesh>(null);
   const envelop = useRef<THREE.Mesh>(null);
   const randen: Randen = { theepot: useRef(null), kopje: useRef(null), envelop: useRef(null) };
@@ -341,7 +372,25 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
         const rr = (0.78 + 0.15 * n) * 0.97;
         m.scale.set(rr, 1, rr);
       }
-      for (const i of [0, 1] as const) handen[k][i].current?.position.set(...p.handen[k][i]);
+      for (const i of [0, 1] as const) {
+        const hand = p.handen[k][i];
+        const a = arm(k, i, hand);
+        const hg = handen[k][i].current;
+        if (hg) {
+          hg.position.set(...hand);
+          hg.rotation.y = a.yaw;
+        }
+        // De onderarm: van de pols naar de schouder, uitgerekt tot de juiste lengte
+        const ag = armen[k][i].current;
+        const buis = buizen[k][i].current;
+        if (ag && buis) {
+          ag.position.set(...a.pols);
+          richting.set(a.schouder[0] - a.pols[0], a.schouder[1] - a.pols[1], a.schouder[2] - a.pols[2]).normalize();
+          ag.quaternion.setFromUnitVectors(omhoog, richting);
+          buis.position.y = a.lengte / 2;
+          buis.scale.y = a.lengte;
+        }
+      }
     }
     const st = straal.current;
     if (st) {
@@ -430,10 +479,10 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
       <Schaaltje s={s} plek={schaalPlek(tekens)} soort={lekkernij(tekens)} />
       {s.kaars && <Kaars s={s} />}
       {/* De handen van de gastheer aan de overkant, die van Đức vooraan */}
-      <Hand mouw={mouwGast} naarVoren={1} spiegel={1} refje={handen.gast[0]} />
-      <Hand mouw={mouwGast} naarVoren={1} spiegel={-1} refje={handen.gast[1]} />
-      <Hand mouw={STAD.windbreaker} naarVoren={-1} spiegel={-1} refje={handen.duc[0]} />
-      <Hand mouw={STAD.windbreaker} naarVoren={-1} spiegel={1} refje={handen.duc[1]} />
+      <Hand mouw={mouwGast} spiegel={1} refje={handen.gast[0]} armRef={armen.gast[0]} armBuis={buizen.gast[0]} />
+      <Hand mouw={mouwGast} spiegel={-1} refje={handen.gast[1]} armRef={armen.gast[1]} armBuis={buizen.gast[1]} />
+      <Hand mouw={STAD.windbreaker} spiegel={-1} refje={handen.duc[0]} armRef={armen.duc[0]} armBuis={buizen.duc[0]} />
+      <Hand mouw={STAD.windbreaker} spiegel={1} refje={handen.duc[1]} armRef={armen.duc[1]} armBuis={buizen.duc[1]} />
     </>
   );
 }

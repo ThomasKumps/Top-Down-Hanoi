@@ -175,3 +175,37 @@ export function naHandeling(spel: Tafelspel, h: Handeling): Tafelspel {
 export function klankenTussen(h: Handeling, t0: number, t1: number): Klank[] {
   return KLANKEN[h.soort].filter((k) => k.t > t0 && k.t <= t1).map((k) => k.k);
 }
+
+/**
+ * Schouders (voorstel): vaste punten net buiten beeld. Đức zit aan de kant van de camera (onder
+ * de beeldrand), de gastheer achter de tafel (boven de beeldrand, in de nevel). De onderarm loopt
+ * altijd van de schouder naar de pols, zodat een arm die naar voren reikt nergens afgesneden lijkt.
+ */
+export const SCHOUDERS: Record<Kant, [Vec, Vec]> = {
+  duc: [
+    [-0.22, 0.52, 0.8],
+    [0.2, 0.52, 0.8],
+  ],
+  gast: [
+    [-0.2, 0.56, -0.62],
+    [0.2, 0.56, -0.62],
+  ],
+};
+/** Van het midden van de hand tot de pols (m). */
+const POLS = 0.04;
+/** De pols ligt iets hoger dan de hand, zoals bij een hand die plat op tafel rust. */
+const POLS_Y = 0.012;
+
+/**
+ * Arm van schouder naar hand: waar de pols ligt, in welke richting de hand wijst (yaw, 0 = naar +z)
+ * en hoe lang de onderarm is. Puur.
+ */
+export function arm(kant: Kant, i: 0 | 1, hand: Vec): { schouder: Vec; pols: Vec; yaw: number; lengte: number } {
+  const schouder = SCHOUDERS[kant][i];
+  const dx = hand[0] - schouder[0];
+  const dz = hand[2] - schouder[2];
+  const vlak = Math.hypot(dx, dz) || 1;
+  const pols: Vec = [hand[0] - (dx / vlak) * POLS, hand[1] + POLS_Y, hand[2] - (dz / vlak) * POLS];
+  const lengte = Math.hypot(pols[0] - schouder[0], pols[1] - schouder[1], pols[2] - schouder[2]);
+  return { schouder, pols, yaw: Math.atan2(dx, dz), lengte };
+}

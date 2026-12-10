@@ -83,7 +83,7 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              tafel.ts (open/toon/zwart, overgang via zwart), Tafelbeeld.tsx (eigen scène + perspectief-
              camera; useFrame prioriteit 1 tekent de tafel óf de stad), ui/TafelLaag.tsx (vignet, zwart).
              handelingen.ts (puur: schenk/drink/envelop, duur, houding van handen en pot per tijdstip,
-             `naHandeling`); tafel.ts houdt de wachtrij (`tafelSpel`, `doeHandeling`); klanken.ts:
+             `naHandeling`; `arm`: onderarm van een vaste schouder buiten beeld naar de pols, uitgerekt); tafel.ts houdt de wachtrij (`tafelSpel`, `doeHandeling`); klanken.ts:
              tijdelijke WebAudio-geluiden (schenken, tik, papier).
              Ink-tags (8.1): de lezer maakt van `# tafel: plek, gastheer` / `uit`, `# schenk`, `# drink`,
              `# envelop` `acties` op een regel (een regel met alleen tags = soort `stil`); `# voorwerp:` staat
