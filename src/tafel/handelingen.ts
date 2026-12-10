@@ -19,10 +19,22 @@ export type Pose = {
   pot: { p: Vec; kantel: number };
   kopjes: Record<Kant, { p: Vec; niveau: number }>;
   handen: Record<Kant, [Vec, Vec]>;
+  /** Hoe ver elke hand rechtop gedraaid is: 0 = plat op tafel, 1 = rechtop, duim boven (een kopje vasthouden). */
+  rol: Record<Kant, [number, number]>;
   /** Straaltje thee van tuit naar kopje, of null. */
   straal: null | { van: Vec; naar: Vec };
   envelop: null | Vec;
 };
+
+/** Een hand: breed (x), dik (y) en lang (z), zoals in Tafelbeeld.tsx (8.2). */
+export const HAND_MAAT = { breed: 0.068, dik: 0.02, lang: 0.08 };
+const HAND_DIK = HAND_MAAT.dik;
+/** Ruimte tussen handpalm en kopje, hoogte van de greep boven de voet van het kopje, en het boogje onderweg (voorstel). */
+const GREEP_SPELING = 0.003;
+const GREEP_Y = HAND_MAAT.breed / 2 + 0.004;
+const BOOG = 0.03;
+/** Hoe ver naast het kopje de hand eerst komt, voor ze het zijdelings vastneemt (voorstel). */
+const AANLOOP = 0.035;
 
 /** Hoeveel van het kopje een slokje is (voorstel). */
 export const SLOK = 0.5;
@@ -94,6 +106,7 @@ function rust(spel: Tafelspel): Pose {
     pot: { p: [POT.x, POT_Y, POT.z], kantel: 0 },
     kopjes: { duc: { p: [...KOPJE_PLEK.duc], niveau: spel.kopjes.duc }, gast: { p: [...KOPJE_PLEK.gast], niveau: spel.kopjes.gast } },
     handen: kopieHanden(),
+    rol: { duc: [0, 0], gast: [0, 0] },
     straal: null,
     envelop: spel.envelop === 'duc' ? [...ENVELOP_DUC] : spel.envelop === 'gast' ? [...ENVELOP_GAST] : null,
   };
@@ -103,7 +116,14 @@ function rust(spel: Tafelspel): Pose {
  * Waar alles is, `t` seconden in handeling `h` (of in rust als `h` null is). `rustGast`: waar de
  * handen van de gastheer rusten (de theetekens, theetekens.ts).
  */
-export function pose(spel: Tafelspel, h: Handeling | null, t: number, rustGast: [Vec, Vec] = HANDEN.gast): Pose {
+export function pose(
+  spel: Tafelspel,
+  h: Handeling | null,
+  t: number,
+  rustGast: [Vec, Vec] = HANDEN.gast,
+  /** Straal van elk kopje (Đức krijgt soms een te groot kopje, theetekens). */
+  kopjeR: Record<Kant, number> = { duc: SCHIKKING.kopje.r, gast: SCHIKKING.kopje.r },
+): Pose {
   const p = rust(spel);
   p.handen.gast = [[...rustGast[0]], [...rustGast[1]]];
   if (!h) return p;
@@ -147,10 +167,21 @@ export function pose(spel: Tafelspel, h: Handeling | null, t: number, rustGast: 
     const c = mengV(kopje, op, k);
     const gedronken = h.slok ? SLOK : 1;
     p.kopjes[h.wie] = { p: c, niveau: spel.kopjes[h.wie] * (1 - gedronken * fase(t, 1.1, 1.85)) };
-    const greep = plus(c, [0.045, 0.025, 0]);
-    const naar = fase(t, 0, 0.5) - fase(t, 2.5, 3.0);
+    // De hand houdt het kopje van opzij vast: rechtop, de handpalm tegen de wand, de duim boven de
+    // rand. Đức met zijn rechterhand (aan de +x-kant), de gastheer met haar linker (aan de −x-kant).
+    const zijde = h.wie === 'duc' ? 1 : -1;
+    const greep = plus(c, [zijde * (kopjeR[h.wie] + HAND_DIK / 2 + GREEP_SPELING), GREEP_Y, 0]);
     const rustHand = h.wie === 'gast' ? rustGast[hand] : HANDEN.duc[hand];
-    p.handen[h.wie][hand] = t < 0.5 || t > 2.5 ? mengV(rustHand, greep, naar) : greep;
+    // Eerst naar een punt naast het kopje (aanloop), dan zijdelings tegen de wand; terug omgekeerd
+    const aanloop = plus(greep, [zijde * AANLOOP, 0, 0]);
+    const ver = fase(t, 0, 0.38) - fase(t, 2.62, 3.0); // rust ↔ aanloop
+    const dicht = fase(t, 0.38, 0.5) - fase(t, 2.5, 2.62); // aanloop ↔ greep
+    const plek = t <= 0.38 || t >= 2.62 ? mengV(rustHand, aanloop, ver) : mengV(aanloop, greep, dicht);
+    // Een boogje onderweg, zodat de rechtopstaande hand niet door de envelop of de rand schuift
+    if (t <= 0.38 || t >= 2.62) plek[1] += BOOG * Math.sin(Math.PI * ver);
+    p.handen[h.wie][hand] = plek;
+    // Eerst rechtop draaien, dan pas bij het kopje aankomen (en bij het teruggaan omgekeerd)
+    p.rol[h.wie][hand] = fase(t, 0, 0.3) - fase(t, 2.7, 3.0);
     return p;
   }
 
@@ -208,4 +239,15 @@ export function arm(kant: Kant, i: 0 | 1, hand: Vec): { schouder: Vec; pols: Vec
   const pols: Vec = [hand[0] - (dx / vlak) * POLS, hand[1] + POLS_Y, hand[2] - (dz / vlak) * POLS];
   const lengte = Math.hypot(pols[0] - schouder[0], pols[1] - schouder[1], pols[2] - schouder[2]);
   return { schouder, pols, yaw: Math.atan2(dx, dz), lengte };
+}
+
+/**
+ * Richting van de hand (yaw): langs de arm, maar hoe verder rechtop gedraaid (`rol`, 0–1), hoe meer
+ * recht naar voren (Đức naar −z, de gastheer naar +z), zodat de vingers langs het kopje liggen.
+ */
+export function handYaw(kant: Kant, i: 0 | 1, hand: Vec, rol: number): number {
+  const langsArm = arm(kant, i, hand).yaw;
+  const recht = kant === 'duc' ? Math.PI : 0;
+  const verschil = Math.atan2(Math.sin(recht - langsArm), Math.cos(recht - langsArm));
+  return langsArm + verschil * rol;
 }

@@ -151,3 +151,46 @@ describe('armen van schouder naar hand', () => {
       }
   });
 });
+
+describe('drinken: de hand houdt het kopje vast zonder erdoor te gaan', () => {
+  it('voor beide kanten, met een gewoon en een te groot kopje, op elk moment', async () => {
+    const { handYaw, pose, DUUR, HAND_MAAT } = await import('./handelingen');
+    const { SCHIKKING } = await import('./sets');
+    const { GROOT_KOPJE } = await import('./theetekens');
+    const spel = { kopjes: { duc: 1, gast: 1 }, envelop: 'duc' as const };
+    for (const wie of ['duc', 'gast'] as const)
+      for (const schaal of [1, GROOT_KOPJE]) {
+        const r = SCHIKKING.kopje.r * schaal;
+        const hoog = SCHIKKING.kopje.h * schaal;
+        const kopjeR = { duc: wie === 'duc' ? r : SCHIKKING.kopje.r, gast: wie === 'gast' ? r : SCHIKKING.kopje.r };
+        const i = wie === 'duc' ? 1 : 0;
+        let vast = 0;
+        for (let t = 0; t <= DUUR.drink + 1e-9; t += 0.02) {
+          const p = pose(spel, { soort: 'drink', wie }, t, undefined, kopjeR);
+          const hand = p.handen[wie][i];
+          const kopje = p.kopjes[wie].p;
+          const rol = p.rol[wie][i] * (Math.PI / 2);
+          const yaw = handYaw(wie, i, hand, p.rol[wie][i]);
+          // Halve maten van de (gedraaide) hand: horizontaal opzij, in de lengte, en in de hoogte
+          const opzij = Math.abs(Math.cos(rol)) * (HAND_MAAT.breed / 2) + Math.abs(Math.sin(rol)) * (HAND_MAAT.dik / 2);
+          const lengte = HAND_MAAT.lang / 2;
+          const hoogte = Math.abs(Math.sin(rol)) * (HAND_MAAT.breed / 2) + Math.abs(Math.cos(rol)) * (HAND_MAAT.dik / 2);
+          const dx = kopje[0] - hand[0];
+          const dz = kopje[2] - hand[2];
+          const d = Math.hypot(dx, dz) || 1;
+          const ax = [Math.cos(yaw), -Math.sin(yaw)];
+          const az = [Math.sin(yaw), Math.cos(yaw)];
+          const reik = Math.abs((dx / d) * ax[0] + (dz / d) * ax[1]) * opzij + Math.abs((dx / d) * az[0] + (dz / d) * az[1]) * lengte;
+          const ernaast = d >= r + reik - 1e-4;
+          const erboven = hand[1] - hoogte >= kopje[1] + hoog;
+          expect(ernaast || erboven, `${wie} ×${schaal} t=${t.toFixed(2)}: afstand ${d.toFixed(3)} < ${(r + reik).toFixed(3)}`).toBe(true);
+          // Tijdens het heffen houdt de hand het kopje echt vast: vlak ernaast, niet ergens anders
+          if (t > 0.6 && t < 2.4) {
+            expect(d - (r + reik)).toBeLessThan(0.01);
+            vast++;
+          }
+        }
+        expect(vast).toBeGreaterThan(50);
+      }
+  });
+});

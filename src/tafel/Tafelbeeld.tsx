@@ -9,7 +9,7 @@ import { stapHandelingen, tafelKeuze, tafelNu, tafelSpel, tekensNu, useTafel } f
 import { GROOT_KOPJE, handenGast, lekkernij, schaalPlek, theetekens, type Theetekens } from './theetekens';
 import { useGameValue } from '../ui/useGameValue';
 import { useKwaliteit } from '../core/quality';
-import { arm, klankenTussen, pose } from './handelingen';
+import { arm, HAND_MAAT, handYaw, klankenTussen, pose } from './handelingen';
 import { speelKlank } from './klanken';
 
 /**
@@ -258,6 +258,9 @@ function Kaars({ s }: { s: TafelStijl }) {
   );
 }
 
+/** Aan welke kant de duim zit (−1 = links, 1 = rechts), per hand zoals hieronder getekend. */
+const SPIEGEL: Record<'duc' | 'gast', [1 | -1, 1 | -1]> = { duc: [-1, 1], gast: [1, -1] };
+
 /** Dikte van de onderarm (straal, m). */
 const ARM_R = 0.034;
 
@@ -287,7 +290,7 @@ function Hand({ mouw, spiegel, refje, armRef, armBuis }: {
         </mesh>
       </group>
     <group ref={refje}>
-      <Doos maat={[0.068, 0.02, 0.08]} kleur={STAD.huid} position={[0, 0, 0.0]} />
+      <Doos maat={[HAND_MAAT.breed, HAND_MAAT.dik, HAND_MAAT.lang]} kleur={STAD.huid} position={[0, 0, 0.0]} />
       <Doos maat={[0.022, 0.02, 0.05]} kleur={STAD.huid} position={[spiegel * 0.045, 0, -0.012]} rotation-y={spiegel * 0.5} />
     </group>
     </>
@@ -355,7 +358,8 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
     const stap = stapHandelingen(Math.min(dtRaw, 0.1));
     if (stap) for (const k of klankenTussen(stap.h, stap.t0, stap.t1)) speelKlank(k);
     const tk = tekensNu();
-    const p = pose(tafelSpel.spel, tafelSpel.nu, tafelSpel.t, handenGast(tk));
+    const r = SCHIKKING.kopje.r;
+    const p = pose(tafelSpel.spel, tafelSpel.nu, tafelSpel.t, handenGast(tk), { duc: tk.kopje === 'groot' ? r * GROOT_KOPJE : r, gast: r });
     if (pot.current) {
       pot.current.position.set(...p.pot.p);
       pot.current.rotation.z = -p.pot.kantel;
@@ -378,7 +382,9 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
         const hg = handen[k][i].current;
         if (hg) {
           hg.position.set(...hand);
-          hg.rotation.y = a.yaw;
+          hg.rotation.y = handYaw(k, i, hand, p.rol[k][i]);
+          // Rechtop om een kopje vast te houden: rond de eigen lengteas, de duim naar boven
+          hg.rotation.z = p.rol[k][i] * SPIEGEL[k][i] * (Math.PI / 2);
         }
         // De onderarm: van de pols naar de schouder, uitgerekt tot de juiste lengte
         const ag = armen[k][i].current;
