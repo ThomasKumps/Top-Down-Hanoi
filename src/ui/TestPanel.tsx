@@ -10,9 +10,9 @@ import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
 import { deleteSave } from '../game/save';
 import { useGameValue } from './useGameValue';
-import { knopen, maakStory, spelWereld } from '../dialog/story';
+import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
 import { Gesprek, type Regel } from '../dialog/reader';
-import { startGesprek } from '../dialog/dialoog';
+import { herstelVerhaal, meldingen, startGesprek, useDialoog } from '../dialog/dialoog';
 
 const paneel: CSSProperties = {
   position: 'fixed',
@@ -245,8 +245,6 @@ function WeerSectie() {
 
 /** Reputatie (5.4 punt 7, voorlopig als tellers). */
 function SpelSectie() {
-  const gewoon = useGameValue((g) => g.repGewoon);
-  const onder = useGameValue((g) => g.repOnderwereld);
   const gestolen = useGameValue((g) => g.gestolen !== null);
   const fps = useGameValue((g) => g.stats.fps);
   const scooters = useGameValue((g) => g.stats.scooters);
@@ -279,15 +277,6 @@ function SpelSectie() {
       {schaal < 1 && (
         <div style={{ ...rij, opacity: 0.8 }}>Automatisch minder figuren: {Math.round(schaal * 100)}%</div>
       )}
-      <div style={{ fontWeight: 600, marginTop: 8 }}>Reputatie</div>
-      <div style={rij}>
-        <span style={{ flex: 1 }}>Gewone mensen</span>
-        <b>{gewoon}</b>
-      </div>
-      <div style={rij}>
-        <span style={{ flex: 1 }}>Onderwereld</span>
-        <b>{onder}</b>
-      </div>
       {gestolen && <div style={{ ...rij, opacity: 0.8 }}>Op een gestolen scooter</div>}
     </div>
   );
@@ -443,7 +432,7 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
   const [log, setLog] = useState<string[]>([]);
   const [keuzes, setKeuzes] = useState<string[]>([]);
   const [gesprek, setGesprek] = useState<Gesprek | null>(null);
-  const test = useGameValue((g) => g.meters.test);
+  const d = useDialoog(); // hertekent bij elke stap, ook als er meldingen bijkomen
 
   const loop = (g: Gesprek, regels: string[]) => {
     for (;;) {
@@ -473,7 +462,7 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
     <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
       <div style={{ fontWeight: 600 }}>Ink</div>
       <div style={{ ...rij, opacity: 0.85 }}>
-        {lijst.length} knopen · testmeter {test}
+        {lijst.length} knopen{d.actief ? ` · nu: ${d.knoop}` : ''}
       </div>
       <div style={rij}>
         <select value={knoop} onChange={(e) => setKnoop(e.target.value)} style={{ ...knop, flex: 1, minWidth: 0, fontSize: 12 }}>
@@ -500,6 +489,33 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
           {i + 1}. {k}
         </button>
       ))}
+      <div style={rij}>
+        <button style={{ ...knop, flex: 1, fontSize: 12 }} onClick={herstelVerhaal}>
+          Verhaal opnieuw
+        </button>
+      </div>
+      <div style={{ ...rij, opacity: 0.7, fontSize: 11 }}>Vergeet wie je al sprak (bezoektellers en keuzes).</div>
+      <div style={{ ...rij, fontWeight: 600 }}>
+        <span style={{ flex: 1 }}>Meldingen</span>
+        {meldingen.length > 0 && (
+          <button style={{ ...knop, height: 26, fontSize: 12 }} onClick={() => {
+              meldingen.length = 0;
+              setLog((l) => [...l]);
+            }}>
+            Wis
+          </button>
+        )}
+      </div>
+      {meldingen.length === 0 ? (
+        <div style={{ ...rij, opacity: 0.7 }}>geen</div>
+      ) : (
+        meldingen.slice(-6).map((m, i) => (
+          <div key={i} style={{ marginTop: 3, fontSize: 11, color: PALETTE.familie.hoofd }}>
+            ⚠ {m.knoop}: {m.tekst}
+          </div>
+        ))
+      )}
+      <MeterSectie />
     </div>
   );
 }
@@ -512,4 +528,47 @@ function beschrijf(r: Regel): string {
   const kop = r.soort === 'zin' ? `${r.personage.naam}${r.uitdrukking ? ` (${r.uitdrukking})` : ''}: ` : r.soort === 'vers' ? '(vers) ' : '(regie) ';
   const tekst = r.soort === 'vers' && r.vertaling ? `${r.tekst} / ${r.vertaling}` : r.tekst;
   return kop + tekst + (extra ? `  [${extra}]` : '');
+}
+
+const METER_NL: Record<(typeof METERS)[number], string> = {
+  geld: 'Geld',
+  test: 'Testmeter',
+  gewoon: 'Gewone mensen',
+  onderwereld: 'Onderwereld',
+};
+/** Stap per tik: geld in dong, de rest in punten (voorstel tot hoofdstuk 9). */
+const METER_STAP: Record<(typeof METERS)[number], number> = { geld: 100000, test: 1, gewoon: 1, onderwereld: 1 };
+
+/** Meters die Ink kan lezen en verschuiven (7.4 stap 7). Verborgen in het spel (pijler 3), hier zichtbaar. */
+function MeterSectie() {
+  const waarden = useGameValue((g) => [g.meters.geld, g.meters.test, g.repGewoon, g.repOnderwereld].join(','));
+  const w = spelWereld(game, () => 0);
+  const getal = (n: number) => n.toLocaleString('nl-BE');
+  return (
+    <>
+      <div style={{ ...rij, fontWeight: 600, marginTop: 8 }}>
+        <span style={{ flex: 1 }}>Meters</span>
+        <button
+          style={{ ...knop, height: 26, fontSize: 12 }}
+          onClick={() => {
+            for (const m of METERS) w.verschuif(m, -w.meter(m));
+          }}
+        >
+          Alles op 0
+        </button>
+      </div>
+      {METERS.map((m) => (
+        <div key={m} style={rij} data-waarden={waarden}>
+          <span style={{ flex: 1 }}>{METER_NL[m]}</span>
+          <button style={{ ...knop, height: 26, minWidth: 28 }} onClick={() => w.verschuif(m, -METER_STAP[m])}>
+            −
+          </button>
+          <b style={{ minWidth: 64, textAlign: 'right' }}>{getal(w.meter(m))}</b>
+          <button style={{ ...knop, height: 26, minWidth: 28 }} onClick={() => w.verschuif(m, METER_STAP[m])}>
+            +
+          </button>
+        </div>
+      ))}
+    </>
+  );
 }

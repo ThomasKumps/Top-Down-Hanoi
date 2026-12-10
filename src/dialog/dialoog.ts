@@ -106,6 +106,12 @@ export function sluit() {
   zet({ ...LEEG, teller: toestand.teller + 1 });
 }
 
+/** Testpaneel: een nieuw verhaal, zonder bezoektellers of eerdere keuzes. Sluit een lopend gesprek. */
+export function herstelVerhaal() {
+  sluit();
+  story = null;
+}
+
 export function dialoogNu(): DialoogToestand {
   return toestand;
 }
