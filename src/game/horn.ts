@@ -4,11 +4,42 @@ export const CLAXON_BEREIK = 9;
 /** Korte tweetonige claxon met WebAudio (tijdelijk; echt geluid volgt uit 4.2). */
 let ctx: AudioContext | null = null;
 
+/**
+ * Geluid vrijgeven op iPhone (Safari): een audiocontext speelt pas als hij binnen een tik of
+ * toetsdruk gestart (resume) is; daarom bij elke tik nog eens, ook na een onderbreking (oproep,
+ * app op de achtergrond: toestand 'interrupted'). En `audioSession.type = 'playback'` laat het
+ * geluid ook klinken als de stil-schakelaar aan staat (Safari 16.4+). Geeft een opruimfunctie.
+ */
+export function geluidVrijgeven(): () => void {
+  const sessie = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (sessie) {
+    try {
+      sessie.type = 'playback';
+    } catch {
+      /* niet ondersteund */
+    }
+  }
+  const tik = () => {
+    const a = audio();
+    if (!a || a.state === 'running') return;
+    // Een stil buffertje binnen de tik ontgrendelt oudere Safari-versies
+    const b = a.createBufferSource();
+    b.buffer = a.createBuffer(1, 1, 22050);
+    b.connect(a.destination);
+    b.start();
+  };
+  const soorten = ['pointerdown', 'touchend', 'keydown'] as const;
+  for (const s of soorten) window.addEventListener(s, tik, { capture: true, passive: true });
+  return () => {
+    for (const s of soorten) window.removeEventListener(s, tik, { capture: true });
+  };
+}
+
 /** Gedeelde audiocontext (ook voor de trein). Null als er geen geluid kan. */
 export function audio(): AudioContext | null {
   try {
     ctx ??= new AudioContext();
-    if (ctx.state === 'suspended') void ctx.resume();
+    if (ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume();
     return ctx;
   } catch {
     return null;
@@ -54,8 +85,9 @@ export function zetOmgeving(niveau: number) {
 /** `toon` schuift de toonhoogte, `volume` 0–1 (andere scooters verder weg klinken zachter). */
 export function playHorn(toon = 1, volume = 1) {
   try {
-    ctx ??= new AudioContext();
-    if (ctx.state === 'suspended') void ctx.resume();
+    const a = audio();
+    if (!a) return;
+    const ctx = a;
     const t = ctx.currentTime;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, t);

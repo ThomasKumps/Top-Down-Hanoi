@@ -13,7 +13,7 @@ import { duwWeg, generateCrowds, ruimSpoorOp } from '../npc/crowds';
 import { TREIN_VAL_TIJD, duwVanSpoor, newTrein, startTrein, stepTrein, treinDelen, treinGepland } from './train';
 import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter } from './steal';
-import { omgevingsNiveau, playHorn, zetOmgeving } from './horn';
+import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn';
 import { dialoogNu, startGesprek } from '../dialog/dialoog';
 import { tafelNu, tafelSpel } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
@@ -49,6 +49,7 @@ export function Game({ layout }: { layout: Layout }) {
   const npcRng = useRef(createRng(1));
 
   useEffect(() => attachKeyboard(), []);
+  useEffect(() => geluidVrijgeven(), []);
   // Voor tests in de browser: toestand bekijken via window.__hanoi
   useEffect(() => {
     (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc, tafelSpel, dialoog: dialoogNu, tafel: tafelNu };

@@ -45,7 +45,8 @@ src/
              cutaway.ts      shader-patch: opengewerkte zuidgevels + doorkijkgat rond de speler
   core/tuning.ts  afstelbare waarden uit H4 (snelheden, camera); live via het testpaneel
   game/      state.ts (één veranderlijke spelstatus), sim.ts (pure stapfuncties: lopen,
-             scooter, op/afstappen), Game.tsx (spellus, prioriteit −1), horn.ts
+             scooter, op/afstappen), Game.tsx (spellus, prioriteit −1), horn.ts (één audiocontext via
+             `audio()`; `geluidVrijgeven`: resume bij elke tik, stil-schakelaar genegeerd voor iPhone)
   vehicle/   Scooter.tsx + scooterModel.ts (maten)
   npc/       pedestrians.ts (pure simulatie + claxon), Pedestrians.tsx (instancing), store.ts
              traffic.ts (scooterstroom: rijlijnen, eenrichting, venster rond de speler, xe ôm),
