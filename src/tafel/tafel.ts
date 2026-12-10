@@ -51,7 +51,11 @@ export const tafelSpel: {
   nu: Handeling | null;
   /** Seconden sinds het begin van `nu`. */
   t: number;
-} = { spel: { kopjes: { duc: 0, gast: 0 }, envelop: 'weg' }, rij: [], nu: null, t: 0 };
+  /** Hoe snel de handelingen lopen (1 = gewoon; 0 = stil, om een moment te bekijken in tests). */
+  tempo: number;
+  /** Alleen voor tests in de browser: een andere kijkhoek op de tafel (null = de gewone camera). */
+  kijk: null | { positie: [number, number, number]; doel: [number, number, number] };
+} = { spel: { kopjes: { duc: 0, gast: 0 }, envelop: 'weg' }, rij: [], nu: null, t: 0, tempo: 1, kijk: null };
 
 /** De theetekens van de huidige gastheer (8.1): volgen `game.verhouding`, ook terwijl de tafel open is. */
 export function tekensNu(): Theetekens {
@@ -88,7 +92,7 @@ export function stapHandelingen(dt: number): { h: Handeling; t0: number; t1: num
   }
   const h = s.nu;
   const t0 = s.t;
-  s.t += dt;
+  s.t += dt * s.tempo;
   if (s.t >= DUUR[h.soort]) {
     s.spel = naHandeling(s.spel, h);
     s.nu = null;

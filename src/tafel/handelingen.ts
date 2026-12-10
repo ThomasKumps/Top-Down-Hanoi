@@ -19,22 +19,17 @@ export type Pose = {
   pot: { p: Vec; kantel: number };
   kopjes: Record<Kant, { p: Vec; niveau: number }>;
   handen: Record<Kant, [Vec, Vec]>;
-  /** Hoe ver elke hand rechtop gedraaid is: 0 = plat op tafel, 1 = rechtop, duim boven (een kopje vasthouden). */
-  rol: Record<Kant, [number, number]>;
+  /** De hand die een kopje vasthoudt (bij het drinken), of null: dan ligt die hand plat. */
+  greep: Record<Kant, Greep | null>;
   /** Straaltje thee van tuit naar kopje, of null. */
   straal: null | { van: Vec; naar: Vec };
   envelop: null | Vec;
 };
 
-/** Een hand: breed (x), dik (y) en lang (z), zoals in Tafelbeeld.tsx (8.2). */
+/** Een platte hand: breed (x), dik (y) en lang (z), zoals in Tafelbeeld.tsx (8.2). */
 export const HAND_MAAT = { breed: 0.068, dik: 0.02, lang: 0.08 };
-const HAND_DIK = HAND_MAAT.dik;
-/** Ruimte tussen handpalm en kopje, hoogte van de greep boven de voet van het kopje, en het boogje onderweg (voorstel). */
-const GREEP_SPELING = 0.003;
-const GREEP_Y = HAND_MAAT.breed / 2 + 0.004;
-const BOOG = 0.03;
-/** Hoe ver naast het kopje de hand eerst komt, voor ze het zijdelings vastneemt (voorstel). */
-const AANLOOP = 0.035;
+/** Dikte van de onderarm (straal bij de pols, m); bij de schouder 15 % dikker. */
+export const ARM_R = 0.034;
 
 /** Hoeveel van het kopje een slokje is (voorstel). */
 export const SLOK = 0.5;
@@ -106,7 +101,7 @@ function rust(spel: Tafelspel): Pose {
     pot: { p: [POT.x, POT_Y, POT.z], kantel: 0 },
     kopjes: { duc: { p: [...KOPJE_PLEK.duc], niveau: spel.kopjes.duc }, gast: { p: [...KOPJE_PLEK.gast], niveau: spel.kopjes.gast } },
     handen: kopieHanden(),
-    rol: { duc: [0, 0], gast: [0, 0] },
+    greep: { duc: null, gast: null },
     straal: null,
     envelop: spel.envelop === 'duc' ? [...ENVELOP_DUC] : spel.envelop === 'gast' ? [...ENVELOP_GAST] : null,
   };
@@ -167,21 +162,24 @@ export function pose(
     const c = mengV(kopje, op, k);
     const gedronken = h.slok ? SLOK : 1;
     p.kopjes[h.wie] = { p: c, niveau: spel.kopjes[h.wie] * (1 - gedronken * fase(t, 1.1, 1.85)) };
-    // De hand houdt het kopje van opzij vast: rechtop, de handpalm tegen de wand, de duim boven de
-    // rand. Đức met zijn rechterhand (aan de +x-kant), de gastheer met haar linker (aan de −x-kant).
-    const zijde = h.wie === 'duc' ? 1 : -1;
-    const greep = plus(c, [zijde * (kopjeR[h.wie] + HAND_DIK / 2 + GREEP_SPELING), GREEP_Y, 0]);
+    // De hand omvat het kopje (greepDelen): handpalm opzij, vingers om de buitenwand, duim aan de
+    // kant van de drinker onder de rand. De greep komt open aan en sluit zich om het kopje.
+    const R = kopjeR[h.wie];
+    const H = SCHIKKING.kopje.h * (R / SCHIKKING.kopje.r);
+    const zijde: 1 | -1 = h.wie === 'duc' ? 1 : -1;
+    const palm = palmPlek(zijde, R, H, 1);
     const rustHand = h.wie === 'gast' ? rustGast[hand] : HANDEN.duc[hand];
-    // Eerst naar een punt naast het kopje (aanloop), dan zijdelings tegen de wand; terug omgekeerd
-    const aanloop = plus(greep, [zijde * AANLOOP, 0, 0]);
-    const ver = fase(t, 0, 0.38) - fase(t, 2.62, 3.0); // rust ↔ aanloop
-    const dicht = fase(t, 0.38, 0.5) - fase(t, 2.5, 2.62); // aanloop ↔ greep
-    const plek = t <= 0.38 || t >= 2.62 ? mengV(rustHand, aanloop, ver) : mengV(aanloop, greep, dicht);
-    // Een boogje onderweg, zodat de rechtopstaande hand niet door de envelop of de rand schuift
-    if (t <= 0.38 || t >= 2.62) plek[1] += BOOG * Math.sin(Math.PI * ver);
-    p.handen[h.wie][hand] = plek;
-    // Eerst rechtop draaien, dan pas bij het kopje aankomen (en bij het teruggaan omgekeerd)
-    p.rol[h.wie][hand] = fase(t, 0, 0.3) - fase(t, 2.7, 3.0);
+    const rustMidden: Vec = [rustHand[0] - palm[0], rustHand[1] - palm[1], rustHand[2] - palm[2]];
+    // Eerst naar een punt opzij van het kopje (aanloop), dan er recht naartoe; terug omgekeerd
+    const u = naarBuiten(zijde, GREEP.palmHoek);
+    const aanloop = plus(c, [u[0] * GREEP.aanloop, 0, u[2] * GREEP.aanloop]);
+    const ver = fase(t, 0, 0.38) - fase(t, 2.62, 3.0);
+    const dicht = fase(t, 0.38, 0.5) - fase(t, 2.5, 2.62);
+    const midden = t <= 0.38 || t >= 2.62 ? mengV(rustMidden, aanloop, ver) : mengV(aanloop, c, dicht);
+    if (t <= 0.38 || t >= 2.62) midden[1] += GREEP.boog * Math.sin(Math.PI * ver);
+    const g: Greep = { midden, R, H, zijde, open: 1 - dicht };
+    p.greep[h.wie] = g;
+    p.handen[h.wie][hand] = plus(midden, palmPlek(zijde, R, H, g.open));
     return p;
   }
 
@@ -237,17 +235,109 @@ export function arm(kant: Kant, i: 0 | 1, hand: Vec): { schouder: Vec; pols: Vec
   const dz = hand[2] - schouder[2];
   const vlak = Math.hypot(dx, dz) || 1;
   const pols: Vec = [hand[0] - (dx / vlak) * POLS, hand[1] + POLS_Y, hand[2] - (dz / vlak) * POLS];
-  const lengte = Math.hypot(pols[0] - schouder[0], pols[1] - schouder[1], pols[2] - schouder[2]);
-  return { schouder, pols, yaw: Math.atan2(dx, dz), lengte };
+  return { ...armNaar(kant, i, pols), yaw: Math.atan2(dx, dz) };
 }
 
+/** Onderarm van de schouder naar een gegeven pols (bij een greep: `greepPols`). */
+export function armNaar(kant: Kant, i: 0 | 1, pols: Vec): { schouder: Vec; pols: Vec; lengte: number } {
+  const schouder = SCHOUDERS[kant][i];
+  const lengte = Math.hypot(pols[0] - schouder[0], pols[1] - schouder[1], pols[2] - schouder[2]);
+  return { schouder, pols, lengte };
+}
+
+/** De arm zoals hij getekend wordt: naar de pols van de greep als die hand een kopje vasthoudt. */
+export function armIn(p: Pose, kant: Kant, i: 0 | 1): { schouder: Vec; pols: Vec; lengte: number } {
+  const g = p.greep[kant];
+  return g && i === (kant === 'duc' ? 1 : 0) ? armNaar(kant, i, greepPols(g)) : arm(kant, i, p.handen[kant][i]);
+}
+
+// --- de greep om een kopje (drinken) ---
+
 /**
- * Richting van de hand (yaw): langs de arm, maar hoe verder rechtop gedraaid (`rol`, 0–1), hoe meer
- * recht naar voren (Đức naar −z, de gastheer naar +z), zodat de vingers langs het kopje liggen.
+ * Een hand die een kopje omvat (8.2: "houdt het kopje vast"). `midden`: voet van het kopje;
+ * `R`, `H`: straal (rand) en hoogte van het kopje; `zijde`: 1 = Đức (rechterhand, handpalm aan +x,
+ * vingers om de voorkant naar −z), −1 = de gastheer (gespiegeld door een halve draai); `open`: 0 =
+ * gesloten om het kopje, 1 = wijd open (aankomen en loslaten).
  */
-export function handYaw(kant: Kant, i: 0 | 1, hand: Vec, rol: number): number {
-  const langsArm = arm(kant, i, hand).yaw;
-  const recht = kant === 'duc' ? Math.PI : 0;
-  const verschil = Math.atan2(Math.sin(recht - langsArm), Math.cos(recht - langsArm));
-  return langsArm + verschil * rol;
+export type Greep = { midden: Vec; R: number; H: number; zijde: 1 | -1; open: number };
+/** Een stukje hand: doos met maat [langs de wand, hoogte, dikte] en draaiing om de verticale as. */
+export type HandDeel = { c: Vec; maat: Vec; yaw: number };
+
+/** Maten van de greep (voorstel). Hoeken in graden: 0 = opzij (+x bij Đức), 90 = naar de drinker. */
+export const GREEP = {
+  /** Handpalm: hoek, breedte langs de wand, hoogte, dikte. */
+  palmHoek: 30,
+  palm: [0.042, 0.04, 0.016] as Vec,
+  /** Drie vingers boven elkaar (hoogte als deel van het kopje), elk in drie kootjes rond de wand. */
+  vingerHoogtes: [0.78, 0.5, 0.22],
+  vinger: { dik: 0.012, hoog: 0.011, van: 14, tot: -108 },
+  /** Duim: aan de kant van de drinker, net onder de rand, buiten tegen de wand (geen vingers in de thee). */
+  duim: { hoek: 66, hoogte: 0.82, maat: [0.03, 0.013, 0.013] as Vec },
+  /** Lucht tussen huid en porselein, en hoeveel verder de vingers staan als de hand open is. */
+  speling: 0.0015,
+  openMaat: 0.03,
+  /** Pols: hoek en afstand buiten de rand, hoogte (deel van het kopje). */
+  polsHoek: 46,
+  polsAf: 0.058,
+  polsHoogte: 0.4,
+  aanloop: 0.035,
+  boog: 0.03,
+};
+
+const rad = (graden: number) => (graden * Math.PI) / 180;
+/** Richting naar buiten op hoek `a` (graden), voor kant `zijde`. */
+function naarBuiten(zijde: 1 | -1, a: number): Vec {
+  return [zijde * Math.cos(rad(a)), 0, zijde * Math.sin(rad(a))];
+}
+/** Straal van de buitenwand op hoogte y (0–H): het kopje loopt naar onder toe smaller (3/4). */
+export function wandStraal(R: number, H: number, y: number): number {
+  return R * (0.75 + 0.25 * Math.max(0, Math.min(1, y / H)));
+}
+/** Een deel rakend aan de wand: op hoek a, middelpunt op afstand `af` van de as. */
+function rakend(zijde: 1 | -1, a: number, af: number, y: number, maat: Vec): HandDeel {
+  const u = naarBuiten(zijde, a);
+  return { c: [u[0] * af, y, u[2] * af], maat, yaw: Math.atan2(u[0], u[2]) };
+}
+/** Midden van de handpalm ten opzichte van de voet van het kopje. */
+function palmPlek(zijde: 1 | -1, R: number, H: number, open: number): Vec {
+  const y = H * 0.5;
+  const af = wandStraal(R, H, y) + GREEP.speling + GREEP.palm[2] / 2 + GREEP.vinger.dik + open * GREEP.openMaat * 0.5;
+  return rakend(zijde, GREEP.palmHoek, af, y, GREEP.palm).c;
+}
+
+/** De delen van de hand (handpalm, vingers, duim) in wereldcoördinaten. Puur. */
+export function greepDelen(g: Greep): HandDeel[] {
+  const { R, H, zijde, open } = g;
+  const delen: HandDeel[] = [];
+  const palmY = H * 0.5;
+  const palmAf = wandStraal(R, H, palmY) + GREEP.speling + GREEP.palm[2] / 2 + GREEP.vinger.dik + open * GREEP.openMaat * 0.5;
+  delen.push(rakend(zijde, GREEP.palmHoek, palmAf, palmY, GREEP.palm));
+  const v = GREEP.vinger;
+  const stap = (v.tot - v.van) / 3;
+  for (const f of GREEP.vingerHoogtes) {
+    const y = H * f;
+    // Open: de kootjes staan verder van de wand en buigen minder ver om het kopje
+    const af = wandStraal(R, H, y) + GREEP.speling + v.dik / 2 + open * GREEP.openMaat;
+    for (let j = 0; j < 3; j++) {
+      const a = v.van + stap * (j + 0.5) * (1 - 0.35 * open);
+      const lang = 2 * af * Math.sin(rad(Math.abs(stap)) / 2) + 0.002;
+      delen.push(rakend(zijde, a, af, y, [lang, v.hoog, v.dik]));
+    }
+  }
+  const d = GREEP.duim;
+  const duimY = H * d.hoogte;
+  const duimAf = wandStraal(R, H, duimY) + GREEP.speling + d.maat[2] / 2 + open * GREEP.openMaat;
+  delen.push(rakend(zijde, d.hoek, duimAf, duimY, d.maat));
+  // Duimmuis: van de handpalm naar de duim
+  const muisA = (GREEP.palmHoek + d.hoek) / 2;
+  delen.push(rakend(zijde, muisA, duimAf + 0.004, (palmY + duimY) / 2, [0.024, 0.02, 0.014]));
+  return delen.map((x) => ({ ...x, c: plus(g.midden, x.c) }));
+}
+
+/** Waar de pols zit bij een greep (de onderarm begint daar). */
+export function greepPols(g: Greep): Vec {
+  const y = g.H * GREEP.polsHoogte;
+  const u = naarBuiten(g.zijde, GREEP.polsHoek);
+  const af = g.R + GREEP.polsAf + g.open * GREEP.openMaat * 0.5;
+  return plus(g.midden, [u[0] * af, y, u[2] * af]);
 }

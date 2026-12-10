@@ -129,7 +129,7 @@ describe('armen van schouder naar hand', () => {
   // De arm wordt langer, niet dunner: zoals een echte arm die zich bij de elleboog strekt. Alleen
   // een absurde rek (de schouder te dichtbij gekozen) is een fout. De envelop over tafel schuiven is de langste reik (~1,8×).
   it('de onderarm wordt in geen enkele handeling meer dan twee keer zo lang', async () => {
-    const { arm, pose, DUUR, HANDEN } = await import('./handelingen');
+    const { arm, armIn, pose, DUUR, HANDEN } = await import('./handelingen');
     const handelingen = [
       { soort: 'schenk', wie: 'gast', voor: 'duc' },
       { soort: 'schenk', wie: 'duc', voor: 'gast' },
@@ -144,7 +144,7 @@ describe('armen van schouder naar hand', () => {
         const rust = arm(k, i, HANDEN[k][i]).lengte;
         for (const h of handelingen)
           for (let t = 0; t <= DUUR[h.soort]; t += 0.1) {
-            const l = arm(k, i, pose(spel, h, t).handen[k][i]).lengte;
+            const l = armIn(pose(spel, h, t), k, i).lengte;
             expect(l / rust, `${k}${i} ${h.soort} t=${t.toFixed(1)}`).toBeLessThan(2);
             expect(l / rust).toBeGreaterThan(0.6);
           }
@@ -152,45 +152,61 @@ describe('armen van schouder naar hand', () => {
   });
 });
 
-describe('drinken: de hand houdt het kopje vast zonder erdoor te gaan', () => {
+describe('drinken: de hand omvat het kopje zonder erin te komen', () => {
+  // Elke doos van de hand (dicht bemonsterd), de pols en de onderarm blijven buiten het kopje, en
+  // niets van de hand hangt boven de opening (de thee is heet). Tijdens het heffen raakt de hand de wand.
   it('voor beide kanten, met een gewoon en een te groot kopje, op elk moment', async () => {
-    const { handYaw, pose, DUUR, HAND_MAAT } = await import('./handelingen');
+    const { ARM_R, armIn, greepDelen, pose, wandStraal, DUUR } = await import('./handelingen');
     const { SCHIKKING } = await import('./sets');
     const { GROOT_KOPJE } = await import('./theetekens');
     const spel = { kopjes: { duc: 1, gast: 1 }, envelop: 'duc' as const };
+    const N = 4;
     for (const wie of ['duc', 'gast'] as const)
       for (const schaal of [1, GROOT_KOPJE]) {
-        const r = SCHIKKING.kopje.r * schaal;
-        const hoog = SCHIKKING.kopje.h * schaal;
-        const kopjeR = { duc: wie === 'duc' ? r : SCHIKKING.kopje.r, gast: wie === 'gast' ? r : SCHIKKING.kopje.r };
+        const R = SCHIKKING.kopje.r * schaal;
+        const H = SCHIKKING.kopje.h * schaal;
+        const kopjeR = { duc: SCHIKKING.kopje.r, gast: SCHIKKING.kopje.r, [wie]: R };
         const i = wie === 'duc' ? 1 : 0;
-        let vast = 0;
-        for (let t = 0; t <= DUUR.drink + 1e-9; t += 0.02) {
+        let raakt = 0;
+        let fout: string | undefined;
+        for (let t = 0; t <= DUUR.drink + 1e-9; t += 0.01) {
           const p = pose(spel, { soort: 'drink', wie }, t, undefined, kopjeR);
-          const hand = p.handen[wie][i];
-          const kopje = p.kopjes[wie].p;
-          const rol = p.rol[wie][i] * (Math.PI / 2);
-          const yaw = handYaw(wie, i, hand, p.rol[wie][i]);
-          // Halve maten van de (gedraaide) hand: horizontaal opzij, in de lengte, en in de hoogte
-          const opzij = Math.abs(Math.cos(rol)) * (HAND_MAAT.breed / 2) + Math.abs(Math.sin(rol)) * (HAND_MAAT.dik / 2);
-          const lengte = HAND_MAAT.lang / 2;
-          const hoogte = Math.abs(Math.sin(rol)) * (HAND_MAAT.breed / 2) + Math.abs(Math.cos(rol)) * (HAND_MAAT.dik / 2);
-          const dx = kopje[0] - hand[0];
-          const dz = kopje[2] - hand[2];
-          const d = Math.hypot(dx, dz) || 1;
-          const ax = [Math.cos(yaw), -Math.sin(yaw)];
-          const az = [Math.sin(yaw), Math.cos(yaw)];
-          const reik = Math.abs((dx / d) * ax[0] + (dz / d) * ax[1]) * opzij + Math.abs((dx / d) * az[0] + (dz / d) * az[1]) * lengte;
-          const ernaast = d >= r + reik - 1e-4;
-          const erboven = hand[1] - hoogte >= kopje[1] + hoog;
-          expect(ernaast || erboven, `${wie} ×${schaal} t=${t.toFixed(2)}: afstand ${d.toFixed(3)} < ${(r + reik).toFixed(3)}`).toBe(true);
-          // Tijdens het heffen houdt de hand het kopje echt vast: vlak ernaast, niet ergens anders
-          if (t > 0.6 && t < 2.4) {
-            expect(d - (r + reik)).toBeLessThan(0.01);
-            vast++;
+          const c = p.kopjes[wie].p;
+          const g = p.greep[wie]!;
+          const wat = `${wie} ×${schaal} t=${t.toFixed(2)}`;
+          const straal = (x: number, z: number) => Math.hypot(x - c[0], z - c[2]);
+          let dichtst = Infinity;
+          for (const d of greepDelen(g)) {
+            const cs = Math.cos(d.yaw), sn = Math.sin(d.yaw);
+            for (let a = 0; a <= N; a++)
+              for (let b = 0; b <= N; b++)
+                for (let e = 0; e <= N; e++) {
+                  const lx = (a / N - 0.5) * d.maat[0], ly = (b / N - 0.5) * d.maat[1], lz = (e / N - 0.5) * d.maat[2];
+                  const x = d.c[0] + lx * cs + lz * sn, y = d.c[1] + ly, z = d.c[2] - lx * sn + lz * cs;
+                  const rr = straal(x, z);
+                  const wand = wandStraal(R, H, y - c[1]);
+                  // Niet in het porselein of de thee, en ook niet erboven
+                  if (y >= c[1] && rr < wand) fout ??= `${wat}: hand op ${rr.toFixed(4)} < ${wand.toFixed(4)} (y ${(y - c[1]).toFixed(3)})`;
+                  if (y >= c[1] && y <= c[1] + H) dichtst = Math.min(dichtst, rr - wand);
+                }
+          }
+          // De onderarm (met pols): een buis van ARM_R tot 1,15 ARM_R; blijft van het kopje weg
+          const a = armIn(p, wie, i);
+          for (let n = 0; n <= 40; n++) {
+            const k = n / 40;
+            const q = [0, 1, 2].map((j) => a.pols[j] + (a.schouder[j] - a.pols[j]) * k);
+            const ra = ARM_R * (1 + 0.15 * k);
+            const binnenHoogte = q[1] > c[1] - ra && q[1] < c[1] + H + ra;
+            if (binnenHoogte && straal(q[0], q[2]) < R + ra) fout ??= `${wat}: arm op ${k.toFixed(2)}`;
+          }
+          if (g.open === 0) {
+            expect(g.midden).toEqual(c);
+            expect(dichtst, `${wat}: hand los van de wand`).toBeLessThan(0.004);
+            raakt++;
           }
         }
-        expect(vast).toBeGreaterThan(50);
+        expect(fout).toBeUndefined();
+        expect(raakt).toBeGreaterThan(150);
       }
   });
 });

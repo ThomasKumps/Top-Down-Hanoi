@@ -9,7 +9,7 @@ import { stapHandelingen, tafelKeuze, tafelNu, tafelSpel, tekensNu, useTafel } f
 import { GROOT_KOPJE, handenGast, lekkernij, schaalPlek, theetekens, type Theetekens } from './theetekens';
 import { useGameValue } from '../ui/useGameValue';
 import { useKwaliteit } from '../core/quality';
-import { arm, HAND_MAAT, handYaw, klankenTussen, pose } from './handelingen';
+import { ARM_R, armIn, greepDelen, HAND_MAAT, klankenTussen, pose } from './handelingen';
 import { speelKlank } from './klanken';
 
 /**
@@ -258,11 +258,18 @@ function Kaars({ s }: { s: TafelStijl }) {
   );
 }
 
-/** Aan welke kant de duim zit (−1 = links, 1 = rechts), per hand zoals hieronder getekend. */
-const SPIEGEL: Record<'duc' | 'gast', [1 | -1, 1 | -1]> = { duc: [-1, 1], gast: [1, -1] };
+/** Aantal dozen in een hand die een kopje omvat (greepDelen): handpalm, 3×3 kootjes, duim, duimmuis. */
+const GREEP_DELEN = 12;
 
-/** Dikte van de onderarm (straal, m). */
-const ARM_R = 0.034;
+/** De hand om een kopje (drinken): één InstancedMesh, elke frame uit `greepDelen`. */
+function GreepHand({ refje }: { refje: React.RefObject<THREE.InstancedMesh | null> }) {
+  return (
+    <instancedMesh ref={refje} args={[undefined, undefined, GREEP_DELEN]} castShadow visible={false} frustumCulled={false}>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshStandardMaterial color={STAD.huid} roughness={0.7} />
+    </instancedMesh>
+  );
+}
 
 /**
  * Een hand (8.2): platte doos met een duim, aan een onderarm in de kleur van de mouw. De onderarm
@@ -323,6 +330,7 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
     gast: [useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null)],
     duc: [useRef<THREE.Mesh>(null), useRef<THREE.Mesh>(null)],
   };
+  const greepMesh = { duc: useRef<THREE.InstancedMesh>(null), gast: useRef<THREE.InstancedMesh>(null) };
   const omhoog = useMemo(() => new THREE.Vector3(0, 1, 0), []);
   const richting = useMemo(() => new THREE.Vector3(), []);
   const straal = useRef<THREE.Mesh>(null);
@@ -349,6 +357,7 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
   });
 
   const dampObj = useMemo(() => new THREE.Object3D(), []);
+  const greepObj = useMemo(() => new THREE.Object3D(), []);
   useFrame(({ clock }, dtRaw) => {
     const puls = PULS.min + (PULS.max - PULS.min) * (0.5 + 0.5 * Math.sin(clock.elapsedTime * PULS.snelheid));
     for (const v of ['theepot', 'kopje', 'envelop'] as const) {
@@ -376,15 +385,30 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
         const rr = (0.78 + 0.15 * n) * 0.97;
         m.scale.set(rr, 1, rr);
       }
+      const gm = greepMesh[k].current;
+      const gr = p.greep[k];
+      if (gm) {
+        gm.visible = !!gr;
+        if (gr)
+          greepDelen(gr).forEach((d, n) => {
+            greepObj.position.set(...d.c);
+            greepObj.rotation.set(0, d.yaw, 0);
+            greepObj.scale.set(...d.maat);
+            greepObj.updateMatrix();
+            gm.setMatrixAt(n, greepObj.matrix);
+          });
+        gm.instanceMatrix.needsUpdate = true;
+      }
       for (const i of [0, 1] as const) {
         const hand = p.handen[k][i];
-        const a = arm(k, i, hand);
+        const a = armIn(p, k, i);
+        const houdt = !!p.greep[k] && i === (k === 'duc' ? 1 : 0);
         const hg = handen[k][i].current;
         if (hg) {
           hg.position.set(...hand);
-          hg.rotation.y = handYaw(k, i, hand, p.rol[k][i]);
-          // Rechtop om een kopje vast te houden: rond de eigen lengteas, de duim naar boven
-          hg.rotation.z = p.rol[k][i] * SPIEGEL[k][i] * (Math.PI / 2);
+          hg.rotation.y = Math.atan2(hand[0] - a.schouder[0], hand[2] - a.schouder[2]);
+          // Houdt deze hand een kopje vast, dan tekent GreepHand haar
+          hg.visible = !houdt;
         }
         // De onderarm: van de pols naar de schouder, uitgerekt tot de juiste lengte
         const ag = armen[k][i].current;
@@ -489,6 +513,8 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
       <Hand mouw={mouwGast} spiegel={-1} refje={handen.gast[1]} armRef={armen.gast[1]} armBuis={buizen.gast[1]} />
       <Hand mouw={STAD.windbreaker} spiegel={-1} refje={handen.duc[0]} armRef={armen.duc[0]} armBuis={buizen.duc[0]} />
       <Hand mouw={STAD.windbreaker} spiegel={1} refje={handen.duc[1]} armRef={armen.duc[1]} armBuis={buizen.duc[1]} />
+      <GreepHand refje={greepMesh.duc} />
+      <GreepHand refje={greepMesh.gast} />
     </>
   );
 }
@@ -508,15 +534,19 @@ export function Tafelbeeld() {
 
   useLayoutEffect(() => {
     cam.aspect = size.width / size.height;
-    cam.position.set(...TAFEL_CAMERA.positie);
-    cam.lookAt(...TAFEL_CAMERA.doel);
     cam.updateProjectionMatrix();
   }, [cam, size]);
 
   // Prioriteit 1: wij tekenen. De stad als het tafelbeeld niet in beeld is, anders de tafel.
   useFrame(({ gl, scene: stad, camera }) => {
-    if (tafelNu().toon) gl.render(scene, cam);
-    else gl.render(stad, camera);
+    if (tafelNu().toon) {
+      const k = tafelSpel.kijk;
+      const [px, py, pz] = k ? k.positie : TAFEL_CAMERA.positie;
+      const [dx, dy, dz] = k ? k.doel : TAFEL_CAMERA.doel;
+      cam.position.set(px, py, pz);
+      cam.lookAt(dx, dy, dz);
+      gl.render(scene, cam);
+    } else gl.render(stad, camera);
   }, 1);
 
   // De portal krijgt de tafelcamera, zodat useThree daarbinnen die camera geeft
