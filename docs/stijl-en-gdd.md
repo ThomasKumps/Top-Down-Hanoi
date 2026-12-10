@@ -194,7 +194,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 5 | Verkeer en drukte | 1. Stijltest | 4 | Goedgekeurd |
 | 6 | Regen, licht en jubileumversiering | 1. Stijltest | 4 | Goedgekeurd |
 | 7 | Dialoog en Ink | 2. Tafelbeeld | 2, 3 | Goedgekeurd |
-| 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Te schrijven |
+| 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Concept |
 | 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Te schrijven |
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Te schrijven |
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Te schrijven |
@@ -655,6 +655,117 @@ Opdracht:
 5. Schrijf een kort proefgesprek met Bà Hạnh bij de zilverwinkel (in het Engels, met één keuze die een testmeter verschuift en één vers), zodat alles uit 7.3 te zien is.
 6. Controles als test: elke knoop is bereikbaar en eindigt, elk personage en elke uitdrukking bestaat, zinnen en keuzes blijven onder de lengtes uit 7.1.
 7. Testpaneel: een keuzelijst met alle knopen om elk gesprek meteen te starten, en de testmeters met hun waarde.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+## 8. Tafelbeeld en theeritueel
+
+**Doel:** het moment waarop de speler, zonder één getal, voelt hoe iemand over Đức denkt. De stad valt weg; er blijven een tafel, twee paar handen, een theepot en de stilte. **Pijler:** 3 (kijken in plaats van uitleggen). **Mijlpaal:** 2, tafelbeeld. Dit hoofdstuk bouwt het tafelbeeld (ook bruikbaar voor het ziekenhuisbed in hoofdstuk 13 en voor slotbeelden) en het theeritueel als eerste gebruik ervan. Welke meter de thee toont en hoe die verschuift, staat in hoofdstuk 9.
+
+### 8.1 Ontwerp
+
+**Wanneer.** Elke kernmissie heeft een theemoment (hoofdstuk 0). Een Ink-scène opent het tafelbeeld met een tag (zie onder); het spel zelf start het nooit. Een theemoment duurt 1 tot 3 minuten.
+
+**Van straat naar tafel.** Het beeld vervaagt naar donker (0,4 s), het tafelbeeld komt op, en aan het einde gaat het andersom; Đức staat dan weer op dezelfde plek in de straat. De klok staat stil (5.1). De stad wordt niet getekend zolang het tafelbeeld open is: dat spaart de telefoon.
+
+**Het tafelbeeld (1.1).** Een aparte camera met perspectief, schuin van boven, dicht op een laag theetafeltje. De tafel vult het bovenste twee derde van het beeld; onderaan blijft het tekstvak uit hoofdstuk 7. Gezichten zie je niet: aan de overkant liggen de handen van de gastheer (mouwen in zijn kleuren, de armband van Bà Hạnh), vooraan die van Đức (blauwe mouwen van de windbreaker). Wie spreekt, zie je in het portret.
+
+**Sets.** Een set is een vaste schikking van voorwerpen, met de hand vastgelegd zoals de sleutelpanden:
+
+| Set | Waar | Voorwerpen |
+| --- | --- | --- |
+| `tafel` | Winkels, huizen, het trà đá-stalletje | Laag houten tafeltje, theepot, twee tot vier kopjes, schaaltje, eventueel een envelop |
+| `bed` | Ziekenhuis (hoofdstuk 13) | Bed met deken, nachtkastje, kom, boek |
+
+Hoofdstuk 8 bouwt alleen `tafel`. De kleur van hout, porselein en licht volgt de wereld van de gastheer (1.3): bij de oude garde donker hout en kaarslicht.
+
+**Het ritueel.** Wie jonger is, schenkt voor wie ouder is en biedt het kopje met twee handen aan (voorstel, cultureel na te kijken). Dat maakt de handelingen zelf tot keuzes:
+
+- **Schenken:** Đức schenkt eerst voor de gastheer, of wacht tot de gastheer schenkt.
+- **Aannemen:** met twee handen, of met één.
+- **Drinken:** het kopje leeg, een slokje, of laten staan.
+- **De envelop:** over tafel schuiven, of in de tas houden.
+
+Zo'n keuze is een **voorwerp op tafel**: de theepot, een kopje of de envelop pulseert zacht (1.7), en tikken erop is de keuze. Gewone keuzeknoppen uit hoofdstuk 7 blijven mogelijk in dezelfde scène. Ook hier toont een keuze nooit wat ze kost.
+
+**De thee als meter (pijler 3).** De gastheer laat zonder woorden zien hoe hij over Đức denkt. Het spel leest daarvoor één waarde, de **verhouding** met de gastheer, van −2 (vijandig) tot +2 (warm). Welke meter daarachter zit, beslist hoofdstuk 9; tot dan zet het testpaneel ze. De vijf tekens (voorstel):
+
+| Teken | −2 | −1 | 0 | +1 | +2 |
+| --- | --- | --- | --- | --- | --- |
+| Kopje voor Đức | Gebarsten | Effen, iets te groot | Effen | Goed porselein | Het kopje van de familie |
+| Schenken | Schenkt niet; Đức schenkt zelf | Half vol | Vol | Schenkt eerst voor Đức | Schenkt bij zonder te vragen |
+| Thee | Bleek, de bladeren van gisteren | Lauw, geen damp | Warm, wat damp | Donker, veel damp | Donker, veel damp, verse bladeren in de pot |
+| Schaaltje | Leeg | Weggeschoven | Zonnebloempitten | Gekonfijte gember | Gekonfijt lotuszaad (mứt sen) |
+| Handen | Blijven bij de gastheer, plat op tafel | Bij de eigen kop | Rustig | Schuiven iets naar Đức toe | Raken het schaaltje aan, bieden aan |
+
+De tekens volgen alleen de waarde, zonder toeval: dezelfde verhouding geeft altijd hetzelfde tafelbeeld. Het spel legt ze nooit uit. De speler leert ze door te kijken, en merkt het verschil tussen mei en oktober.
+
+**Stilte (1.9).** In het tafelbeeld zakt het omgevingsgeluid tot bijna niets (voorstel: 10%). Wat overblijft: schenken, een kopje dat op tafel tikt, een envelop die schuift. Tot de geluiden uit 2.2 er zijn, gebruikt het spel tijdelijke geluiden.
+
+**Ink.** Nieuwe tags, naast die van 7.1:
+
+- `# tafel: zilverwinkel, hanh` opent het tafelbeeld met set `tafel` in de stijl van die plek, met die gastheer. `# tafel: uit` sluit het.
+- `# schenk: hanh` of `# schenk: duc` laat die persoon schenken; `# drink: duc` heft en zet een kopje neer.
+- `# envelop` schuift de envelop over tafel.
+- Op een keuze: `# voorwerp: theepot`, `kopje` of `envelop` maakt van de keuze een tik op dat voorwerp.
+
+Een handeling speelt af vóór de tekst van dezelfde regel, en de tekst wacht tot ze klaar is. Zo blijft de volgorde in Ink leesbaar:
+
+```ink
+=== hanh_thee ===
+# tafel: zilverwinkel, hanh
+She clears a space on the counter and sets down two cups.
+* [Pour for her first] # voorwerp: theepot
+    # schenk: duc
+    ~ verschuif("test", 1)
+    She watches the cup fill. She says nothing.
+* [Wait] # voorwerp: kopje
+    # schenk: hanh
+    She pours. Her own cup first.
+- # drink: duc
+Hạnh (polite): Drink, before it gets cold.
+# tafel: uit
+-> END
+```
+
+### 8.2 Stijl
+
+- **Vormen:** alles blijft doos, cilinder, bol en capsule in effen kleuren (1.2). De theepot is een bol met een cilinder als tuit en een torus als hengsel; een kopje is een korte cilinder; thee is een plat schijfje in barnsteen. Damp is een handvol kleine, halfdoorzichtige bolletjes die opstijgen en vervagen.
+- **Handen:** capsule-vingers zijn te veel; een hand is een platte doos met een duim, aan een capsule als onderarm in de kleur van de mouw.
+- **Licht:** één warme lichtbron boven de tafel in de lichtkleur van de wereld (1.3), de rest diep blauwgrijs zoals de nacht in 6.2.
+- **Wazige randen:** zonder nabewerking: een donker vignet en nevel achter de tafel (voorstel). Echte scherptediepte alleen als de iPhone het haalt, en dan alleen op kwaliteit hoog (6.1).
+- **Beweging:** traag en gewogen. Schenken duurt ongeveer 1,5 seconde, met een dun straaltje als cilinder; een kopje neerzetten eindigt met een klein tikje.
+
+**Gemini-prompts (geluid):** de theegeluiden uit 2.2 (prompt 3) volstaan. Extra:
+
+```text
+1. Sound effect: a paper envelope pushed slowly across a smooth wooden table, then stopping. Close, quiet, no music.
+2. Ambient loop, 30 seconds: almost silence in a small shop at night. A faint clock, a distant scooter far away, a candle flickering. No speech, seamless loop.
+```
+
+### 8.3 Klaar als
+
+- [ ] Uit het gesprek met Bà Hạnh gaat het beeld naar haar theetafel en na het theemoment terug naar de straat, zonder schok.
+- [ ] De tafel leest als tafel: theepot, kopjes, schaaltje, twee paar handen, warm licht en donkere randen.
+- [ ] Schenken, drinken en de envelop spelen af met geluid; tikken op de pulserende theepot of het kopje kiest.
+- [ ] In het testpaneel zet je de verhouding van −2 tot +2, en de vijf tekens veranderen zichtbaar.
+- [ ] De stad is stil tijdens het theemoment, op de handelingen na.
+- [ ] Het tafelbeeld haalt op de iPhone minstens 30 beelden per seconde.
+
+### 8.4 Bouwopdracht voor Claude Code
+
+```text
+Tweede deel van mijlpaal 2 (tafelbeeld). Lees hoofdstuk 8 (Tafelbeeld en theeritueel) in docs/stijl-en-gdd.md, plus 1.1, 1.9 en hoofdstuk 7.
+
+Opdracht:
+1. Bouw het tafelbeeld: een aparte scène met perspectiefcamera, set `tafel` volgens 8.1 en 8.2, licht in de kleur van de wereld en wazige randen. Overgang van straat naar tafel en terug. Een knop in het testpaneel opent het.
+2. Handen en handelingen: schenken, drinken en de envelop, met tijdelijke geluiden.
+3. De Ink-tags uit 8.1: tafel, schenk, drink, envelop, en voorwerp op keuzes (pulserende voorwerpen om op te tikken). Breid de lezer en de controle uit hoofdstuk 7 uit.
+4. De theetekens: een pure functie van verhouding (−2 tot +2) naar de vijf tekens uit de tabel, met tests. Testpaneel: een schuif voor de verhouding per gastheer.
+5. Stilte: omgevingsgeluid op 10% in het tafelbeeld.
+6. Schrijf een proef-theemoment met Bà Hạnh dat uit het proefgesprek volgt, met keuzes op voorwerpen.
+7. Meet de beelden per seconde in het tafelbeeld en maak het lichter als het onder de 30 zakt.
 
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
