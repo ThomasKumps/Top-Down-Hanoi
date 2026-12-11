@@ -12,8 +12,8 @@ import { nieuweGroep, RUSTELOOS_VANAF, rusteloos } from '../npc/klanten';
 import { OVERDRACHT_S, zetOverdracht } from '../npc/overdracht';
 import { nieuwVolgen } from '../npc/volgen';
 import { MISSIES } from '../missie/missies';
-import { nieuweMissies } from '../missie/model';
-import { startMissie } from '../missie/spel';
+import { bied, nieuweMissies, zoek } from '../missie/model';
+import { missiePlekken } from '../missie/plekken';
 import { createRng } from '../core/rng';
 import { buildColliders } from '../world/collision';
 import type { Layout } from '../world/generate';
@@ -632,9 +632,14 @@ function MissieSectie({ layout }: { layout: Layout }) {
         <button
           style={k}
           onClick={() => {
-            // De proefmissie: eerst de opstelling van de overdracht, dan de missie
-            zetOverdrachtScene(layout);
-            startMissie(game, 'proef');
+            // De proefmissie aanbieden en Đức naast haar beginpunt zetten: de wereld start haar
+            if (game.mode !== 'lopen') return;
+            bied(game.missies, MISSIES, 'proef');
+            const col = buildColliders(layout);
+            const p = missiePlekken(layout, (x, z) => !col.clampToWalkable(x, z, 0).moved)[zoek(MISSIES, 'proef').begin];
+            if (!p) return;
+            game.duc.x = p.x + 1.5;
+            game.duc.z = p.z;
           }}
         >
           Start proef
@@ -644,6 +649,7 @@ function MissieSectie({ layout }: { layout: Layout }) {
           onClick={() => {
             game.missies = nieuweMissies(MISSIES);
             game.missieRij = [];
+            game.notities = [];
           }}
         >
           Reset

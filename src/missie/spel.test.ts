@@ -5,7 +5,12 @@ import { compileerInk } from '../dialog/inkCompile';
 import { leesInkMap } from '../dialog/inkPlugin';
 import { Gesprek, koppel } from '../dialog/reader';
 import { spelWereld } from '../dialog/story';
-import { missieGebeurtenis, startMissie, stapMissies, volgendeKnoop } from './spel';
+import { beginBij, missieGebeurtenis, noteer, NOTITIES_MAX, notitieRegel, startMissie, stapMissies, volgendeKnoop, volgLampion } from './spel';
+import { missiePlekken } from './plekken';
+import { HANG_BAC } from '../world/hangBac';
+import { generateLayout } from '../world/generate';
+import { buildColliders } from '../world/collision';
+import { GA_AFSTAND } from './model';
 
 const JSON_ = compileerInk(leesInkMap('ink')).json!;
 
@@ -58,5 +63,54 @@ describe('missies in het spel (hoofdstuk 11, stap 2)', () => {
     speel(g, volgendeKnoop(g)!);
     expect(g.missies.stand.proef).toBe('mislukt');
     expect(g.missies.lopend).toBeNull();
+  });
+
+  const layout = generateLayout(HANG_BAC, 1010);
+  const col = buildColliders(layout);
+  const plekken = missiePlekken(layout, (x, z) => !col.clampToWalkable(x, z, 0).moved);
+
+  it('plekken: de sleutelpanden, het stalletje en de deur van Lâm', () => {
+    for (const n of ['zilverwinkel', 'stalletje', 'deur']) expect(plekken[n]).toBeTruthy();
+    expect(Math.hypot(plekken.stalletje.x - plekken.deur.x, plekken.stalletje.z - plekken.deur.z)).toBeLessThan(8);
+  });
+
+  it('aan het beginpunt begint een aangeboden missie; de lampion volgt de stap en verdwijnt daarna', () => {
+    const g = createGameState();
+    const p = plekken.stalletje;
+    expect(beginBij(g, plekken, p)).toBeNull(); // nog niet aangeboden
+    speel(g, 'test_bied_proef');
+    expect(beginBij(g, plekken, { x: p.x + GA_AFSTAND + 1, z: p.z })).toBeNull();
+    expect(beginBij(g, plekken, { x: p.x + 1, z: p.z })).toBe('proef');
+    volgLampion(g, plekken);
+    expect(g.doel).toBeNull(); // praatstap: geen doel
+    stapMissies(g, { ...ver, knoopUit: 'proef_begin' });
+    volgLampion(g, plekken);
+    expect(g.doel).toMatchObject({ x: plekken.deur.x, z: plekken.deur.z, missie: true }); // geef aan Lâm
+    // Een eigen doel van de speler blijft staan tot de missie een nieuw zet
+    g.doel = { x: 1, z: 2 };
+    volgLampion(g, plekken);
+    expect(g.doel).toEqual({ x: 1, z: 2 });
+    stapMissies(g, { ...ver, gegevenAan: 'lam' });
+    g.doel = { x: 0, z: 0, missie: true };
+    volgLampion(g, plekken);
+    expect(g.doel).toBeNull();
+  });
+
+  it('het notitieboek: titel en deadline, nu, doorgestreept; notities, de laatste 12', () => {
+    const g = createGameState();
+    expect(notitieRegel(g, 'proef')).toBeNull();
+    speel(g, 'test_bied_proef');
+    expect(notitieRegel(g, 'proef')).toMatchObject({ titel: 'A test job for Lâm.', regel: 'Before Saturday ends.', klaar: false });
+    startMissie(g, 'proef');
+    expect(notitieRegel(g, 'proef')?.regel).toBe('Now.');
+    g.missies.stand.proef = 'mislukt';
+    g.missies.lopend = null;
+    expect(notitieRegel(g, 'proef')).toMatchObject({ klaar: true, regel: '' });
+    // De Ink-tag uit proef_begin
+    speel(g, 'proef_begin');
+    for (let i = 0; i < 20; i++) noteer(g, `note ${i}`);
+    noteer(g, 'note 19');
+    expect(g.notities).toHaveLength(NOTITIES_MAX);
+    expect(g.notities.at(-1)?.tekst).toBe('note 19');
   });
 });

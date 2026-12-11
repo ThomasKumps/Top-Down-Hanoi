@@ -7,6 +7,10 @@ import { parcelFrame } from '../world/facades';
 import { ZIJSTRAAT_DIEPTE } from '../world/collision';
 import { useGameValue } from './useGameValue';
 import { useKwaliteit, zetKwaliteit } from '../core/quality';
+import { buildColliders } from '../world/collision';
+import { MISSIES } from '../missie/missies';
+import { missiePlekken } from '../missie/plekken';
+import { notitieRegel, stapDoel } from '../missie/spel';
 
 const P = PALETTE;
 
@@ -101,6 +105,23 @@ function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
   const speler = useGameValue((g) => (g.mode === 'rijden' ? [g.scooter.x, g.scooter.z] : [g.duc.x, g.duc.z]).map((v) => Math.round(v)).join(','));
   const st = layout.street;
   const plaatsen = useMemo(() => plekken(layout), [layout]);
+  const missiePlaatsen = useMemo(() => {
+    const col = buildColliders(layout);
+    return missiePlekken(layout, (x, z) => !col.clampToWalkable(x, z, 0).moved);
+  }, [layout]);
+  // Hoofdstuk 11: deze maand (missies en notities). Opnieuw lezen bij elke verandering.
+  const maand = useGameValue((g) =>
+    JSON.stringify({ m: MISSIES.map((d) => notitieRegel(g, d.id)), l: g.missies.lopend, s: g.missies.stap, n: g.notities }),
+  );
+  const { m: regels, n: notities } = JSON.parse(maand) as { m: (ReturnType<typeof notitieRegel>)[]; n: { maand: number; tekst: string }[] };
+  const [blad2, setBlad2] = useState<'maand' | 'kaart'>('maand');
+  const wijs = (i: number) => {
+    // Tik op een missie: de lampion naar haar beginpunt, of naar de lopende stap
+    const d = MISSIES[i];
+    const p = game.missies.lopend === d.id ? stapDoel(game, missiePlaatsen) : missiePlaatsen[d.begin];
+    if (p) game.doel = { x: p.x, z: p.z, naam: p.naam, missie: game.missies.lopend === d.id };
+  };
+  const beginpunten = MISSIES.map((d, i) => ({ d, r: regels[i] })).filter(({ r }) => r && !r.klaar && r.regel !== 'Now.');
 
   // Kaartvenster in wereldmeters
   const pts = st.def.points;
@@ -176,8 +197,55 @@ function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
             Close
           </button>
         </div>
-        {/* Rechterblad: stadskaart */}
+        {/* Rechterblad: deze maand (11.1) of de stadskaart */}
         <div style={{ ...blad, flex: 1, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+            {(['maand', 'kaart'] as const).map((b) => (
+              <button
+                key={b}
+                onClick={() => setBlad2(b)}
+                style={{
+                  flex: 1,
+                  height: 28,
+                  borderRadius: 6,
+                  border: `1px solid ${P.stad.basis}55`,
+                  background: blad2 === b ? P.stad.basis : 'transparent',
+                  color: blad2 === b ? P.westerlingen.hoofd : P.stad.basis,
+                  font: 'inherit',
+                  fontSize: 13,
+                }}
+              >
+                {b === 'maand' ? 'This month' : 'Map'}
+              </button>
+            ))}
+          </div>
+          {blad2 === 'maand' && (
+            <div style={{ flex: 1, overflowY: 'auto', fontSize: 14 }}>
+              {regels.every((r) => !r) && <div style={{ opacity: 0.6 }}>Nothing yet. Somebody will call.</div>}
+              {MISSIES.map((d, i) => {
+                const r = regels[i];
+                if (!r) return null;
+                return (
+                  <div key={d.id} onClick={() => !r.klaar && wijs(i)} style={{ padding: '4px 0', borderBottom: `1px solid ${P.stad.basis}22`, cursor: r.klaar ? 'default' : 'pointer' }}>
+                    <div style={{ textDecoration: r.klaar ? 'line-through' : undefined, opacity: r.klaar ? 0.5 : 1 }}>{r.titel}</div>
+                    {r.regel && <div style={{ fontSize: 12, opacity: 0.7 }}>{r.regel}</div>}
+                  </div>
+                );
+              })}
+              {notities.length > 0 && (
+                <>
+                  <div style={{ fontSize: 12, marginTop: 10, opacity: 0.6 }}>Notes</div>
+                  {[...notities].reverse().map((n) => (
+                    <div key={n.tekst} style={{ fontSize: 13, padding: '2px 0' }}>
+                      {n.tekst}
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
+          {blad2 === 'kaart' && (
+          <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13 }}>
             <span>{doel ? `Target: ${doel.naam ?? 'marked spot'}` : 'Tap the map to mark a target'}</span>
             {doel && (
@@ -224,8 +292,27 @@ function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
                 <circle cx={doel.x} cy={doel.z} r={1.6} fill={P.jubileum.hoofd} />
               </g>
             )}
+            {beginpunten.map(({ d }) => {
+              const p = missiePlaatsen[d.begin];
+              if (!p) return null;
+              return (
+                <g
+                  key={d.id}
+                  style={{ cursor: 'pointer' }}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    game.doel = { x: p.x, z: p.z, naam: d.titel };
+                  }}
+                >
+                  <rect x={p.x - 8} y={p.z - 8} width={16} height={16} fill="transparent" />
+                  <circle cx={p.x} cy={p.z} r={3.5} fill={P.familie.hoofd} stroke={P.stad.basis} strokeWidth={0.8} />
+                </g>
+              );
+            })}
             <circle cx={sx} cy={sz} r={3} fill={P.familie.accent} stroke={P.stad.basis} strokeWidth={1} />
           </svg>
+          </>
+          )}
           <div style={{ fontSize: 10, opacity: 0.6 }}>© OpenStreetMap-bijdragers</div>
         </div>
       </div>

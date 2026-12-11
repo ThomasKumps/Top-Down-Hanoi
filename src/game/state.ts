@@ -71,6 +71,10 @@ export type GameState = {
   /** Hoofdstuk 11: de stand van elke missie, en knopen die wachten tot er geen gesprek loopt. */
   missies: Missies;
   missieRij: string[];
+  /** Welke missiestap de lampion het laatst kreeg (`missie:stap`). */
+  missieDoelSleutel: string;
+  /** Ink `# notitie:` (11.1): afspraken en schulden, de laatste 12. */
+  notities: { maand: number; tekst: string }[];
   /** Telt elke overgang naar een nieuwe maand; het zwarte maandbeeld (9.2) luistert hiernaar. */
   maandWissel: number;
   /** Hoofdstuk 10: zichtkegels tonen (testpaneel), en een verdachte handeling vastzetten om te proeven. */
@@ -86,7 +90,8 @@ export type GameState = {
    */
   verhouding: Record<string, number>;
   /** Doel aangeduid op de kaart in het notitieboek (5.1, navigatie). */
-  doel: null | { x: number; z: number; naam?: string };
+  /** De lampion (5.1); `missie`: gezet door de lopende missie (11.1). */
+  doel: null | { x: number; z: number; naam?: string; missie?: boolean };
   /** Verzoeken uit de interface, verwerkt in de spellus. */
   verzoek: { slapen: boolean; bewaren: boolean };
   /** Tijdstip (echte ms) van de laatste bewaring, voor het testpaneel. */
@@ -149,6 +154,8 @@ export function createGameState(): GameState {
     maandStand: nieuweMaandStand(),
     missies: nieuweMissies(MISSIES),
     missieRij: [],
+    missieDoelSleutel: '',
+    notities: [],
     maandWissel: 0,
     kegels: true,
     donker: 0,

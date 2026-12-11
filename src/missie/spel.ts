@@ -4,7 +4,8 @@
  */
 import type { GameState } from '../game/state';
 import { MISSIES } from './missies';
-import { bied, knoopBij, lopend, maandBegin, rond, start, stapMissie, zoek, type MissieGebeurtenis, type Waarneming } from './model';
+import { DAGEN } from '../game/clock';
+import { bied, GA_AFSTAND, knoopBij, LAATSTE_DAG, lopend, maandBegin, rond, start, stapMissie, waaromNiet, zoek, type MissieGebeurtenis, type Waarneming } from './model';
 
 /** De functies die Ink krijgt (EXTERNAL bied, gelukt, mislukt, missie). Een onbekende id is een schrijffout. */
 export function missieFuncties(g: GameState) {
@@ -46,4 +47,69 @@ export function stapMissies(g: GameState, w: Omit<Waarneming, 'uur'>) {
 /** De volgende knoop uit de wachtrij, als er geen gesprek loopt. */
 export function volgendeKnoop(g: GameState): string | null {
   return g.missieRij.shift() ?? null;
+}
+
+type Plekken = Record<string, { x: number; z: number; naam: string }>;
+
+/** Waar de lopende stap heen wijst (de lampion): ga/begeleid naar een plek, geef naar de persoon. */
+export function stapDoel(g: GameState, plekken: Plekken): { x: number; z: number; naam: string } | null {
+  const l = lopend(g.missies, MISSIES);
+  if (!l) return null;
+  const s = l.stap;
+  if (s.soort === 'ga' || s.soort === 'begeleid') return plekken[s.plek] ?? null;
+  if (s.soort === 'geef') {
+    const wie = s.kijkers?.find((k) => k.id === s.aan);
+    return wie ? (plekken[wie.plek] ?? null) : null;
+  }
+  return null;
+}
+
+/**
+ * De lampion volgt de lopende stap (11.1): bij een nieuwe stap wijst hij naar haar doel. Een doel dat
+ * de speler zelf aanduidde, blijft staan tot de missie er een nieuw zet. Na de missie verdwijnt het hare.
+ */
+export function volgLampion(g: GameState, plekken: Plekken) {
+  const sleutel = g.missies.lopend ? `${g.missies.lopend}:${g.missies.stap}` : '';
+  if (sleutel === g.missieDoelSleutel) return;
+  g.missieDoelSleutel = sleutel;
+  const d = stapDoel(g, plekken);
+  if (d) g.doel = { x: d.x, z: d.z, naam: d.naam, missie: true };
+  else if (g.doel?.missie) g.doel = null;
+}
+
+/** Staat Đức bij het beginpunt van een missie die kan beginnen? Dan begint ze. Geeft haar id. */
+export function beginBij(g: GameState, plekken: Plekken, duc: { x: number; z: number }): string | null {
+  if (g.missies.lopend) return null;
+  for (const d of MISSIES) {
+    const p = plekken[d.begin];
+    if (!p || Math.hypot(p.x - duc.x, p.z - duc.z) > GA_AFSTAND) continue;
+    if (startMissie(g, d.id)) return d.id;
+  }
+  return null;
+}
+
+/** Wat het notitieboek over een missie zegt (Engels, in Đứcs woorden). Null: niet tonen. */
+export function notitieRegel(g: GameState, id: string): { titel: string; regel: string; klaar: boolean; begin: string } | null {
+  const d = zoek(MISSIES, id);
+  const s = g.missies.stand[id];
+  if (d.maand !== g.clock.maand || s === 'verborgen') return null;
+  const klaar = s === 'gelukt' || s === 'mislukt';
+  const dag = DAGEN[d.deadlineDag ?? LAATSTE_DAG];
+  let regel = `Before ${dag} ends.`;
+  if (s === 'bezig') regel = 'Now.';
+  else if (!klaar) {
+    const w = waaromNiet(g.missies, MISSIES, d, g.clock.minuut / 60);
+    if (w === 'later' && d.venster) regel = `From ${String(d.venster.van % 24).padStart(2, '0')}:00. ${regel}`;
+    if (w === 'eerst') regel = `Later. ${regel}`;
+  }
+  return { titel: d.titel, regel: klaar ? '' : regel, klaar, begin: d.begin };
+}
+
+/** Ink `# notitie: tekst` (11.1): afspraken en schulden in het notitieboek; de laatste 12. */
+export const NOTITIES_MAX = 12;
+export function noteer(g: GameState, tekst: string) {
+  const t = tekst.trim();
+  if (!t || g.notities.some((n) => n.tekst === t)) return;
+  g.notities.push({ maand: g.clock.maand, tekst: t });
+  if (g.notities.length > NOTITIES_MAX) g.notities.splice(0, g.notities.length - NOTITIES_MAX);
 }

@@ -140,6 +140,10 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `missieGebeurtenis` (argwanend/gezien/kwijt/aangekomen/rusteloos/volgen → knoop uit `bij`), `stapMissies`
              (elk frame in Game.tsx; `neemKnoopUit` uit dialoog.ts rondt praatstappen af, de overdracht een geefstap),
              `game.missieRij` = knopen die wachten tot er geen gesprek loopt. Testpaneel: Missies.
+             plekken.ts: `missiePlekken` (sleutelpanden, `stalletje`, `deur` van Lâm); opstelling.ts: `zetOp` zet de kijkers
+             van een missie neer, `ruimOp` na afloop. spel.ts: `beginBij` (aangeboden missie start binnen GA_AFSTAND van
+             haar beginpunt), `volgLampion` (`game.doel` met `missie: true` volgt de stap), `notitieRegel` + `noteer`
+             (Ink-tag `# notitie:` → `game.notities`, ≤ 12). Notebook.tsx: tabbladen This month / Map (beginpunten).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

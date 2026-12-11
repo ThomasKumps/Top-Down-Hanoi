@@ -4,6 +4,7 @@ import { buttons, joystick } from '../player/input';
 import { doeHandeling, handelingBezig, openTafel, sluitTafel, tafelNu } from '../tafel/tafel';
 import { Gesprek, type Keuze, type Melding, type Regel, type Stap, type TafelActie } from './reader';
 import { maakStory, spelWereld } from './story';
+import { noteer } from '../missie/spel';
 
 /**
  * Het lopende gesprek (7.1), buiten React. Eén verhaalstand voor het hele spel. Het tekstvak
@@ -104,6 +105,8 @@ function toon(s: Stap) {
     return zet({ keuzes: { lijst: s.keuzes, tijd: s.tijd }, teller: toestand.teller + 1 });
   }
   const bezig = voerUit(s.regel.acties ?? []);
+  // Hoofdstuk 11: `# notitie: tekst` schrijft in het notitieboek
+  if (s.regel.tags.notitie) noteer(game, s.regel.tags.notitie);
   const na = lees();
   vooruit = na.soort === 'keuzes' ? null : na;
   zet({

@@ -8,7 +8,7 @@
 -> END
 
 === proef_begin ===
-Đức: The stall first, then Lâm in the doorway. Hold the envelope low.
+Đức: The stall first, then Lâm in the doorway. Hold the envelope low. # notitie: Lâm: one envelope, low and quick.
 -> END
 
 === proef_argwanend ===
