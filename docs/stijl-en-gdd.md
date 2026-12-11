@@ -199,7 +199,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Goedgekeurd |
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Goedgekeurd |
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Goedgekeurd |
-| 13 | Ziekenhuisbezoek | 4. Maand mei | 2 | Te schrijven |
+| 13 | Ziekenhuisbezoek | 4. Maand mei | 2, 3 | Concept |
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Te schrijven |
 
 **Vast sjabloon per module:** doel en pijler · ontwerp (hoe het speelt) · stijl (hoe het eruitziet en klinkt) · klaar als (wat je op je telefoon moet kunnen zien of doen) · bouwopdracht voor Claude Code.
@@ -1221,6 +1221,114 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | Verzen uit Kiều | Echte regels, met hun regelnummer. Claude stelt per groep twee verzen voor (10) met een Engelse vertaling; ze staan gemarkeerd als *na te kijken* tot een vertaler (of jij) ze bevestigt. Later zes tot acht per groep, zoals de ontwerpnotitie vraagt. **Stap 3 (11 dec. 2026):** in `ink/kieu.ink` staan er nu elf (rustig drie, de andere groepen twee), elk met regelnummer ("ca." waar het onzeker is) en vertaling, allemaal *na te kijken*; de 27 versjes van Xin xăm staan in `ink/xinxam.ink` |
 | Schudden | Knop vasthouden; het stokje valt na 1,5 tot 3 s (seedbaar). Loslaten mag |
 | Het nummer | 1–100, seedbaar per maand, dag en vraag, alleen versiering |
+
+## 13. Ziekenhuisbezoek
+
+> **Concept ter goedkeuring (11 dec. 2026).** Gebaseerd op de verhaalbijbel: tabblad Verhaalbijbel (het bezoek is verplicht en kost tijd; Thanhs meter; Bói Kiều aan het ziekenbed), Mei 2010 (*De eerste envelop*: verloop, kernzinnen, de keuze over het geld), Juni tot Oktober (één bezoek per maand, vanaf juli met een flashback), Locaties (Ziekenhuiscircuit: gangen vol brancards en matjes, twee patiënten per bed, familie die rijst kookt, tl-licht, regen tegen de ramen), Missies (de envelop en de klok van Th) en Productieoverzicht (zes bezoeken verplicht te zien; het ziekenhuis komt het vaakst terug: "investeer daar eerst in"). Wat de verhaalbijbel openlaat, staat als voorstel in 13.5.
+
+**Doel:** elke maand eindigt aan het bed van Thanh. De speler ziet zonder getal hoe het met zijn vader gaat, betaalt de envelop (of kan het niet), en hoort een vers dat meer weet dan Thanh zegt. **Pijler:** 2 (elke keuze kost iets), met 3 (kijken in plaats van uitleggen) aan het bed. **Mijlpaal:** 4, maand mei. Klaar is dit hoofdstuk als *De eerste envelop* van begin tot einde speelbaar is, als laatste van de maand, en de maandafsluiting erna volgt.
+
+### 13.1 Ontwerp
+
+**Een aparte scène, geen plek op de kaart.** Het ziekenhuis ligt buiten de wijk (3.1). Đức loopt er niet heen: het bezoek opent het bedbeeld, een set in het tafelsysteem (8.1, set `bed`). De stad vervaagt naar zwart, een kaartje *The state hospital* (voorstel), dan het bed. Na het bezoek vervaagt het weer en volgt de maandafsluiting (9.1) met het maandscherm.
+
+**Wanneer.** Het bezoek is het laatste wat je in een maand doet (5.1, 11.1):
+
+- **Zelf gaan:** op de laatste speldag staat in het notitieboek de knop *Visit Ba*. Wie tikt, krijgt eerst één zin: *The month ends after this.* (voorstel). Daarna begint het bezoek; wat nog openstaat, mislukt erna volgens de missietabel.
+- **Vanzelf:** heeft Đức het aan het einde van de laatste speldag niet gedaan, dan begint het vanzelf, vóór de maandafsluiting. Dat gebruikt de bestaande wachtrij (`maandWacht`): eerst de mislukkingsknopen, dan het bezoek, dan de afsluiting.
+- **In het model:** een missie van soort `ziekenhuis`, één per maand, `verplicht: true` (nooit mislukt, nooit aangeboden: altijd open). Haar stappen zijn één praatstap: de Ink-knoop van die maand (`zh_mei`, later `zh_juni` …).
+
+**Het verloop in mei** (*De eerste envelop*, 4–6 min):
+
+1. Thanh ligt in de gang, op een brancard. Heeft Đức in de opening zijn fooi gegeven, dan ligt hij iets beter: aan het einde van de gang, bij het raam. (De opening bestaat nog niet; zie 13.5.)
+2. Thanh vraagt naar zijn *Truyện Kiều*. Đức heeft het meegebracht en legt het op het nachtkastje. *"Did you bring my Kiều? Good. It's the only thing in this building that doesn't ask for money."*
+3. Een arts blijft bij het bed staan. Je ziet alleen zijn witte mouwen en zijn handen; hij kijkt Đức niet aan. *"A scan tomorrow. If the family understands."* Đức schuift de envelop over de deken (`# envelop: arts`).
+   - **Genoeg Geld (2 in mei):** de envelop gaat weg, Geld −2, Th +1 (`betaalEnvelop`, 9.1).
+   - **Te weinig:** Đức heeft niets om te schuiven. De arts wacht één tel, schrijft iets en loopt door. Th −1 extra. Geen keuze: het spel beslist op het Geld.
+4. Thanh heeft het gezien (alleen als er een envelop was): *"Where does that money come from, con?"*
+   - **Liegen:** *"Tours. It's going well."* Thanh knikt, kijkt lang, vraagt niets meer. Geen meter; de leugen telt (`VAR thanh_leugens`, voor het morele spoor van later).
+   - **De waarheid:** *"From a policeman. For Tí."* Thanh sluit zijn ogen: *"Then I already know which policeman. Careful with his tea."* Ag −1; het eerste teken van zijn verleden.
+5. Thanh slaat het boek willekeurig open en leest voor: Bói Kiều (`-> kieu_vers ->`, hoofdstuk 12). Hij legt niets uit. *"Enough poetry. Go and sleep, con."*
+
+Zonder envelop vervalt stap 4: Thanh vraagt dan niets, hij ziet dat Đức met lege handen staat (een eigen regel, voorstel: *"You look tired. Sit."*).
+
+**Het bed als meter (pijler 3).** Zoals de thee de verhouding toont (8.1), toont het bed Th, zonder getal. Vijf standen (voorstel; banden zoals Xin xăm in 12.5):
+
+| Teken | Th 0–1 | 2–3 | 4–5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- |
+| Waar | De gang, op een mat op de vloer | De gang, op een brancard | De gang bij het raam (of brancard) | Een bed, gedeeld met iemand anders | Een eigen bed bij het raam |
+| Thanh | Ligt plat, ogen dicht tot hij spreekt | Ligt, hoofd opzij | Ligt, half overeind op een kussen | Zit overeind | Zit, benen over de rand |
+| Infuus | Leeg zakje | Halfvol | Vol | Vol | Geen: hij heeft het niet meer nodig |
+| Kom | Leeg | Een laagje rijstpap (cháo) | Rijstpap | Rijstpap met een ei | Fruit, gepeld |
+| Handen | Blijven op de deken | Op de deken | Op het boek | Pakken het boek | Bladeren in het boek voor Đức er is |
+
+De plek in mei is in de verhaalbijbel vast (de gang, of iets beter met de fooi); de tabel bepaalt de rest. Vanaf juni bepaalt het verhaal de plek (*Het lege bed*, verpleegster Hằng) en de tabel alleen Thanh, het infuus, de kom en zijn handen.
+
+**De handelingen aan het bed** (zoals 8.1, Ink-tags):
+
+| Tag | Wat je ziet |
+| --- | --- |
+| `# bed: gang` / `# bed: raam` / `# bed: uit` | Opent of sluit het bedbeeld; `raam` = de betere plek |
+| `# boek: geef` | Đức legt het boek op het nachtkastje |
+| `# boek: open` / `# boek: dicht` | Thanh (vanaf juni Đức) slaat het open; de bladzijden vallen; hij legt zijn hand erop |
+| `# arts` / `# arts: weg` | De mouwen en handen van de arts komen van rechts in beeld en gaan weer |
+| `# envelop: arts` | De envelop schuift over de deken naar de arts; zonder Geld blijft de hand van Đức leeg |
+
+**Ink.** Eén nieuwe functie: `envelop()` betaalt de envelop van deze maand (`envelopNu`, één keer per maand) en geeft terug of het lukte. Een scène kiest daarop haar regels: `{ envelop(): … - else: … }`. De rest van de meters verschuift met `verschuif` zoals overal. De knopen staan in `ink/ziekenhuis.ink`; de controle speelt ze met en zonder Geld en met en zonder fooi.
+
+**Vaste voorwerpen (zaadjes).** Het boek blijft vanaf mei op het nachtkastje, elke maand. Het nachtkastje heeft ruimte voor wat later komt: het glas water van Hằng (augustus), de karperlampion boven het bed (september).
+
+**Later (niet in dit hoofdstuk):** de flashbacks die het vers vanaf juli opent (vier periodesets: een eigen hoofdstuk), de lopende gang en binnenplaats voor de kernmissie *Het lege bed* (juni, met Cò Lực en Ông Toàn), en de opening (scène 1).
+
+### 13.2 Stijl
+
+- **Het bedbeeld** volgt het tafelbeeld (8.2): perspectief, schuin van boven, vanaf de kant van Đức, wazige randen. Kleuren van het Ziekenhuiscircuit (1.3): tl-groen licht van boven, gelig wit beddengoed, betonnen muur en vloer. Thanh in de blauw-wit gestreepte pyjama (1.6), als handen, onderarmen en (vanaf de borst) een romp onder de deken; geen gezicht, dat staat in het portret.
+- **De gang** achter het bed: een rij brancards en matjes die in de nevel verdwijnt, met donkere figuren (eenvoudige vormen, zoals de kijkers); één gaspitje met een pannetje waar damp vanaf komt. Bij `raam`: een raam met regenstrepen en de straatlantaarn erachter.
+- **Licht:** één tl-buis boven het bed, die af en toe kort flikkert (seedbaar, niet storend). Bij nacht verder alleen het lampje van de gang.
+- **De arts:** witte mouwen, een pen, de handen van iemand die haast heeft. Geen portret: in het tekstvak een silhouet met de naam *Doctor*.
+- **Geluid** (1.9, tijdelijke WebAudio-klanken zoals in 8 en 12): het zoemen van de tl-buis, regen tegen het raam (bij `raam` of als het regent), een hoest verderop, het sissen van het gaspitje; het boek: bladzijden.
+- **Geen meterwoorden**, zoals overal: geen "Th +1", geen kleur die goed of slecht betekent. Wat Geld kost, zie je aan de teller (ui/Geld.tsx).
+
+### 13.3 Klaar als
+
+- [ ] Op de laatste speldag staat *Visit Ba* in het notitieboek; na één bevestiging opent het ziekenhuis.
+- [ ] Doet Đức het niet, dan begint het bezoek vanzelf aan het einde van de laatste dag, na de mislukkingsknopen en vóór de maandafsluiting.
+- [ ] *De eerste envelop* is van begin tot einde speelbaar: het boek, de arts, de envelop, de vraag over het geld, het vers.
+- [ ] Met Geld 2 of meer gaat de envelop weg en telt de Geld-teller af; met minder blijft de hand van Đức leeg en zegt Thanh iets anders.
+- [ ] Met de Th-schuif in het testpaneel verandert het bed (Thanh, infuus, kom, handen) zonder dat er een getal te zien is.
+- [ ] Na het bezoek volgt de maandafsluiting met het maandscherm, en de envelop wordt niet twee keer betaald.
+- [ ] Na herladen midden in de maand staat het bezoek nog open; na het bezoek is het gedaan.
+- [ ] De controle speelt `zh_mei` met en zonder Geld en met en zonder fooi.
+
+### 13.4 Bouwopdracht voor Claude Code
+
+```text
+Tweede deel van mijlpaal 4 (maand mei). Lees hoofdstuk 13 (Ziekenhuisbezoek) in docs/stijl-en-gdd.md, plus 5.1, 8.1, 9.1, 11.1 en 12.
+
+Opdracht:
+1. Het bedbeeld: set `bed` in het tafelsysteem (sets.ts: bed, deken, nachtkastje, kom, infuus, boek; stijl Ziekenhuiscircuit), de gang of het raam erachter, de tl-buis die flikkert, tijdelijke klanken. Ink-tags `# bed: gang|raam|uit`. Proefknoop in het testpaneel.
+2. Het bed als meter: een pure module (zoals theetekens.ts) die Th omzet in de vijf standen; Thanhs handen en romp, het infuus, de kom. Testpaneel: Th-schuif. Tests.
+3. Handelingen aan het bed: `# boek: geef|open|dicht`, `# arts`, `# arts: weg`, `# envelop: arts`; Ink-functie `envelop()` (betaalt via envelopNu, één keer per maand). Tests.
+4. De missie: soort `ziekenhuis` (verplicht, één per maand), de knop *Visit Ba* op de laatste speldag, vanzelf na de laatste dag (via maandWacht, na de mislukkingsknopen), daarna de maandafsluiting; in de save.
+5. *De eerste envelop*: ink/ziekenhuis.ink `zh_mei` (Engels), met de Kiều-tunnel; personage `arts`; `VAR thanh_leugens`, `VAR opening_fooi` (testpaneel). De controle speelt alle paden.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+### 13.5 Voorstellen ter beslissing
+
+| Nr | Onderwerp | Voorstel |
+| --- | --- | --- |
+| 1 | Het ziekenhuis in beeld | Alleen het bedbeeld (set `bed`), geen lopende gang of plek op de kaart. De gang en binnenplaats komen met de kernmissie van juni |
+| 2 | Hoe je erheen gaat | De knop *Visit Ba* in het notitieboek, alleen op de laatste speldag, met één bevestiging (*The month ends after this.*); anders vanzelf aan het einde van die dag |
+| 3 | Na het bezoek | De maand sluit meteen af: wat nog open staat, mislukt eerst (mislukkingsknopen), dan de maandafsluiting. Wie het bezoek uitstelt, houdt dus tijd voor klussen |
+| 4 | Naam en kaartje | *The state hospital*, zonder echte naam van een Hanoise ziekenhuis |
+| 5 | De opening (fooi) | De opening bestaat nog niet. Tot dan zet `VAR opening_fooi` (standaard nee; schakelaar in het testpaneel) alleen de plek in mei (gang of raam); Th verschuift er nu niet door |
+| 6 | Het bed als meter | Vijf standen op Th (0–1, 2–3, 4–5, 6, 7), zoals de tabel in 13.1: plek (alleen waar het verhaal niets vastlegt), houding, infuus, kom, handen |
+| 7 | Te weinig Geld | Geen keuze: de arts loopt door, Th −1 extra (9.1), en Thanh stelt de geldvraag niet; een eigen zin in de plaats |
+| 8 | De leugen | Geen meter; telt in `VAR thanh_leugens` voor het morele spoor (de eindes, later). De waarheid: Ag −1, zoals de verhaalbijbel |
+| 9 | De arts | Personage *Doctor*, zonder portret (silhouet), alleen mouwen en handen in beeld |
+| 10 | Wie het vers leest | In mei Thanh, vanaf juni Đức (verhaalbijbel); de flashbacks vanaf juli krijgen een eigen hoofdstuk, na de maand mei |
 
 ## Afwijkingen en aanvullingen op de verhaalbijbel
 
