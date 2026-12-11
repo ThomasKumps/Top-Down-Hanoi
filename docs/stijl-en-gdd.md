@@ -197,7 +197,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Goedgekeurd |
 | 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Goedgekeurd |
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Goedgekeurd |
-| 11 | Missiesjabloon | 3. Missietest | 1, 2 | Concept, ter goedkeuring |
+| 11 | Missiesjabloon | 3. Missietest | 1, 2 | Goedgekeurd |
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Te schrijven |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2 | Te schrijven |
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Te schrijven |
@@ -984,7 +984,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ## 11. Missiesjabloon
 
-> **Concept van 11 dec. 2026, ter goedkeuring.** Gebaseerd op de verhaalbijbel: het sjabloon per missie (tabblad Missies: kop, doel, verloop, gameplay, keuzes en gevolgen, mislukking, zaadjes), de volgorde van een maand (tabblad Mei 2010) en de kernmissie *Bún chả en een envelop*, die hier als eerste echte missie gebouwd wordt. Wat de verhaalbijbel openlaat, staat als voorstel in 11.5.
+> **Goedgekeurd op 11 dec. 2026**, met de voorstellen uit 11.5. Gebaseerd op de verhaalbijbel: het sjabloon per missie (tabblad Missies: kop, doel, verloop, gameplay, keuzes en gevolgen, mislukking, zaadjes), de volgorde van een maand (tabblad Mei 2010) en de kernmissie *Bún chả en een envelop*, die hier als eerste echte missie gebouwd wordt. Wat de verhaalbijbel openlaat, staat in 11.5.
 
 **Doel:** één vorm waarin elke missie uit de verhaalbijbel past, zodat een missie schrijven neerkomt op een gegevensblok plus Ink, en niet op nieuwe code. Het sjabloon koppelt de gereedschappen uit hoofdstuk 10 (kijkers, klanten, overdracht, volgen) aan Ink en aan de meters uit hoofdstuk 9. **Pijlers:** 1 (elke missie heeft een gidslaag en een fixerlaag) en 2 (nooit game over, altijd een prijs). Pijler 3 blijft gelden: geen doelbalkje, geen score; de speler leest af in de wereld en in zijn notitieboek. **Mijlpaal:** 3, missietest. Klaar is de mijlpaal als *Bún chả en een envelop* van begin tot einde speelbaar is op de iPhone.
 
@@ -1094,14 +1094,14 @@ Opdracht:
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
 
-### 11.5 Voorstellen (ter beslissing)
+### 11.5 Beslist op 11 december 2026
 
 | Onderwerp | Voorstel |
 | --- | --- |
 | Eén missie tegelijk | Er loopt hooguit één missie; een tweede kan pas starten als de eerste afgerond is |
 | Afronden van een stap | `ga`: binnen 3 m van de plek · `begeleid`: de klanten binnen 4 m van de plek |
 | Wachten | Een bankje bij het bia hơi-zaakje zet de klok naar het volgende venster van een aangeboden missie |
-| Ligging op onze kaart | De kaart is alleen Hàng Bạc (en het spoorsteegje). Het hotel van Mark en Jodie, de karaokebar van Lâm en het bia hơi-hoekje komen aan Hàng Bạc, de bar bij de opening van Tạ Hiện (de barstraat uit de factieklus van nieuw geld). Dit komt in de lijst *Afwijkingen* zodra het beslist is; de verhaalbijbel zegt Hàng Buồm |
+| Ligging op onze kaart | De kaart is alleen Hàng Bạc (en het spoorsteegje). Het hotel van Mark en Jodie, de karaokebar van Lâm en het bia hơi-hoekje komen aan Hàng Bạc, de bar bij de opening van Tạ Hiện (de barstraat uit de factieklus van nieuw geld). Zie *Afwijkingen*; de verhaalbijbel zegt Hàng Buồm |
 | Na laden | Een lopende missie begint opnieuw bij haar huidige stap, met de kijkers opnieuw neergezet |
 | Mislukte missie | Komt niet terug; geen opnieuw proberen |
 | Notities | Ink schrijft ze met `# notitie:`; het notitieboek toont de laatste 12 (voorstel) |
@@ -1116,6 +1116,7 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 | Treinmoment | Bestaat niet | Een trein volgens vast schema; iedereen ruimt krukjes en wasgoed op | 3 |
 | Kernmissie juli, "Regen op de steegjes" | Scooterachtervolging met gestolen ziekenhuismedicijnen door overstroomde steegjes | De achtervolging loopt ook door het spoorsteegje. Een naderende trein sluit de weg af: net ervoor oversteken, of omrijden en tijd verliezen (voorstel) | 3, later 11 |
 | Portretten | Geen | 8 personages × 3 uitdrukkingen, gemaakt met Gemini | 2 |
+| Karaokebar van Lâm, hotel van Mark en Jodie, bia hơi-hoekje | Hàng Buồm en elders in de Oude Wijk | Aan Hàng Bạc; de bar bij de opening van Tạ Hiện, omdat onze kaart alleen Hàng Bạc (en het spoorsteegje) heeft | 11 |
 | Helm | Helmplicht als tijdsgeest | Idee voor later: zonder helm rijden valt op bij agenten (voorstel) | 4 |
 | Tijd en lengte van een maand | Geen klok; deadlines als "eind van de maand" | Vrije klok (30 echte minuten is 12 speluren) en een vast aantal speldagen per maand, met de deadline op de laatste dag | 5 |
 | Twee reputaties | Rep is de gidsreputatie; de onderwereldreputatie bestaat alleen als idee (de identiteitsas) | Reputatie bij gewone mensen en reputatie in de onderwereld bewegen tegen elkaar in, onder meer door scooters te nemen. Beslist (hoofdstuk 9): gewone mensen = Rep (een scooter nemen: Rep −1, hooguit één keer per speldag); de onderwereld is het vertrouwen van de facties (OG en NG), zonder nieuwe meter | 5, 9 |

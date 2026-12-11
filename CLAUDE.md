@@ -130,6 +130,11 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              tafel duwt het verkeer Đức niet weg (Game.tsx), zodat hij na de thee op dezelfde plek staat.
              Prestaties aan tafel: `game.stats.tafelFps`/`tafelLaagste` (testpaneel); aan tafel past de stad
              `stats.schaal` niet aan; kwaliteit laag = tafel zonder schaduw (en pixeldichtheid 1).
+  missie/    Missiesjabloon (hoofdstuk 11). model.ts (puur): `MissieDef` (gegevensblok: soort, titel, venster,
+             vanzelf, na, deadlineDag, begin, stappen ga/praat/tafel/begeleid/geef/volg/wacht met kijkers en
+             `bij` = gebeurtenis → Ink-knoop, mislukt-knoop), `Missies` (stand per id, lopend, stap; één tegelijk),
+             `maandBegin`, `bied`, `start`, `stapMissie` (Waarneming → verder/gelukt), `knoopBij`, `rond`,
+             `deadline` (open missies mislukken), `controleer`, `knopenVan`, `leesMissies` (save). Verandert nooit meters.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 
