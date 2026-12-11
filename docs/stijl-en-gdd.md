@@ -197,7 +197,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Goedgekeurd |
 | 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Goedgekeurd |
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Goedgekeurd |
-| 11 | Missiesjabloon | 3. Missietest | 1, 2 | Te schrijven |
+| 11 | Missiesjabloon | 3. Missietest | 1, 2 | Concept, ter goedkeuring |
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Te schrijven |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2 | Te schrijven |
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Te schrijven |
@@ -981,6 +981,130 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | Volgen | Omkijken om de 6–10 s, 1,5 s lang; merken binnen 5 m; kwijt bij meer dan 25 m of 6 s uit zicht |
 | Gewone voetgangers | Zijn geen kijkers. Een scooter nemen of iemand aanrijden blijft geregeld zoals in hoofdstuk 5 (Rep −1), zonder kegels |
 | Hoeveel kijkers | Hooguit 6 tegelijk |
+
+## 11. Missiesjabloon
+
+> **Concept van 11 dec. 2026, ter goedkeuring.** Gebaseerd op de verhaalbijbel: het sjabloon per missie (tabblad Missies: kop, doel, verloop, gameplay, keuzes en gevolgen, mislukking, zaadjes), de volgorde van een maand (tabblad Mei 2010) en de kernmissie *Bún chả en een envelop*, die hier als eerste echte missie gebouwd wordt. Wat de verhaalbijbel openlaat, staat als voorstel in 11.5.
+
+**Doel:** één vorm waarin elke missie uit de verhaalbijbel past, zodat een missie schrijven neerkomt op een gegevensblok plus Ink, en niet op nieuwe code. Het sjabloon koppelt de gereedschappen uit hoofdstuk 10 (kijkers, klanten, overdracht, volgen) aan Ink en aan de meters uit hoofdstuk 9. **Pijlers:** 1 (elke missie heeft een gidslaag en een fixerlaag) en 2 (nooit game over, altijd een prijs). Pijler 3 blijft gelden: geen doelbalkje, geen score; de speler leest af in de wereld en in zijn notitieboek. **Mijlpaal:** 3, missietest. Klaar is de mijlpaal als *Bún chả en een envelop* van begin tot einde speelbaar is op de iPhone.
+
+### 11.1 Ontwerp
+
+**Wat een missie is.** Een missie bestaat uit twee delen:
+
+- **Een gegevensblok** (TypeScript, puur) met de kop uit de verhaalbijbel: id, maand, soort, titel, moment en duur; wanneer ze beschikbaar is; waar ze begint; haar stappen; en welke Ink-knoop bij welke gebeurtenis hoort.
+- **Ink** voor alles wat gezegd en gekozen wordt: de dialoog, de keuzes en de gevolgen voor de meters (`verschuif`, `klus`, `spoor` uit hoofdstuk 9). Het gegevensblok verandert zelf nooit een meter.
+
+**Soorten** (verhaalbijbel): kernmissie, kernmoment, factieklus (oude garde of nieuw geld), toeristenklus, ziekenhuisbezoek. Later komen de zijmissies erbij (Open beslissingen), in dezelfde vorm.
+
+**Levensloop van een missie.**
+
+1. **Verborgen:** nog niet aan de beurt.
+2. **Aangeboden:** iemand heeft de opdracht gegeven (een Ink-scène, een telefoontje). Ze staat in het notitieboek, met de deadline.
+3. **Bezig:** de speler is bij het beginpunt geweest of heeft de eerste stap gezet. Er loopt hooguit één missie tegelijk (voorstel); de andere wachten.
+4. **Afgerond:** gelukt of mislukt. Beide zijn een einde met een prijs; de missie komt niet terug. Er is geen opnieuw proberen: wat de speler deed, blijft staan (pijler 2).
+
+**Volgorde in een maand** (verhaalbijbel, mei): de kernmissie eerst, dan het kernmoment, dan in vrije volgorde de twee factieklussen en de toeristenklus, en het ziekenhuisbezoek als laatste. Het gegevensblok zegt dit met `na` (welke missies eerst afgerond moeten zijn). De maand heeft drie speldagen (hoofdstuk 5); de deadline is de laatste dag. Wat dan nog openstaat, mislukt volgens de missietabel, vóór de maandafsluiting (hoofdstuk 9).
+
+**Moment van de dag.** Een missie heeft een venster ("ochtend", "avond", "vrijdagavond nachtmarkt"). Buiten dat venster staat ze in het notitieboek met "tonight" of "tomorrow morning", en het beginpunt doet niets. Wachten kan door de tijd te laten lopen (de klok uit hoofdstuk 5), of met een bankje bij het bia hơi-zaakje dat de klok naar het volgende venster zet (voorstel).
+
+**Stappen.** Het verloop uit de verhaalbijbel wordt een lijst stappen. Elke stap heeft één soort, met één ding dat hem afrondt:
+
+| Soort stap | Wat de speler doet | Afgerond als | Gereedschap |
+| --- | --- | --- | --- |
+| `ga` | Naar een plek gaan | Đức is binnen 3 m van de plek (voorstel) | Lampion boven het doel (hoofdstuk 5) |
+| `praat` | Een gesprek of keuze | De Ink-knoop is uit | Hoofdstuk 7 |
+| `tafel` | Een theemoment | De Ink-knoop is uit | Hoofdstuk 8 |
+| `begeleid` | Klanten meenemen naar een plek | De klanten zijn binnen 4 m van de plek (voorstel) | Klanten en aandacht (10.1) |
+| `geef` | Een overdracht: de actieknop 2 s vasthouden bij iemand | Klaar | De overdracht (10.4 stap 5) |
+| `volg` | Iemand volgen | Hij is aangekomen | Volgen (10.4 stap 6) |
+| `wacht` | Wachten tot een uur | De klok is zover | Hoofdstuk 5 |
+
+Een stap kan **kijkers** neerzetten (hooguit 6, hoofdstuk 10) en een eigen **opstelling**: wie waar staat (Mark en Jodie, Lâm, de boodschapper aan de overkant). Personages met een naam staan in de wereld zoals Bà Hạnh nu al (`personen.ts`).
+
+**Gebeurtenissen naar Ink.** Hoofdstuk 10 geeft gebeurtenissen: *argwanend*, *gezien*, *kwijt*, *aangekomen*, en voor klanten *rusteloos* en *volgen*. Het gegevensblok zegt per stap welke gebeurtenis welke Ink-knoop start. Wat niet genoemd wordt, doet niets. Een knoop kan de missie laten mislukken (zie hieronder) of gewoon een zin zijn ("Jodie: Where did you go?").
+
+**Ink en de missie.** Ink krijgt drie functies erbij (EXTERNAL, zoals in 7.1):
+
+- `bied(id)`: de missie wordt aangeboden (Bà Hạnh geeft de opdracht in K2; Lâm belt).
+- `gelukt()` en `mislukt()`: de lopende missie is afgerond. Een missie zonder `mislukt()` eindigt als gelukt na haar laatste stap.
+- `missie(id)`: geeft de stand (`"verborgen"`, `"aangeboden"`, `"bezig"`, `"gelukt"`, `"mislukt"`), zodat latere scènes kunnen terugverwijzen ("Je werd gezien bij de karaoke van Lâm").
+
+De controle uit hoofdstuk 7 (`verhaal.test.ts`) speelt ook de missieknopen langs alle keuzepaden en meldt een `bied`, `missie` of stap met een onbekende id.
+
+**Mislukking (pijler 2).** Nooit game over. Elke missie heeft in haar gegevensblok een mislukkingsknoop met de prijs uit de verhaalbijbel (bijvoorbeeld *Bún chả*: geen fooi, Rep −2, de envelop komt wel aan). Mislukken kan op drie manieren: een gebeurtenis die de missietabel zo noemt (*gezien* door Mark en Jodie), een keuze in Ink, of de deadline. Na de mislukking loopt het verhaal gewoon door.
+
+**Het notitieboek.** Het notitieboek (hoofdstuk 5) krijgt een bladzijde *This month*:
+
+- de aangeboden en lopende missies, met hun titel in Đứcs woorden en de deadline ("Cô Lan, night market. Before Friday ends.");
+- afspraken en schulden die Ink er met een tag in schrijft: `# notitie: Bà Hạnh: the interest does not sleep.` (dat vraagt hoofdstuk 7: terugbladeren kan niet in het tekstvak);
+- afgeronde missies doorgestreept, zonder te zeggen of ze gelukt zijn.
+
+Op de kaart staat het beginpunt van elke aangeboden missie; tik je erop, dan verschijnt de lampion (zoals nu bij de sleutelpanden). Tijdens een missie wijst de lampion vanzelf naar de volgende `ga`- of `begeleid`-plek.
+
+**Opslaan.** De stand van elke missie, de lopende stap en de notities gaan mee in de save (zoals de Ink-stand in hoofdstuk 9). Een missie die bezig was bij het afsluiten, begint na het laden opnieuw bij haar huidige stap, met de kijkers opnieuw neergezet (voorstel; het volledige opslaan komt in hoofdstuk 14).
+
+**De eerste missie: *Bún chả en een envelop* (mei).** Het verloop uit de verhaalbijbel, als stappen op onze kaart:
+
+| Stap | Soort | Wat er gebeurt |
+| --- | --- | --- |
+| 1 | `ga` | Mark en Jodie ophalen bij hun hotel (een deur aan Hàng Bạc, voorstel) |
+| 2 | `begeleid` | Naar een bún chả-stalletje; aan tafel zetten zoals in hoofdstuk 10 (eten) |
+| 3 | `praat` | Gidsdialoog bij het eten ("Dip the meat, then the noodles"), Mark vraagt naar de tas |
+| 4 | `begeleid` | Naar de karaokebar van Lâm, met de envelop in de tas |
+| 5 | `praat` | Jodie: "Karaoke! We have to!" De keuze uit de verhaalbijbel: afleiden naar een bia hơi-hoekje, meenemen naar binnen, of achterlaten met een smoes |
+| 6 | `geef` | De overdracht bij Lâm. Mark en Jodie kijken mee afhankelijk van de keuze: aan het bia hơi-hoekje bezig, binnen vlakbij (riskant), achtergelaten met stijgende aandacht. *Gezien* door Mark of Jodie = mislukking |
+| 7 | `praat` | Lâm geeft een pakje terug voor Bảo |
+| 8 | `praat` | De boodschapper aan de overkant: "Karaoke at two in the afternoon, Đức?" Liegen of negeren |
+| 9 | `praat` | Afsluiting van de rondleiding en de fooi |
+
+De meters per keuze staan in de verhaalbijbel en worden in Ink geschreven. Na deze missie biedt K2 (Bà Hạnh, al gebouwd als proef in hoofdstuk 9) de eerste aflossing aan met `bied("og_aflossing")`.
+
+### 11.2 Stijl
+
+- **Geen missiescherm.** Geen titelkaart, geen "Mission complete", geen sterren. Een missie begint met een zin en eindigt met een zin. Alleen de titel staat in het notitieboek, in Đứcs handschrift (een gewone letter tot de vormgeving van het notitieboek er is).
+- **De lampion** (hoofdstuk 5) is het enige teken in de wereld, en alleen als de speler hem aanzet of een missie loopt.
+- **Mislukking klinkt niet als een fout.** Geen rood scherm of buzzer. De wereld reageert: Mark en Jodie lopen weg, het hotel stuurt niemand meer. De prijs merkt de speler later (minder fooi, een kille thee).
+- **De kegels** uit hoofdstuk 10 zijn er alleen tijdens een stap met kijkers.
+- **Tekst in het spel** is Engels (beslissing 9 dec.); de notities ook.
+
+### 11.3 Klaar als
+
+- [ ] In het notitieboek staat onder *This month* de kernmissie met haar deadline; tik je op het beginpunt, dan wijst de lampion de weg.
+- [ ] *Bún chả en een envelop* is van begin tot einde speelbaar: ophalen, eten, naar de bar, de keuze bij de karaoke, de overdracht, de boodschapper, de fooi.
+- [ ] Elke keuze bij de bar geeft een andere overdracht: veilig bij het bia hơi-hoekje, riskant binnen, of klanten die rusteloos worden.
+- [ ] Zien Mark of Jodie de overdracht, dan breken ze de rondleiding af. Het verhaal loopt door; K2 volgt nog steeds.
+- [ ] Na K2 staat de klus van de oude garde in het notitieboek. Laat je ze liggen tot de laatste dag, dan mislukt ze volgens de tabel voor de maandafsluiting.
+- [ ] Opslaan en laden midden in de missie zet je terug bij de stap waar je was.
+- [ ] De controle uit hoofdstuk 7 speelt alle missieknopen en meldt een fout bij een onbekende missie.
+
+### 11.4 Bouwopdracht voor Claude Code
+
+```text
+Tweede deel van mijlpaal 3 (missietest). Lees hoofdstuk 11 (Missiesjabloon) in docs/stijl-en-gdd.md, plus hoofdstuk 10, 9.1 en 7.1.
+
+Opdracht:
+1. Missiemodel: een pure module (src/missie/) met het gegevensblok, de levensloop (verborgen, aangeboden, bezig, afgerond), de stappen en hun afronding, `na` en de deadline. Tests.
+2. Ink: EXTERNAL bied, gelukt, mislukt, missie. Gebeurtenissen uit hoofdstuk 10 starten de knopen uit het gegevensblok. De controle kent de missie-id's.
+3. Notitieboek: de bladzijde This month (missies, deadlines, notities via # notitie:), beginpunten op de kaart, lampion volgt de lopende stap.
+4. Bún chả en een envelop: gegevensblok en Ink (Engels), met de opstelling op Hàng Bạc. Van begin tot einde speelbaar.
+5. Deadline en mislukking: open missies mislukken vóór de maandafsluiting; K2 biedt de eerste aflossing aan.
+6. Opslaan: missiestand, stap en notities in de save.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+### 11.5 Voorstellen (ter beslissing)
+
+| Onderwerp | Voorstel |
+| --- | --- |
+| Eén missie tegelijk | Er loopt hooguit één missie; een tweede kan pas starten als de eerste afgerond is |
+| Afronden van een stap | `ga`: binnen 3 m van de plek · `begeleid`: de klanten binnen 4 m van de plek |
+| Wachten | Een bankje bij het bia hơi-zaakje zet de klok naar het volgende venster van een aangeboden missie |
+| Ligging op onze kaart | De kaart is alleen Hàng Bạc (en het spoorsteegje). Het hotel van Mark en Jodie, de karaokebar van Lâm en het bia hơi-hoekje komen aan Hàng Bạc, de bar bij de opening van Tạ Hiện (de barstraat uit de factieklus van nieuw geld). Dit komt in de lijst *Afwijkingen* zodra het beslist is; de verhaalbijbel zegt Hàng Buồm |
+| Na laden | Een lopende missie begint opnieuw bij haar huidige stap, met de kijkers opnieuw neergezet |
+| Mislukte missie | Komt niet terug; geen opnieuw proberen |
+| Notities | Ink schrijft ze met `# notitie:`; het notitieboek toont de laatste 12 (voorstel) |
 
 ## Afwijkingen en aanvullingen op de verhaalbijbel
 
