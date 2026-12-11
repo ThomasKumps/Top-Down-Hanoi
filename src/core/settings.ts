@@ -15,11 +15,11 @@ export type WorldSettings = {
   tijd: 'klok' | 'dag' | 'nacht';
   /** Voor de flashbacks (1.5). Nog niet gebruikt in de stijltest. */
   jaar: number;
-  /** Testplek: Hàng Bạc of het spoorsteegje (5.4 deel B). */
+  /** Testplek: Hàng Bạc, het spoorsteegje (5.4 deel B) of het meer (hoofdstuk 12). */
   plek: Plek;
 };
 
-export type Plek = 'hangBac' | 'spoorsteeg';
+export type Plek = 'hangBac' | 'spoorsteeg' | 'meer';
 
 /** 1010: het jaar waarin Thăng Long werd gesticht; het jubileum van 2010 viert 1000 jaar. */
 export const DEFAULT_SETTINGS: WorldSettings = { seed: 1010, jubileum: 0, jubileumVast: false, nacht: false, tijd: 'klok', jaar: 2010, plek: 'hangBac' };

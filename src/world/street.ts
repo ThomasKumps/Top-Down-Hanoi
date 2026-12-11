@@ -32,11 +32,24 @@ export type StreetDef = {
   /** Eenrichtingsverkeer: −1 = naar dalende s (west), +1 = naar stijgende s, 0 = beide. */
   oneway?: -1 | 0 | 1;
   /** 'spoor': een woonsteegje met rails in plaats van een rijweg (het spoorsteegje, 3.1). */
-  soort?: 'straat' | 'spoor';
+  soort?: 'straat' | 'spoor' | 'meer';
+  /** 'meer': aan kant −1 geen gevels maar een park tot aan het water (hoGuom.ts, meer.ts). */
+  meer?: Meer;
   /** Waar Đức begint (meter langs de lijn). */
   startS?: number;
   /** Een van de laagste straten: loopt in juli onder water bij zware regen (6.1). */
   laag?: boolean;
+};
+
+export type Ring = readonly (readonly [number, number])[];
+
+export type Meer = {
+  /** Oeverlijn van het meer [x, z]. */
+  water: Ring;
+  /** Eilanden in het meer: geen water. */
+  eilanden: readonly Ring[];
+  /** Hoe ver het park achter de stoep aan kant −1 reikt (m). */
+  oever: number;
 };
 
 export type Frame = {

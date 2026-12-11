@@ -86,7 +86,8 @@ export type Reserved = { side: Side; s0: number; s1: number };
 
 export function generateParcels(street: Street, seed: number, reserved: readonly Reserved[] = []): Parcel[] {
   const parcels: Parcel[] = [];
-  for (const side of [1, -1] as const) {
+  // Aan het meer staan alleen aan kant +1 panden; kant −1 is park en water
+  for (const side of street.def.meer ? ([1] as const) : ([1, -1] as const)) {
     const rng = createRng(seed).fork(`gevels:${street.def.id}:${side}`);
     let s: number = GEVEL.hoekMarge;
     let n = 0;

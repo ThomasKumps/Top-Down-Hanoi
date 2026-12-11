@@ -114,11 +114,18 @@ export function StreetGround({ street, openingen }: { street: Street; openingen:
   );
 
   const spoor = street.def.soort === 'spoor';
+  // Grondvlak onder alles: rond het midden van de straat, ruim voorbij haar uiteinden
+  const grond = useMemo(() => {
+    const xs = street.def.points.map((p) => p[0]), zs = street.def.points.map((p) => p[1]);
+    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0 + 200, h: z1 - z0 + 200 };
+  }, [street]);
   return (
     <group>
-      <mesh rotation-x={-Math.PI / 2} position={[street.def.points[0][0] + street.length / 2, -0.05, 0]} receiveShadow>
-        <planeGeometry args={[street.length + 200, 200]} />
-        <meshStandardMaterial ref={nat} color={STAD.grond} />
+      <mesh rotation-x={-Math.PI / 2} position={[grond.x, -0.05, grond.z]} receiveShadow>
+        <planeGeometry args={[grond.w, grond.h]} />
+        {/* Aan het meer is wat geen straat of water is park */}
+        <meshStandardMaterial ref={nat} color={street.def.meer ? STAD.park : STAD.grond} />
       </mesh>
       <mesh geometry={geos.road} receiveShadow>
         <meshStandardMaterial ref={nat} color={spoor ? STAD.ballast : STAD.asfalt} roughness={0.95} />

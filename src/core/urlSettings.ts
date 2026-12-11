@@ -12,7 +12,7 @@ export function readSettingsFromUrl(): WorldSettings {
     jubileumVast: Number.isFinite(jub),
     nacht: q.get('nacht') === '1',
     tijd: q.get('nacht') === '1' ? 'nacht' : q.get('nacht') === '0' ? 'dag' : 'klok',
-    plek: q.get('plek') === 'spoor' ? 'spoorsteeg' : 'hangBac',
+    plek: q.get('plek') === 'spoor' ? 'spoorsteeg' : q.get('plek') === 'meer' ? 'meer' : 'hangBac',
   };
 }
 
@@ -22,6 +22,7 @@ export function writeSettingsToUrl(s: WorldSettings) {
   if (s.jubileumVast) q.set('jubileum', String(s.jubileum));
   else q.delete('jubileum');
   if (s.plek === 'spoorsteeg') q.set('plek', 'spoor');
+  else if (s.plek === 'meer') q.set('plek', 'meer');
   else q.delete('plek');
   if (s.tijd === 'klok') q.delete('nacht');
   else q.set('nacht', s.tijd === 'nacht' ? '1' : '0');

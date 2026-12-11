@@ -11,6 +11,7 @@ import { lampenStap, lichtOp } from './world/sky';
 import { generateLayout } from './world/generate';
 import { HANG_BAC } from './world/hangBac';
 import { SPOORSTEEG } from './world/spoorsteeg';
+import { HO_GUOM } from './world/hoGuom';
 import { Train } from './world/Train';
 import { Game } from './game/Game';
 import { Duc } from './player/Duc';
@@ -41,7 +42,7 @@ import { useDialoog, zetJubileumBron } from './dialog/dialoog';
 export function App() {
   const [settings, setSettings] = useState(readSettingsFromUrl);
   useEffect(() => writeSettingsToUrl(settings), [settings]);
-  const def = settings.plek === 'spoorsteeg' ? SPOORSTEEG : HANG_BAC;
+  const def = settings.plek === 'spoorsteeg' ? SPOORSTEEG : settings.plek === 'meer' ? HO_GUOM : HANG_BAC;
   const layout = useMemo(() => generateLayout(def, settings.seed), [def, settings.seed]);
   // Dag of nacht volgt de klok, tenzij vast gezet in het testpaneel
   // Lampen, ramen en borden gaan bij valavond een voor een aan (6.1), in stappen van 0,1

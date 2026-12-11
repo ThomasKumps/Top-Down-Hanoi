@@ -84,4 +84,13 @@ export const STAD = {
   treinRoest: P.familie.basis,
   treinDak: mix(P.familie.accent, P.stad.basis, 0.45),
   treinRaam: mix(P.stad.basis, P.familie.accent, 0.25),
+  // Het meer (hoofdstuk 12): groenig water, stenen rand, pad, park met bomen
+  meer: mix(mix(P.familie.accent, P.westerlingen.basis, 0.4), P.stad.basis, 0.2),
+  meerRand: mix(P.oudeGarde.hoofd, P.stad.basis, 0.35),
+  pad: mix(P.stad.basis, P.oudeGarde.hoofd, 0.55),
+  park: mix(mix(P.westerlingen.basis, P.stad.hoofd, 0.3), P.stad.basis, 0.25),
+  stam: mix(P.oudeGarde.basis, P.stad.basis, 0.3),
+  kruin: [mix(P.westerlingen.basis, P.stad.basis, 0.2), mix(P.westerlingen.basis, P.stad.accent, 0.45), mix(P.westerlingen.basis, P.ziekenhuis.hoofd, 0.3)] as const,
+  wilg: mix(P.stad.accent, P.ziekenhuis.hoofd, 0.4),
+  bank: mix(P.oudeGarde.hoofd, P.stad.basis, 0.45),
 } as const;

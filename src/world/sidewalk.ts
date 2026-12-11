@@ -254,13 +254,14 @@ export function sidewalkParts(street: Street, sw: Sidewalk, s: WorldSettings): P
       const b: [number, number, number] = [next[0], next[1] - 0.3 - k * 0.1, next[2] - p.jitter[k] * 0.3];
       sagWire(set, a, b, p.sag[k], 3);
     }
-    // Enkele draden naar de gevel aan dezelfde kant
+    // Enkele draden naar de gevel aan dezelfde kant (aan het meer staat er aan kant −1 geen)
+    if (p.side === -1 && street.def.meer) return;
     const [gx, gz] = street.pointAt(p.s + 3, p.side * street.frontage);
     sagWire(set, [top[0], top[1] - 0.5, top[2]], [gx, 5.8, gz], 0.3, 2);
   });
 
   // Jubileum: lampionsnoeren dwars over de straat vanaf niveau 4 (september, 6.1)
-  if (s.jubileum >= 4) {
+  if (s.jubileum >= 4 && !street.def.meer) {
     const step = s.jubileum === 4 ? 26 : 15;
     let k = 0;
     for (let ss = 12; ss < street.length - 10; ss += step) {

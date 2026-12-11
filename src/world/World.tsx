@@ -16,6 +16,7 @@ import { DRUPPELS_LAAG, type Kwaliteit } from '../core/quality';
 import { spandoeken } from './jubilee';
 import { Banners } from './Banners';
 import { Fireworks } from './Fireworks';
+import { Meer } from './Meer';
 
 export function World({ layout, settings, kwaliteit = 'hoog' }: { layout: Layout; settings: WorldSettings; kwaliteit?: Kwaliteit }) {
   useMemo(() => setCutStreet(layout.street.def.points, layout.street.frontage + 0.4), [layout]);
@@ -47,6 +48,7 @@ export function World({ layout, settings, kwaliteit = 'hoog' }: { layout: Layout
       {kwaliteit === 'hoog' && <Glow gloed={neplicht.gloed} vlekken={neplicht.vlekken} spiegels={spiegels} tijd={settings.tijd} />}
       <EchteLichten kandidaten={neplicht.kandidaten} extra={layout.street.def.soort === 'spoor' ? 1 : 0} tijd={settings.tijd} />
       <StreetGround street={layout.street} openingen={openingen} />
+      {layout.street.def.meer && <Meer meer={layout.street.def.meer} />}
       <InstancedParts parts={parts} lampen={lampen} />
       <KeyBuildings street={layout.street} keys={layout.keys} nacht={settings.nacht} />
       {layout.street.def.soort === 'spoor' && <AlleyProps layout={layout} />}

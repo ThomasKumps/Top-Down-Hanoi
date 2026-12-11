@@ -198,7 +198,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Goedgekeurd |
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Goedgekeurd |
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Goedgekeurd |
-| 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Concept |
+| 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Goedgekeurd |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2 | Te schrijven |
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Te schrijven |
 
@@ -1118,7 +1118,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ## 12. Lotsysteem: Xin xăm en Bói Kiều
 
-> **Concept, 11 dec. 2026, ter goedkeuring.** Gebaseerd op de verhaalbijbel: tabblad Verhaalbijbel (*Subtiele signalen*: Xin xăm en Bói Kiều; flashbacks met een Kiều-motief), Mei 2010 (*De tempel op het meer* en *De eerste envelop*, met de drie lotversjes van de tempelwachter en de ontwerpnotities), Juni tot Oktober (Bói Kiều bij elk ziekenhuisbezoek; vanaf juli opent het vers een flashback), Locaties (de koker met bamboestokjes, Hoàn Kiếm) en Productieoverzicht (beide systemen komen in mei). Wat de verhaalbijbel openlaat (grenzen, aantallen, de plek op onze kaart), staat als voorstel in 12.5.
+> **Goedgekeurd op 11 dec. 2026**, met de voorstellen uit 12.5; de tempel staat aan het meer, dat eerst als nieuwe testplek gebouwd wordt (`?plek=meer`). Gebaseerd op de verhaalbijbel: tabblad Verhaalbijbel (*Subtiele signalen*: Xin xăm en Bói Kiều; flashbacks met een Kiều-motief), Mei 2010 (*De tempel op het meer* en *De eerste envelop*, met de drie lotversjes van de tempelwachter en de ontwerpnotities), Juni tot Oktober (Bói Kiều bij elk ziekenhuisbezoek; vanaf juli opent het vers een flashback), Locaties (de koker met bamboestokjes, Hoàn Kiếm) en Productieoverzicht (beide systemen komen in mei). Wat de verhaalbijbel openlaat (grenzen, aantallen, de plek op onze kaart), staat als voorstel in 12.5.
 
 **Doel:** de speler voelt hoe het met zijn inzetten staat zonder één getal te zien. Twee rituelen lezen de verborgen meters af: **Xin xăm** (een lotstokje in een tempel) voor Thanh, Tí en het huis, en **Bói Kiều** (een vers uit *Truyện Kiều* aan het ziekenbed) voor de argwaan. **Pijler:** 3 (kijken in plaats van uitleggen). **Mijlpaal:** 4, maand mei. Klaar is dit hoofdstuk als de speler in de tempel een stokje kan schudden en het versje klopt met de meter waarnaar hij vroeg, en als een Kiều-vers de argwaan en het wantrouwende kamp volgt.
 
@@ -1196,21 +1196,24 @@ De versjes en verzen staan in `ink/xinxam.ink` en `ink/kieu.ink`, één knoop pe
 Eerste deel van mijlpaal 4 (maand mei). Lees hoofdstuk 12 (Lotsysteem) in docs/stijl-en-gdd.md, plus 7.1, 8.1 en 9.1.
 
 Opdracht:
-1. Lotmodel: een pure module (src/lot/) met de banden voor Xin xăm (Th, Tí, Bu), de groep voor Bói Kiều (Ag, OG, NG, laatste klus), het seedbare stokjesnummer en één vraag per speldag. Tests.
-2. Ink: EXTERNAL lot(vraag) en kieu(); ink/xinxam.ink en ink/kieu.ink; de controle speelt elke band en groep en meldt een groep met minder dan twee teksten.
-3. Het tempelbeeld: een set in het tafelsysteem (altaar, wierook, koker), schudden door de knop vast te houden, het stokje valt, het nummer en het versje; tijdelijke klanken.
-4. De tempel op onze kaart (zie 12.5) met de tempelwachter: aanspreken, een vraag kiezen, schudden.
-5. De toeristenklus De tempel op het meer: gegevensblok en Ink (Engels).
-6. Bói Kiều-proef: een knop in het testpaneel die een vers uit de huidige groep toont (het ziekenhuis volgt in hoofdstuk 13).
+1. Het meer als nieuwe testplek (?plek=meer, zoals het spoorsteegje), uit OpenStreetMap:
+   a. Đinh Tiên Hoàng langs de noordoosthoek van het meer: panden aan de stadskant, aan de meerkant een park met wandelpad, bomen, lantaarns en banken tot aan het water; het water houdt je tegen.
+   b. De rode brug Thê Húc naar het eiland en Đền Ngọc Sơn, met Tháp Bút aan de oever.
+2. Lotmodel: een pure module (src/lot/) met de banden voor Xin xăm (Th, Tí, Bu), de groep voor Bói Kiều (Ag, OG, NG, laatste klus), het seedbare stokjesnummer en één vraag per speldag. Tests.
+3. Ink: EXTERNAL lot(vraag) en kieu(); ink/xinxam.ink en ink/kieu.ink; de controle speelt elke band en groep en meldt een groep met minder dan twee teksten.
+4. Het tempelbeeld: een set in het tafelsysteem (altaar, wierook, koker), schudden door de knop vast te houden, het stokje valt, het nummer en het versje; tijdelijke klanken.
+5. De tempel Đền Ngọc Sơn met de tempelwachter: aanspreken, een vraag kiezen, schudden.
+6. De toeristenklus De tempel op het meer: gegevensblok en Ink (Engels).
+7. Bói Kiều-proef: een knop in het testpaneel die een vers uit de huidige groep toont (het ziekenhuis volgt in hoofdstuk 13).
 
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
 
-### 12.5 Voorstellen (ter beslissing)
+### 12.5 Beslissingen (goedgekeurd op 11 dec. 2026)
 
 | Onderwerp | Voorstel |
 | --- | --- |
-| De tempel op onze kaart | De verhaalbijbel zegt een tempel aan het water (Hoàn Kiếm, de rode brug). Onze kaart is alleen Hàng Bạc. Voorstel: nu **Đình Kim Ngân**, het gildehuis van de zilversmeden aan Hàng Bạc, als tempel (een deuropening met de tempelwachter, het tempelbeeld binnen). Het meer met de rode brug komt later als eigen plek (zoals het spoorsteegje); dan verhuizen de koker en de toeristenklus erheen. Zie *Afwijkingen*. Alternatief: eerst het meer als nieuwe testplek bouwen |
+| De tempel op onze kaart | Beslissing: **eerst het meer als nieuwe testplek** (`?plek=meer`, src/world/hoGuom.ts uit OSM): Đinh Tiên Hoàng langs de noordoosthoek van Hoàn Kiếm, met het park aan de oever. De tempel is **Đền Ngọc Sơn** op het eiland, over de rode brug Thê Húc (stap 1b). Zie *Afwijkingen* |
 | Hoe vaak | Eén vraag per speldag, overal na de toeristenklus; het wierookstokje is gratis |
 | Banden Xin xăm | Ongunstig 0–3, gemiddeld 4–5, gunstig 6–10 (een inzet is redbaar vanaf 6). Begin mei: Th 6 gunstig, Tí 2 ongunstig, Bu 4 gemiddeld |
 | Aantal versjes | Om te beginnen drie per vraag en band (27); de drie van de verhaalbijbel horen bij Thanh. Claude schrijft ze in het Engels, jij keurt ze |
@@ -1231,7 +1234,7 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 | Portretten | Geen | 8 personages × 3 uitdrukkingen, gemaakt met Gemini | 2 |
 | Karaokebar van Lâm, hotel van Mark en Jodie, bia hơi-hoekje | Hàng Buồm en elders in de Oude Wijk | Aan Hàng Bạc; de bar bij de opening van Tạ Hiện, omdat onze kaart alleen Hàng Bạc (en het spoorsteegje) heeft | 11 |
 | De nachtmarkt van Cô Lan | De weekendnachtmarkt van Đồng Xuân (Hàng Đào en verder) | Eén kraampje aan het westeinde van Hàng Bạc, bij de opening van Hàng Đào, waar de markt begint; de rest van de markt komt later | 11 |
-| De tempel van Xin xăm (voorstel, 12.5) | De tempel op het eilandje in het Hoàn Kiếm-meer, over de rode brug | Voorlopig Đình Kim Ngân, het gildehuis van de zilversmeden aan Hàng Bạc; het meer komt later als eigen plek | 12 |
+| De tempel van Xin xăm (12.5) | De tempel op het eilandje in het Hoàn Kiếm-meer, over de rode brug | Đền Ngọc Sơn aan het meer, een aparte testplek (`?plek=meer`), nog niet aan Hàng Bạc vast. Van de weg rond het meer bouwen we alleen de noordoosthoek (Đinh Tiên Hoàng, ±290 m); de uiteinden blijven open, het parallelle baantje aan de noordkant is weggelaten en de rest van het meer is alleen water | 12 |
 | Helm | Helmplicht als tijdsgeest | Idee voor later: zonder helm rijden valt op bij agenten (voorstel) | 4 |
 | Tijd en lengte van een maand | Geen klok; deadlines als "eind van de maand" | Vrije klok (30 echte minuten is 12 speluren) en een vast aantal speldagen per maand, met de deadline op de laatste dag | 5 |
 | Twee reputaties | Rep is de gidsreputatie; de onderwereldreputatie bestaat alleen als idee (de identiteitsas) | Reputatie bij gewone mensen en reputatie in de onderwereld bewegen tegen elkaar in, onder meer door scooters te nemen. Beslist (hoofdstuk 9): gewone mensen = Rep (een scooter nemen: Rep −1, hooguit één keer per speldag); de onderwereld is het vertrouwen van de facties (OG en NG), zonder nieuwe meter | 5, 9 |

@@ -59,6 +59,10 @@ export const PART_STYLE = {
   koopwaar: { geo: 'box' },
   biels: { geo: 'box' },
   rail: { geo: 'box' },
+  // Het meer (meer.ts)
+  stam: { geo: 'cyl', cut: true, schaduw: true },
+  kruin: { geo: 'bol', cut: true, schaduw: true },
+  bank: { geo: 'box', cut: true },
 } as const satisfies Record<string, { geo: Geo; cut?: boolean; schaduw?: boolean; licht?: 'nacht' }>;
 
 export type PartKind = keyof typeof PART_STYLE;

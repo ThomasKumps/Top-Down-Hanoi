@@ -24,6 +24,11 @@ src/
              street.ts       straatmodel: lijn + breedte, frameAt/pointAt/project, zijstraten (gaps)
              hangBac.ts      tracé van Hàng Bạc uit OpenStreetMap (+ herkomst)
              spoorsteeg.ts   tweede testplek: 110 m spoorsteegje uit OSM (soort 'spoor'; ?plek=spoor)
+             hoGuom.ts       derde testplek: Đinh Tiên Hoàng langs het Hoàn Kiếm-meer uit OSM (soort 'meer'; ?plek=meer);
+                             `def.meer` = oeverlijn, eilanden, parkdiepte; panden alleen aan kant +1
+             meer.ts + Meer.tsx  oever (puur): `inWater`/`uitHetWater` (botsing: clampToWalkable laat aan kant −1
+                             het park toe tot het water), `meerIndeling` (wilgen, parkbomen, lantaarns, banken),
+                             `meerParts`; Meer.tsx tekent water (eilanden als gat), stenen rand en wandelpad
              facades.ts      gevelgenerator: percelen → onderdelen (tabel 3.1)
              sidewalk.ts     scooters, krukjes, kraampjes, palen, draden, lampionsnoeren
              keyBuildings.ts sleutelpanden (zilverwinkel, familiehuis); generator laat hun perceel vrij

@@ -11,6 +11,7 @@ import { mergeParts, type PartSet } from './parts';
 import { zijOpeningen } from './collision';
 import { eindpanden, eindpandParts, type Eindpand } from './eindpanden';
 import { jubileumParts } from './jubilee';
+import { meerIndeling, meerParts, type MeerIndeling } from './meer';
 
 export type Layout = {
   street: Street;
@@ -20,6 +21,8 @@ export type Layout = {
   keys: KeyBuilding[];
   /** Panden die de speelruimte zichtbaar afsluiten (kruispunten, einden van zijstraten). */
   eindpanden: Eindpand[];
+  /** Oever en park van het meer (alleen bij soort 'meer'). */
+  meer?: MeerIndeling;
 };
 
 export function generateLayout(def: StreetDef, seed: number): Layout {
@@ -28,7 +31,8 @@ export function generateLayout(def: StreetDef, seed: number): Layout {
   const parcels = generateParcels(street, seed, reservedFor(def.id));
   const sidewalk = generateSidewalk(street, seed, parcels, keys);
   const eind = eindpanden(street, zijOpeningen({ street, parcels, keys }), seed);
-  return { street, seed, parcels, sidewalk, keys, eindpanden: eind };
+  const meer = def.meer ? meerIndeling(street, seed) : undefined;
+  return { street, seed, parcels, sidewalk, keys, eindpanden: eind, meer };
 }
 
 export function buildParts(layout: Layout, settings: WorldSettings): PartSet {
@@ -37,5 +41,6 @@ export function buildParts(layout: Layout, settings: WorldSettings): PartSet {
     sidewalkParts(layout.street, layout.sidewalk, settings),
     eindpandParts(layout.eindpanden),
     jubileumParts(layout.street, layout.parcels, settings),
+    layout.meer ? meerParts(layout.meer) : {},
   );
 }

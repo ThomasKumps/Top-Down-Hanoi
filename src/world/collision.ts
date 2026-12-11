@@ -11,6 +11,7 @@ import type { Layout } from './generate';
 import type { Street } from './street';
 import { curbFrame, STOEP, SCOOTER_HALF } from './sidewalk';
 import { parcelFrame } from './facades';
+import { uitHetWater } from './meer';
 
 export type Obb = { x: number; z: number; hx: number; hz: number; yaw: number };
 export type Circle = { x: number; z: number; r: number };
@@ -127,13 +128,25 @@ export class Colliders {
     return { x, z, hit };
   }
 
-  /** Dichtstbijzijnde punt binnen rijweg + stoepen of in de aanzet van een zijstraat. */
+  /**
+   * Dichtstbijzijnde punt binnen rijweg + stoepen of in de aanzet van een zijstraat. Aan het meer
+   * reikt de begaanbare strook aan kant −1 tot in het park; het water duwt je terug op de oever.
+   */
   clampToWalkable(x: number, z: number, r: number): { x: number; z: number; moved: boolean } {
+    const w = this.clampStrook(x, z, r);
+    const meer = this.street.def.meer;
+    if (!meer) return w;
+    const droog = uitHetWater(meer, w.x, w.z, r);
+    return droog ? { x: droog[0], z: droog[1], moved: true } : w;
+  }
+
+  private clampStrook(x: number, z: number, r: number): { x: number; z: number; moved: boolean } {
     const st = this.street;
     const { s, d } = st.project(x, z, true);
     const maxD = st.frontage - r;
+    const minD = st.def.meer ? -(st.frontage + st.def.meer.oever - r) : -maxD;
     const { sMin, sMax } = straatEinden(st, this.openingen);
-    if (Math.abs(d) <= maxD && s >= sMin && s <= sMax) return { x, z, moved: false };
+    if (d >= minD && d <= maxD && s >= sMin && s <= sMax) return { x, z, moved: false };
     // In een zijstraat?
     for (const g of this.openingen) {
       const a = g.s0 + r, b = g.s1 - r;
@@ -144,7 +157,7 @@ export class Colliders {
       }
     }
     // Kandidaten: de hoofdstrook en elke zijstraat; neem de dichtstbijzijnde.
-    const cands: [number, number][] = [[Math.max(sMin, Math.min(sMax, s)), Math.max(-maxD, Math.min(maxD, d))]];
+    const cands: [number, number][] = [[Math.max(sMin, Math.min(sMax, s)), Math.max(minD, Math.min(maxD, d))]];
     for (const g of this.openingen) {
       const a = g.s0 + r, b = g.s1 - r;
       if (b <= a) continue;
@@ -173,7 +186,8 @@ export class Colliders {
 export function straatEinden(st: Street, openingen: readonly Opening[]): { sMin: number; sMax: number; west: boolean; oost: boolean } {
   const west = openingen.filter((o) => o.s <= 0.5);
   const oost = openingen.filter((o) => o.s >= st.length - 0.5);
-  const dicht = st.def.soort !== 'spoor'; // de trein rijdt door: daar blijft het open
+  // De trein rijdt door, en de weg langs het meer loopt verder rond het water: daar blijft het open
+  const dicht = st.def.soort !== 'spoor' && st.def.soort !== 'meer';
   return {
     sMin: dicht && west.length ? Math.min(...west.map((o) => o.s0)) : -EIND_MARGE,
     sMax: dicht && oost.length ? Math.max(...oost.map((o) => o.s1)) : st.length + EIND_MARGE,
@@ -256,6 +270,12 @@ export function buildColliders(layout: Layout): Colliders {
     // Bà Hạnh staat vóór de winkel (npc/personen.ts): niet door haar heen lopen
     const [hx, , hz] = f.world(0, 0, HANH_VOOR_GEVEL);
     boxes.push({ x: hx, z: hz, hx: 0.25, hz: 0.25, yaw: f.yaw });
+  }
+  // Aan het meer: stammen, lantaarns en banken
+  if (layout.meer) {
+    for (const b of layout.meer.bomen) boxes.push({ x: b.x, z: b.z, hx: 0.25, hz: 0.25, yaw: 0 });
+    for (const l of layout.meer.lampen) boxes.push({ x: l.x, z: l.z, hx: 0.1, hz: 0.1, yaw: 0 });
+    for (const b of layout.meer.banken) boxes.push({ x: b.x, z: b.z, hx: 0.85, hz: 0.25, yaw: b.yaw });
   }
   return new Colliders(street, boxes, slow, zijOpeningen(layout));
 }
