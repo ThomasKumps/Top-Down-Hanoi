@@ -6,6 +6,7 @@ import { buildColliders } from './collision';
 import { buitenTeken, dichtstOpRing, inRing, inWater, uitHetWater, OEVER } from './meer';
 import { DEFAULT_SETTINGS } from '../core/settings';
 import type { Ring } from './street';
+import { TEMPEL_DEUR, THE_HUC, ngocSonVrij } from './ngocSon';
 
 const meer = HO_GUOM.meer!;
 
@@ -65,7 +66,7 @@ describe('het meer', () => {
       // Door de gevels aan de stadskant kun je niet
       expect(vrij(...st.pointAt(100, st.frontage + 3))).toBe(false);
       // Het water duwt terug tot op de oever
-      const n = col.clampToWalkable(10, -20, 0.3);
+      const n = col.clampToWalkable(30, -55, 0.3);
       expect(n.moved).toBe(true);
       expect(inWater(meer, n.x, n.z)).toBe(false);
       // Đức begint op een begaanbare plek
@@ -77,6 +78,46 @@ describe('het meer', () => {
     const layout = generateLayout(HO_GUOM, 1010);
     for (const l of layout.meer!.lampen) {
       expect(dichtstOpRing(l.x, l.z, MEER_WATER).afstand).toBeLessThan(OEVER.pad + 0.5);
+    }
+  });
+
+  it('over de brug Thê Húc kom je op het eiland, en de tempel houdt je tegen', () => {
+    const layout = generateLayout(HO_GUOM, 1010);
+    const col = buildColliders(layout);
+    const vrij = (x: number, z: number) => !col.clampToWalkable(x, z, 0.3).moved;
+    const [ax, az] = THE_HUC.a, [bx, bz] = THE_HUC.b;
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+      expect(inWater(meer, x, z) || t === 0 || t === 1).toBe(true);
+      expect(vrij(x, z)).toBe(true);
+    }
+    // Naast de brug is water: terug op de brug, niet naar de oever 40 m verder
+    const mid = [(ax + bx) / 2, (az + bz) / 2 + 3] as const;
+    const n = col.clampToWalkable(mid[0], mid[1], 0.3);
+    expect(n.moved).toBe(true);
+    expect(Math.hypot(n.x - mid[0], n.z - mid[1])).toBeLessThan(2);
+    // Op het eiland, vóór de tempeldeur
+    expect(vrij(TEMPEL_DEUR.x, TEMPEL_DEUR.z)).toBe(true);
+    expect(vrij(-40, 12)).toBe(true);
+    // Lopen van de brug naar de deur: in stappen, met alle botsers
+    let x = bx + 0.5, z = bz;
+    for (const [wx, wz] of [[-32, -21.6], [-29, -2], [TEMPEL_DEUR.x, TEMPEL_DEUR.z + 3], [TEMPEL_DEUR.x, TEMPEL_DEUR.z]]) {
+      for (let i = 0; i < 400; i++) {
+        const dx = wx - x, dz = wz - z, l = Math.hypot(dx, dz);
+        if (l < 0.2) break;
+        const r = col.resolve(x + (dx / l) * 0.1, z + (dz / l) * 0.1, 0.3);
+        x = r.x; z = r.z;
+      }
+    }
+    expect(Math.hypot(TEMPEL_DEUR.x - x, TEMPEL_DEUR.z - z)).toBeLessThan(1);
+    // De tempel zelf is dicht
+    expect(col.resolve(-44, -14, 0.3).hit).not.toBeNull();
+    // Geen boom op de brug of in de tempel
+    for (const b of layout.meer!.bomen) {
+      for (const v of ngocSonVrij()) {
+        const c = Math.cos(v.yaw), s = Math.sin(v.yaw), ddx = b.x - v.x, ddz = b.z - v.z;
+        expect(Math.abs(ddx * c - ddz * s) <= v.hx && Math.abs(ddx * s + ddz * c) <= v.hz).toBe(false);
+      }
     }
   });
 });

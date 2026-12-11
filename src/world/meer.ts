@@ -10,6 +10,8 @@ import { createRng } from '../core/rng';
 import { STAD } from '../core/palette';
 import type { Meer, Ring, Street } from './street';
 import { LocalFrame, box, push, rod, type PartSet } from './parts';
+import { ngocSonBotsers, ngocSonParts, ngocSonVrij } from './ngocSon';
+import type { Obb } from './collision';
 
 /** Maten van de oever (m, voorstel). */
 export const OEVER = {
@@ -117,6 +119,51 @@ export function uitHetWater(m: Meer, x: number, z: number, r: number): [number, 
   return [best.x + ux * r, best.z + uz * r];
 }
 
+/** Ligt (x, z) binnen een gedraaide rechthoek, met marge? */
+function inObb(x: number, z: number, b: Obb, marge = 0): boolean {
+  const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
+  const dx = x - b.x, dz = z - b.z;
+  return Math.abs(dx * c - dz * s) <= b.hx + marge && Math.abs(dx * s + dz * c) <= b.hz + marge;
+}
+
+type Plek = { x: number; z: number; afstand: number };
+
+/** Dichtstbijzijnde punt op een brug (lokaal: van a naar b, breedte min r aan elke kant). */
+function opBrug(br: NonNullable<Meer['bruggen']>[number], x: number, z: number, r: number): Plek {
+  const dx = br.b[0] - br.a[0], dz = br.b[1] - br.a[1];
+  const l = Math.hypot(dx, dz);
+  const ux = dx / l, uz = dz / l;
+  const t = Math.max(0, Math.min(l, (x - br.a[0]) * ux + (z - br.a[1]) * uz));
+  const h = Math.max(0, br.breedte / 2 - r);
+  const s = Math.max(-h, Math.min(h, (x - br.a[0]) * -uz + (z - br.a[1]) * ux));
+  const px = br.a[0] + ux * t - uz * s, pz = br.a[1] + uz * t + ux * s;
+  return { x: px, z: pz, afstand: Math.hypot(x - px, z - pz) };
+}
+
+/**
+ * Begaanbaar buiten de straatstrook: de bruggen en de eilanden. Geeft het dichtstbijzijnde punt
+ * daarop (afstand 0 = (x, z) staat al goed), of null als het meer geen bruggen heeft.
+ */
+export function opBrugOfEiland(m: Meer, x: number, z: number, r: number): Plek | null {
+  if (!m.bruggen.length) return null;
+  let best: Plek | null = null;
+  const neem = (p: Plek) => {
+    if (!best || p.afstand < best.afstand) best = p;
+  };
+  for (const br of m.bruggen) neem(opBrug(br, x, z, r));
+  for (const e of m.eilanden) {
+    const d = dichtstOpRing(x, z, e);
+    const binnen = inRing(x, z, e);
+    if (binnen && d.afstand >= r) return { x, z, afstand: 0 };
+    if (d.afstand < 1e-6) continue;
+    // Naar binnen, tot r van de rand: van binnenuit weg van de rand, van buitenaf over de rand heen
+    const ux = (binnen ? x - d.x : d.x - x) / d.afstand, uz = (binnen ? z - d.z : d.z - z) / d.afstand;
+    const qx = d.x + ux * r, qz = d.z + uz * r;
+    neem({ x: qx, z: qz, afstand: Math.hypot(qx - x, qz - z) });
+  }
+  return best;
+}
+
 /** Punt op afstand `uit` van de ring, aan de buitenkant, bij zijde i en fractie t. */
 function langsRing(ring: Ring, i: number, t: number, uit: number, teken: 1 | -1) {
   const [ax, az] = ring[i];
@@ -146,11 +193,15 @@ export function meerIndeling(street: Street, seed: number): MeerIndeling {
   const uit: MeerIndeling = { bomen: [], lampen: [], banken: [] };
   if (!m) return uit;
   const fr = street.frontage;
-  const inBeeld = (x: number, z: number) => {
+  const opStrook = (x: number, z: number) => {
     const { s, d } = street.project(x, z, true);
     return s > -25 && s < street.length + 25 && d < -fr - 0.6 && d > -fr - m.oever - 10;
   };
-  const vrij = (x: number, z: number, afstand: number) => uit.bomen.every((b) => Math.hypot(b.x - x, b.z - z) >= afstand);
+  // Geen bomen, lantaarns of banken op de brug, in de tempel of tegen Tháp Bút
+  const bebouwd = m.ngocSon ? ngocSonVrij() : [];
+  const inBeeld = (x: number, z: number) => opStrook(x, z) && !bebouwd.some((b) => inObb(x, z, b));
+  const vrij = (x: number, z: number, afstand: number) =>
+    !bebouwd.some((b) => inObb(x, z, b, 1)) && uit.bomen.every((b) => Math.hypot(b.x - x, b.z - z) >= afstand);
 
   // Langs de waterlijn: wilgen, lantaarns, banken
   const water = m.water;
@@ -206,7 +257,7 @@ export function meerIndeling(street: Street, seed: number): MeerIndeling {
     uit.bomen.push({ x, z, soort: 'boom', hoogte, kruin, kleur });
   }
 
-  // Bomen op de eilanden (de tempel komt in stap 1b; tot dan alleen groen)
+  // Bomen op de eilanden, rond de tempel
   m.eilanden.forEach((e, n) => {
     const er = createRng(seed).fork(`meer:${street.def.id}:eiland:${n}`);
     const k = kader(e);
@@ -216,16 +267,26 @@ export function meerIndeling(street: Street, seed: number): MeerIndeling {
       const hoogte = er.range(5, 8);
       const kruin = er.range(4, 6);
       const kleur = er.pick(STAD.kruin);
-      if (!inRing(x, z, e) || dichtstOpRing(x, z, e).afstand < 1.5 || !vrij(x, z, 4)) continue;
+      if (!inRing(x, z, e) || dichtstOpRing(x, z, e).afstand < 2 || !vrij(x, z, 4)) continue;
       uit.bomen.push({ x, z, soort: 'boom', hoogte, kruin, kleur });
     }
   });
   return uit;
 }
 
-/** Onderdelen van de oever (bomen, lantaarns, banken); het water zelf tekent Meer.tsx. */
-export function meerParts(ind: MeerIndeling): PartSet {
-  const set: PartSet = {};
+/** Botsers aan het meer: stammen, lantaarns, banken en de bouwwerken van Ngọc Sơn. */
+export function meerBotsers(m: Meer, ind: MeerIndeling): Obb[] {
+  const uit: Obb[] = [];
+  for (const b of ind.bomen) uit.push({ x: b.x, z: b.z, hx: 0.25, hz: 0.25, yaw: 0 });
+  for (const l of ind.lampen) uit.push({ x: l.x, z: l.z, hx: 0.1, hz: 0.1, yaw: 0 });
+  for (const b of ind.banken) uit.push({ x: b.x, z: b.z, hx: 0.85, hz: 0.25, yaw: b.yaw });
+  if (m.ngocSon) uit.push(...ngocSonBotsers());
+  return uit;
+}
+
+/** Onderdelen van de oever (bomen, lantaarns, banken, Ngọc Sơn); het water zelf tekent Meer.tsx. */
+export function meerParts(ind: MeerIndeling, m?: Meer): PartSet {
+  const set: PartSet = m?.ngocSon ? ngocSonParts() : {};
   for (const b of ind.bomen) {
     const dik = b.soort === 'wilg' ? 0.36 : 0.46;
     rod(set, 'stam', [b.x, 0, b.z], [b.x, b.hoogte * 0.8, b.z], dik, STAD.stam);

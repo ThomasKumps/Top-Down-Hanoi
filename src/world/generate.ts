@@ -41,6 +41,6 @@ export function buildParts(layout: Layout, settings: WorldSettings): PartSet {
     sidewalkParts(layout.street, layout.sidewalk, settings),
     eindpandParts(layout.eindpanden),
     jubileumParts(layout.street, layout.parcels, settings),
-    layout.meer ? meerParts(layout.meer) : {},
+    layout.meer ? meerParts(layout.meer, layout.street.def.meer) : {},
   );
 }

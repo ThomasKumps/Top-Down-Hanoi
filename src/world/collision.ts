@@ -11,7 +11,7 @@ import type { Layout } from './generate';
 import type { Street } from './street';
 import { curbFrame, STOEP, SCOOTER_HALF } from './sidewalk';
 import { parcelFrame } from './facades';
-import { uitHetWater } from './meer';
+import { meerBotsers, opBrugOfEiland, uitHetWater } from './meer';
 
 export type Obb = { x: number; z: number; hx: number; hz: number; yaw: number };
 export type Circle = { x: number; z: number; r: number };
@@ -137,7 +137,13 @@ export class Colliders {
     const meer = this.street.def.meer;
     if (!meer) return w;
     const droog = uitHetWater(meer, w.x, w.z, r);
-    return droog ? { x: droog[0], z: droog[1], moved: true } : w;
+    const oever = droog ? { x: droog[0], z: droog[1], moved: true } : w;
+    if (!oever.moved) return oever;
+    // Op de brug of het eiland? Anders het dichtstbijzijnde van oever, brug en eiland
+    const v = opBrugOfEiland(meer, x, z, r);
+    if (v && v.afstand < 1e-6) return { x, z, moved: false };
+    if (v && v.afstand < Math.hypot(oever.x - x, oever.z - z)) return { x: v.x, z: v.z, moved: true };
+    return oever;
   }
 
   private clampStrook(x: number, z: number, r: number): { x: number; z: number; moved: boolean } {
@@ -271,11 +277,7 @@ export function buildColliders(layout: Layout): Colliders {
     const [hx, , hz] = f.world(0, 0, HANH_VOOR_GEVEL);
     boxes.push({ x: hx, z: hz, hx: 0.25, hz: 0.25, yaw: f.yaw });
   }
-  // Aan het meer: stammen, lantaarns en banken
-  if (layout.meer) {
-    for (const b of layout.meer.bomen) boxes.push({ x: b.x, z: b.z, hx: 0.25, hz: 0.25, yaw: 0 });
-    for (const l of layout.meer.lampen) boxes.push({ x: l.x, z: l.z, hx: 0.1, hz: 0.1, yaw: 0 });
-    for (const b of layout.meer.banken) boxes.push({ x: b.x, z: b.z, hx: 0.85, hz: 0.25, yaw: b.yaw });
-  }
+  // Aan het meer: stammen, lantaarns, banken en de bouwwerken van Ngọc Sơn
+  if (layout.meer && street.def.meer) boxes.push(...meerBotsers(street.def.meer, layout.meer));
   return new Colliders(street, boxes, slow, zijOpeningen(layout));
 }

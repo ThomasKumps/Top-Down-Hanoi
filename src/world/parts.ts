@@ -63,6 +63,13 @@ export const PART_STYLE = {
   stam: { geo: 'cyl', cut: true, schaduw: true },
   kruin: { geo: 'bol', cut: true, schaduw: true },
   bank: { geo: 'box', cut: true },
+  // Đền Ngọc Sơn, de brug Thê Húc en Tháp Bút (ngocSon.ts)
+  tempel: { geo: 'box', cut: true, schaduw: true },
+  zuil: { geo: 'cyl', cut: true, schaduw: true },
+  brug: { geo: 'box', cut: true, schaduw: true },
+  vloer: { geo: 'box' },
+  heuvel: { geo: 'bol', cut: true },
+  toren: { geo: 'box', cut: true, schaduw: true },
 } as const satisfies Record<string, { geo: Geo; cut?: boolean; schaduw?: boolean; licht?: 'nacht' }>;
 
 export type PartKind = keyof typeof PART_STYLE;

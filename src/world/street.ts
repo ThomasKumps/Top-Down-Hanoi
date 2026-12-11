@@ -50,6 +50,10 @@ export type Meer = {
   eilanden: readonly Ring[];
   /** Hoe ver het park achter de stoep aan kant −1 reikt (m). */
   oever: number;
+  /** Bruggen over het water naar de eilanden: begaanbaar, van a (oever) naar b (eiland). */
+  bruggen: readonly { a: readonly [number, number]; b: readonly [number, number]; breedte: number }[];
+  /** Đền Ngọc Sơn, de brug Thê Húc en Tháp Bút (ngocSon.ts) staan hier. */
+  ngocSon?: boolean;
 };
 
 export type Frame = {

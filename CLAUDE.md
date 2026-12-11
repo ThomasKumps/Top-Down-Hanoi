@@ -29,6 +29,10 @@ src/
              meer.ts + Meer.tsx  oever (puur): `inWater`/`uitHetWater` (botsing: clampToWalkable laat aan kant −1
                              het park toe tot het water), `meerIndeling` (wilgen, parkbomen, lantaarns, banken),
                              `meerParts`; Meer.tsx tekent water (eilanden als gat), stenen rand en wandelpad
+             ngocSon.ts      vaste bouwwerken aan het meer (stap 1b): brug Thê Húc (`THE_HUC`, `def.meer.bruggen`),
+                             poorten Đài Nghiên en Đắc Nguyệt, Đền Ngọc Sơn (drie zalen, veranda, `TEMPEL_DEUR`),
+                             Đình Trấn Ba, Tháp Bút; `ngocSonParts`/`ngocSonBotsers`/`ngocSonVrij` (geen bomen).
+                             Botsing: `opBrugOfEiland` (meer.ts) maakt brug en eiland begaanbaar
              facades.ts      gevelgenerator: percelen → onderdelen (tabel 3.1)
              sidewalk.ts     scooters, krukjes, kraampjes, palen, draden, lampionsnoeren
              keyBuildings.ts sleutelpanden (zilverwinkel, familiehuis); generator laat hun perceel vrij

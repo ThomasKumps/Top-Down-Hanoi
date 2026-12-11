@@ -16,6 +16,7 @@
  * een wandelpad langs het water (meer.ts).
  */
 import type { StreetDef } from './street';
+import { THE_HUC } from './ngocSon';
 
 export const MEER_OORSPRONG = { lat: 21.0306, lon: 105.8528 } as const;
 
@@ -33,7 +34,7 @@ export const MEER_WATER: readonly (readonly [number, number])[] = [
   [21.1, -23.4],
 ];
 
-/** Eiland van Đền Ngọc Sơn (OSM way 39168425): geen water. De brug en de tempel volgen in stap 1b. */
+/** Eiland van Đền Ngọc Sơn (OSM way 39168425): geen water; over de brug Thê Húc begaanbaar (ngocSon.ts). */
 export const NGOC_SON_EILAND: readonly (readonly [number, number])[] = [
   [-62.4, 0], [-64.9, -9.8], [-64.5, -17.2], [-61.5, -24.2], [-56.7, -28.6], [-50.3, -31.4], [-37.5, -33.7],
   [-32.9, -33.3], [-25.6, -30.0], [-21.6, -24.0], [-21.2, -20.7], [-21.3, -9.0], [-22.8, -3.7], [-30.0, 7.9],
@@ -63,9 +64,9 @@ export const HO_GUOM: StreetDef = {
   oneway: -1,
   roadWidth: 9,
   sidewalkWidth: 3.5,
-  // Bij de brug naar Đền Ngọc Sơn (stap 1b)
+  // Tegenover de poort naar de brug van Đền Ngọc Sơn
   startS: 215,
-  meer: { water: MEER_WATER, eilanden: [NGOC_SON_EILAND], oever: OEVER_DIEPTE },
+  meer: { water: MEER_WATER, eilanden: [NGOC_SON_EILAND], oever: OEVER_DIEPTE, bruggen: [THE_HUC], ngocSon: true },
   // Kant +1 = de stad; het meer (kant −1) heeft geen zijstraten. De uiteinden blijven open: de weg
   // loopt in werkelijkheid verder rond het meer (straatEinden).
   gaps: [
