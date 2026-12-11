@@ -1322,7 +1322,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | 1 | Het ziekenhuis in beeld | Alleen het bedbeeld (set `bed`), geen lopende gang of plek op de kaart. De gang en binnenplaats komen met de kernmissie van juni |
 | 2 | Hoe je erheen gaat | De knop *Visit Ba* in het notitieboek, alleen op de laatste speldag, met één bevestiging (*The month ends after this.*); anders vanzelf aan het einde van die dag |
 | 3 | Na het bezoek | De maand sluit meteen af: wat nog open staat, mislukt eerst (mislukkingsknopen), dan de maandafsluiting. Wie het bezoek uitstelt, houdt dus tijd voor klussen |
-| 4 | Naam en kaartje | *The state hospital*, zonder echte naam van een Hanoise ziekenhuis |
+| 4 | Naam en kaartje | *The state hospital*, zonder de echte naam van een ziekenhuis in Hanoi |
 | 5 | De opening (fooi) | De opening bestaat nog niet. Tot dan zet `VAR opening_fooi` (standaard nee; schakelaar in het testpaneel) alleen de plek in mei (gang of raam); Th verschuift er nu niet door |
 | 6 | Het bed als meter | Vijf standen op Th (0–1, 2–3, 4–5, 6, 7), zoals de tabel in 13.1: plek (alleen waar het verhaal niets vastlegt), houding, infuus, kom, handen |
 | 7 | Te weinig Geld | Geen keuze: de arts loopt door, Th −1 extra (9.1), en Thanh stelt de geldvraag niet; een eigen zin in de plaats |
