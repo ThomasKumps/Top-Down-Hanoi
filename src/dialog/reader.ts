@@ -1,6 +1,6 @@
 import type { Story } from 'inkjs';
 import type { Handeling, Kant } from '../tafel/handelingen';
-import { VOORWERPEN, type Voorwerp } from '../tafel/sets';
+import { BED_PLEKKEN, isBedPlek, VOORWERPEN, type BedPlek, type Voorwerp } from '../tafel/sets';
 import { isVraag, VRAGEN, type Vraag } from '../lot/lot';
 import { personage, personageOpNaam, type Personage } from './personages';
 
@@ -56,10 +56,12 @@ export type TafelActie =
   /** Het tempelbeeld (12.1): `# tempel: vraag` (thanh, ti, huis), `# schud`, `# tempel: uit`. */
   | { soort: 'tempel'; vraag: Vraag }
   | { soort: 'schud' }
+  /** Het ziekenhuisbed (13.1): `# bed: gang|raam`, `# bed: uit`. */
+  | { soort: 'bed'; plek: BedPlek }
   | Handeling;
 
 /** Tags die een handeling aan tafel zijn; ze komen in `acties`, niet in `tags`. */
-const ACTIE_TAGS = new Set(['tafel', 'schenk', 'drink', 'envelop', 'tempel', 'schud']);
+const ACTIE_TAGS = new Set(['tafel', 'schenk', 'drink', 'envelop', 'tempel', 'schud', 'bed']);
 
 export type Opmaak = {
   /** Handelingen aan tafel, in de volgorde van de tags. */
@@ -142,7 +144,7 @@ export function ontleed(
 }
 
 /** Of het tafelbeeld open is, en met wie: de lezer houdt het bij om fouten in Ink te vinden. */
-export type TafelStand = { open: boolean; gastheer: string; tempel?: boolean };
+export type TafelStand = { open: boolean; gastheer: string; tempel?: boolean; bed?: boolean };
 
 /** Personage-id uit een tag (id of naam). */
 function persoonId(x: string): string | null {
@@ -188,13 +190,30 @@ export function leesActies(ruweTags: readonly string[], stand: TafelStand, meld:
       }
       continue;
     }
+    if (naam === 'bed') {
+      const w = (delen[0] ?? '').toLowerCase();
+      if (delen.length === 1 && w === 'uit') {
+        if (!stand.open || !stand.bed) meld('# bed: uit, maar het bedbeeld is niet open');
+        else uit.push({ soort: 'tafel-uit' });
+        stand.open = false;
+        stand.bed = false;
+      } else if (delen.length !== 1 || !isBedPlek(w)) meld(`# bed verwacht een plek (${BED_PLEKKEN.join(', ')}) of "uit", niet "${delen.join(', ')}"`);
+      else {
+        if (stand.open) meld('# bed, maar het tafelbeeld is al open');
+        else uit.push({ soort: 'bed', plek: w });
+        stand.open = true;
+        stand.bed = true;
+        stand.gastheer = 'thanh';
+      }
+      continue;
+    }
     if (naam === 'schud') {
       if (!stand.open || !stand.tempel) meld('# schud zonder tempelbeeld (eerst # tempel: vraag)');
       else uit.push({ soort: 'schud' });
       continue;
     }
-    if (stand.tempel) {
-      meld(`# ${naam} in het tempelbeeld`);
+    if (stand.tempel || stand.bed) {
+      meld(`# ${naam} in het ${stand.bed ? 'bedbeeld' : 'tempelbeeld'}`);
       continue;
     }
     if (naam === 'tafel') {
@@ -256,7 +275,7 @@ function leesVoorwerp(tags: readonly string[], stand: TafelStand, meld: (tekst: 
     meld(`onbekend voorwerp "${v}" (${VOORWERPEN.join(', ')})`);
     return null;
   }
-  if (!stand.open || stand.tempel) {
+  if (!stand.open || stand.tempel || stand.bed) {
     meld(`keuze op voorwerp "${naam}" zonder tafelbeeld`);
     return null;
   }

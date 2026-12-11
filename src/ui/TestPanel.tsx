@@ -549,7 +549,7 @@ function InkSectie({ settings, layout }: { settings: WorldSettings; layout: Layo
 /** Eén regel zoals de lezer haar ziet, voor het testpaneel. */
 function beschrijf(r: Regel): string {
   const acties = (r.acties ?? []).map((a) =>
-    a.soort === 'tafel' ? `tafel ${a.plek}, ${a.gastheer}` : a.soort === 'tafel-uit' ? 'tafel uit' : a.soort === 'tempel' ? `tempel ${a.vraag}` : a.soort === 'schud' ? 'schud' : a.soort === 'schenk' ? `${a.wie} schenkt voor ${a.voor}` : a.soort === 'drink' ? `${a.wie} drinkt` : 'envelop',
+    a.soort === 'tafel' ? `tafel ${a.plek}, ${a.gastheer}` : a.soort === 'tafel-uit' ? 'tafel uit' : a.soort === 'tempel' ? `tempel ${a.vraag}` : a.soort === 'schud' ? 'schud' : a.soort === 'bed' ? `bed ${a.plek}` : a.soort === 'schenk' ? `${a.wie} schenkt voor ${a.voor}` : a.soort === 'drink' ? `${a.wie} drinkt` : 'envelop',
   );
   const extra = [...acties, r.wacht !== undefined && `wacht ${r.wacht}s`, r.geluid && `geluid ${r.geluid}`, ...Object.entries(r.tags).map(([k, v]) => `${k} ${v}`)]
     .filter(Boolean)
@@ -636,6 +636,9 @@ function LotSectie({ seed }: { seed: number }) {
       <div style={rij}>
         <button style={{ ...knop, flex: 1, height: 28, fontSize: 12 }} onClick={() => startGesprek('test_tempel')}>
           Tempelbeeld: schud de koker
+        </button>
+        <button style={{ ...knop, flex: 1, height: 28, fontSize: 12 }} onClick={() => startGesprek('test_bed')}>
+          Bedbeeld (ziekenhuis)
         </button>
       </div>
       <div style={{ ...rij, flexWrap: 'wrap', gap: 4 }}>

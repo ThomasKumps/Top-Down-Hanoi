@@ -88,6 +88,22 @@ describe('leesActies', () => {
     expect(m).toHaveLength(3);
   });
 
+  it('leest het bedbeeld (13.1): # bed: gang|raam, # bed: uit', () => {
+    const s = stand();
+    const m: string[] = [];
+    const meld = (t: string) => m.push(t);
+    expect(leesActies(['bed: uit'], s, meld)).toEqual([]);
+    expect(leesActies(['bed: Raam'], s, meld)).toEqual([{ soort: 'bed', plek: 'raam' }]);
+    expect(s.gastheer).toBe('thanh');
+    // Geen thee en geen tempel aan het bed
+    expect(leesActies(['schenk: duc', 'tempel: thanh'], s, meld)).toEqual([]);
+    expect(leesActies(['bed: uit'], s, meld)).toEqual([{ soort: 'tafel-uit' }]);
+    expect(s.open).toBe(false);
+    expect(leesActies(['bed: zaal'], s, meld)).toEqual([]);
+    expect(leesActies(['bed: gang'], s, meld)).toEqual([{ soort: 'bed', plek: 'gang' }]);
+    expect(m).toHaveLength(4);
+  });
+
   it('meldt handelingen zonder tafel, onbekende personen en wie niet aan tafel zit', () => {
     const s = stand();
     const m: string[] = [];

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { game } from '../game/state';
 import { buttons, joystick } from '../player/input';
-import { beginSchudden, doeHandeling, handelingBezig, openTafel, openTempel, schuddenBezig, sluitTafel, tafelNu } from '../tafel/tafel';
+import { beginSchudden, doeHandeling, handelingBezig, openBed, openTafel, openTempel, schuddenBezig, sluitTafel, tafelNu } from '../tafel/tafel';
 import { Gesprek, type Keuze, type Melding, type Regel, type Stap, type TafelActie } from './reader';
 import { maakStory, spelWereld } from './story';
 import { noteer } from '../missie/spel';
@@ -73,6 +73,7 @@ function voerUit(acties: readonly TafelActie[]): boolean {
     if (a.soort === 'tafel') openTafel(a.plek, a.gastheer);
     else if (a.soort === 'tafel-uit') sluitTafel();
     else if (a.soort === 'tempel') openTempel(a.vraag);
+    else if (a.soort === 'bed') openBed(a.plek);
     else if (a.soort === 'schud') beginSchudden();
     else if (tafelNu().open) doeHandeling(a);
     else {

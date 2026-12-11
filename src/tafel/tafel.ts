@@ -3,7 +3,7 @@ import { game } from '../game/state';
 import { buttons, joystick } from '../player/input';
 import { schenkRegel, theetekens, verhoudingVan, type Theetekens } from './theetekens';
 import { DUUR, naHandeling, type Handeling, type Tafelspel } from './handelingen';
-import type { Voorwerp } from './sets';
+import type { BedPlek, Voorwerp } from './sets';
 import { vraagNu, type Vraag } from '../lot/lot';
 import { nieuwSchudden, stapSchudden, type SchudFase, type SchudKlank, type Schudden } from '../lot/schudden';
 
@@ -15,8 +15,8 @@ export type TafelToestand = {
   open: boolean;
   toon: boolean;
   zwart: boolean;
-  /** De theetafel (8.1) of het tempelbeeld (12.1): het altaar en de koker met stokjes. */
-  set: 'tafel' | 'tempel';
+  /** De theetafel (8.1), het tempelbeeld (12.1: altaar en koker) of het ziekenhuisbed (13.1). */
+  set: 'tafel' | 'tempel' | 'bed';
   /** Tempelbeeld: de vraag van Đức, en het nummer van het gevallen stokje (in beeld, 12.2). */
   vraag: Vraag | null;
   stokje: number | null;
@@ -24,7 +24,7 @@ export type TafelToestand = {
   schudt: boolean;
   /** Tempelbeeld: het nummer staat even groot in beeld (daarna klein en grijs boven het versje). */
   groot: boolean;
-  /** Plek (sleutelpand-id of vrije naam): bepaalt de wereld en dus hout en licht. */
+  /** Plek (sleutelpand-id of vrije naam): bepaalt de wereld en dus hout en licht. Bij het bed: `gang` of `raam`. */
   plek: string;
   /** Personage-id van de gastheer. */
   gastheer: string;
@@ -129,6 +129,15 @@ export function openTafel(plek: string, gastheer: string, spel: Partial<Tafelspe
   joystick.x = joystick.y = 0;
   buttons.action = buttons.horn = buttons.run = false;
   zet({ open: true, set: 'tafel', vraag: null, stokje: null, schudt: false, groot: false, plek, gastheer });
+  wissel({ toon: true });
+}
+
+/** Naar het ziekenhuisbed (13.1, `# bed: gang|raam`): de gastheer is Thanh. */
+export function openBed(plek: BedPlek) {
+  if (toestand.open) return;
+  joystick.x = joystick.y = 0;
+  buttons.action = buttons.horn = buttons.run = false;
+  zet({ open: true, set: 'bed', vraag: null, stokje: null, schudt: false, groot: false, plek, gastheer: 'thanh' });
   wissel({ toon: true });
 }
 

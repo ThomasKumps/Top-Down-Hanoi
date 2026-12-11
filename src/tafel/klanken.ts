@@ -159,3 +159,93 @@ export function speelTempelKlank(k: TempelKlank) {
     /* geen geluid */
   }
 }
+
+/**
+ * Het ziekenhuis (13.2, 1.9): het zoemen van de tl-buis, bij het raam regen tegen het glas, in de
+ * gang het sissen van een gaspitje. Loopt tot `stop()`; zacht, onder de stemmen.
+ */
+export function startZiekenhuisGeluid(plek: 'gang' | 'raam'): () => void {
+  const a = audio();
+  if (!a) return () => {};
+  const bronnen: AudioScheduledSourceNode[] = [];
+  const uit = a.createGain();
+  try {
+    const t = a.currentTime + 0.01;
+    uit.gain.setValueAtTime(0.0001, t);
+    uit.gain.exponentialRampToValueAtTime(1, t + 0.8);
+    uit.connect(a.destination);
+    // Zoem: 100 Hz (twee keer de netfrequentie) met boventonen, gedempt
+    for (const [freq, v] of [
+      [100, 0.012],
+      [200, 0.006],
+      [300, 0.003],
+    ] as const) {
+      const o = a.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = freq;
+      const f = a.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = 900;
+      const g = a.createGain();
+      g.gain.value = v;
+      o.connect(f).connect(g).connect(uit);
+      o.start(t);
+      bronnen.push(o);
+    }
+    const lus = (filter: BiquadFilterType, freq: number, v: number) => {
+      const b = ruis(a, 2.3);
+      b.loop = true;
+      const f = a.createBiquadFilter();
+      f.type = filter;
+      f.frequency.value = freq;
+      const g = a.createGain();
+      g.gain.value = v;
+      b.connect(f).connect(g).connect(uit);
+      b.start(t);
+      bronnen.push(b);
+    };
+    if (plek === 'raam') lus('highpass', 1800, 0.05);
+    else lus('bandpass', 3200, 0.012);
+  } catch {
+    /* geen geluid */
+  }
+  return () => {
+    try {
+      const t = a.currentTime;
+      uit.gain.cancelScheduledValues(t);
+      uit.gain.setValueAtTime(Math.max(uit.gain.value, 0.0001), t);
+      uit.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+      for (const b of bronnen) b.stop(t + 0.45);
+    } catch {
+      /* al gestopt */
+    }
+  };
+}
+
+/** Iemand verderop in de gang hoest: twee korte, doffe stoten. */
+export function speelHoest() {
+  const a = audio();
+  if (!a) return;
+  try {
+    const t0 = a.currentTime + 0.01;
+    for (const [dt, v] of [
+      [0, 0.05],
+      [0.32, 0.035],
+    ] as const) {
+      const t = t0 + dt;
+      const bron = ruis(a, 0.22);
+      const f = a.createBiquadFilter();
+      f.type = 'bandpass';
+      f.Q.value = 1.2;
+      f.frequency.value = 420;
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      bron.connect(f).connect(g).connect(a.destination);
+      bron.start(t);
+    }
+  } catch {
+    /* geen geluid */
+  }
+}

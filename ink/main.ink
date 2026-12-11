@@ -37,5 +37,6 @@ INCLUDE xinxam.ink
 INCLUDE kieu.ink
 INCLUDE tempel.ink
 INCLUDE tempel_meer.ink
+INCLUDE ziekenhuis.ink
 
 -> END

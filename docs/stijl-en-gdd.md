@@ -199,7 +199,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Goedgekeurd |
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Goedgekeurd |
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Goedgekeurd |
-| 13 | Ziekenhuisbezoek | 4. Maand mei | 2, 3 | Concept |
+| 13 | Ziekenhuisbezoek | 4. Maand mei | 2, 3 | Goedgekeurd |
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Te schrijven |
 
 **Vast sjabloon per module:** doel en pijler · ontwerp (hoe het speelt) · stijl (hoe het eruitziet en klinkt) · klaar als (wat je op je telefoon moet kunnen zien of doen) · bouwopdracht voor Claude Code.
@@ -1224,7 +1224,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ## 13. Ziekenhuisbezoek
 
-> **Concept ter goedkeuring (11 dec. 2026).** Gebaseerd op de verhaalbijbel: tabblad Verhaalbijbel (het bezoek is verplicht en kost tijd; Thanhs meter; Bói Kiều aan het ziekenbed), Mei 2010 (*De eerste envelop*: verloop, kernzinnen, de keuze over het geld), Juni tot Oktober (één bezoek per maand, vanaf juli met een flashback), Locaties (Ziekenhuiscircuit: gangen vol brancards en matjes, twee patiënten per bed, familie die rijst kookt, tl-licht, regen tegen de ramen), Missies (de envelop en de klok van Th) en Productieoverzicht (zes bezoeken verplicht te zien; het ziekenhuis komt het vaakst terug: "investeer daar eerst in"). Wat de verhaalbijbel openlaat, staat als voorstel in 13.5.
+> **Goedgekeurd op 11 dec. 2026**, met de voorstellen uit 13.5. Gebaseerd op de verhaalbijbel: tabblad Verhaalbijbel (het bezoek is verplicht en kost tijd; Thanhs meter; Bói Kiều aan het ziekenbed), Mei 2010 (*De eerste envelop*: verloop, kernzinnen, de keuze over het geld), Juni tot Oktober (één bezoek per maand, vanaf juli met een flashback), Locaties (Ziekenhuiscircuit: gangen vol brancards en matjes, twee patiënten per bed, familie die rijst kookt, tl-licht, regen tegen de ramen), Missies (de envelop en de klok van Th) en Productieoverzicht (zes bezoeken verplicht te zien; het ziekenhuis komt het vaakst terug: "investeer daar eerst in"). Wat de verhaalbijbel openlaat, staat als voorstel in 13.5.
 
 **Doel:** elke maand eindigt aan het bed van Thanh. De speler ziet zonder getal hoe het met zijn vader gaat, betaalt de envelop (of kan het niet), en hoort een vers dat meer weet dan Thanh zegt. **Pijler:** 2 (elke keuze kost iets), met 3 (kijken in plaats van uitleggen) aan het bed. **Mijlpaal:** 4, maand mei. Klaar is dit hoofdstuk als *De eerste envelop* van begin tot einde speelbaar is, als laatste van de maand, en de maandafsluiting erna volgt.
 
@@ -1306,7 +1306,7 @@ De plek in mei is in de verhaalbijbel vast (de gang, of iets beter met de fooi);
 Tweede deel van mijlpaal 4 (maand mei). Lees hoofdstuk 13 (Ziekenhuisbezoek) in docs/stijl-en-gdd.md, plus 5.1, 8.1, 9.1, 11.1 en 12.
 
 Opdracht:
-1. Het bedbeeld: set `bed` in het tafelsysteem (sets.ts: bed, deken, nachtkastje, kom, infuus, boek; stijl Ziekenhuiscircuit), de gang of het raam erachter, de tl-buis die flikkert, tijdelijke klanken. Ink-tags `# bed: gang|raam|uit`. Proefknoop in het testpaneel.
+1. Het bedbeeld: set `bed` in het tafelsysteem (sets.ts: bed, deken, nachtkastje, kom, infuus, boek; stijl Ziekenhuiscircuit), de gang of het raam erachter, de tl-buis die flikkert, tijdelijke klanken. Ink-tags `# bed: gang|raam|uit`. Proefknoop in het testpaneel. **Gedaan (11 dec. 2026):** `BED`, `BED_CAMERA`, `bedStijl` en `tlNiveau`/`hoestIn` (seedbaar flikkeren en hoesten) in sets.ts, `src/tafel/Bedbeeld.tsx`; Thanh ligt op een brancard, in de gang (andere brancards, een slaper op een mat, familie bij een gaspitje met damp) of bij het raam (regenstrepen, een lantaarn buiten). Klanken: zoem, regen of gaspitje, af en toe een hoest. Proef: `test_bed` in `ink/ziekenhuis.ink` (testpaneel, Lot: *Bedbeeld (ziekenhuis)*).
 2. Het bed als meter: een pure module (zoals theetekens.ts) die Th omzet in de vijf standen; Thanhs handen en romp, het infuus, de kom. Testpaneel: Th-schuif. Tests.
 3. Handelingen aan het bed: `# boek: geef|open|dicht`, `# arts`, `# arts: weg`, `# envelop: arts`; Ink-functie `envelop()` (betaalt via envelopNu, één keer per maand). Tests.
 4. De missie: soort `ziekenhuis` (verplicht, één per maand), de knop *Visit Ba* op de laatste speldag, vanzelf na de laatste dag (via maandWacht, na de mislukkingsknopen), daarna de maandafsluiting; in de save.
@@ -1315,7 +1315,7 @@ Opdracht:
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
 
-### 13.5 Voorstellen ter beslissing
+### 13.5 Beslissingen (goedgekeurd op 11 dec. 2026)
 
 | Nr | Onderwerp | Voorstel |
 | --- | --- | --- |

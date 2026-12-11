@@ -6,6 +6,7 @@
 import { mix } from '../core/color';
 import { PALETTE as P, type Wereld } from '../core/palette';
 import { SLEUTELPANDEN } from '../world/keyBuildings';
+import { createRng, hashString } from '../core/rng';
 
 /** Laag theetafeltje (voorstel). */
 export const TAFEL = { breedte: 0.9, diepte: 0.6, hoogte: 0.42, blad: 0.035 };
@@ -150,5 +151,123 @@ export function tempelStijl(): TempelStijl {
     fruit: [P.familie.hoofd, P.westerlingen.basis, mix(P.familie.hoofd, P.jubileum.hoofd, 0.5)],
     licht: LICHT.oudeGarde,
     achtergrond: mix(P.stad.basis, P.oudeGarde.basis, 0.25),
+  };
+}
+
+/**
+ * Het bedbeeld (hoofdstuk 13): het ziekenhuisbed van Thanh, gezien vanaf het krukje van Đức. Het bed
+ * staat dwars in beeld, het hoofdeinde links (−x); Đức zit aan de kant +z, de muur van de gang
+ * staat achter het bed (−z). `gang` = een brancard in de gang; `raam` = de betere plek aan het
+ * einde van de gang, bij het raam (13.1, met de fooi uit de opening).
+ */
+export const BED_PLEKKEN = ['gang', 'raam'] as const;
+export type BedPlek = (typeof BED_PLEKKEN)[number];
+export function isBedPlek(x: string): x is BedPlek {
+  return (BED_PLEKKEN as readonly string[]).includes(x);
+}
+
+/** Maten van het bedbeeld in meter (voorstel). */
+export const BED = {
+  /** De brancard: lengte langs x, breedte langs z; `hoogte` = bovenkant van het frame. */
+  brancard: { lengte: 1.9, breedte: 0.64, hoogte: 0.7, matras: 0.07, x: 0, z: -0.3 },
+  kussen: { x: -0.74, b: 0.32, d: 0.44, h: 0.09 },
+  /** Thanh: hoofd op het kussen, lichaam onder de deken. */
+  hoofd: { x: -0.72, r: 0.095 },
+  deken: { x0: -0.52, x1: 0.92, h: 0.11 },
+  nachtkastje: { x: -1.27, z: -0.38, b: 0.42, d: 0.4, h: 0.66 },
+  kom: { x: -1.36, z: -0.3, r: 0.065, h: 0.05 },
+  boek: { x: -1.16, z: -0.42, b: 0.15, d: 0.21, h: 0.032 },
+  infuus: { x: -1.02, z: -0.78, hoogte: 1.35 },
+  wand: { z: -1.35 },
+  /** Tl-buis op de muur boven het bed. */
+  tl: { x: -1.3, y: 1.45, lengte: 0.8 },
+  raam: { x: 0.35, y: 1.35, b: 1.3, h: 0.95 },
+  gaspit: { x: 1.55, z: -0.95 },
+} as const;
+
+/** Camera van het bedbeeld: Đức zit op een krukje naast het bed en kijkt erop neer (voorstel). */
+export const BED_CAMERA = { fov: 46, positie: [-0.2, 2.0, 1.3] as const, doel: [-0.2, 0.48, -0.55] as const };
+
+/**
+ * De tl-buis flikkert af en toe kort (13.2): seedbaar, per vak van `FLIKKER.vak` seconden hooguit
+ * één keer. Geeft de lichtsterkte 0–1 op tijdstip `t` (seconden sinds het bedbeeld openging).
+ */
+export const FLIKKER = { vak: 7, kans: 0.45, duur: 0.45 };
+export function tlNiveau(t: number, zaad: number): number {
+  const vak = Math.floor(t / FLIKKER.vak);
+  const rng = createRng(hashString(`tl:${zaad}:${vak}`));
+  if (!rng.chance(FLIKKER.kans)) return 1;
+  const begin = rng.range(0.5, FLIKKER.vak - FLIKKER.duur - 0.5);
+  const d = t - vak * FLIKKER.vak - begin;
+  if (d < 0 || d > FLIKKER.duur) return 1;
+  // Drie korte dips: uit, half, uit
+  const fase = Math.floor((d / FLIKKER.duur) * 6);
+  return [0.15, 1, 0.55, 1, 0.1, 0.8][fase] ?? 1;
+}
+
+/** Of er in vak `vak` (van `elke` seconden) iemand hoest, en wanneer (seconden na het begin van het vak). */
+export function hoestIn(vak: number, zaad: number, elke = 9): number | null {
+  const rng = createRng(hashString(`hoest:${zaad}:${vak}`));
+  return rng.chance(0.4) ? rng.range(0, elke) : null;
+}
+
+export type BedStijl = {
+  tl: string;
+  beton: string;
+  /** Onderste helft van de muur: geschilderd, zoals in oude ziekenhuizen. */
+  plint: string;
+  vloer: string;
+  staal: string;
+  laken: string;
+  deken: string;
+  pyjamaWit: string;
+  pyjamaBlauw: string;
+  haar: string;
+  kastje: string;
+  kom: string;
+  pap: string;
+  boek: string;
+  boekRand: string;
+  infuus: string;
+  glas: string;
+  regen: string;
+  lantaarn: string;
+  figuur: string;
+  mat: string;
+  pan: string;
+  vlam: string;
+  damp: string;
+  achtergrond: string;
+};
+
+/** Kleuren van het Ziekenhuiscircuit (1.3): tl-groen, gelig wit, beton. Alles gemengd uit het palet. */
+export function bedStijl(): BedStijl {
+  const Z = P.ziekenhuis;
+  return {
+    tl: mix(Z.hoofd, P.westerlingen.hoofd, 0.45),
+    beton: mix(Z.basis, Z.accent, 0.2),
+    plint: mix(Z.hoofd, Z.basis, 0.45),
+    vloer: mix(Z.basis, P.stad.basis, 0.35),
+    staal: mix(P.oudeGarde.hoofd, Z.basis, 0.45),
+    laken: Z.accent,
+    deken: mix(Z.hoofd, Z.accent, 0.55),
+    pyjamaWit: mix(P.westerlingen.hoofd, Z.accent, 0.3),
+    pyjamaBlauw: mix(P.familie.accent, P.westerlingen.hoofd, 0.15),
+    haar: mix(P.oudeGarde.hoofd, P.stad.basis, 0.45),
+    kastje: mix(Z.basis, P.westerlingen.hoofd, 0.35),
+    kom: mix(P.westerlingen.hoofd, Z.accent, 0.2),
+    pap: mix(Z.accent, P.stad.hoofd, 0.25),
+    boek: mix(P.oudeGarde.accent, P.oudeGarde.basis, 0.45),
+    boekRand: mix(Z.accent, P.stad.hoofd, 0.35),
+    infuus: mix(P.westerlingen.hoofd, Z.hoofd, 0.25),
+    glas: mix(P.stad.basis, P.familie.accent, 0.3),
+    regen: mix(P.familie.accent, P.westerlingen.hoofd, 0.55),
+    lantaarn: mix(P.familie.hoofd, P.westerlingen.hoofd, 0.3),
+    figuur: mix(P.stad.basis, Z.basis, 0.35),
+    mat: mix(P.stad.hoofd, Z.basis, 0.35),
+    pan: mix(P.oudeGarde.hoofd, Z.basis, 0.3),
+    vlam: mix(P.familie.accent, P.westerlingen.hoofd, 0.35),
+    damp: mix(Z.accent, P.westerlingen.hoofd, 0.5),
+    achtergrond: mix(P.stad.basis, Z.basis, 0.22),
   };
 }

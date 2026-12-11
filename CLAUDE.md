@@ -182,6 +182,9 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              nummer in grijs erboven. Klanken: `speelTempelKlank` (gong, ratel, val). Proef `test_tempel` (xinxam.ink).
              Tempelwachter (stap 5): personage `wachter` op `TEMPEL_WACHTER` (ngocSon.ts, alleen aan het meer), knoop
              `wachter_praten` (ink/tempel.ink); EXTERNAL `magLot()` = `kanVragen` (één vraag per speldag). Personen.tsx: `Figuur` met `KLEDING` per id.
+  Ziekenhuis (hoofdstuk 13): het bedbeeld is set `bed` in het tafelsysteem (Ink `# bed: gang|raam`, `# bed: uit`; tafel.ts `openBed`,
+             gastheer thanh). sets.ts: `BED`, `BED_CAMERA`, `bedStijl`, `tlNiveau`/`hoestIn` (seedbaar); tafel/Bedbeeld.tsx: brancard, Thanh,
+             nachtkastje (kom, boek), infuus, gang of raam; klanken.ts `startZiekenhuisGeluid`/`speelHoest`. Ink: ink/ziekenhuis.ink (`test_bed`).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 
