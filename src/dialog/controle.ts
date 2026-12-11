@@ -25,8 +25,8 @@ type Variant = { naam: string; wereld: Omit<Wereld, 'meter' | 'verschuif' | 'klu
 
 /** Twee werelden, zodat ook takken op weer, maand en uur gelezen worden. */
 export const VARIANTEN: Variant[] = [
-  { naam: 'mei, droog, ochtend', wereld: { maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, missie: () => 'verborgen', lot: () => 'gunstig', kieu: () => 'rustig' } },
-  { naam: 'oktober, bui, nacht', wereld: { maand: () => 6, dag: () => 3, uur: () => 23, weer: () => 'bui', jubileum: () => 5, gestolen: () => true, missie: () => 'gelukt', lot: () => 'ongunstig', kieu: () => 'gevaar_og' } },
+  { naam: 'mei, droog, ochtend', wereld: { maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, missie: () => 'verborgen', lot: () => 'gunstig', kieu: () => 'rustig', magLot: () => true } },
+  { naam: 'oktober, bui, nacht', wereld: { maand: () => 6, dag: () => 3, uur: () => 23, weer: () => 'bui', jubileum: () => 5, gestolen: () => true, missie: () => 'gelukt', lot: () => 'ongunstig', kieu: () => 'gevaar_og', magLot: () => false } },
 ];
 
 export type ControleOpties = {

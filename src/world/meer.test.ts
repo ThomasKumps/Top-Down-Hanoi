@@ -121,3 +121,17 @@ describe('het meer', () => {
     }
   });
 });
+
+describe('de tempelwachter (12.4 stap 5)', () => {
+  it('staat bij de deur van Đền Ngọc Sơn, aan te spreken vanaf de begaanbare deurplek', async () => {
+    const { plaatsPersonen, PRAAT_AFSTAND, praatbaar } = await import('../npc/personen');
+    const layout = generateLayout(HO_GUOM, 1010);
+    const w = plaatsPersonen(layout).find((p) => p.id === 'wachter');
+    expect(w).toBeDefined();
+    expect(w!.knoop).toBe('wachter_praten');
+    expect(Math.hypot(w!.x - TEMPEL_DEUR.x, w!.z - TEMPEL_DEUR.z)).toBeLessThan(PRAAT_AFSTAND);
+    expect(praatbaar(plaatsPersonen(layout), TEMPEL_DEUR.x, TEMPEL_DEUR.z)?.id).toBe('wachter');
+    // Hij staat niet in een muur
+    expect(buildColliders(layout).clampToWalkable(w!.x, w!.z, 0.2).moved).toBe(false);
+  });
+});

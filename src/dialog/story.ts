@@ -4,7 +4,7 @@ import type { GameState } from '../game/state';
 import { koppel, type Wereld } from './reader';
 import { meldKlus, zetSpoor } from '../game/maandSpel';
 import { missieFuncties } from '../missie/spel';
-import { isVraag, kieuGroep, lot } from '../lot/lot';
+import { isVraag, kieuGroep, lot, kanVragen } from '../lot/lot';
 import { isMeter, METERS, verschuifMeter, waarde, type MeterNaam } from '../game/meters';
 
 /** Een nieuw verhaal uit de gecompileerde Ink (hoofdstuk 7), met de functies uit `wereld`. */
@@ -48,5 +48,6 @@ export function spelWereld(g: GameState, jubileum: () => number): Wereld {
       return lot(g.meters, v);
     },
     kieu: () => kieuGroep(g.meters, g.maandStand.verloop.klussen.laatste),
+    magLot: () => kanVragen(g.lot, g.clock),
   };
 }

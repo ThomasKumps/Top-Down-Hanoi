@@ -39,10 +39,12 @@ export type Wereld = {
   lot(vraag: string): string;
   /** Hoofdstuk 12, Bói Kiều: de groep uit Ag en het minst vertrouwde kamp. */
   kieu(): string;
+  /** Hoofdstuk 12: mag Đức vandaag nog een vraag stellen in de tempel (één per speldag)? */
+  magLot(): boolean;
 };
 
 /** Ink-functies die de schrijver moet declareren met EXTERNAL (zie ink/main.ink). */
-export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen', 'klus', 'spoor', 'bied', 'gelukt', 'mislukt', 'missie', 'lot', 'kieu'] as const;
+export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen', 'klus', 'spoor', 'bied', 'gelukt', 'mislukt', 'missie', 'lot', 'kieu', 'magLot'] as const;
 
 /**
  * Wat een regel aan tafel laat gebeuren (8.1), vóór de tekst van die regel:
@@ -279,6 +281,7 @@ export function koppel(story: Story, wereld: Wereld) {
   story.BindExternalFunction('missie', (id: string) => wereld.missie(id), true);
   story.BindExternalFunction('lot', (v: string) => wereld.lot(v), true);
   story.BindExternalFunction('kieu', () => wereld.kieu(), true);
+  story.BindExternalFunction('magLot', () => wereld.magLot(), true);
 }
 
 /**

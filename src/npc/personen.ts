@@ -5,6 +5,7 @@
 import type { Layout } from '../world/generate';
 import { parcelFrame } from '../world/facades';
 import { keyBuildingsFor } from '../world/keyBuildings';
+import { TEMPEL_WACHTER } from '../world/ngocSon';
 
 /** Hoe dichtbij Đức moet staan om iemand aan te spreken (m, voorstel). */
 export const PRAAT_AFSTAND = 1.8;
@@ -14,7 +15,7 @@ export const NAAM_AFSTAND = 9;
 export const HANH_VOOR_GEVEL = 1.35;
 
 /** Welke Ink-knoop begint als Đức een personage aanspreekt (de controle in dialog/ gebruikt dit). */
-export const PERSOON_KNOOP: Record<string, string> = { hanh: 'hanh_praten' };
+export const PERSOON_KNOOP: Record<string, string> = { hanh: 'hanh_praten', wachter: 'wachter_praten' };
 
 export type Persoon = {
   /** Id uit dialog/personages.ts. */
@@ -37,6 +38,11 @@ export function plaatsPersonen(layout: Layout): Persoon[] {
     const f = parcelFrame(layout.street, k);
     const [x, , z] = f.world(0, 0, HANH_VOOR_GEVEL);
     uit.push({ id: 'hanh', knoop: PERSOON_KNOOP.hanh, x, z, yaw: f.yaw, rustYaw: f.yaw });
+  }
+  // De tempelwachter van Đền Ngọc Sơn (hoofdstuk 12), alleen aan het meer
+  if (layout.street.def.meer?.ngocSon) {
+    const w = TEMPEL_WACHTER;
+    uit.push({ id: 'wachter', knoop: PERSOON_KNOOP.wachter, x: w.x, z: w.z, yaw: w.yaw, rustYaw: w.yaw });
   }
   return uit;
 }

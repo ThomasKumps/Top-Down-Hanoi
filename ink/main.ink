@@ -24,6 +24,8 @@ EXTERNAL missie(id)
 // kieu() de groep "rustig", "onrust_og", "onrust_ng", "gevaar_og" of "gevaar_ng". Verandert niets.
 EXTERNAL lot(vraag)
 EXTERNAL kieu()
+// magLot(): mag Đức vandaag nog een vraag stellen in de tempel (één per speldag)?
+EXTERNAL magLot()
 
 INCLUDE test.ink
 INCLUDE hanh.ink
@@ -33,5 +35,6 @@ INCLUDE bun_cha.ink
 INCLUDE og.ink
 INCLUDE xinxam.ink
 INCLUDE kieu.ink
+INCLUDE tempel.ink
 
 -> END

@@ -13,7 +13,7 @@ describe('Ink', () => {
 
   it('de runtime kan een knoop afspelen', () => {
     const story = new Story(compileerInk(leesInkMap('ink')).json!);
-    koppel(story, { meter: () => 0, verschuif: () => {}, maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, klus: () => {}, spoor: () => {}, bied: () => {}, gelukt: () => {}, mislukt: () => {}, missie: () => 'verborgen', lot: () => 'gunstig', kieu: () => 'rustig' });
+    koppel(story, { meter: () => 0, verschuif: () => {}, maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, klus: () => {}, spoor: () => {}, bied: () => {}, gelukt: () => {}, mislukt: () => {}, missie: () => 'verborgen', lot: () => 'gunstig', kieu: () => 'rustig', magLot: () => true });
     story.ChoosePathString('test_hallo');
     expect(story.ContinueMaximally()).toContain('Testing');
   });

@@ -178,6 +178,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `tempelSpel` (vast, zaad = seed van de wereld; de val roept `vraagNu`). Ink: `# tempel: vraag`, `# schud` (tekst
              wacht tot het stokje viel), `# tempel: uit`. TafelLaag: knop Hold to shake, groot nummer; Dialoog: versje kleiner,
              nummer in grijs erboven. Klanken: `speelTempelKlank` (gong, ratel, val). Proef `test_tempel` (xinxam.ink).
+             Tempelwachter (stap 5): personage `wachter` op `TEMPEL_WACHTER` (ngocSon.ts, alleen aan het meer), knoop
+             `wachter_praten` (ink/tempel.ink); EXTERNAL `magLot()` = `kanVragen` (één vraag per speldag). Personen.tsx: `Figuur` met `KLEDING` per id.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

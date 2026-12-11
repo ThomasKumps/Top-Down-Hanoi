@@ -35,6 +35,8 @@ export const PERSONAGES: Personage[] = [
   // Oude garde, mei: Cô Lan (chè op de nachtmarkt) en Khoa (int voor Bà Hạnh), zonder portret
   { id: 'colan', naam: 'Cô Lan', namen: ['Cô Lan', 'Co Lan'], uitdrukkingen: [], rand: P.oudeGarde.accent, silhouet: [P.oudeGarde.basis, HUID] },
   { id: 'khoa', naam: 'Khoa', namen: ['Khoa'], uitdrukkingen: [], rand: P.oudeGarde.accent, silhouet: [P.familie.basis, HUID] },
+  // De tempelwachter van Đền Ngọc Sơn (hoofdstuk 12): oude garde, zonder portret
+  { id: 'wachter', naam: 'Temple keeper', namen: ['Temple keeper', 'Keeper'], uitdrukkingen: [], rand: P.oudeGarde.accent, silhouet: [P.oudeGarde.hoofd, HUID] },
   { id: 'toerist', naam: 'Tourist', namen: ['Tourist'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.stad.accent, HUID] },
   { id: 'verkoper', naam: 'Vendor', namen: ['Vendor'], uitdrukkingen: [], rand: P.stad.hoofd, silhouet: [P.familie.basis, HUID] },
   { id: 'buur', naam: 'Neighbour', namen: ['Neighbour', 'Neighbor'], uitdrukkingen: [], rand: P.stad.accent, silhouet: [P.stad.accent, HUID] },

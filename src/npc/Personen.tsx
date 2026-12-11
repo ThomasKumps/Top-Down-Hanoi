@@ -12,13 +12,26 @@ import { npc } from './store';
 import type { Layout } from '../world/generate';
 
 /** Kleding van Bà Hạnh (1.6): donkerbruine áo bà ba, haar in een knot, zilveren armband. */
-const HANH = {
+type Kleding = { bloes: string; broek: string; haar: string; armband: string | null; knot: boolean; poetst: boolean };
+const HANH: Kleding = {
   // Donkerbruin (1.6), maar licht genoeg om tegen de straat op te vallen
   bloes: mix(P.oudeGarde.basis, P.familie.basis, 0.75),
   broek: P.stad.basis,
   haar: mix(P.oudeGarde.hoofd, STAD.haar, 0.45),
   armband: P.oudeGarde.hoofd,
+  knot: true,
+  poetst: true,
 };
+/** De tempelwachter (12.1): oude man in een lichtgrijze bloes, kort grijs haar, handen langs het lichaam. */
+const WACHTER: Kleding = {
+  bloes: mix(P.oudeGarde.hoofd, P.ziekenhuis.accent, 0.4),
+  broek: mix(P.oudeGarde.basis, P.stad.basis, 0.4),
+  haar: mix(P.oudeGarde.hoofd, P.westerlingen.hoofd, 0.4),
+  armband: null,
+  knot: false,
+  poetst: false,
+};
+const KLEDING: Record<string, Kleding> = { hanh: HANH, wachter: WACHTER };
 const CONTOUR = P.westerlingen.hoofd;
 /** Naam boven het hoofd (1.7), in het lettertype van de interface. */
 const NAAM_STIJL: CSSProperties = {
@@ -41,8 +54,11 @@ function Deel({ geo, kleur, ...props }: { geo: React.ReactNode; kleur: string } 
   );
 }
 
-/** Bà Hạnh: iets kleiner en ronder dan Đức; ze poetst zilver zolang niemand met haar praat. */
-function Hanh({ p }: { p: Persoon }) {
+/**
+ * Een personage met een naam: iets kleiner en ronder dan Đức. Bà Hạnh poetst zilver zolang niemand
+ * met haar praat; de tempelwachter staat stil.
+ */
+function Figuur({ p, k: HANH }: { p: Persoon; k: Kleding }) {
   const root = useRef<THREE.Group>(null);
   const arm = useRef<THREE.Group>(null);
   const rand = useRef<THREE.MeshBasicMaterial>(null);
@@ -55,7 +71,7 @@ function Hanh({ p }: { p: Persoon }) {
     const praatbaar = game.praatbaar === p.id;
     const inGesprek = game.gesprekMet !== null && Math.hypot(game.gesprekMet.x - p.x, game.gesprekMet.z - p.z) < 0.01;
     // Poetsen: kleine cirkeltjes met de rechterhand
-    if (arm.current) arm.current.rotation.x = inGesprek ? -0.2 : -0.9 + Math.sin(game.time * 5) * 0.12;
+    if (arm.current) arm.current.rotation.x = !HANH.poetst ? 0 : inGesprek ? -0.2 : -0.9 + Math.sin(game.time * 5) * 0.12;
     // Zacht pulserende contour als je haar kunt aanspreken (1.7)
     if (rand.current) rand.current.opacity = praatbaar && !inGesprek ? 0.35 + 0.25 * Math.sin(game.time * 4) : 0;
     // Naam als je dichtbij komt (1.7)
@@ -82,13 +98,15 @@ function Hanh({ p }: { p: Persoon }) {
       {/* Rechterarm: poetst, met de zilveren armband */}
       <group ref={arm} position={[-0.27, 1.24, 0]}>
         <Deel geo={<capsuleGeometry args={[0.07, 0.38, 4, 8]} />} kleur={HANH.bloes} position-y={-0.24} />
-        <Deel geo={<torusGeometry args={[0.065, 0.018, 6, 12]} />} kleur={HANH.armband} position-y={-0.42} rotation-x={Math.PI / 2} />
+        {HANH.armband && (
+          <Deel geo={<torusGeometry args={[0.065, 0.018, 6, 12]} />} kleur={HANH.armband} position-y={-0.42} rotation-x={Math.PI / 2} />
+        )}
         <Deel geo={<sphereGeometry args={[0.055, 8, 6]} />} kleur={STAD.huid} position-y={-0.5} />
       </group>
       {/* Hoofd, grijzend haar en de knot */}
       <Deel geo={<sphereGeometry args={[0.125, 16, 12]} />} kleur={STAD.huid} position-y={1.44} />
       <Deel geo={<sphereGeometry args={[0.13, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />} kleur={HANH.haar} position={[0, 1.46, -0.01]} />
-      <Deel geo={<sphereGeometry args={[0.07, 10, 8]} />} kleur={HANH.haar} position={[0, 1.5, -0.13]} />
+      {HANH.knot && <Deel geo={<sphereGeometry args={[0.07, 10, 8]} />} kleur={HANH.haar} position={[0, 1.5, -0.13]} />}
       <group position-y={2.0}>
         <Html center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
           <div ref={naam} style={NAAM_STIJL}>
@@ -104,7 +122,7 @@ function Hanh({ p }: { p: Persoon }) {
 export function Personen(_: { layout: Layout }) {
   return (
     <>
-      {npc.personen.map((p) => (p.id === 'hanh' ? <Hanh key={p.id} p={p} /> : null))}
+      {npc.personen.map((p) => (KLEDING[p.id] ? <Figuur key={p.id} p={p} k={KLEDING[p.id]} /> : null))}
     </>
   );
 }

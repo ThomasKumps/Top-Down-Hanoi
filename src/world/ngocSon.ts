@@ -57,6 +57,12 @@ export const TEMPEL_DEUR = (() => {
   return { x, z };
 })();
 
+/** De tempelwachter (12.1): onder de veranda, iets naast de deur, met zijn gezicht naar het plein. */
+export const TEMPEL_WACHTER = (() => {
+  const [x, , z] = TEMPEL.world(0.8, 0, ZALEN[2].lz + ZALEN[2].d / 2 + 0.7);
+  return { x, z, yaw: TEMPEL_YAW };
+})();
+
 /** Rechthoek (als Obb) waar geen bomen komen: bebouwing en geplaveide pleinen, plus de brug. */
 export function ngocSonVrij(): Obb[] {
   const [bx, bz, bhx, bhz, byaw] = brugKader(THE_HUC);
