@@ -180,7 +180,7 @@ export const BED = {
   infuus: { x: -1.02, z: -0.78, hoogte: 1.35 },
   wand: { z: -1.35 },
   /** Tl-buis op de muur boven het bed. */
-  tl: { x: -1.3, y: 1.45, lengte: 0.8 },
+  tl: { x: -1.2, y: 1.22, lengte: 0.8 },
   raam: { x: 0.35, y: 1.35, b: 1.3, h: 0.95 },
   gaspit: { x: 1.55, z: -0.95 },
 } as const;
