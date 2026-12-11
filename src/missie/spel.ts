@@ -5,7 +5,7 @@
 import type { GameState } from '../game/state';
 import { MISSIES } from './missies';
 import { DAGEN } from '../game/clock';
-import { bied, deadline, GA_AFSTAND, knoopBij, LAATSTE_DAG, lopend, maandBegin, rond, start, stapMissie, waaromNiet, zoek, type MissieGebeurtenis, type Waarneming } from './model';
+import { bied, deadline, GA_AFSTAND, leesMissies, knoopBij, LAATSTE_DAG, lopend, maandBegin, rond, start, stapMissie, waaromNiet, zoek, type MissieGebeurtenis, type Waarneming } from './model';
 
 /** De functies die Ink krijgt (EXTERNAL bied, gelukt, mislukt, missie). Een onbekende id is een schrijffout. */
 export function missieFuncties(g: GameState) {
@@ -126,4 +126,31 @@ export function dagVoorbij(g: GameState, maand: number, dag: number): string[] {
   const knopen = deadline(g.missies, MISSIES, maand, dag);
   for (const k of knopen) if (!g.missieRij.includes(k)) g.missieRij.push(k);
   return knopen;
+}
+
+/** Wat van de missies in de save gaat (11.1 Opslaan). */
+export type MissieSave = { missies: unknown; notities: unknown; rij: unknown; maandWacht: unknown };
+
+export function missieSave(g: GameState): MissieSave {
+  return { missies: { ...g.missies, stand: { ...g.missies.stand } }, notities: g.notities.map((n) => ({ ...n })), rij: [...g.missieRij], maandWacht: g.maandWacht };
+}
+
+/**
+ * Lees de missies uit een save. Een lopende missie begint opnieuw bij haar huidige stap (11.5): de
+ * opstelling zet Game.tsx neer (nieuwe stapsleutel), en het gesprek van een praat- of tafelstap
+ * staat weer in de rij. Wachtende knopen (bijvoorbeeld een mislukking voor de maandafsluiting) blijven.
+ */
+export function laadMissies(g: GameState, raw: Partial<MissieSave> | undefined) {
+  g.missies = leesMissies(raw?.missies, MISSIES);
+  const n = Array.isArray(raw?.notities) ? raw.notities : [];
+  g.notities = n
+    .filter((x): x is { maand: number; tekst: string } => !!x && typeof x.tekst === 'string' && typeof x.maand === 'number')
+    .slice(-NOTITIES_MAX)
+    .map((x) => ({ maand: x.maand, tekst: x.tekst }));
+  const bekend = new Set(MISSIES.flatMap((d) => [d.mislukt, ...d.stappen.flatMap((st) => [...(st.soort === 'praat' || st.soort === 'tafel' ? [st.knoop] : []), ...Object.values(st.bij ?? {})])]));
+  g.missieRij = (Array.isArray(raw?.rij) ? raw.rij : []).filter((k): k is string => typeof k === 'string' && bekend.has(k));
+  g.maandWacht = typeof raw?.maandWacht === 'number' ? raw.maandWacht : null;
+  g.missieDoelSleutel = '';
+  const l = lopend(g.missies, MISSIES);
+  if (l && (l.stap.soort === 'praat' || l.stap.soort === 'tafel') && !g.missieRij.includes(l.stap.knoop)) g.missieRij.unshift(l.stap.knoop);
 }

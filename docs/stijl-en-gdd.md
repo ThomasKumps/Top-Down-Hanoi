@@ -1070,13 +1070,13 @@ De meters per keuze staan in de verhaalbijbel en worden in Ink geschreven. Na de
 
 ### 11.3 Klaar als
 
-- [ ] In het notitieboek staat onder *This month* de kernmissie met haar deadline; tik je op het beginpunt, dan wijst de lampion de weg.
+- [x] In het notitieboek staat onder *This month* de kernmissie met haar deadline; tik je op het beginpunt, dan wijst de lampion de weg.
 - [x] *Bún chả en een envelop* is van begin tot einde speelbaar: ophalen, eten, naar de bar, de keuze bij de karaoke, de overdracht, de boodschapper, de fooi.
 - [x] Elke keuze bij de bar geeft een andere overdracht: veilig bij het bia hơi-hoekje, riskant binnen, of klanten die rusteloos worden.
 - [x] Zien Mark of Jodie de overdracht, dan breken ze de rondleiding af. Het verhaal loopt door; K2 volgt nog steeds.
 - [x] Na K2 staat de klus van de oude garde in het notitieboek. Laat je ze liggen tot de laatste dag, dan mislukt ze volgens de tabel voor de maandafsluiting.
-- [ ] Opslaan en laden midden in de missie zet je terug bij de stap waar je was.
-- [ ] De controle uit hoofdstuk 7 speelt alle missieknopen en meldt een fout bij een onbekende missie.
+- [x] Opslaan en laden midden in de missie zet je terug bij de stap waar je was.
+- [x] De controle uit hoofdstuk 7 speelt alle missieknopen en meldt een fout bij een onbekende missie.
 
 ### 11.4 Bouwopdracht voor Claude Code
 
@@ -1102,7 +1102,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | Afronden van een stap | `ga`: binnen 3 m van de plek · `begeleid`: de klanten binnen 4 m van de plek |
 | Wachten | Een bankje bij het bia hơi-zaakje zet de klok naar het volgende venster van een aangeboden missie |
 | Ligging op onze kaart | De kaart is alleen Hàng Bạc (en het spoorsteegje). Het hotel van Mark en Jodie, de karaokebar van Lâm en het bia hơi-hoekje komen aan Hàng Bạc, de bar bij de opening van Tạ Hiện (de barstraat uit de factieklus van nieuw geld). Zie *Afwijkingen*; de verhaalbijbel zegt Hàng Buồm |
-| Na laden | Een lopende missie begint opnieuw bij haar huidige stap, met de kijkers opnieuw neergezet |
+| Na laden | Een lopende missie begint opnieuw bij haar huidige stap, met de kijkers opnieuw neergezet. In de save (stap 6): stand per missie, lopende stap, de keuze (`# keuze:`), de notities, de wachtende knopen en `maandWacht`. Een praat- of tafelstap begint haar gesprek opnieuw; Mark en Jodie staan bij een meeloopstap naast Đức |
 | Mislukte missie | Komt niet terug; geen opnieuw proberen |
 | Notities | Ink schrijft ze met `# notitie:`; het notitieboek toont de laatste 12 (voorstel) |
 | Bún chả: ligging (stap 4, voorstel) | Hotel 5 m west van Mã Mây (noordkant); karaokebar 3 m oost van Tạ Hiện (noordkant); bia hơi-hoekje 3 m west van Đinh Liệt (zuidkant, schuin over de bar); het bún chả-stalletje is het eetplekje het dichtst bij 55% van de weg van de bar naar het hotel, minstens 20 m van beide |

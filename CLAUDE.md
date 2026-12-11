@@ -152,6 +152,7 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `og_aflossing` (Cô Lan, ink/og.ink; K2 in hanh.ink biedt haar aan, `venster.dagen` vr/za-avond).
              Deadline: `naKlok` → `dagVoorbij` (spel.ts) zet mislukkingsknopen in de rij; na de laatste dag wacht de
              maandafsluiting (`game.maandWacht`) tot ze gespeeld zijn (`wachtendeMaand`, Game.tsx).
+             Save: `missieSave`/`laadMissies` (spel.ts) via save.ts `missie`; een praatstap zet haar knoop weer in de rij.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

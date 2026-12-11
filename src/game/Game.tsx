@@ -20,7 +20,7 @@ import { leesMeters } from './meters';
 import { leesMaandStand, naKlok, wachtendeMaand } from './maandSpel';
 import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn';
 import { dialoogNu, laadVerhaal, neemKnoopUit, startGesprek } from '../dialog/dialoog';
-import { beginBij, missieGebeurtenis, stapMissies, volgendeKnoop, volgLampion } from '../missie/spel';
+import { beginBij, laadMissies, missieGebeurtenis, stapMissies, volgendeKnoop, volgLampion } from '../missie/spel';
 import { missiePlekken } from '../missie/plekken';
 import { ruimOp, zetStap } from '../missie/opstelling';
 import { tafelNu, tafelSpel } from '../tafel/tafel';
@@ -118,6 +118,7 @@ export function Game({ layout }: { layout: Layout }) {
       game.repStraatDag = save.repStraatDag ?? -1;
       game.maandStand = leesMaandStand(save.maandStand);
       laadVerhaal(save.verhaal);
+      laadMissies(game, save.missie);
       game.doel = save.doel;
       game.laatstBewaard = save.savedAt;
     }
