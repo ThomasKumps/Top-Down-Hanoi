@@ -196,7 +196,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 7 | Dialoog en Ink | 2. Tafelbeeld | 2, 3 | Goedgekeurd |
 | 8 | Tafelbeeld en theeritueel | 2. Tafelbeeld | 3 | Goedgekeurd |
 | 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Goedgekeurd |
-| 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Concept, ter goedkeuring |
+| 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Goedgekeurd |
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Te schrijven |
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Te schrijven |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2 | Te schrijven |
@@ -879,7 +879,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ## 10. Zichtkegel en aandachtsmeter
 
-> **Concept van 10 dec. 2026, ter goedkeuring.** Gebaseerd op de verhaalbijbel. Het systeem van aandacht komt uit de kernmissie van mei, *Bún chả en een envelop*, waar het wordt geïntroduceerd. Volgen komt uit juni (*Het lege bed*), zakkenrollen uit *De fotograaf* (juni) en de omgekeerde aandacht uit *Verkenning* (juli). Getallen zijn voorstellen (10.5).
+> **Goedgekeurd op 10 dec. 2026**, met de voorstellen uit 10.5. Gebaseerd op de verhaalbijbel. Het systeem van aandacht komt uit de kernmissie van mei, *Bún chả en een envelop*, waar het wordt geïntroduceerd. Volgen komt uit juni (*Het lege bed*), zakkenrollen uit *De fotograaf* (juni) en de omgekeerde aandacht uit *Verkenning* (juli). De getallen staan in 10.5.
 
 **Doel:** de fixerlaag speelbaar maken. De speler ziet wie kijkt en waarheen, en leert zich te verbergen achter zijn klanten, in de drukte en in de regen. **Pijler:** 1 (twee lagen tegelijk: de toeristen zijn de dekmantel, zonder dat ze het weten). Pijler 3 blijft gelden: er staat geen getal of balkje in beeld, alleen de lichtvlek van een blik. **Mijlpaal:** 3, missietest. Dit hoofdstuk bouwt het gereedschap. Hoofdstuk 11 (missiesjabloon) koppelt het aan Ink en aan de missietabellen.
 
@@ -965,7 +965,7 @@ Opdracht:
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
 
-### 10.5 Voorstellen om te beslissen
+### 10.5 Beslist op 10 december 2026
 
 | Onderwerp | Voorstel |
 | --- | --- |
