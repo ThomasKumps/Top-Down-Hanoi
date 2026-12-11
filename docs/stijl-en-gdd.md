@@ -198,7 +198,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 9 | Meters en maandregels | 2. Tafelbeeld | 2 | Goedgekeurd |
 | 10 | Zichtkegel en aandachtsmeter | 3. Missietest | 1 | Goedgekeurd |
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Goedgekeurd |
-| 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Te schrijven |
+| 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Concept |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2 | Te schrijven |
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Te schrijven |
 
@@ -1116,6 +1116,109 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | OG mei: Cô Lan (voorstel) | Haar chè-kraampje staat aan het westeinde van Hàng Bạc, 6 m van de opening van Hàng Đào, waar de nachtmarkt begint (zie *Afwijkingen*). Venster vrijdag- en zaterdagavond 18–02 u. Stappen: gesprek met Cô Lan (Khoa knipoogt vanaf de overkant), naar de zilverwinkel, Tùng neemt het geld aan (de voordeur: de achterdeur bestaat nog niet). Elke keuze telt als gedane klus (`klus("og")`); uitstel geeft Tùngs "Soft hands" |
 | Bún chả: mislukt | Gezien: Rep −2, geen fooi, spoor `hotel` (het hotel stuurt niemand meer), NG +2 (de envelop komt aan) |
 
+## 12. Lotsysteem: Xin xăm en Bói Kiều
+
+> **Concept, 11 dec. 2026, ter goedkeuring.** Gebaseerd op de verhaalbijbel: tabblad Verhaalbijbel (*Subtiele signalen*: Xin xăm en Bói Kiều; flashbacks met een Kiều-motief), Mei 2010 (*De tempel op het meer* en *De eerste envelop*, met de drie lotversjes van de tempelwachter en de ontwerpnotities), Juni tot Oktober (Bói Kiều bij elk ziekenhuisbezoek; vanaf juli opent het vers een flashback), Locaties (de koker met bamboestokjes, Hoàn Kiếm) en Productieoverzicht (beide systemen komen in mei). Wat de verhaalbijbel openlaat (grenzen, aantallen, de plek op onze kaart), staat als voorstel in 12.5.
+
+**Doel:** de speler voelt hoe het met zijn inzetten staat zonder één getal te zien. Twee rituelen lezen de verborgen meters af: **Xin xăm** (een lotstokje in een tempel) voor Thanh, Tí en het huis, en **Bói Kiều** (een vers uit *Truyện Kiều* aan het ziekenbed) voor de argwaan. **Pijler:** 3 (kijken in plaats van uitleggen). **Mijlpaal:** 4, maand mei. Klaar is dit hoofdstuk als de speler in de tempel een stokje kan schudden en het versje klopt met de meter waarnaar hij vroeg, en als een Kiều-vers de argwaan en het wantrouwende kamp volgt.
+
+### 12.1 Ontwerp
+
+**Twee rituelen, twee soorten tekst.**
+
+| | Xin xăm | Bói Kiều |
+| --- | --- | --- |
+| Waar | Een tempel: Đức schudt een koker met genummerde bamboestokjes tot er één uitvalt | Het ziekenbed: Thanh (vanaf juni Đức zelf) slaat *Truyện Kiều* willekeurig open en leest voor |
+| Vraag | Đức kiest: Thanh, Tí of het huis | Geen vraag: het boek kiest |
+| Leest af | De meter van die vraag: Th, Tí of Bu | Ag, en welk kamp Đức het minst vertrouwt (OG of NG) |
+| Uitkomst | Gunstig, gemiddeld of ongunstig | Rustig, onrust, gevaar; bij onrust en gevaar een vers over het wantrouwende kamp |
+| Tekst | Eigen versjes voor het spel, geen echte tempelteksten (ontwerpnotitie verhaalbijbel), in het Engels | Echte verzen uit *Truyện Kiều*: Vietnamees met de Engelse vertaling eronder (7.1), gekozen met een vertaler |
+| Wanneer | De toeristenklus *De tempel op het meer* (mei) introduceert het; daarna kan Đức terugkomen | Elk ziekenhuisbezoek (hoofdstuk 13); vanaf juli opent het vers een flashback |
+
+**Xin xăm, hoe het speelt.**
+
+1. Đức spreekt de tempelwachter aan (actieknop). Hij koopt een wierookstokje (gratis, voorstel) en kiest zijn vraag: *How is my father?*, *Will Tí come home?*, *Will the house stand?*
+2. Het beeld gaat via zwart naar het **tempelbeeld** (zoals het tafelbeeld, hoofdstuk 8): het altaar, de wierook, de koker in Đứcs handen. De speler **houdt de actieknop vast**: de koker schudt en ratelt; na 1,5 tot 3 s (voorstel, seedbaar) valt er één stokje uit. Loslaten is goed: dan schudt hij opnieuw.
+3. Het nummer van het stokje (1–100) staat even groot in beeld. De tempelwachter neemt het en leest het versje voor; het versje staat gecentreerd zoals een vers (7.1), alleen in het Engels.
+4. Đức zegt er hooguit één zin op. Geen uitleg, geen getal.
+
+**Het versje volgt de meter**, niet het nummer: het nummer is versiering (seedbaar per maand, dag en vraag, zodat het niet verandert als de speler herlaadt). Drie banden per meter (voorstel 12.5): **ongunstig** 0–3, **gemiddeld** 4–5, **gunstig** 6–10, omdat een inzet in oktober redbaar is vanaf 6. Per vraag en band een handvol versjes; Ink kiest er één (shuffle), zodat dezelfde stand niet steeds dezelfde zin geeft. De drie versjes uit de verhaalbijbel horen bij Thanh:
+
+| Band | Versje (tempelwachter, verhaalbijbel) | Engels in het spel |
+| --- | --- | --- |
+| Gunstig | De rivier keert terug naar haar bedding. | *The river returns to its bed.* |
+| Gemiddeld | De boom staat nog, maar de wortels zijn ziek. | *The tree still stands, but the roots are sick.* |
+| Ongunstig | Het blad is al geel, en het is nog geen herfst. | *The leaf is already yellow, and it is not yet autumn.* |
+
+**Bói Kiều, hoe het speelt.** Het spel bepaalt een **groep** uit de meters; Ink kiest daarin een vers. Het vers verschijnt zoals in 7.1 (gecentreerd, Vietnamees, vertaling eronder, blijft staan tot een tik). Thanh legt de parallel met Kiều nooit uit.
+
+| Groep | Wanneer (voorstel 12.5) | Soort vers |
+| --- | --- | --- |
+| Rustig | Ag 0–2 | Rust, het lot, geduld |
+| Onrust, oude garde | Ag 3–4 en OG lager dan NG | Bedrog dat stil blijft, een vriendelijk gezicht dat onthoudt (Hoạn Thư) |
+| Onrust, nieuw geld | Ag 3–4 en NG lager dan of gelijk aan OG | Wie redding belooft en verkoopt (Sở Khanh, Tú Bà) |
+| Gevaar, oude garde | Ag 5 of hoger en OG lager | Zoals bij onrust, dreigender |
+| Gevaar, nieuw geld | Ag 5 of hoger en NG lager of gelijk | Zoals bij onrust, dreigender |
+
+Bij gelijke OG en NG telt het kamp van de laatste factieklus (zoals *betrapt* in 9.1). **Flashbacks** (juli tot oktober) openen met een vast vers bij hun Kiều-motief, niet met een groep: dat regelt het hoofdstuk over de flashbacks; dit hoofdstuk zorgt dat een vast vers op dezelfde manier getoond wordt.
+
+**Ink.** Twee functies erbij (EXTERNAL, 7.1):
+
+- `lot(vraag)` met `"thanh"`, `"ti"` of `"huis"` geeft `"gunstig"`, `"gemiddeld"` of `"ongunstig"`;
+- `kieu()` geeft de groep: `"rustig"`, `"onrust_og"`, `"onrust_ng"`, `"gevaar_og"`, `"gevaar_ng"`.
+
+De versjes en verzen staan in `ink/xinxam.ink` en `ink/kieu.ink`, één knoop per vraag of groep. Een scène (de toeristenklus, het ziekenhuis) springt erheen; de lotsystemen veranderen zelf nooit een meter. De controle (7.1) speelt elke band en groep en meldt een groep met minder dan twee versjes of verzen.
+
+**De toeristenklus *De tempel op het meer* (mei).** Ze gebruikt het missiesjabloon (hoofdstuk 11): een klein gezelschap ophalen, meenemen naar de tempel, de legende vertellen, en in de tempel vraagt een toerist "What is he doing with the sticks?". Đức legt het uit en doet het zelf (de vraag over zijn vader ligt vast). De keuze bij het vertalen voor de toeristen: als goed nieuws (Rep +1, Geld +1) of eerlijk (Rep +1). Geen mislukking: het is een rustmissie. Daarna herkent de tempelwachter Đức (zaadje).
+
+**Opslaan.** Wanneer Đức voor het laatst schudde (één vraag per speldag, voorstel) gaat mee in de save. De rest staat in Ink.
+
+### 12.2 Stijl
+
+- **Het tempelbeeld** is een set in de stijl van het tafelbeeld: rood gelakt altaar, goud alleen in de zone van de oude garde (de tempel ligt in de oude stad), wierook als dunne cilinders met een gloeiend puntje, rook als enkele grijze bollen die opstijgen en vervagen. De koker is een cilinder, de stokjes dunne dozen. Geen texturen (1.2), geen tekst op de stokjes behalve het nummer in de interface.
+- **Geluid:** het ratelen van bamboe bij het schudden (sneller naarmate het langer duurt), één tik als het stokje valt, een gong bij het binnengaan (1.5: "een gong bij de tempel"). Eerst tijdelijke WebAudio-klanken, zoals in hoofdstuk 8.
+- **Het versje** staat gecentreerd in Be Vietnam Pro, kleiner dan een Kiều-vers en zonder Vietnamese regel. Het nummer van het stokje staat erboven in grijs.
+- **Een Kiều-vers** blijft zoals in 7.1: Vietnamees groot, Engels eronder. Geen naam, geen portret.
+- **Geen meterwoorden.** Nergens staat "gunstig" of een kleur die goed of slecht betekent.
+
+### 12.3 Klaar als
+
+- [ ] In de tempel kies je een vraag, houd je de knop vast tot er een stokje valt, en hoor en lees je het versje.
+- [ ] Met de meterschuiven in het testpaneel geeft elke band van Th, Tí en Bu een ander soort versje; dezelfde stand geeft niet steeds dezelfde zin.
+- [ ] Na herladen heeft hetzelfde stokje hetzelfde nummer; een tweede vraag op dezelfde dag kan niet.
+- [ ] Met Ag, OG en NG in het testpaneel geeft Bói Kiều een vers uit de juiste groep, in het Vietnamees met de vertaling.
+- [ ] *De tempel op het meer* is van begin tot einde speelbaar, met de keuze bij het vertalen.
+- [ ] De controle speelt alle versjes en verzen en meldt een lege groep.
+
+### 12.4 Bouwopdracht voor Claude Code
+
+```text
+Eerste deel van mijlpaal 4 (maand mei). Lees hoofdstuk 12 (Lotsysteem) in docs/stijl-en-gdd.md, plus 7.1, 8.1 en 9.1.
+
+Opdracht:
+1. Lotmodel: een pure module (src/lot/) met de banden voor Xin xăm (Th, Tí, Bu), de groep voor Bói Kiều (Ag, OG, NG, laatste klus), het seedbare stokjesnummer en één vraag per speldag. Tests.
+2. Ink: EXTERNAL lot(vraag) en kieu(); ink/xinxam.ink en ink/kieu.ink; de controle speelt elke band en groep en meldt een groep met minder dan twee teksten.
+3. Het tempelbeeld: een set in het tafelsysteem (altaar, wierook, koker), schudden door de knop vast te houden, het stokje valt, het nummer en het versje; tijdelijke klanken.
+4. De tempel op onze kaart (zie 12.5) met de tempelwachter: aanspreken, een vraag kiezen, schudden.
+5. De toeristenklus De tempel op het meer: gegevensblok en Ink (Engels).
+6. Bói Kiều-proef: een knop in het testpaneel die een vers uit de huidige groep toont (het ziekenhuis volgt in hoofdstuk 13).
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+### 12.5 Voorstellen (ter beslissing)
+
+| Onderwerp | Voorstel |
+| --- | --- |
+| De tempel op onze kaart | De verhaalbijbel zegt een tempel aan het water (Hoàn Kiếm, de rode brug). Onze kaart is alleen Hàng Bạc. Voorstel: nu **Đình Kim Ngân**, het gildehuis van de zilversmeden aan Hàng Bạc, als tempel (een deuropening met de tempelwachter, het tempelbeeld binnen). Het meer met de rode brug komt later als eigen plek (zoals het spoorsteegje); dan verhuizen de koker en de toeristenklus erheen. Zie *Afwijkingen*. Alternatief: eerst het meer als nieuwe testplek bouwen |
+| Hoe vaak | Eén vraag per speldag, overal na de toeristenklus; het wierookstokje is gratis |
+| Banden Xin xăm | Ongunstig 0–3, gemiddeld 4–5, gunstig 6–10 (een inzet is redbaar vanaf 6). Begin mei: Th 6 gunstig, Tí 2 ongunstig, Bu 4 gemiddeld |
+| Aantal versjes | Om te beginnen drie per vraag en band (27); de drie van de verhaalbijbel horen bij Thanh. Claude schrijft ze in het Engels, jij keurt ze |
+| Groepen Bói Kiều | Ag 0–2 rustig, 3–4 onrust, 5 of hoger gevaar; bij onrust en gevaar het kamp met het laagste vertrouwen (gelijk: de laatste factieklus) |
+| Verzen uit Kiều | Echte regels, met hun regelnummer. Claude stelt per groep twee verzen voor (10) met een Engelse vertaling; ze staan gemarkeerd als *na te kijken* tot een vertaler (of jij) ze bevestigt. Later zes tot acht per groep, zoals de ontwerpnotitie vraagt |
+| Schudden | Knop vasthouden; het stokje valt na 1,5 tot 3 s (seedbaar). Loslaten mag |
+| Het nummer | 1–100, seedbaar per maand, dag en vraag, alleen versiering |
+
 ## Afwijkingen en aanvullingen op de verhaalbijbel
 
 De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toevoegt, staat het hier; bij een tegenstrijdigheid geldt voor dit project deze lijst.
@@ -1128,6 +1231,7 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 | Portretten | Geen | 8 personages × 3 uitdrukkingen, gemaakt met Gemini | 2 |
 | Karaokebar van Lâm, hotel van Mark en Jodie, bia hơi-hoekje | Hàng Buồm en elders in de Oude Wijk | Aan Hàng Bạc; de bar bij de opening van Tạ Hiện, omdat onze kaart alleen Hàng Bạc (en het spoorsteegje) heeft | 11 |
 | De nachtmarkt van Cô Lan | De weekendnachtmarkt van Đồng Xuân (Hàng Đào en verder) | Eén kraampje aan het westeinde van Hàng Bạc, bij de opening van Hàng Đào, waar de markt begint; de rest van de markt komt later | 11 |
+| De tempel van Xin xăm (voorstel, 12.5) | De tempel op het eilandje in het Hoàn Kiếm-meer, over de rode brug | Voorlopig Đình Kim Ngân, het gildehuis van de zilversmeden aan Hàng Bạc; het meer komt later als eigen plek | 12 |
 | Helm | Helmplicht als tijdsgeest | Idee voor later: zonder helm rijden valt op bij agenten (voorstel) | 4 |
 | Tijd en lengte van een maand | Geen klok; deadlines als "eind van de maand" | Vrije klok (30 echte minuten is 12 speluren) en een vast aantal speldagen per maand, met de deadline op de laatste dag | 5 |
 | Twee reputaties | Rep is de gidsreputatie; de onderwereldreputatie bestaat alleen als idee (de identiteitsas) | Reputatie bij gewone mensen en reputatie in de onderwereld bewegen tegen elkaar in, onder meer door scooters te nemen. Beslist (hoofdstuk 9): gewone mensen = Rep (een scooter nemen: Rep −1, hooguit één keer per speldag); de onderwereld is het vertrouwen van de facties (OG en NG), zonder nieuwe meter | 5, 9 |
