@@ -1291,14 +1291,14 @@ De plek in mei is in de verhaalbijbel vast (de gang, of iets beter met de fooi);
 
 ### 13.3 Klaar als
 
-- [ ] Op de laatste speldag staat *Visit Ba* in het notitieboek; na één bevestiging opent het ziekenhuis.
-- [ ] Doet Đức het niet, dan begint het bezoek vanzelf aan het einde van de laatste dag, na de mislukkingsknopen en vóór de maandafsluiting.
-- [ ] *De eerste envelop* is van begin tot einde speelbaar: het boek, de arts, de envelop, de vraag over het geld, het vers.
-- [ ] Met Geld 2 of meer gaat de envelop weg en telt de Geld-teller af; met minder blijft de hand van Đức leeg en zegt Thanh iets anders.
-- [ ] Met de Th-schuif in het testpaneel verandert het bed (Thanh, infuus, kom, handen) zonder dat er een getal te zien is.
-- [ ] Na het bezoek volgt de maandafsluiting met het maandscherm, en de envelop wordt niet twee keer betaald.
-- [ ] Na herladen midden in de maand staat het bezoek nog open; na het bezoek is het gedaan.
-- [ ] De controle speelt `zh_mei` met en zonder Geld en met en zonder fooi.
+- [x] Op de laatste speldag staat *Visit Ba* in het notitieboek; na één bevestiging opent het ziekenhuis.
+- [x] Doet Đức het niet, dan begint het bezoek vanzelf aan het einde van de laatste dag, na de mislukkingsknopen en vóór de maandafsluiting.
+- [x] *De eerste envelop* is van begin tot einde speelbaar: het boek, de arts, de envelop, de vraag over het geld, het vers.
+- [x] Met Geld 2 of meer gaat de envelop weg en telt de Geld-teller af; met minder blijft de hand van Đức leeg en zegt Thanh iets anders.
+- [x] Met de Th-schuif in het testpaneel verandert het bed (Thanh, infuus, kom, handen) zonder dat er een getal te zien is.
+- [x] Na het bezoek volgt de maandafsluiting met het maandscherm, en de envelop wordt niet twee keer betaald.
+- [x] Na herladen midden in de maand staat het bezoek nog open; na het bezoek is het gedaan.
+- [x] De controle speelt `zh_mei` met en zonder Geld en met en zonder fooi.
 
 ### 13.4 Bouwopdracht voor Claude Code
 
@@ -1310,7 +1310,7 @@ Opdracht:
 2. Het bed als meter: een pure module (zoals theetekens.ts) die Th omzet in de vijf standen; Thanhs handen en romp, het infuus, de kom. Testpaneel: Th-schuif. Tests. **Gedaan (11 dec. 2026):** `src/tafel/bedtekens.ts` (`bedStand`, `bedtekens(th, plek)`); Bedbeeld.tsx tekent per stand een houding (plat, hoofd opzij, half overeind met het boek op de deken, zittend met het boek in de handen, op de rand met het boek open op de knieën), het infuus (leeg, half, vol, geen), de kom (leeg, een laagje, rijstpap, met een ei, gepeld fruit). `# bed: th` laat ook de plek de tabel volgen: mat met een kartonnen doos, brancard, gedeeld bed (de buurman ligt andersom), eigen bed bij het raam; de camera zakt mee. Testpaneel (Lot): *Bed, Th* 0, 2, 4, 6, 7.
 3. Handelingen aan het bed: `# boek: geef|open|dicht`, `# arts`, `# arts: weg`, `# envelop: arts`; Ink-functie `envelop()` (betaalt via envelopNu, één keer per maand). Tests. **Gedaan (11 dec. 2026):** `src/tafel/bedhandelingen.ts` (puur: waar het boek is, de arts, de envelop; duur en klanken), wachtrij `bedSpel` in tafel.ts; ook `# boek: tas` (het boek zit nog in Đứcs tas) en `# boek: open, duc` (Đức leest voor, vanaf juni). De arts schuift van rechts in beeld (witte mouwen, klembord) en neemt de envelop mee. Ink `envelop()` (`envelopBezoek` in maandSpel.ts, onthoudt of het betaald is). Het bed houdt de stand van Th van het moment dat het in beeld kwam: de envelop verandert Thanh pas bij het volgende bezoek. Personage `arts` (*Doctor*, silhouet). Proef: `test_bed` speelt plek, boek, arts, envelop en het vers.
 4. De missie: soort `ziekenhuis` (verplicht, één per maand), de knop *Visit Ba* op de laatste speldag, vanzelf na de laatste dag (via maandWacht, na de mislukkingsknopen), daarna de maandafsluiting; in de save. **Gedaan (11 dec. 2026):** `MissieDef.verplicht` (wordt niet aangeboden of gemist, geen mislukkingsknoop) en `zh_mei` in missies.ts (proefscène in ink/ziekenhuis.ink; stap 5 schrijft haar uit). spel.ts: `kanBezoeken` (laatste speldag, geen andere missie bezig), `bezoekNu`, `bezoekVanzelf` (naKlok, na de mislukkingsknopen: een missie die nog liep mislukt), `naBezoek` (na het bezoek slaapt Đức, de maand sluit af). Notebook: de regel *Today. The month ends after it.* en de knop *Visit Ba* met bevestiging. De envelop wordt één keer betaald, ook als het bezoek vanzelf komt.
-5. *De eerste envelop*: ink/ziekenhuis.ink `zh_mei` (Engels), met de Kiều-tunnel; personage `arts`; `VAR thanh_leugens`, `VAR opening_fooi` (testpaneel). De controle speelt alle paden.
+5. *De eerste envelop*: ink/ziekenhuis.ink `zh_mei` (Engels), met de Kiều-tunnel; personage `arts`; `VAR thanh_leugens`, `VAR opening_fooi` (testpaneel). De controle speelt alle paden. **Gedaan (11 dec. 2026):** `zh_mei` volgt 13.1: de plek (gang, of met `opening_fooi` het raam), het boek, de arts, de envelop; met Geld de geldvraag (*Tours* telt in `thanh_leugens`, *From a policeman* kost Ag −1 en geeft *Careful with his tea*), zonder Geld *You look tired. Sit.*; dan Thanh leest het vers en *Go and sleep, con.* De controle zet Ink-variabelen per wereld (`vars`: zonder en met fooi, met en zonder envelop); `zhmei.test.ts` speelt de vier combinaties en beide antwoorden. Testpaneel (Lot): *Speel De eerste envelop* en het vinkje `opening_fooi` (met de telling van de leugens).
 
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```

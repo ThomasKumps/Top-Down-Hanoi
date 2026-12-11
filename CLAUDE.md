@@ -192,6 +192,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `envelop()` = `envelopBezoek` (maandSpel.ts). Personage `arts` (Doctor).
              Het bezoek als missie: `zh_mei` (soort `ziekenhuis`, `verplicht`: geen mislukt, geen deadline); spel.ts `kanBezoeken`/`bezoekNu`
              (Notebook: *Visit Ba* op de laatste dag), `bezoekVanzelf` (naKlok na de laatste dag), `naBezoek` → slapen → maandafsluiting.
+             *De eerste envelop*: ink/ziekenhuis.ink `zh_mei` (`VAR opening_fooi` = plek gang/raam, `VAR thanh_leugens`); dialoog.ts
+             `inkVar`/`zetInkVar` (testpaneel); controle.ts `Variant.vars` zet Ink-variabelen per wereld; zhmei.test.ts.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

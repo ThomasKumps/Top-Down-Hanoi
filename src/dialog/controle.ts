@@ -21,12 +21,17 @@ const MAX_PADEN = 300;
 
 export type Fout = { knoop: string; pad: string; tekst: string };
 
-type Variant = { naam: string; wereld: Omit<Wereld, 'meter' | 'verschuif' | 'klus' | 'spoor' | 'bied' | 'gelukt' | 'mislukt'> };
+type Variant = {
+  naam: string;
+  /** Ink-variabelen die het spel buiten Ink zet (testpaneel, later de opening); alleen als het verhaal ze kent. */
+  vars?: Record<string, boolean | number | string>;
+  wereld: Omit<Wereld, 'meter' | 'verschuif' | 'klus' | 'spoor' | 'bied' | 'gelukt' | 'mislukt'>;
+};
 
 /** Twee werelden, zodat ook takken op weer, maand en uur gelezen worden. */
 export const VARIANTEN: Variant[] = [
-  { naam: 'mei, droog, ochtend', wereld: { maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, missie: () => 'verborgen', lot: () => 'gunstig', kieu: () => 'rustig', magLot: () => true, envelop: () => true } },
-  { naam: 'oktober, bui, nacht', wereld: { maand: () => 6, dag: () => 3, uur: () => 23, weer: () => 'bui', jubileum: () => 5, gestolen: () => true, missie: () => 'gelukt', lot: () => 'ongunstig', kieu: () => 'gevaar_og', magLot: () => false, envelop: () => false } },
+  { naam: 'mei, droog, ochtend', vars: { opening_fooi: false }, wereld: { maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, missie: () => 'verborgen', lot: () => 'gunstig', kieu: () => 'rustig', magLot: () => true, envelop: () => true } },
+  { naam: 'oktober, bui, nacht', vars: { opening_fooi: true }, wereld: { maand: () => 6, dag: () => 3, uur: () => 23, weer: () => 'bui', jubileum: () => 5, gestolen: () => true, missie: () => 'gelukt', lot: () => 'ongunstig', kieu: () => 'gevaar_og', magLot: () => false, envelop: () => false } },
 ];
 
 export type ControleOpties = {
@@ -53,6 +58,12 @@ export function knoopNamen(story: Story): string[] {
  * Speelt `knoop` langs keuzepad `pad`. Geeft de fouten en, als het pad bij nieuwe keuzes
  * ophoudt, hoeveel keuzes er zijn. `vooraf` = zo vaak is de knoop al eerder (met keuze 0) gespeeld.
  */
+/** Zet de variabelen van een variant, voor zover het verhaal ze declareert. */
+function zetVars(story: Story, vars: Variant['vars']) {
+  for (const [k, w] of Object.entries(vars ?? {}))
+    if (story.variablesState.GlobalVariableExistsWithName(k)) story.variablesState.$(k, w);
+}
+
 function speel(json: string, v: Variant, opties: ControleOpties, knoop: string, vooraf: number, pad: number[]) {
   const fouten: string[] = [];
   const wereld: Wereld = {
@@ -88,6 +99,7 @@ function speel(json: string, v: Variant, opties: ControleOpties, knoop: string, 
   };
   const story = new Story(json);
   koppel(story, wereld);
+  zetVars(story, v.vars);
   let nieuweKeuzes = 0;
   for (let bezoek = 0; bezoek <= vooraf; bezoek++) {
     const laatste = bezoek === vooraf;

@@ -179,6 +179,18 @@ export function herstelVerhaal() {
   story = null;
 }
 
+/** Een Ink-variabele lezen (testpaneel); undefined als het verhaal haar niet kent. */
+export function inkVar(naam: string): unknown {
+  const v = verhaal().variablesState;
+  return v.GlobalVariableExistsWithName(naam) ? v.$(naam) : undefined;
+}
+
+/** Een Ink-variabele zetten (testpaneel: `opening_fooi`, 13.5 nr. 5); gaat mee in de verhaalstand. */
+export function zetInkVar(naam: string, waarde: boolean | number | string) {
+  const v = verhaal().variablesState;
+  if (v.GlobalVariableExistsWithName(naam)) v.$(naam, waarde);
+}
+
 /** De verhaalstand (variabelen, bezoektellers) als JSON, om te bewaren; null als er nog geen is. */
 export function verhaalStand(): string | null {
   return story ? story.state.ToJson() : null;

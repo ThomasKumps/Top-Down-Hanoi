@@ -32,7 +32,7 @@ import { Gesprek, type Regel } from '../dialog/reader';
 import { bedSpel, doeHandeling, openTafel, sluitTafel, useTafel } from '../tafel/tafel';
 import { GASTHEER_METER, theetekens, verhoudingVan } from '../tafel/theetekens';
 import { PERSONAGES, personage } from '../dialog/personages';
-import { herstelVerhaal, meldingen, startGesprek, useDialoog } from '../dialog/dialoog';
+import { herstelVerhaal, inkVar, meldingen, startGesprek, useDialoog, zetInkVar } from '../dialog/dialoog';
 import { kanVragen, KIEU_PROEFSTANDEN, kieuGroep, lot, nieuwLot, stokje, vraagNu, VRAGEN } from '../lot/lot';
 
 const paneel: CSSProperties = {
@@ -641,6 +641,12 @@ function LotSectie({ seed }: { seed: number }) {
           Bedbeeld (ziekenhuis)
         </button>
       </div>
+      <div style={rij}>
+        <button style={{ ...knop, flex: 1, height: 28, fontSize: 12 }} onClick={() => startGesprek('zh_mei')}>
+          Speel De eerste envelop
+        </button>
+        <OpeningFooi />
+      </div>
       <div style={{ ...rij, gap: 4 }}>
         <span style={{ fontSize: 12, opacity: 0.8 }}>Bed, Th:</span>
         {[0, 2, 4, 6, 7].map((th) => (
@@ -1070,5 +1076,25 @@ function TafelSectie() {
         </>
       )}
     </div>
+  );
+}
+
+/** 13.5 nr. 5: de fooi uit de opening (die nog niet bestaat) zet Thanh in mei bij het raam. */
+function OpeningFooi() {
+  const [, ververs] = useState(0);
+  const aan = inkVar('opening_fooi') === true;
+  const leugens = Number(inkVar('thanh_leugens') ?? 0);
+  return (
+    <label style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
+      <input
+        type="checkbox"
+        checked={aan}
+        onChange={(e) => {
+          zetInkVar('opening_fooi', e.target.checked);
+          ververs((n) => n + 1);
+        }}
+      />
+      opening_fooi (leugens: {leugens})
+    </label>
   );
 }
