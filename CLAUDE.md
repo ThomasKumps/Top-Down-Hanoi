@@ -59,6 +59,9 @@ src/
              `Vrij` = binnen de begaanbare straat), `bereikNu` (regen, donker, argwaan), `kegelRand` om te tekenen
              merken.ts (puur): per kijker `Merken` 0–1, `stapMerken` (kwaliteit × `telt`: handeling, rennen/claxon
              bij agent/bewaker, doelwit dichtbij, massa 40%) → gebeurtenissen argwanend/gezien; `stand`, `draai` (120°/s)
+             kijkers.ts: `npc.kijkers` (≤ 6), `stapKijkers` in Game.tsx (zicht + merken + draaien; `game.donker` = lampniveau);
+             Kegels.tsx: alle kegels als één mesh (stralen × ringen, hoogte volgt rijweg/stoep, vertex-alfa, additief),
+             kleur per stand; eenvoudige figuren (InstancedMesh). Testpaneel Zicht: kijkers neerzetten, `game.kegels`, `game.verdachtProef`.
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
   game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut

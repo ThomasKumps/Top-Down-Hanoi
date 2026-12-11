@@ -25,6 +25,8 @@ import { AUTOSAVE_SEC, loadGame, saveGame } from './save';
 import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
 import { npc, scheld } from '../npc/store';
+import { stapKijkers } from '../npc/kijkers';
+import { lichtOp } from '../world/sky';
 import { MAX_SCOOTERS, RUZIE_TIJD, VAL_TIJD, createTraffic, fillTraffic, placeXeOm, spelerTegenVerkeer, stepTraffic } from '../npc/traffic';
 import { DUC_STRAAL } from './sim';
 import { SCOOTER_STRAAL } from '../vehicle/scooterModel';
@@ -44,6 +46,7 @@ export const START_S = 106;
  */
 export function Game({ layout }: { layout: Layout }) {
   const colliders = useMemo(() => buildColliders(layout), [layout]);
+  const vrij = useMemo(() => (x: number, z: number) => !colliders.clampToWalkable(x, z, 0).moved, [colliders]);
   // Tijdens het renderen, zodat Personen.tsx (later in de boom) ze meteen ziet
   useMemo(() => {
     npc.personen = plaatsPersonen(layout);
@@ -323,6 +326,17 @@ export function Game({ layout }: { layout: Layout }) {
         sc.wobble = 0.7;
       }
     }
+    // Kijkers (hoofdstuk 10): wat ze zien van wat Đức doet. Gebeurtenissen zijn voor hoofdstuk 11.
+    game.donker = lichtOp(uur(game.clock)).lampen;
+    if (npc.kijkers.length)
+      stapKijkers(
+        npc.kijkers,
+        f,
+        { handeling: game.verdachtProef, rennen: game.mode === 'lopen' && game.duc.running, claxon: game.hornAge < 0.5, gestolen: game.gestolen !== null, massa: game.duc.crowded },
+        { regen: game.weer.regen, donker: game.donker },
+        vrij,
+        dt,
+      );
     stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1), isSpoor && game.trein.opgeruimd > 0, game.weer.regen);
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn
     if (npc.verkeer) {

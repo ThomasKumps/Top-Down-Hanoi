@@ -68,6 +68,11 @@ export type GameState = {
   maandStand: MaandStand;
   /** Telt elke overgang naar een nieuwe maand; het zwarte maandbeeld (9.2) luistert hiernaar. */
   maandWissel: number;
+  /** Hoofdstuk 10: zichtkegels tonen (testpaneel), en een verdachte handeling vastzetten om te proeven. */
+  kegels: boolean;
+  /** 0 overdag, 1 's nachts (lampniveau uit sky.ts): de blik reikt dan minder ver (10.1). */
+  donker: number;
+  verdachtProef: boolean;
   /**
    * Verhouding (−2 … +2) met een gastheer zonder eigen meter (Delacroix, Chính): de scène bepaalt
    * ze (9.5). Bà Hạnh en Bảo volgen OG en NG (`verhoudingVan` in tafel/theetekens.ts).
@@ -136,6 +141,9 @@ export function createGameState(): GameState {
     repStraatDag: -1,
     maandStand: nieuweMaandStand(),
     maandWissel: 0,
+    kegels: true,
+    donker: 0,
+    verdachtProef: false,
     verhouding: {},
     doel: null,
     verzoek: { slapen: false, bewaren: false },

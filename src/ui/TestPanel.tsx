@@ -5,7 +5,11 @@ import { useState, type CSSProperties } from 'react';
 import { resetTuning, saveTuning, tuning, TUNING_DEFAULTS, type Tuning } from '../core/tuning';
 import { clampJubileum, type WorldSettings } from '../core/settings';
 import { JUBILEUM_PER_MAAND, jubileumNiveau } from '../world/jubilee';
-import { game } from '../game/state';
+import { game, focus } from '../game/state';
+import { npc } from '../npc/store';
+import { MAX_KIJKERS, nieuweKijker } from '../npc/kijkers';
+import { stand as merkStand } from '../npc/merken';
+import type { KijkerSoort } from '../npc/zicht';
 import { MAX_SCOOTERS } from '../npc/traffic';
 import { TREIN_INTERVAL_MIN } from '../game/train';
 import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
@@ -524,6 +528,7 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
       )}
       <MeterSectie />
       <MaandregelSectie />
+      <ZichtSectie />
     </div>
   );
 }
@@ -575,6 +580,49 @@ function MeterSectie() {
         Geld op het scherm: {geldTekst(w.meter('geld'))}
       </div>
     </>
+  );
+}
+
+/** Zicht (hoofdstuk 10, stap 3): kijkers neerzetten om de kegels te proeven, tot de proefscène er is. */
+const PROEF_KIJKERS: [KijkerSoort, string][] = [['klant', 'Klant'], ['bewaker', 'Bewaker'], ['agent', 'Agent'], ['doelwit', 'Doelwit']];
+function ZichtSectie() {
+  const info = useGameValue(() =>
+    npc.kijkers.map((w) => `${w.k.soort} ${merkStand(w.m)} ${w.m.waarde.toFixed(2)}`).join(' · ') + `|${game.kegels}|${game.verdachtProef}`,
+  );
+  const k = { ...knop, height: 26, fontSize: 12, flex: 1, minWidth: 0 };
+  const aan = (b: boolean) => (b ? { background: 'rgba(243,238,226,0.35)' } : {});
+  const zet = (soort: KijkerSoort) => {
+    // 5 m vóór Đức, met het gezicht naar hem toe
+    const f = focus(game);
+    const yaw = game.mode === 'rijden' ? game.scooter.yaw : game.duc.yaw;
+    const x = f.x + Math.sin(yaw) * 5, z = f.z + Math.cos(yaw) * 5;
+    if (npc.kijkers.length >= MAX_KIJKERS) npc.kijkers.shift();
+    npc.kijkers.push(nieuweKijker(soort, x, z, yaw + Math.PI));
+  };
+  const [lijst] = info.split('|');
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
+      <div style={{ ...rij, fontWeight: 600 }}>Zicht (kijkers)</div>
+      <div style={rij}>
+        {PROEF_KIJKERS.map(([soort, naam]) => (
+          <button key={soort} style={{ ...k, padding: "0 4px" }} onClick={() => zet(soort)}>
+            {naam}
+          </button>
+        ))}
+      </div>
+      <div style={rij}>
+        <button style={{ ...k, ...aan(game.kegels) }} onClick={() => (game.kegels = !game.kegels)}>
+          Kegels tonen
+        </button>
+        <button style={{ ...k, ...aan(game.verdachtProef) }} onClick={() => (game.verdachtProef = !game.verdachtProef)}>
+          Verdacht doen
+        </button>
+        <button style={k} onClick={() => (npc.kijkers = [])}>
+          Weg
+        </button>
+      </div>
+      <div style={{ fontSize: 11, opacity: 0.8 }}>{lijst || 'Geen kijkers. Ze komen 5 m vóór Đức te staan en kijken naar hem.'}</div>
+    </div>
   );
 }
 

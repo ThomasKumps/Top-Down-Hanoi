@@ -27,6 +27,7 @@ import { Controls } from './ui/Controls';
 import { DraaiMelding, OsmAttributie } from './ui/Overlay';
 import { TestPanel } from './ui/TestPanel';
 import { Hud } from './ui/Hud';
+import { Kegels } from './npc/Kegels';
 import { MaandScherm } from './ui/MaandScherm';
 import { Notebook } from './ui/Notebook';
 import { EdgeArrow, TargetMarker } from './player/TargetMarker';
@@ -74,6 +75,7 @@ export function App() {
         <Owners />
         <Crowds />
         <Personen layout={layout} />
+        <Kegels layout={layout} />
         {def.soort === 'spoor' && <Train street={layout.street} nacht={nacht} />}
         <TargetMarker />
         <Tafelbeeld />
