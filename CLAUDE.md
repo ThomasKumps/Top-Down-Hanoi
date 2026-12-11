@@ -185,6 +185,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
   Ziekenhuis (hoofdstuk 13): het bedbeeld is set `bed` in het tafelsysteem (Ink `# bed: gang|raam`, `# bed: uit`; tafel.ts `openBed`,
              gastheer thanh). sets.ts: `BED`, `BED_CAMERA`, `bedStijl`, `tlNiveau`/`hoestIn` (seedbaar); tafel/Bedbeeld.tsx: brancard, Thanh,
              nachtkastje (kom, boek), infuus, gang of raam; klanken.ts `startZiekenhuisGeluid`/`speelHoest`. Ink: ink/ziekenhuis.ink (`test_bed`).
+             Het bed als meter: bedtekens.ts (puur, Th → 5 standen: ligplek, houding, infuus, kom, handen); `# bed: th` = ook de plek
+             volgt Th; tafel.ts `bedTekensNu`; sets.ts `LIG`, `RAND_Z`, `bedCamera`; Bedbeeld.tsx `poseVan` (houdingen met de hand gezet).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

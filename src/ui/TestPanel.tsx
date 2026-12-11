@@ -641,6 +641,14 @@ function LotSectie({ seed }: { seed: number }) {
           Bedbeeld (ziekenhuis)
         </button>
       </div>
+      <div style={{ ...rij, gap: 4 }}>
+        <span style={{ fontSize: 12, opacity: 0.8 }}>Bed, Th:</span>
+        {[0, 2, 4, 6, 7].map((th) => (
+          <button key={th} style={{ ...knop, height: 26, fontSize: 11, padding: '0 8px' }} onClick={() => (game.meters.th = th)}>
+            {th}
+          </button>
+        ))}
+      </div>
       <div style={{ ...rij, flexWrap: 'wrap', gap: 4 }}>
         {KIEU_PROEFSTANDEN.map(([groep, m]) => (
           <button key={groep} style={{ ...knop, height: 26, fontSize: 11, padding: '0 6px' }} onClick={() => Object.assign(game.meters, m)}>

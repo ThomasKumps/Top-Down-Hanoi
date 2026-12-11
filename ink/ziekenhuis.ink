@@ -1,11 +1,12 @@
 // Hoofdstuk 13: het ziekenhuisbezoek. Het bedbeeld opent met `# bed: gang` of `# bed: raam`
-// (de betere plek, met de fooi uit de opening) en sluit met `# bed: uit`.
+// (de betere plek, met de fooi uit de opening) of `# bed: th` (de plek volgt Th) en sluit met `# bed: uit`.
 
 // Proef voor het bedbeeld (13.4 stap 1): de gang of het raam, zonder verhaal.
 === test_bed ===
 Which spot in the corridor?
 + [The corridor] -> gang
 + [By the window] -> raam
++ [Wherever Th puts him] -> th
 
 = gang
 # bed: gang
@@ -16,6 +17,12 @@ Thanh (calm): You came.
 = raam
 # bed: raam
 At the end of the corridor, by the window, it is almost quiet. Rain runs down the glass.
+Thanh (calm): You came.
+-> uit
+
+= th
+# bed: th
+Đức finds him where his health has put him.
 Thanh (calm): You came.
 -> uit
 

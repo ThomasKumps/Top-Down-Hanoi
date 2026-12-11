@@ -158,9 +158,9 @@ export function tempelStijl(): TempelStijl {
  * Het bedbeeld (hoofdstuk 13): het ziekenhuisbed van Thanh, gezien vanaf het krukje van Đức. Het bed
  * staat dwars in beeld, het hoofdeinde links (−x); Đức zit aan de kant +z, de muur van de gang
  * staat achter het bed (−z). `gang` = een brancard in de gang; `raam` = de betere plek aan het
- * einde van de gang, bij het raam (13.1, met de fooi uit de opening).
+ * einde van de gang, bij het raam (13.1, met de fooi uit de opening); `th` = de plek volgt Th (bedtekens.ts).
  */
-export const BED_PLEKKEN = ['gang', 'raam'] as const;
+export const BED_PLEKKEN = ['gang', 'raam', 'th'] as const;
 export type BedPlek = (typeof BED_PLEKKEN)[number];
 export function isBedPlek(x: string): x is BedPlek {
   return (BED_PLEKKEN as readonly string[]).includes(x);
@@ -185,8 +185,27 @@ export const BED = {
   gaspit: { x: 1.55, z: -0.95 },
 } as const;
 
+/**
+ * Waar Thanh op ligt: een mat op de vloer, een brancard of een ziekenhuisbed. `boven` = bovenkant van
+ * het matras; de rand aan de kant van Đức ligt altijd bij z = `RAND_Z` (voorstel).
+ */
+export const RAND_Z = 0.02;
+export const LIG = {
+  mat: { boven: 0.075, breedte: 0.7, lengte: 1.8 },
+  brancard: { boven: BED.brancard.hoogte + BED.brancard.matras, breedte: BED.brancard.breedte, lengte: BED.brancard.lengte },
+  bed: { boven: 0.6, breedte: 0.9, lengte: 2.0 },
+} as const;
+
 /** Camera van het bedbeeld: Đức zit op een krukje naast het bed en kijkt erop neer (voorstel). */
 export const BED_CAMERA = { fov: 46, positie: [-0.2, 2.0, 1.3] as const, doel: [-0.2, 0.48, -0.55] as const };
+
+/** De camera zakt mee met het bed: bij een mat zit Đức op de vloer. */
+export function bedCamera(lig: keyof typeof LIG): { positie: [number, number, number]; doel: [number, number, number] } {
+  const dy = LIG[lig].boven - LIG.brancard.boven;
+  const [px, py, pz] = BED_CAMERA.positie;
+  const [dx, dyy, dz] = BED_CAMERA.doel;
+  return { positie: [px, py + dy * 0.8, pz], doel: [dx, dyy + dy, dz] };
+}
 
 /**
  * De tl-buis flikkert af en toe kort (13.2): seedbaar, per vak van `FLIKKER.vak` seconden hooguit
@@ -237,6 +256,10 @@ export type BedStijl = {
   pan: string;
   vlam: string;
   damp: string;
+  karton: string;
+  eiwit: string;
+  dooier: string;
+  fruit: string;
   achtergrond: string;
 };
 
@@ -268,6 +291,10 @@ export function bedStijl(): BedStijl {
     pan: mix(P.oudeGarde.hoofd, Z.basis, 0.3),
     vlam: mix(P.familie.accent, P.westerlingen.hoofd, 0.35),
     damp: mix(Z.accent, P.westerlingen.hoofd, 0.5),
+    karton: mix(P.stad.hoofd, Z.basis, 0.25),
+    eiwit: P.westerlingen.hoofd,
+    dooier: mix(P.familie.hoofd, P.jubileum.accent, 0.4),
+    fruit: mix(P.familie.hoofd, P.jubileum.hoofd, 0.3),
     achtergrond: mix(P.stad.basis, Z.basis, 0.22),
   };
 }

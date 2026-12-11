@@ -5,8 +5,10 @@ import { STAD } from '../core/palette';
 import { useKwaliteit } from '../core/quality';
 import { createRng } from '../core/rng';
 import { speelHoest, startZiekenhuisGeluid } from './klanken';
-import { BED, bedStijl, hoestIn, tlNiveau, type BedPlek, type BedStijl } from './sets';
-import { tempelSpel } from './tafel';
+import type { Bedtekens, Houding, Ligplek } from './bedtekens';
+import { BED, bedStijl, hoestIn, LIG, RAND_Z, tlNiveau, type BedPlek, type BedStijl } from './sets';
+import { bedTekensNu, tempelSpel } from './tafel';
+import { useGameValue } from '../ui/useGameValue';
 
 /**
  * Het bedbeeld (13.1, 13.2): het ziekenhuisbed van Thanh, gezien vanaf het krukje van Đức. Een
@@ -117,82 +119,309 @@ function Brancard({ x, z, s, lading = false }: { x: number; z: number; s: BedSti
   );
 }
 
-/** Thanh: hoofd op het kussen, de pyjama tot aan de deken, de onderarmen op de deken. */
-function Thanh({ s }: { s: BedStijl }) {
-  const b = BED.brancard;
-  const boven = b.hoogte + b.matras;
-  const { kussen: k, hoofd: h, deken: d } = BED;
-  const z = b.z;
-  const dekenTop = boven + d.h;
-  // Onderarmen: van de elleboog (onder de deken vandaan) naar de pols op de buik
-  const armen: { elleboog: Vec3; pols: Vec3 }[] = [
-    { elleboog: [-0.36, dekenTop + 0.02, z - 0.24], pols: [-0.08, dekenTop + 0.025, z - 0.1] },
-    { elleboog: [-0.36, dekenTop + 0.02, z + 0.24], pols: [-0.1, dekenTop + 0.025, z + 0.06] },
-  ];
+/** Een ziekenhuisbed: hoger frame met hoofd- en voeteneinde, dikker matras. */
+function Ziekenbed({ x, z, s }: { x: number; z: number; s: BedStijl }) {
+  const b = LIG.bed;
+  const matras = 0.12;
+  const frame = b.boven - matras;
+  return (
+    <group position={[x, 0, z]}>
+      <Doos maat={[b.lengte, 0.05, b.breedte]} kleur={s.staal} ruw={0.45} position={[0, frame - 0.025, 0]} />
+      {[-1, 1].flatMap((kx) =>
+        [-1, 1].map((kz) => (
+          <mesh key={`${kx}${kz}`} position={[kx * (b.lengte / 2 - 0.03), frame / 2, kz * (b.breedte / 2 - 0.03)]} castShadow>
+            <cylinderGeometry args={[0.016, 0.016, frame, 8]} />
+            <meshStandardMaterial color={s.staal} roughness={0.4} />
+          </mesh>
+        )),
+      )}
+      {/* Hoofd- en voeteneinde: een stalen boog met spijlen */}
+      {[
+        [-1, 0.42],
+        [1, 0.22],
+      ].map(([kx, h]) => (
+        <group key={kx} position={[(kx * b.lengte) / 2, frame, 0]}>
+          <Doos maat={[0.03, 0.03, b.breedte]} kleur={s.staal} ruw={0.4} position={[0, h, 0]} />
+          {[-0.3, -0.1, 0.1, 0.3].map((dz) => (
+            <Doos key={dz} maat={[0.015, h, 0.015]} kleur={s.staal} ruw={0.4} position={[0, h / 2, dz * b.breedte * 1.1]} />
+          ))}
+        </group>
+      ))}
+      <Doos maat={[b.lengte - 0.06, matras, b.breedte - 0.02]} kleur={s.laken} ruw={0.95} position={[0, frame + matras / 2, 0]} />
+    </group>
+  );
+}
+
+/** Een mat op de vloer met een dun matrasje; ernaast een kartonnen doos als nachtkastje. */
+function Mat({ x, z, s }: { x: number; z: number; s: BedStijl }) {
+  const b = LIG.mat;
+  return (
+    <group position={[x, 0, z]}>
+      <Doos maat={[b.lengte + 0.1, 0.012, b.breedte + 0.12]} kleur={s.mat} ruw={0.95} position={[0, 0.006, 0]} schaduw={false} />
+      <Doos maat={[b.lengte - 0.1, b.boven - 0.012, b.breedte - 0.04]} kleur={s.laken} ruw={0.95} position={[0, 0.012 + (b.boven - 0.012) / 2, 0]} />
+    </group>
+  );
+}
+
+/**
+ * Hoe Thanh erbij ligt per houding (13.1), in coördinaten t.o.v. het midden van het matras
+ * (x langs het bed, hoofd links; y boven het matras; z naar Đức toe). Voorstel, met de hand gezet.
+ */
+type Pose = {
+  kussen: { p: Vec3; maat: Vec3; rz: number };
+  hoofd: Vec3;
+  /** Richting van de achterkant van het hoofd (daar zit het haar). */
+  haar: Vec3;
+  romp: { p: Vec3; maat: Vec3; rz: number };
+  /** Deken: van x0 tot het voeteneinde; `opgevouwen` = alleen een prop aan het voeteneinde. */
+  deken: { x0: number; h: number; opgevouwen: boolean };
+  armen: { elleboog: Vec3; pols: Vec3 }[];
+  /** Benen over de rand (alleen `rand`): dij en scheen per been. */
+  benen: { dij: Vec3; scheen: Vec3 }[];
+  /** Het boek in zijn handen of op het bed; null = op het nachtkastje. */
+  boek: { p: Vec3; rz: number; rx: number; open: boolean } | null;
+};
+
+function poseVan(h: Houding, breed: number): Pose {
+  const dh = BED.deken.h;
+  const rand = breed / 2;
+  const plat: Pose = {
+    kussen: { p: [-0.74, 0.045, 0], maat: [0.32, 0.09, 0.44], rz: 0 },
+    hoofd: [-0.72, 0.09 + 0.052, 0],
+    haar: [-1, -0.35, 0],
+    romp: { p: [-0.55, 0.06, 0], maat: [0.14, 0.11, 0.42], rz: 0 },
+    deken: { x0: -0.52, h: dh, opgevouwen: false },
+    armen: [
+      { elleboog: [-0.4, dh + 0.02, -0.24], pols: [0.0, dh + 0.018, -0.27] },
+      { elleboog: [-0.4, dh + 0.02, 0.24], pols: [0.0, dh + 0.018, 0.27] },
+    ],
+    benen: [],
+    boek: null,
+  };
+  if (h === 'plat') return plat;
+  if (h === 'opzij')
+    return {
+      ...plat,
+      hoofd: [-0.72, 0.09 + 0.05, -0.03],
+      haar: [-0.55, -0.25, 0.8],
+      armen: [
+        { elleboog: [-0.36, dh + 0.02, -0.24], pols: [-0.08, dh + 0.025, -0.1] },
+        { elleboog: [-0.36, dh + 0.02, 0.24], pols: [-0.1, dh + 0.025, 0.06] },
+      ],
+    };
+  if (h === 'half')
+    return {
+      kussen: { p: [-0.8, 0.16, 0], maat: [0.34, 0.1, 0.44], rz: -0.62 },
+      hoofd: [-0.69, 0.33, 0],
+      haar: [-1, 0.1, 0],
+      romp: { p: [-0.49, 0.17, 0], maat: [0.4, 0.13, 0.42], rz: -0.55 },
+      deken: { x0: -0.36, h: dh, opgevouwen: false },
+      armen: [
+        { elleboog: [-0.42, dh + 0.06, -0.24], pols: [-0.12, dh + 0.025, -0.12] },
+        { elleboog: [-0.4, dh + 0.06, 0.24], pols: [0.04, dh + 0.03, 0.13] },
+      ],
+      benen: [],
+      boek: { p: [0.14, dh + 0.016, 0.12], rz: 0, rx: 0, open: false },
+    };
+  if (h === 'zit')
+    return {
+      kussen: { p: [-0.86, 0.2, 0], maat: [0.1, 0.34, 0.44], rz: 0.25 },
+      hoofd: [-0.62, 0.56, 0],
+      haar: [-1, 0.35, 0],
+      romp: { p: [-0.62, 0.25, 0], maat: [0.2, 0.44, 0.38], rz: 0.08 },
+      deken: { x0: -0.5, h: dh, opgevouwen: false },
+      armen: [
+        { elleboog: [-0.62, 0.22, -0.22], pols: [-0.42, dh + 0.1, -0.08] },
+        { elleboog: [-0.62, 0.22, 0.22], pols: [-0.42, dh + 0.1, 0.08] },
+      ],
+      benen: [],
+      boek: { p: [-0.36, dh + 0.12, 0], rz: 1.1, rx: 0, open: false },
+    };
+  // rand: zit op de rand aan de kant van Đức, de benen over de rand, het boek open op de knieën
+  const zr = rand - 0.12;
+  return {
+    kussen: { p: [-0.74, 0.045, -0.05], maat: [0.32, 0.09, 0.44], rz: 0 },
+    hoofd: [-0.35, 0.56, zr - 0.02],
+    haar: [0, 0.35, -1],
+    romp: { p: [-0.35, 0.25, zr], maat: [0.38, 0.44, 0.2], rz: 0 },
+    deken: { x0: 0.5, h: 0.16, opgevouwen: true },
+    armen: [
+      { elleboog: [-0.56, 0.24, zr + 0.04], pols: [-0.45, 0.13, rand + 0.1] },
+      { elleboog: [-0.14, 0.24, zr + 0.04], pols: [-0.25, 0.13, rand + 0.1] },
+    ],
+    benen: [
+      { dij: [-0.42, 0.06, rand + 0.04], scheen: [-0.42, -0.2, rand + 0.2] },
+      { dij: [-0.28, 0.06, rand + 0.04], scheen: [-0.28, -0.2, rand + 0.2] },
+    ],
+    boek: { p: [-0.35, 0.135, rand + 0.08], rz: 0, rx: 0.25, open: true },
+  };
+}
+
+/** Het boek: dicht (een doos) of open (twee bladzijden en een rug). */
+function Boek({ s, open }: { s: BedStijl; open: boolean }) {
+  const b = BED.boek;
+  if (!open)
+    return (
+      <group>
+        <Doos maat={[b.b, b.h, b.d]} kleur={s.boek} ruw={0.85} />
+        <Doos maat={[b.b - 0.008, b.h * 0.8, b.d - 0.01]} kleur={s.boekRand} ruw={0.95} position={[0.006, 0, 0]} schaduw={false} />
+      </group>
+    );
   return (
     <group>
-      {/* Kussen */}
-      <Doos maat={[k.b, k.h, k.d]} kleur={s.laken} ruw={0.95} position={[k.x, boven + k.h / 2, z]} />
-      {/* Hoofd: huid met grijs haar aan de kant van het kussen; geen gezicht (portret in het tekstvak) */}
-      <mesh position={[h.x, boven + k.h + h.r * 0.55, z]} castShadow>
-        <sphereGeometry args={[h.r, 18, 14]} />
-        <meshStandardMaterial color={STAD.huid} roughness={0.8} />
-      </mesh>
-      <mesh position={[h.x - 0.03, boven + k.h + h.r * 0.5, z]} scale={[0.95, 0.9, 1.03]} castShadow>
-        <sphereGeometry args={[h.r * 1.03, 18, 14]} />
-        <meshStandardMaterial color={s.haar} roughness={0.95} />
-      </mesh>
-      {/* Hals en schouders in de pyjama, tot onder de deken */}
-      <Doos maat={[0.14, 0.11, 0.42]} kleur={s.pyjamaWit} ruw={0.9} position={[d.x0 - 0.02, boven + 0.06, z]} />
-      {[-0.12, -0.04, 0.04, 0.12].map((dz) => (
-        <Doos key={dz} maat={[0.14, 0.002, 0.016]} kleur={s.pyjamaBlauw} ruw={0.9} position={[d.x0 - 0.02, boven + 0.116, z + dz]} schaduw={false} />
-      ))}
-      {/* Deken: een dikke doos over het lijf, iets lager over de benen, met een omgeslagen rand */}
-      <Doos maat={[0.95, d.h, b.breedte - 0.02]} kleur={s.deken} ruw={0.95} position={[d.x0 + 0.475, boven + d.h / 2, z]} />
-      <Doos maat={[d.x1 - d.x0 - 0.95, d.h * 0.75, b.breedte - 0.04]} kleur={s.deken} ruw={0.95} position={[(d.x0 + 0.95 + d.x1) / 2, boven + (d.h * 0.75) / 2, z]} />
-      <Doos maat={[0.07, d.h + 0.012, b.breedte]} kleur={s.laken} ruw={0.95} position={[d.x0 + 0.03, boven + (d.h + 0.012) / 2, z]} />
-      {/* Onderarmen en handen */}
-      {armen.map((a, i) => (
-        <group key={i}>
-          <Mouw a={a.elleboog} b={a.pols} r={0.034} s={s} />
-          <mesh position={[a.pols[0] + 0.05, a.pols[1] - 0.004, a.pols[2] + (i ? -0.012 : 0.012)]} scale={[1.45, 0.42, 0.95]} castShadow>
-            <sphereGeometry args={[0.034, 12, 10]} />
-            <meshStandardMaterial color={STAD.huid} roughness={0.8} />
-          </mesh>
+      {[-1, 1].map((k) => (
+        <group key={k} position={[(k * b.b) / 2, 0, 0]} rotation-z={-k * 0.12}>
+          <Doos maat={[b.b, 0.006, b.d]} kleur={s.boek} ruw={0.85} />
+          <Doos maat={[b.b - 0.01, 0.012, b.d - 0.012]} kleur={s.boekRand} ruw={0.95} position={[0, 0.008, 0]} schaduw={false} />
         </group>
       ))}
     </group>
   );
 }
 
-function Nachtkastje({ s }: { s: BedStijl }) {
-  const { nachtkastje: n, kom, boek } = BED;
+/** Een hand van Thanh: een platte bol aan het einde van de mouw. */
+function Hand({ a }: { a: { elleboog: Vec3; pols: Vec3 } }) {
+  const d = new THREE.Vector3(...a.pols).sub(new THREE.Vector3(...a.elleboog)).normalize();
+  return (
+    <mesh position={[a.pols[0] + d.x * 0.04, a.pols[1] + d.y * 0.04, a.pols[2] + d.z * 0.04]} rotation-y={Math.atan2(d.x, d.z)} scale={[0.95, 0.42, 1.45]} castShadow>
+      <sphereGeometry args={[0.034, 12, 10]} />
+      <meshStandardMaterial color={STAD.huid} roughness={0.8} />
+    </mesh>
+  );
+}
+
+/** Thanh in zijn houding, met kussen en deken; een buurman aan het voeteneinde als het bed gedeeld is. */
+function Thanh({ s, t, lig }: { s: BedStijl; t: Bedtekens; lig: (typeof LIG)[Ligplek] }) {
+  const p = useMemo(() => poseVan(t.houding, lig.breedte), [t.houding, lig.breedte]);
+  const L = lig.lengte;
+  const B = lig.breedte;
+  const x1 = L / 2 - 0.04;
+  const d = p.deken;
   return (
     <group>
-      <Doos maat={[n.b, n.h, n.d]} kleur={s.kastje} ruw={0.5} position={[n.x, n.h / 2, n.z]} />
-      {/* Lade */}
-      <Doos maat={[n.b - 0.06, 0.006, 0.004]} kleur={s.staal} ruw={0.5} position={[n.x, n.h - 0.14, n.z + n.d / 2 + 0.002]} schaduw={false} />
-      {/* De kom met rijstpap */}
-      <mesh position={[kom.x, n.h + kom.h / 2, kom.z]} castShadow>
-        <cylinderGeometry args={[kom.r, kom.r * 0.6, kom.h, 18, 1, true]} />
-        <meshStandardMaterial color={s.kom} roughness={0.35} side={THREE.DoubleSide} />
+      <Doos maat={p.kussen.maat} kleur={s.laken} ruw={0.95} position={p.kussen.p} rotation-z={p.kussen.rz} />
+      <mesh position={p.hoofd} castShadow>
+        <sphereGeometry args={[BED.hoofd.r, 18, 14]} />
+        <meshStandardMaterial color={STAD.huid} roughness={0.8} />
       </mesh>
-      <mesh position={[kom.x, n.h + kom.h * 0.62, kom.z]}>
-        <cylinderGeometry args={[kom.r * 0.86, kom.r * 0.86, 0.004, 18]} />
-        <meshStandardMaterial color={s.pap} roughness={0.9} />
+      <mesh position={[p.hoofd[0] + p.haar[0] * 0.022, p.hoofd[1] + p.haar[1] * 0.022, p.hoofd[2] + p.haar[2] * 0.022]} castShadow>
+        <sphereGeometry args={[BED.hoofd.r * 1.01, 18, 14]} />
+        <meshStandardMaterial color={s.haar} roughness={0.95} />
       </mesh>
-      {/* Zijn Truyện Kiều: een oud boek met een rood omslag, de bladzijden gelig */}
-      <group position={[boek.x, n.h + boek.h / 2, boek.z]} rotation-y={0.25}>
-        <Doos maat={[boek.b, boek.h, boek.d]} kleur={s.boek} ruw={0.85} />
-        <Doos maat={[boek.b - 0.008, boek.h * 0.8, boek.d - 0.01]} kleur={s.boekRand} ruw={0.95} position={[0.006, 0, 0]} schaduw={false} />
+      {/* Romp in de pyjama, met strepen in de lengte */}
+      <group position={p.romp.p} rotation-z={p.romp.rz}>
+        <Doos maat={p.romp.maat} kleur={s.pyjamaWit} ruw={0.9} />
+        {[-0.3, -0.1, 0.1, 0.3].map((f) =>
+          p.romp.maat[2] > p.romp.maat[0] ? (
+            <Doos key={f} maat={[p.romp.maat[0] + 0.002, p.romp.maat[1] + 0.002, 0.016]} kleur={s.pyjamaBlauw} ruw={0.9} position={[0, 0, f * p.romp.maat[2]]} schaduw={false} />
+          ) : (
+            <Doos key={f} maat={[0.016, p.romp.maat[1] + 0.002, p.romp.maat[2] + 0.002]} kleur={s.pyjamaBlauw} ruw={0.9} position={[f * p.romp.maat[0], 0, 0]} schaduw={false} />
+          ),
+        )}
       </group>
+      {/* Deken over het lijf, of opgevouwen aan het voeteneinde */}
+      {d.opgevouwen ? (
+        <Doos maat={[x1 - d.x0, d.h, B - 0.1]} kleur={s.deken} ruw={0.95} position={[(d.x0 + x1) / 2, d.h / 2, -0.04]} />
+      ) : (
+        <>
+          <Doos maat={[x1 - d.x0, d.h, B - 0.02]} kleur={s.deken} ruw={0.95} position={[(d.x0 + x1) / 2, d.h / 2, 0]} />
+          <Doos maat={[0.07, d.h + 0.012, B]} kleur={s.laken} ruw={0.95} position={[d.x0 + 0.03, (d.h + 0.012) / 2, 0]} />
+        </>
+      )}
+      {t.buurman && (
+        <>
+          {/* Twee per bed (Locaties): de buurman ligt andersom, zijn hoofd aan het voeteneinde */}
+          <Doos maat={[0.28, 0.08, 0.4]} kleur={s.laken} ruw={0.95} position={[x1 - 0.16, d.h + 0.03, -0.1]} />
+          <mesh position={[x1 - 0.18, d.h + 0.12, -0.1]} castShadow>
+            <sphereGeometry args={[0.09, 14, 10]} />
+            <meshStandardMaterial color={s.haar} roughness={0.9} />
+          </mesh>
+          <Doos maat={[0.55, 0.06, B * 0.55]} kleur={s.deken} ruw={0.95} position={[x1 - 0.6, d.h + 0.03, -0.12]} />
+        </>
+      )}
+      {p.benen.map((b, i) => (
+        <group key={i}>
+          <Mouw a={[b.dij[0], b.dij[1], b.dij[2] - 0.22]} b={b.dij} r={0.05} s={s} />
+          <Mouw a={b.dij} b={b.scheen} r={0.042} s={s} />
+        </group>
+      ))}
+      {p.armen.map((a, i) => (
+        <group key={i}>
+          <Mouw a={a.elleboog} b={a.pols} r={0.034} s={s} />
+          <Hand a={a} />
+        </group>
+      ))}
+      {p.boek && (
+        <group position={p.boek.p} rotation-z={p.boek.rz} rotation-x={p.boek.rx}>
+          <Boek s={s} open={p.boek.open} />
+        </group>
+      )}
     </group>
   );
 }
 
-function Infuus({ s }: { s: BedStijl }) {
+/** Nachtkastje (of bij de mat een kartonnen doos) met de kom en, als Thanh het niet heeft, het boek. */
+function Nachtkastje({ s, t }: { s: BedStijl; t: Bedtekens }) {
+  const { nachtkastje: n0, kom, boek } = BED;
+  const doos = t.ligplek === 'mat';
+  const n = doos ? { ...n0, h: 0.3, b: 0.38, d: 0.32, x: -1.22 } : n0;
+  const dx = n.x - n0.x;
+  const op = n.h;
+  const vulling = t.kom === 'leeg' ? null : t.kom === 'laagje' ? 0.3 : 0.62;
+  return (
+    <group>
+      <Doos maat={[n.b, n.h, n.d]} kleur={doos ? s.karton : s.kastje} ruw={doos ? 0.95 : 0.5} position={[n.x, n.h / 2, n.z]} />
+      {!doos && <Doos maat={[n.b - 0.06, 0.006, 0.004]} kleur={s.staal} ruw={0.5} position={[n.x, n.h - 0.14, n.z + n.d / 2 + 0.002]} schaduw={false} />}
+      <group position={[kom.x + dx, op, kom.z]}>
+        <mesh position-y={kom.h / 2} castShadow>
+          <cylinderGeometry args={[kom.r, kom.r * 0.6, kom.h, 18, 1, true]} />
+          <meshStandardMaterial color={s.kom} roughness={0.35} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh position-y={0.002}>
+          <cylinderGeometry args={[kom.r * 0.6, kom.r * 0.6, 0.004, 18]} />
+          <meshStandardMaterial color={s.kom} roughness={0.35} />
+        </mesh>
+        {vulling !== null && t.kom !== 'fruit' && (
+          <mesh position-y={kom.h * vulling}>
+            <cylinderGeometry args={[kom.r * (0.6 + 0.36 * vulling), kom.r * (0.6 + 0.36 * vulling), 0.004, 18]} />
+            <meshStandardMaterial color={s.pap} roughness={0.9} />
+          </mesh>
+        )}
+        {t.kom === 'ei' && (
+          <group position={[0.01, kom.h * 0.66, 0]}>
+            <mesh scale={[1, 0.55, 0.8]}>
+              <sphereGeometry args={[0.024, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+              <meshStandardMaterial color={s.eiwit} roughness={0.6} />
+            </mesh>
+            <mesh position-y={0.012} scale={[1, 0.5, 1]}>
+              <sphereGeometry args={[0.011, 10, 8]} />
+              <meshStandardMaterial color={s.dooier} roughness={0.6} />
+            </mesh>
+          </group>
+        )}
+        {t.kom === 'fruit' &&
+          [0, 1, 2, 3, 4, 5].map((i) => (
+            <mesh key={i} position={[Math.cos(i * 1.05) * 0.03, kom.h * 0.55 + (i % 2) * 0.012, Math.sin(i * 1.05) * 0.03]} rotation-y={i * 1.05} scale={[1, 0.7, 0.55]}>
+              <sphereGeometry args={[0.018, 10, 8]} />
+              <meshStandardMaterial color={s.fruit} roughness={0.7} />
+            </mesh>
+          ))}
+      </group>
+      {!poseVan(t.houding, 1).boek && (
+        <group position={[boek.x + dx, op + boek.h / 2, boek.z]} rotation-y={0.25}>
+          <Boek s={s} open={false} />
+        </group>
+      )}
+    </group>
+  );
+}
+
+/** Het infuus: een paal met een zak die zo vol is als `vol` (0–1); het slangetje naar de hand van Thanh. */
+function Infuus({ s, vol, naar }: { s: BedStijl; vol: number; naar: Vec3 }) {
   const i = BED.infuus;
   const zak: Vec3 = [i.x + 0.1, i.hoogte - 0.2, i.z];
+  const h = 0.15;
+  const v = Math.max(0.04, vol);
   return (
     <group>
       <mesh position={[i.x, i.hoogte / 2, i.z]} castShadow>
@@ -204,13 +433,16 @@ function Infuus({ s }: { s: BedStijl }) {
         <cylinderGeometry args={[0.16, 0.16, 0.02, 5]} />
         <meshStandardMaterial color={s.staal} roughness={0.5} />
       </mesh>
-      {/* De zak: doorschijnend, vol */}
-      <mesh position={zak} castShadow>
-        <boxGeometry args={[0.09, 0.15, 0.03]} />
-        <meshStandardMaterial color={s.infuus} roughness={0.2} transparent opacity={0.75} />
+      {/* De zak: doorschijnend; de vloeistof erin zakt met Th */}
+      <mesh position={zak}>
+        <boxGeometry args={[0.09, h, vol > 0.1 ? 0.03 : 0.012]} />
+        <meshStandardMaterial color={s.infuus} roughness={0.2} transparent opacity={0.35} depthWrite={false} />
       </mesh>
-      {/* Het slangetje naar de hand van Thanh */}
-      <Buis a={[zak[0], zak[1] - 0.075, zak[2]]} b={[-0.06, BED.brancard.hoogte + BED.brancard.matras + BED.deken.h + 0.03, BED.brancard.z - 0.1]} r={0.003} kleur={s.infuus} />
+      <mesh position={[zak[0], zak[1] - h / 2 + (h * v) / 2, zak[2]]} castShadow>
+        <boxGeometry args={[0.08, h * v, vol > 0.1 ? 0.026 : 0.008]} />
+        <meshStandardMaterial color={s.infuus} roughness={0.2} transparent opacity={0.85} />
+      </mesh>
+      <Buis a={[zak[0], zak[1] - h / 2, zak[2]]} b={naar} r={0.003} kleur={s.infuus} />
     </group>
   );
 }
@@ -335,7 +567,15 @@ export function BedInhoud({ plek }: { plek: BedPlek }) {
     return Array.from({ length: STREPEN }, () => ({ x: rng.range(-0.6, 0.6), fase: rng.next(), v: rng.range(0.25, 0.55) }));
   }, []);
 
-  useEffect(() => startZiekenhuisGeluid(plek), [plek]);
+  // De tekens volgen Th, ook terwijl het bed in beeld is (testpaneel): opnieuw tekenen als ze veranderen
+  const sleutel = useGameValue(() => {
+    const b = bedTekensNu();
+    return `${b.stand}|${b.ligplek}|${b.achter}|${b.buurman}`;
+  });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const t = useMemo(() => bedTekensNu(), [sleutel, plek]);
+
+  useEffect(() => startZiekenhuisGeluid(t.achter), [t.achter]);
 
   useFrame(({ clock }) => {
     t0.current ??= clock.elapsedTime;
@@ -381,8 +621,11 @@ export function BedInhoud({ plek }: { plek: BedPlek }) {
     }
   });
 
-  const b = BED.brancard;
-  const boven = b.hoogte + b.matras;
+  const lig = LIG[t.ligplek];
+  const boven = lig.boven;
+  const zc = RAND_Z - lig.breedte / 2;
+  const pols = poseVan(t.houding, lig.breedte).armen[0].pols;
+  const randig = t.houding === 'rand';
   return (
     <>
       <hemisphereLight args={[s.tl, s.achtergrond, 0.9]} />
@@ -401,16 +644,18 @@ export function BedInhoud({ plek }: { plek: BedPlek }) {
         shadow-bias={-0.0005}
       />
       <Gang s={s} tlRef={tlRef} />
-      {plek === 'raam' ? <Raam s={s} regenRef={regen} /> : <GangVol s={s} dampRef={damp} />}
-      <Brancard x={b.x} z={b.z} s={s} />
-      <Thanh s={s} />
-      <Nachtkastje s={s} />
-      <Infuus s={s} />
-      {/* Đức zit op een krukje naast het bed: zijn handen op de rand van het matras */}
+      {t.achter === 'raam' ? <Raam s={s} regenRef={regen} /> : <GangVol s={s} dampRef={damp} />}
+      {t.ligplek === 'mat' ? <Mat x={0} z={zc} s={s} /> : t.ligplek === 'bed' ? <Ziekenbed x={0} z={zc} s={s} /> : <Brancard x={0} z={zc} s={s} />}
+      <group position={[0, boven, zc]}>
+        <Thanh s={s} t={t} lig={lig} />
+      </group>
+      <Nachtkastje s={s} t={t} />
+      {t.infuus !== null && <Infuus s={s} vol={t.infuus} naar={[pols[0], pols[1] + boven, pols[2] + zc]} />}
+      {/* Đức zit naast het bed (bij de mat op de vloer): zijn handen op de rand van het matras */}
       {(
         [
-          [[0.02, boven + BED.deken.h + 0.012, b.z + b.breedte / 2 - 0.04], [-0.2, boven - 0.2, 0.75]],
-          [[0.3, boven + BED.deken.h * 0.75 + 0.012, b.z + b.breedte / 2 - 0.03], [0.5, boven - 0.2, 0.75]],
+          [[0.02, boven + (randig ? 0.015 : BED.deken.h + 0.012), RAND_Z - 0.04], [-0.2, boven + (t.ligplek === 'mat' ? 0.25 : -0.2), 0.75]],
+          [[0.3, boven + (randig ? 0.015 : BED.deken.h + 0.012), RAND_Z - 0.03], [0.5, boven + (t.ligplek === 'mat' ? 0.25 : -0.2), 0.75]],
         ] as [Vec3, Vec3][]
       ).map(([hand, schouder], i) => (
         <group key={i}>

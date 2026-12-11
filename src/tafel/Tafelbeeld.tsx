@@ -4,10 +4,10 @@ import * as THREE from 'three';
 import { mix } from '../core/color';
 import { PALETTE as P, STAD } from '../core/palette';
 import { personage } from '../dialog/personages';
-import { BED_CAMERA, bedStijl, isBedPlek, SCHIKKING, TAFEL, TAFEL_CAMERA, TEMPEL_CAMERA, tafelStijl, tempelStijl, wereldVanPlek, type TafelStijl, type Voorwerp } from './sets';
+import { BED_CAMERA, bedCamera, bedStijl, isBedPlek, SCHIKKING, TAFEL, TAFEL_CAMERA, TEMPEL_CAMERA, tafelStijl, tempelStijl, wereldVanPlek, type TafelStijl, type Voorwerp } from './sets';
 import { BedInhoud } from './Bedbeeld';
 import { TempelInhoud } from './Tempelbeeld';
-import { stapHandelingen, tafelKeuze, tafelNu, tafelSpel, tekensNu, useTafel } from './tafel';
+import { bedTekensNu, stapHandelingen, tafelKeuze, tafelNu, tafelSpel, tekensNu, useTafel } from './tafel';
 import { GROOT_KOPJE, handenGast, lekkernij, schaalPlek, theetekens, verhoudingVan, type Theetekens } from './theetekens';
 import { useGameValue } from '../ui/useGameValue';
 import { useKwaliteit } from '../core/quality';
@@ -550,7 +550,7 @@ export function Tafelbeeld() {
     if (tafelNu().toon) {
       const k = tafelSpel.kijk;
       const set = tafelNu().set;
-      const c = set === 'tempel' ? TEMPEL_CAMERA : set === 'bed' ? BED_CAMERA : TAFEL_CAMERA;
+      const c = set === 'tempel' ? TEMPEL_CAMERA : set === 'bed' ? bedCamera(bedTekensNu().ligplek) : TAFEL_CAMERA;
       const [px, py, pz] = k ? k.positie : c.positie;
       const [dx, dy, dz] = k ? k.doel : c.doel;
       cam.position.set(px, py, pz);

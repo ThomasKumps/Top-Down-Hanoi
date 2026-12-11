@@ -4,6 +4,9 @@ import { buttons, joystick } from '../player/input';
 import { schenkRegel, theetekens, verhoudingVan, type Theetekens } from './theetekens';
 import { DUUR, naHandeling, type Handeling, type Tafelspel } from './handelingen';
 import type { BedPlek, Voorwerp } from './sets';
+import { isBedPlek } from './sets';
+import { bedtekens, type Bedtekens } from './bedtekens';
+import { waarde } from '../game/meters';
 import { vraagNu, type Vraag } from '../lot/lot';
 import { nieuwSchudden, stapSchudden, type SchudFase, type SchudKlank, type Schudden } from '../lot/schudden';
 
@@ -130,6 +133,11 @@ export function openTafel(plek: string, gastheer: string, spel: Partial<Tafelspe
   buttons.action = buttons.horn = buttons.run = false;
   zet({ open: true, set: 'tafel', vraag: null, stokje: null, schudt: false, groot: false, plek, gastheer });
   wissel({ toon: true });
+}
+
+/** De tekens van het bed (13.1): volgen Th, ook terwijl het bed in beeld is (testpaneel). */
+export function bedTekensNu(): Bedtekens {
+  return bedtekens(waarde(game.meters, 'th'), isBedPlek(toestand.plek) ? toestand.plek : 'gang');
 }
 
 /** Naar het ziekenhuisbed (13.1, `# bed: gang|raam`): de gastheer is Thanh. */
