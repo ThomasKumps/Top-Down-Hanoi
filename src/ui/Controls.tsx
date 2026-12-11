@@ -39,14 +39,17 @@ function HoldButton({ style, onChange, children }: { style: CSSProperties; onCha
 }
 
 /** Knop die één keer drukt. */
-function TapButton({ style, onTap, children }: { style: CSSProperties; onTap: () => void; children: React.ReactNode }) {
+function TapButton({ style, onTap, onRelease, children }: { style: CSSProperties; onTap: () => void; onRelease?: () => void; children: React.ReactNode }) {
   return (
     <div
       style={{ ...base, ...style }}
       onPointerDown={(e) => {
         e.stopPropagation();
+        if (onRelease) (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
         onTap();
       }}
+      onPointerUp={onRelease}
+      onPointerCancel={onRelease}
     >
       {children}
     </div>
@@ -75,9 +78,13 @@ export function Controls() {
           opacity: actief ? 1 : 0.45,
           background: actief ? `${PALETTE.familie.accent}cc` : base.background,
         }}
-        onTap={() => (buttons.action = true)}
+        onTap={() => {
+          buttons.action = true;
+          buttons.actionHeld = true;
+        }}
+        onRelease={() => (buttons.actionHeld = false)}
       >
-        {mode === 'rijden' ? 'Get off' : praat ? 'Talk' : klant === 'vertel' ? 'Tell' : klant === 'eten' ? 'Eat' : canMount ? 'Ride' : pakbaar ? 'Take' : 'Action'}
+        {mode === 'rijden' ? 'Get off' : praat ? 'Talk' : klant === 'geef' ? 'Hold: hand over' : klant === 'vertel' ? 'Tell' : klant === 'eten' ? 'Eat' : canMount ? 'Ride' : pakbaar ? 'Take' : 'Action'}
       </TapButton>
       {/* Claxon: kleine knop rechts boven */}
       <TapButton

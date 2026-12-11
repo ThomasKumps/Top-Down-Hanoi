@@ -4,7 +4,8 @@
  * Richting zoals elders in het spel: yaw 0 kijkt naar +z, vooruit = (sin yaw, cos yaw).
  */
 
-export type KijkerSoort = 'klant' | 'doelwit' | 'slachtoffer' | 'bewaker' | 'agent';
+/** `contact`: wie de overdracht ontvangt (Lâm). Hij kijkt uit, maar merkt niets: de handeling is voor hem. */
+export type KijkerSoort = 'klant' | 'doelwit' | 'slachtoffer' | 'bewaker' | 'agent' | 'contact';
 
 /** Kegel per soort (10.5, beslist): volle hoek in graden en bereik in meter. */
 export const KEGEL: Record<KijkerSoort, { hoek: number; bereik: number }> = {
@@ -13,6 +14,7 @@ export const KEGEL: Record<KijkerSoort, { hoek: number; bereik: number }> = {
   slachtoffer: { hoek: 60, bereik: 4 },
   bewaker: { hoek: 60, bereik: 12 },
   agent: { hoek: 70, bereik: 14 },
+  contact: { hoek: 60, bereik: 6 }, // voorstel (proefscène De overdracht)
 };
 
 /** Bij een volle bui kijkt iedereen tot 60% ver; 's nachts buiten het lamplicht tot 70% (10.5). */

@@ -56,6 +56,7 @@ export function stand(m: Merken): Stand {
 /** Hoe zwaar wat Đức doet telt voor deze soort kijker (0 = telt niet), op deze afstand. */
 export function telt(soort: KijkerSoort, d: Doen, afstand: number): number {
   let f = 0;
+  if (soort === 'contact') return 0;
   if (d.handeling) f = 1;
   else if ((d.rennen || d.claxon || d.gestolen) && (soort === 'agent' || soort === 'bewaker')) f = OPVALLEN_FACTOR;
   else if (soort === 'doelwit' && afstand <= DOELWIT_AFSTAND) f = 1;

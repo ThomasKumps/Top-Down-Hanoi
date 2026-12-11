@@ -11,6 +11,8 @@ export const buttons = {
   run: false,
   /** Eén keer gedrukt, nog niet verwerkt. */
   action: false,
+  /** De actieknop is ingedrukt (vasthouden, bv. de overdracht: 10.4). */
+  actionHeld: false,
   horn: false,
 };
 
@@ -38,6 +40,7 @@ export function attachKeyboard(): () => void {
       keys.add('Shift');
     } else if (e.code === 'KeyE' && !e.repeat) {
       buttons.action = true;
+      buttons.actionHeld = true;
     } else if (e.code === 'Space') {
       e.preventDefault();
       if (!e.repeat) buttons.horn = true;
@@ -46,8 +49,12 @@ export function attachKeyboard(): () => void {
   const up = (e: KeyboardEvent) => {
     keys.delete(e.code);
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.delete('Shift');
+    if (e.code === 'KeyE') buttons.actionHeld = false;
   };
-  const blur = () => keys.clear();
+  const blur = () => {
+    keys.clear();
+    buttons.actionHeld = false;
+  };
   window.addEventListener('keydown', down);
   window.addEventListener('keyup', up);
   window.addEventListener('blur', blur);

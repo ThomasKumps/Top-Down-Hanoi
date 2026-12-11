@@ -88,7 +88,7 @@ export function App() {
       {!tafel && <EdgeArrow />}
       <MaandScherm />
       <Notebook layout={layout} />
-      <TestPanel settings={settings} onChange={setSettings} />
+      <TestPanel settings={settings} onChange={setSettings} layout={layout} />
       <OsmAttributie />
       <DraaiMelding />
     </>

@@ -4,7 +4,9 @@ import { tuning } from '../core/tuning';
 import type { Layout } from '../world/generate';
 import { buildColliders } from '../world/collision';
 import { cutUniforms } from '../world/cutaway';
-import { attachKeyboard, consume, moveVector, runHeld } from '../player/input';
+import { attachKeyboard, buttons, consume, moveVector, runHeld } from '../player/input';
+import { bijLam, geeft, noteerGezien, stapOverdracht } from '../npc/overdracht';
+import { speelKlank } from '../tafel/klanken';
 import { game, focus } from './state';
 import { OPSTAP_AFSTAND, stepMount, stepScooter, stepWalk } from './sim';
 import { MAX_EIGENAARS, eigenaarErbij, nieuweEigenaars, stepEigenaars } from '../npc/owners';
@@ -249,12 +251,17 @@ export function Game({ layout }: { layout: Layout }) {
       if (dialoogNu().actief) praatMet.current = pers;
       actie = false;
     }
+    // De overdracht (10.4 stap 5): bij Lâm houdt Đức de actieknop 2 s vast
+    const od = npc.overdracht;
+    const bijL = game.mode === 'lopen' && !praat && !pers && bijLam(od, game.duc.x, game.duc.z);
+    if (bijL) actie = false;
+    if (od && stapOverdracht(od, bijL && buttons.actionHeld, dt)) speelKlank('papier');
     // Klanten (10.1): vertellen, of aan een eetplek zetten als er een vlakbij is
     const kg = npc.klanten;
-    const bijKlanten = !!kg && game.mode === 'lopen' && !praat && !pers && kg.leden.some((w) => Math.hypot(w.k.x - game.duc.x, w.k.z - game.duc.z) < VERTEL_AFSTAND);
+    const bijKlanten = !!kg && game.mode === 'lopen' && !praat && !pers && !bijL && kg.leden.some((w) => Math.hypot(w.k.x - game.duc.x, w.k.z - game.duc.z) < VERTEL_AFSTAND);
     const plek = bijKlanten && !kg!.eten ? eten.find((p) => Math.hypot(p.x - game.duc.x, p.z - game.duc.z) < EETPLEK_AFSTAND) : undefined;
-    game.klantActie = !bijKlanten ? null : plek ? 'eten' : 'vertel';
-    if (actie && kg && game.klantActie) {
+    game.klantActie = bijL ? 'geef' : !bijKlanten ? null : plek ? 'eten' : 'vertel';
+    if (actie && kg && bijKlanten) {
       if (plek) zetAanTafel(kg, plek, game.time);
       else {
         vertel(kg, game.time);
@@ -345,16 +352,20 @@ export function Game({ layout }: { layout: Layout }) {
     // Kijkers (hoofdstuk 10): wat ze zien van wat Đức doet. Gebeurtenissen zijn voor hoofdstuk 11.
     // `game.donker` zet Lighting.tsx (volgt dag/nacht uit het testpaneel); onder een lamp telt het niet
     if (npc.klanten) stapGroep(npc.klanten, f, game.time, dt, (x, z) => colliders.resolve(x, z, 0.25));
-    if (npc.kijkers.length)
-      stapKijkers(
+    if (npc.kijkers.length) {
+      const gebeurd = stapKijkers(
         npc.kijkers,
         f,
-        { handeling: game.verdachtProef, rennen: game.mode === 'lopen' && game.duc.running, claxon: game.hornAge < 0.5, gestolen: game.gestolen !== null, massa: game.duc.crowded },
+        { handeling: game.verdachtProef || geeft(npc.overdracht), rennen: game.mode === 'lopen' && game.duc.running, claxon: game.hornAge < 0.5, gestolen: game.gestolen !== null, massa: game.duc.crowded },
         { regen: game.weer.regen, donker: game.donker, licht: lichtVan(lichten, game.donker, f.x, f.z) },
         vrij,
         dt,
         dektDuc(npc.klanten, f.x, f.z),
       );
+      const o = npc.overdracht;
+      if (o && geeft(o))
+        for (const e of gebeurd) if (e.wat === 'gezien') noteerGezien(o, npc.kijkers.find((w) => w.id === e.id)?.naam ?? e.soort);
+    }
     stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1), isSpoor && game.trein.opgeruimd > 0, game.weer.regen);
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn
     if (npc.verkeer) {

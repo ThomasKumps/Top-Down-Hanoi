@@ -31,6 +31,7 @@ const LIJF = {
   slachtoffer: PALETTE.westerlingen.accent,
   bewaker: PALETTE.oudeGarde.basis,
   agent: PALETTE.nieuwGeld.basis,
+  contact: PALETTE.macht.basis, // Lâm: glanzend zwart hemd
 } as const;
 
 const PER = (STRALEN + 1) * RINGEN + 1;

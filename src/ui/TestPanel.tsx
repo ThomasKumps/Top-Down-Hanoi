@@ -8,7 +8,10 @@ import { JUBILEUM_PER_MAAND, jubileumNiveau } from '../world/jubilee';
 import { game, focus } from '../game/state';
 import { npc } from '../npc/store';
 import { MAX_KIJKERS, nieuweKijker } from '../npc/kijkers';
-import { nieuweGroep, rusteloos } from '../npc/klanten';
+import { nieuweGroep, RUSTELOOS_VANAF, rusteloos } from '../npc/klanten';
+import { OVERDRACHT_S, zetOverdracht } from '../npc/overdracht';
+import { buildColliders } from '../world/collision';
+import type { Layout } from '../world/generate';
 import { stand as merkStand } from '../npc/merken';
 import type { KijkerSoort } from '../npc/zicht';
 import { MAX_SCOOTERS } from '../npc/traffic';
@@ -55,10 +58,10 @@ const knop: CSSProperties = {
 };
 const rij: CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 };
 
-type Props = { settings: WorldSettings; onChange: (s: WorldSettings) => void };
+type Props = { settings: WorldSettings; onChange: (s: WorldSettings) => void; layout: Layout };
 
 /** Testpaneel (3.3): seed, jubileumniveau en dag/nacht. Wijzigingen werken meteen. */
-export function TestPanel({ settings, onChange }: Props) {
+export function TestPanel({ settings, onChange, layout }: Props) {
   const [open, setOpen] = useState(() => localStorage.getItem('gta-hanoi:paneel') === 'open');
   const toggle = (v: boolean) => {
     setOpen(v);
@@ -137,7 +140,7 @@ export function TestPanel({ settings, onChange }: Props) {
       {settings.plek === 'spoorsteeg' && <TreinSectie />}
       <WeerSectie />
       <SpelSectie />
-      <InkSectie settings={settings} />
+      <InkSectie settings={settings} layout={layout} />
       <TafelSectie />
       <Afstelling />
     </div>
@@ -438,7 +441,7 @@ function KlokSectie() {
 }
 
 /** Ink (7.4 stap 2–3): Start opent het tekstvak; Log toont een knoop stap voor stap door de lezer, met keuzes, meldingen en de testmeter. */
-function InkSectie({ settings }: { settings: WorldSettings }) {
+function InkSectie({ settings, layout }: { settings: WorldSettings; layout: Layout }) {
   const [lijst] = useState(() => knopen(maakStory()));
   const [knoop, setKnoop] = useState(lijst.includes('test_lezer') ? 'test_lezer' : (lijst[0] ?? ''));
   const [log, setLog] = useState<string[]>([]);
@@ -529,7 +532,7 @@ function InkSectie({ settings }: { settings: WorldSettings }) {
       )}
       <MeterSectie />
       <MaandregelSectie />
-      <ZichtSectie />
+      <ZichtSectie layout={layout} />
     </div>
   );
 }
@@ -586,12 +589,32 @@ function MeterSectie() {
 
 /** Zicht (hoofdstuk 10, stap 3): kijkers neerzetten om de kegels te proeven, tot de proefscène er is. */
 const PROEF_KIJKERS: [KijkerSoort, string][] = [['klant', 'Klant'], ['bewaker', 'Bewaker'], ['agent', 'Agent'], ['doelwit', 'Doelwit']];
-function ZichtSectie() {
+function ZichtSectie({ layout }: { layout: Layout }) {
   const info = useGameValue(() =>
-    npc.kijkers.map((w) => `${w.k.soort} ${merkStand(w.m)} ${w.m.waarde.toFixed(2)}`).join(' · ') +
+    npc.kijkers.map((w) => `${w.naam ?? w.k.soort} ${merkStand(w.m)} ${w.m.waarde.toFixed(2)}`).join(' · ') +
       `|${game.kegels}|${game.verdachtProef}|` +
-      (npc.klanten ? `Klanten: aandacht ${npc.klanten.aandacht.toFixed(2)}, ${npc.klanten.eten ? 'eten' : rusteloos(npc.klanten) ? 'rusteloos' : 'bezig'}${npc.klanten.volgen ? ', volgen' : ''}` : ''),
+      (npc.klanten ? `Klanten: aandacht ${npc.klanten.aandacht.toFixed(2)}, ${npc.klanten.eten ? `eten (nog ${Math.max(0, npc.klanten.rustTot - game.time).toFixed(0)} s)` : rusteloos(npc.klanten) ? 'rusteloos' : 'bezig'}${npc.klanten.volgen ? ', volgen' : ''}` : '') +
+      '|' +
+      (npc.overdracht
+        ? `Overdracht: ${npc.overdracht.klaar ? 'klaar' : npc.overdracht.vast > 0 ? `geven ${npc.overdracht.vast.toFixed(1)} / ${OVERDRACHT_S} s` : 'nog niet'}` +
+          (npc.overdracht.gezienDoor.length ? `, gezien door ${npc.overdracht.gezienDoor.join(' en ')}` : npc.overdracht.klaar ? ', niemand zag het' : '')
+        : ''),
   );
+  const overdracht = () => {
+    // Proefscène De overdracht (10.4 stap 5): bij het dichtste eetstalletje
+    if (game.mode !== 'lopen') return;
+    const col = buildColliders(layout);
+    const s = zetOverdracht(layout, (x, z) => !col.clampToWalkable(x, z, 0).moved, game.duc, game.time);
+    if (!s) return;
+    npc.kijkers = [...s.klanten.leden, s.o.lam];
+    npc.klanten = s.klanten;
+    npc.overdracht = s.o;
+    game.duc.x = s.duc.x;
+    game.duc.z = s.duc.z;
+    game.duc.yaw = s.duc.yaw;
+    game.kegels = true;
+    game.verdachtProef = false;
+  };
   const k = { ...knop, height: 26, fontSize: 12, flex: 1, minWidth: 0 };
   const aan = (b: boolean) => (b ? { background: 'rgba(243,238,226,0.35)' } : {});
   const zet = (soort: KijkerSoort) => {
@@ -602,7 +625,7 @@ function ZichtSectie() {
     if (npc.kijkers.length >= MAX_KIJKERS) npc.kijkers.shift();
     npc.kijkers.push(nieuweKijker(soort, x, z, yaw + Math.PI));
   };
-  const [lijst, , , klantInfo] = info.split('|');
+  const [lijst, , , klantInfo, overdrachtInfo] = info.split('|');
   const klanten = () => {
     // Twee klanten 3 m vóór Đức, kijkend naar een punt 3 m verder (een gevel, de etalage)
     const f = focus(game);
@@ -611,6 +634,7 @@ function ZichtSectie() {
     npc.kijkers = npc.kijkers.filter((w) => !npc.klanten?.leden.includes(w)).slice(-(MAX_KIJKERS - g.leden.length));
     npc.kijkers.push(...g.leden);
     npc.klanten = g;
+    npc.overdracht = null;
   };
   return (
     <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
@@ -637,11 +661,30 @@ function ZichtSectie() {
           onClick={() => {
             npc.kijkers = [];
             npc.klanten = null;
+            npc.overdracht = null;
           }}
         >
           Weg
         </button>
       </div>
+      <div style={rij}>
+        <button style={{ ...k, padding: '0 4px' }} onClick={overdracht}>
+          De overdracht
+        </button>
+        <button
+          style={{ ...k, padding: '0 4px' }}
+          onClick={() => {
+            // Klanten meteen rusteloos: klaar met eten, aandacht net boven de grens
+            const g = npc.klanten;
+            if (!g) return;
+            g.rustTot = 0;
+            g.aandacht = Math.max(g.aandacht, RUSTELOOS_VANAF + 0.05);
+          }}
+        >
+          Klanten rusteloos
+        </button>
+      </div>
+      {overdrachtInfo && <div style={{ fontSize: 11 }}>{overdrachtInfo}</div>}
       {klantInfo && <div style={{ fontSize: 11 }}>{klantInfo}</div>}
       <div style={{ fontSize: 11, opacity: 0.8 }}>{lijst || 'Geen kijkers. Ze komen 5 m vóór Đức te staan en kijken naar hem.'}</div>
     </div>

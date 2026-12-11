@@ -8,7 +8,7 @@ import { bereikNu, maakKijker, zie, type Kijker, type KijkerSoort, type Vrij } f
 /** Hooguit zoveel kijkers tegelijk (10.5). */
 export const MAX_KIJKERS = 6;
 
-export type InWereld = { id: number; k: Kijker; m: Merken; /** waar hij uit zichzelf naar kijkt */ eigenYaw: number };
+export type InWereld = { id: number; k: Kijker; m: Merken; /** waar hij uit zichzelf naar kijkt */ eigenYaw: number; /** naam in het testpaneel */ naam?: string };
 
 let volgend = 1;
 export function nieuweKijker(soort: KijkerSoort, x: number, z: number, yaw: number): InWereld {
