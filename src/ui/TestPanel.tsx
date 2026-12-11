@@ -626,6 +626,14 @@ function LotSectie({ seed }: { seed: number }) {
         {mag ? 'Vandaag nog geen vraag' : `Vandaag al gevraagd${l ? ` (${l.vraag})` : ''}: morgen weer`}
       </div>
       <div style={rij}>
+        <button style={{ ...knop, flex: 1, height: 28, fontSize: 12 }} onClick={() => startGesprek('test_xinxam')}>
+          Speel Xin xăm (3 vragen)
+        </button>
+        <button style={{ ...knop, flex: 1, height: 28, fontSize: 12 }} onClick={() => startGesprek('test_kieu')}>
+          Speel Bói Kiều
+        </button>
+      </div>
+      <div style={rij}>
         Bói Kiều: <b>{kieuGroep(game.meters, game.maandStand.verloop.klussen.laatste)}</b>
         <span style={{ opacity: 0.6, fontSize: 12 }}>(laatste klus: {game.maandStand.verloop.klussen.laatste ?? 'geen'})</span>
       </div>

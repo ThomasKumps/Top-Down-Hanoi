@@ -21,6 +21,8 @@ const WERELD: Wereld = {
   gelukt: () => {},
   mislukt: () => {},
   missie: () => 'verborgen',
+  lot: () => 'gunstig',
+  kieu: () => 'rustig',
 };
 
 function gesprekUit(json: string, knoop: string) {

@@ -34,10 +34,14 @@ export type Wereld = {
   mislukt(): void;
   /** Stand van een missie: 'verborgen', 'aangeboden', 'bezig', 'gelukt' of 'mislukt'. */
   missie(id: string): string;
+  /** Hoofdstuk 12, Xin xăm: de band van de meter achter een vraag ('thanh', 'ti', 'huis'). */
+  lot(vraag: string): string;
+  /** Hoofdstuk 12, Bói Kiều: de groep uit Ag en het minst vertrouwde kamp. */
+  kieu(): string;
 };
 
 /** Ink-functies die de schrijver moet declareren met EXTERNAL (zie ink/main.ink). */
-export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen', 'klus', 'spoor', 'bied', 'gelukt', 'mislukt', 'missie'] as const;
+export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen', 'klus', 'spoor', 'bied', 'gelukt', 'mislukt', 'missie', 'lot', 'kieu'] as const;
 
 /**
  * Wat een regel aan tafel laat gebeuren (8.1), vóór de tekst van die regel:
@@ -240,6 +244,8 @@ export function koppel(story: Story, wereld: Wereld) {
   story.BindExternalFunction('gelukt', () => wereld.gelukt(), false);
   story.BindExternalFunction('mislukt', () => wereld.mislukt(), false);
   story.BindExternalFunction('missie', (id: string) => wereld.missie(id), true);
+  story.BindExternalFunction('lot', (v: string) => wereld.lot(v), true);
+  story.BindExternalFunction('kieu', () => wereld.kieu(), true);
 }
 
 /**

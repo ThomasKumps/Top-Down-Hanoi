@@ -166,7 +166,12 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              banden ongunstig 0–3 / gemiddeld 4–5 / gunstig 6–10), Bói Kiều `kieuGroep(meters, laatsteKlus)`
              (rustig / onrust_og|ng / gevaar_og|ng), `stokje` (1–100, seed+maand+dag+vraag), `schudDuur` (1,5–3 s),
              `LotStand` = één vraag per speldag (`kanVragen`/`vraagNu`, `game.lot`, in de save via `leesLot`).
-             Verandert nooit een meter. Testpaneel: Lot.
+             Verandert nooit een meter. Testpaneel: Lot (ook: Speel Xin xăm / Speel Bói Kiều).
+             Ink: EXTERNAL `lot(vraag)` en `kieu()` (Wereld, spelWereld); ink/xinxam.ink (tunnels `xinxam_thanh|ti|huis`,
+             3 versjes per band, shuffle) en ink/kieu.ink (`kieu_vers` → `kieu_<groep>`, Vietnamees + `# vertaling`,
+             na te kijken). Scènes roepen ze aan als tunnel (`-> xinxam_thanh ->`). controle.ts: tunnelknopen spelen via
+             hun test_-knoop (`test_xinxam`, `test_kieu`); `controleerLot` speelt elke band en groep met 30 zaden en
+             meldt minder dan 2 teksten of een Kiều-vers zonder vertaling.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

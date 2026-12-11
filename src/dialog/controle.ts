@@ -2,6 +2,7 @@ import { STAP_MAX } from '../game/meters';
 import { KLUSSEN, SPOREN } from '../game/maand';
 import { Story } from 'inkjs';
 import { Gesprek, koppel, type Regel, type Wereld } from './reader';
+import { BANDEN, isVraag, KIEU_GROEPEN, VRAGEN } from '../lot/lot';
 
 /**
  * Controle van het verhaal (7.4 stap 6), als test: elk gesprek wordt langs alle keuzepaden
@@ -24,8 +25,8 @@ type Variant = { naam: string; wereld: Omit<Wereld, 'meter' | 'verschuif' | 'klu
 
 /** Twee werelden, zodat ook takken op weer, maand en uur gelezen worden. */
 export const VARIANTEN: Variant[] = [
-  { naam: 'mei, droog, ochtend', wereld: { maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, missie: () => 'verborgen' } },
-  { naam: 'oktober, bui, nacht', wereld: { maand: () => 6, dag: () => 3, uur: () => 23, weer: () => 'bui', jubileum: () => 5, gestolen: () => true, missie: () => 'gelukt' } },
+  { naam: 'mei, droog, ochtend', wereld: { maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, missie: () => 'verborgen', lot: () => 'gunstig', kieu: () => 'rustig' } },
+  { naam: 'oktober, bui, nacht', wereld: { maand: () => 6, dag: () => 3, uur: () => 23, weer: () => 'bui', jubileum: () => 5, gestolen: () => true, missie: () => 'gelukt', lot: () => 'ongunstig', kieu: () => 'gevaar_og' } },
 ];
 
 export type ControleOpties = {
@@ -79,6 +80,10 @@ function speel(json: string, v: Variant, opties: ControleOpties, knoop: string, 
     missie: (id) => {
       if (!opties.missies.includes(id)) throw new Error(`onbekende missie "${id}" (bekend: ${opties.missies.join(', ')})`);
       return v.wereld.missie(id);
+    },
+    lot: (vraag) => {
+      if (!isVraag(vraag)) throw new Error(`onbekende vraag "${vraag}" (bekend: ${VRAGEN.join(', ')})`);
+      return v.wereld.lot(vraag);
     },
   };
   const story = new Story(json);
@@ -153,9 +158,14 @@ export function controleerVerhaal(json: string, opties: ControleOpties): Fout[] 
   for (const n of opties.startKnopen)
     if (!namen.includes(n)) fouten.push({ knoop: n, pad: '', tekst: 'het spel start deze knoop, maar hij bestaat niet in Ink' });
 
-  for (const n of namen)
+  // Een tunnel (eindigt op ->->) kan niet op zichzelf starten: die speelt via haar test_-knoop
+  const tunnels = tunnelKnopen(opties.bronnen);
+  for (const n of namen) {
+    if (tunnels.has(n)) continue;
     for (const v of VARIANTEN)
       for (const vooraf of [0, 1]) fouten.push(...verken(json, v, opties, n, vooraf));
+  }
+  if (namen.includes(LOT_PROEF) || namen.includes(KIEU_PROEF)) fouten.push(...controleerLot(json));
 
   const gezien = new Set<string>();
   return fouten.filter((f) => {
@@ -164,6 +174,82 @@ export function controleerVerhaal(json: string, opties: ControleOpties): Fout[] 
     gezien.add(sleutel);
     return true;
   });
+}
+
+/** Knopen met een tunnelterugkeer (`->->`) in hun tekst. */
+export function tunnelKnopen(bronnen: Record<string, string>): Set<string> {
+  const uit = new Set<string>();
+  for (const tekst of Object.values(bronnen)) {
+    const delen = tekst.split(/^===\s*(\w+)\s*(?:\([^)]*\))?\s*=*\s*$/m);
+    for (let i = 1; i < delen.length; i += 2) {
+      const lijf = delen[i + 1].replace(/\/\/.*$/gm, '');
+      if (/->->/.test(lijf)) uit.add(delen[i]);
+    }
+  }
+  return uit;
+}
+
+/** Hoofdstuk 12: knopen die alle versjes en verzen spelen; de controle zoekt per band en groep. */
+export const LOT_PROEF = 'test_xinxam';
+export const KIEU_PROEF = 'test_kieu';
+/** Een band of groep heeft minstens zoveel verschillende teksten (12.1). */
+export const MIN_TEKSTEN = 2;
+/** Zo vaak spelen met een ander zaad, om de shuffle rond te gaan. */
+const LOT_PROEVEN = 30;
+
+/** De versregels (`# vers`) die een knoop geeft met deze antwoorden van lot() en kieu(). */
+export function versregels(json: string, knoop: string, lotAntwoord: string, kieuAntwoord: string, zaad: number): string[] {
+  const v = VARIANTEN[0].wereld;
+  const story = new Story(json);
+  koppel(story, {
+    ...v,
+    meter: () => 0,
+    verschuif: () => {},
+    klus: () => {},
+    spoor: () => {},
+    bied: () => {},
+    gelukt: () => {},
+    mislukt: () => {},
+    lot: () => lotAntwoord,
+    kieu: () => kieuAntwoord,
+  });
+  story.state.storySeed = zaad;
+  const g = new Gesprek(story, knoop);
+  const uit: string[] = [];
+  for (let i = 0; i < 100; i++) {
+    const s = g.volgende();
+    if (s.soort === 'einde') break;
+    if (s.soort === 'keuzes') g.kies(0);
+    else if (s.regel.soort === 'vers') uit.push(s.regel.vertaling ? `${s.regel.tekst} / ${s.regel.vertaling}` : s.regel.tekst);
+  }
+  return uit;
+}
+
+/**
+ * Speelt elke band van elke vraag (Xin xăm) en elke Kiều-groep met verschillende zaden en meldt
+ * waar er minder dan MIN_TEKSTEN verschillende teksten zijn, of een Kiều-vers zonder vertaling.
+ */
+export function controleerLot(json: string): Fout[] {
+  const fouten: Fout[] = [];
+  const namen = knoopNamen(new Story(json));
+  if (namen.includes(LOT_PROEF)) {
+    for (const band of BANDEN) {
+      const per = VRAGEN.map(() => new Set<string>());
+      for (let z = 1; z <= LOT_PROEVEN; z++) versregels(json, LOT_PROEF, band, 'rustig', z).forEach((t, i) => per[i]?.add(t));
+      VRAGEN.forEach((vraag, i) => {
+        if (per[i].size < MIN_TEKSTEN) fouten.push({ knoop: `xinxam_${vraag}`, pad: band, tekst: `${per[i].size} versje(s), minstens ${MIN_TEKSTEN}` });
+      });
+    }
+  }
+  if (namen.includes(KIEU_PROEF)) {
+    for (const groep of KIEU_GROEPEN) {
+      const set = new Set<string>();
+      for (let z = 1; z <= LOT_PROEVEN; z++) for (const t of versregels(json, KIEU_PROEF, 'gunstig', groep, z)) set.add(t);
+      if (set.size < MIN_TEKSTEN) fouten.push({ knoop: `kieu_${groep}`, pad: groep, tekst: `${set.size} vers(en), minstens ${MIN_TEKSTEN}` });
+      for (const t of set) if (!t.includes(' / ')) fouten.push({ knoop: `kieu_${groep}`, pad: groep, tekst: `vers zonder vertaling: "${t.slice(0, 40)}…"` });
+    }
+  }
+  return fouten;
 }
 
 export function beschrijfFout(f: Fout): string {

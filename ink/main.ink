@@ -20,6 +20,10 @@ EXTERNAL bied(id)
 EXTERNAL gelukt()
 EXTERNAL mislukt()
 EXTERNAL missie(id)
+// Hoofdstuk 12: lot("thanh" | "ti" | "huis") geeft "gunstig", "gemiddeld" of "ongunstig";
+// kieu() de groep "rustig", "onrust_og", "onrust_ng", "gevaar_og" of "gevaar_ng". Verandert niets.
+EXTERNAL lot(vraag)
+EXTERNAL kieu()
 
 INCLUDE test.ink
 INCLUDE hanh.ink
@@ -27,5 +31,7 @@ INCLUDE gids.ink
 INCLUDE proef.ink
 INCLUDE bun_cha.ink
 INCLUDE og.ink
+INCLUDE xinxam.ink
+INCLUDE kieu.ink
 
 -> END

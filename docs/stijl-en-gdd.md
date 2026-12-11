@@ -1218,7 +1218,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | Banden Xin xăm | Ongunstig 0–3, gemiddeld 4–5, gunstig 6–10 (een inzet is redbaar vanaf 6). Begin mei: Th 6 gunstig, Tí 2 ongunstig, Bu 4 gemiddeld |
 | Aantal versjes | Om te beginnen drie per vraag en band (27); de drie van de verhaalbijbel horen bij Thanh. Claude schrijft ze in het Engels, jij keurt ze |
 | Groepen Bói Kiều | Ag 0–2 rustig, 3–4 onrust, 5 of hoger gevaar; bij onrust en gevaar het kamp met het laagste vertrouwen (gelijk: de laatste factieklus) |
-| Verzen uit Kiều | Echte regels, met hun regelnummer. Claude stelt per groep twee verzen voor (10) met een Engelse vertaling; ze staan gemarkeerd als *na te kijken* tot een vertaler (of jij) ze bevestigt. Later zes tot acht per groep, zoals de ontwerpnotitie vraagt |
+| Verzen uit Kiều | Echte regels, met hun regelnummer. Claude stelt per groep twee verzen voor (10) met een Engelse vertaling; ze staan gemarkeerd als *na te kijken* tot een vertaler (of jij) ze bevestigt. Later zes tot acht per groep, zoals de ontwerpnotitie vraagt. **Stap 3 (11 dec. 2026):** in `ink/kieu.ink` staan er nu elf (rustig drie, de andere groepen twee), elk met regelnummer ("ca." waar het onzeker is) en vertaling, allemaal *na te kijken*; de 27 versjes van Xin xăm staan in `ink/xinxam.ink` |
 | Schudden | Knop vasthouden; het stokje valt na 1,5 tot 3 s (seedbaar). Loslaten mag |
 | Het nummer | 1–100, seedbaar per maand, dag en vraag, alleen versiering |
 
