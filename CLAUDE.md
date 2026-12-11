@@ -57,6 +57,8 @@ src/
              actieknop binnen PRAAT_AFSTAND start het gesprek; nu Bà Hạnh in de zilverwinkel)
              zicht.ts (hoofdstuk 10, puur): kijkers met kegel per soort (`KEGEL`), `zie` (hoek, bereik, gevels via
              `Vrij` = binnen de begaanbare straat), `bereikNu` (regen, donker, argwaan), `kegelRand` om te tekenen
+             merken.ts (puur): per kijker `Merken` 0–1, `stapMerken` (kwaliteit × `telt`: handeling, rennen/claxon
+             bij agent/bewaker, doelwit dichtbij, massa 40%) → gebeurtenissen argwanend/gezien; `stand`, `draai` (120°/s)
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
   game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut
