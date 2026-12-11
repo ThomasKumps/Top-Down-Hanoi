@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { createGameState } from './state';
 import { endDay } from './clock';
-import { envelopNu, leesMaandStand, meldKlus, naKlok, zetSpoor } from './maandSpel';
+import { envelopNu, leesMaandStand, meldKlus, naKlok, wachtendeMaand, zetSpoor } from './maandSpel';
+import { rond } from '../missie/model';
 
 /** Een speldag verder, zoals de spellus het doet. */
 function volgendeDag(g: ReturnType<typeof createGameState>) {
   const m = g.clock.maand, d = g.clock.dag;
   endDay(g.clock);
   naKlok(g, m, d);
+  // Het ziekenhuisbezoek (13.1) en de mislukkingsknopen, afgespeeld zonder Ink; dan de afsluiting
+  g.missieRij.length = 0;
+  if (g.missies.lopend) rond(g.missies, 'gelukt');
+  wachtendeMaand(g, false);
 }
 
 describe('maandregels in het spel', () => {

@@ -190,6 +190,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              Aan het bed: bedhandelingen.ts (puur: boek tas/kastje/bij/open/dicht, lezer, arts, envelop); tafel.ts `bedSpel` (wachtrij,
              `th` = Th bij het openen), Ink `# boek: tas|geef|open[, duc]|dicht`, `# arts`, `# arts: weg`, `# envelop: arts`; EXTERNAL
              `envelop()` = `envelopBezoek` (maandSpel.ts). Personage `arts` (Doctor).
+             Het bezoek als missie: `zh_mei` (soort `ziekenhuis`, `verplicht`: geen mislukt, geen deadline); spel.ts `kanBezoeken`/`bezoekNu`
+             (Notebook: *Visit Ba* op de laatste dag), `bezoekVanzelf` (naKlok na de laatste dag), `naBezoek` → slapen → maandafsluiting.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

@@ -21,7 +21,7 @@ import { leesMaandStand, naKlok, wachtendeMaand } from './maandSpel';
 import { leesLot } from '../lot/lot';
 import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn';
 import { dialoogNu, laadVerhaal, neemKnoopUit, startGesprek } from '../dialog/dialoog';
-import { beginBij, laadMissies, missieGebeurtenis, stapMissies, volgendeKnoop, volgLampion } from '../missie/spel';
+import { beginBij, laadMissies, missieGebeurtenis, naBezoek, stapMissies, volgendeKnoop, volgLampion } from '../missie/spel';
 import { missiePlekken } from '../missie/plekken';
 import { ruimOp, zetStap } from '../missie/opstelling';
 import { tafelNu, tafelSpel, tempelSpel } from '../tafel/tafel';
@@ -405,7 +405,7 @@ export function Game({ layout }: { layout: Layout }) {
       // Bij het beginpunt van een aangeboden missie: ze begint, met haar opstelling
       beginBij(game, plekken, f);
     }
-    stapMissies(game, {
+    const missieUit = stapMissies(game, {
       duc: f,
       klanten: npc.klanten ? midden(npc.klanten) : null,
       plek: (n) => plekken[n],
@@ -413,6 +413,8 @@ export function Game({ layout }: { layout: Layout }) {
       gegevenAan: gegeven,
       aangekomen,
     });
+    // Ging Đức zelf naar het ziekenhuis (13.1), dan eindigen de dag en de maand: de volgende frame slaapt hij
+    if (missieUit && 'gelukt' in missieUit && naBezoek(game, missieUit.gelukt)) game.verzoek.slapen = true;
     // Afgerond (gelukt of mislukt, ook via Ink tussen twee beelden): de opstelling weg
     if (vorigeMissie.current && !game.missies.lopend) ruimOp();
     vorigeMissie.current = game.missies.lopend;

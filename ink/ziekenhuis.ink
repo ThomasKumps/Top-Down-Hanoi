@@ -59,3 +59,32 @@ Thanh (calm): Enough poetry. Go and sleep, con.
 # bed: uit
 Outside, the city has not noticed anything.
 -> END
+
+// Ziekenhuisbezoek mei: De eerste envelop (verhaalbijbel, Mei 2010). Stap 4 zet het bezoek in de maand;
+// stap 5 schrijft de scène uit (de vraag over het geld, Thanhs zinnen).
+=== zh_mei ===
+The state hospital. Evening.
+# bed: gang
+# boek: tas
+The corridor hums. Somebody is cooking rice on a gas burner between the stretchers.
+Thanh (calm): Did you bring my Kiều?
+# boek: geef
+Đức puts the book on the nightstand.
+# arts
+Doctor: A scan tomorrow. If the family understands.
+{ envelop():
+    # envelop: arts
+    Đức slides the envelope across the blanket.
+- else:
+    Đức's hand stays empty. The doctor writes something down.
+}
+# arts: weg
+The doctor walks on.
+# boek: open
+Thanh opens the book without looking.
+-> kieu_vers ->
+# boek: dicht
+Thanh (calm): Enough poetry. Go and sleep, con.
+# bed: uit
+Outside, the city has not noticed anything.
+-> END

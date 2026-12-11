@@ -2,7 +2,7 @@
  * De maandregels in het spel (9.1): houdt bij wat er deze maand gebeurde en sluit de maand af na
  * de laatste speldag. De regels zelf staan puur in maand.ts.
  */
-import { dagVoorbij } from '../missie/spel';
+import { bezoekVanzelf, dagVoorbij } from '../missie/spel';
 import type { GameState } from './state';
 import { DAGEN_PER_MAAND } from './clock';
 import {
@@ -68,18 +68,18 @@ export function zetSpoor(g: GameState, naam: string) {
 }
 
 /** De envelop in het ziekenhuis (het bezoek, hoofdstuk 13): één keer per maand. */
-export function envelopNu(g: GameState): Logregel[] {
+export function envelopNu(g: GameState, maand = g.clock.maand): Logregel[] {
   const s = g.maandStand;
   if (s.verloop.envelop) return [];
   s.verloop.envelop = true;
-  const r = betaalEnvelop(g.meters, g.clock.maand, s.sporen);
+  const r = betaalEnvelop(g.meters, maand, s.sporen);
   s.verloop.betaald = r.betaald;
   return r.log;
 }
 
 /** Ink `envelop()` (13.1): betaalt de envelop van deze maand (één keer) en zegt of het lukte. */
 export function envelopBezoek(g: GameState): boolean {
-  envelopNu(g);
+  envelopNu(g, g.maandWacht ?? g.clock.maand);
   return g.maandStand.verloop.betaald;
 }
 
@@ -108,6 +108,8 @@ export function naKlok(g: GameState, maandVoor: number, dagVoor: number) {
   if (!anders) return;
   const knopen = dagVoorbij(g, maandVoor, dagVoor);
   if (dagVoor !== DAGEN_PER_MAAND - 1) return;
+  // Het ziekenhuisbezoek (13.1): ging Đức niet, dan gebeurt het nu, na de mislukkingsknopen
+  if (bezoekVanzelf(g, maandVoor)) knopen.push('bezoek');
   if (knopen.length || g.missieRij.length) g.maandWacht = maandVoor;
   else sluitMaand(g, maandVoor);
 }

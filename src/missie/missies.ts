@@ -19,6 +19,18 @@ const LAM: Opstelling = { id: 'lam', soort: 'contact', plek: 'bar' };
 
 export const MISSIES: readonly MissieDef[] = [
   {
+    // Ziekenhuisbezoek mei: De eerste envelop (hoofdstuk 13, ink/ziekenhuis.ink). Verplicht: het laatste van
+    // de maand; Đức gaat zelf op de laatste speldag (notitieboek), anders gebeurt het aan het einde van die dag.
+    id: 'zh_mei',
+    maand: 0,
+    soort: 'ziekenhuis',
+    titel: 'Ba, at the hospital. The envelope for the doctor.',
+    vanzelf: true,
+    verplicht: true,
+    begin: 'ziekenhuis',
+    stappen: [{ soort: 'praat', knoop: 'zh_mei' }],
+  },
+  {
     // Kernmissie mei (verhaalbijbel; 11.1). Venster: overdag (voorstel 7–19 u; het spel begint om 7:00)
     id: 'bun_cha',
     maand: 0,

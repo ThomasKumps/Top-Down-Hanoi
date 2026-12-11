@@ -7,7 +7,7 @@ import { compileerInk } from '../dialog/inkCompile';
 import { leesInkMap } from '../dialog/inkPlugin';
 import { Gesprek, koppel } from '../dialog/reader';
 import { spelWereld } from '../dialog/story';
-import { notitieRegel, stapMissies, startMissie, volgendeKnoop } from './spel';
+import { bezoekNu, kanBezoeken, naBezoek, notitieRegel, stapMissies, startMissie, volgendeKnoop } from './spel';
 import { controleer, inVenster, zoek } from './model';
 import { MISSIES } from './missies';
 
@@ -62,6 +62,15 @@ describe('deadline en mislukking (hoofdstuk 11, stap 5)', () => {
     expect(k).toBe('bun_mislukt');
     speel(g, k!);
     expect(g.meters.ng).toBe(rep - 1);
+    wachtendeMaand(g, false);
+    expect(g.maandStand.afgesloten).toBe(0); // het ziekenhuisbezoek (13.1) komt nog
+    expect(volgendeKnoop(g)).toBe('zh_mei');
+    expect(g.missies.lopend).toBe('zh_mei');
+    const geld = g.meters.geld;
+    speel(g, 'zh_mei');
+    expect(g.meters.geld).toBe(geld - 2); // de envelop in het bezoek
+    stapMissies(g, { ...ver, knoopUit: 'zh_mei' });
+    expect(g.missies.stand.zh_mei).toBe('gelukt');
     wachtendeMaand(g, true); // gesprek loopt nog
     expect(g.maandStand.afgesloten).toBe(0);
     wachtendeMaand(g, false);
@@ -75,14 +84,20 @@ describe('deadline en mislukking (hoofdstuk 11, stap 5)', () => {
     stapMissies(g, ver);
     expect(startMissie(g, 'bun_cha')).toBe(true);
     for (let i = 0; i < 3; i++) volgendeDag(g);
-    expect(g.missies.lopend).toBeNull();
+    expect(g.missies.lopend).toBe('zh_mei'); // het bezoek begint vanzelf (13.1)
     expect(g.missies.stand.bun_cha).toBe('mislukt');
-    expect(g.missieRij).toContain('bun_mislukt');
+    expect(g.missieRij).toEqual(['bun_mislukt', 'zh_mei']);
 
+    // Zonder open missies: alleen het bezoek, dan de afsluiting
     const h = createGameState();
     for (let i = 0; i < 3; i++) volgendeDag(h);
-    expect(h.maandWacht).toBeNull();
+    expect(h.maandWacht).toBe(0);
+    expect(volgendeKnoop(h)).toBe('zh_mei');
+    speel(h, 'zh_mei');
+    stapMissies(h, { ...ver, knoopUit: 'zh_mei' });
+    wachtendeMaand(h, false);
     expect(h.maandStand.afgesloten).toBe(1);
+    expect(h.maandWacht).toBeNull();
   });
 
   it('K2 komt na de kernmissie en biedt de eerste aflossing aan; laat je die liggen, dan OG −2 en Geld −2', () => {
@@ -132,5 +147,42 @@ describe('rustmissie (12.1)', () => {
     for (let i = 0; i < 3; i++) volgendeDag(g);
     expect(g.missies.stand.tempel_meer).toBe('mislukt');
     expect(g.missieRij).not.toContain('tempel_mislukt');
+  });
+});
+
+describe('het ziekenhuisbezoek als verplichte missie (13.1)', () => {
+  it('Đức kan alleen op de laatste speldag zelf gaan; daarna eindigt de maand', () => {
+    const g = createGameState();
+    stapMissies(g, ver);
+    expect(g.missies.stand.zh_mei).toBe('aangeboden');
+    expect(notitieRegel(g, 'zh_mei')?.regel).toBe('On Saturday. The month ends after it.');
+    expect(kanBezoeken(g)).toBeNull();
+    expect(bezoekNu(g)).toBe(false);
+    volgendeDag(g);
+    volgendeDag(g);
+    expect(notitieRegel(g, 'zh_mei')?.regel).toBe('Today. The month ends after it.');
+    expect(kanBezoeken(g)).toBe('zh_mei');
+    // Een lopende missie gaat voor
+    g.clock.minuut = 10 * 60;
+    expect(startMissie(g, 'bun_cha')).toBe(true);
+    expect(kanBezoeken(g)).toBeNull();
+    g.missies.lopend = null;
+    g.missies.stand.bun_cha = 'aangeboden';
+    g.missieRij = [];
+    expect(bezoekNu(g)).toBe(true);
+    expect(volgendeKnoop(g)).toBe('zh_mei');
+    speel(g, 'zh_mei');
+    const r = stapMissies(g, { ...ver, knoopUit: 'zh_mei' });
+    expect(r && 'gelukt' in r && naBezoek(g, r.gelukt)).toBe(true);
+    // Game.tsx laat Đức dan slapen: de dag eindigt, de kernmissie mislukt, en de maand sluit af
+    volgendeDag(g);
+    expect(g.missies.stand.bun_cha).toBe('mislukt');
+    expect(g.missies.stand.zh_mei).toBe('gelukt');
+    expect(g.missieRij).toEqual(['bun_mislukt']);
+    speel(g, volgendeKnoop(g)!);
+    wachtendeMaand(g, false);
+    expect(g.maandStand.afgesloten).toBe(1);
+    // De envelop werd in het bezoek betaald, niet nog eens bij de afsluiting
+    expect(g.maandStand.log?.regels.filter((x) => x.regel.startsWith('Envelop')).length ?? 0).toBe(0);
   });
 });

@@ -50,8 +50,13 @@ export type MissieDef = {
   stappen: Stap[];
   /** Een rustmissie (12.1, de toeristenklus): na de deadline verloopt ze stil, zonder mislukkingsknoop. */
   rust?: boolean;
-  /** De Ink-knoop met de prijs als ze mislukt (deadline, of een gebeurtenis die mislukt() aanroept). */
-  mislukt: string;
+  /** De Ink-knoop met de prijs als ze mislukt (deadline, of een gebeurtenis die mislukt() aanroept). Niet bij `verplicht`. */
+  mislukt?: string;
+  /**
+   * Verplicht (13.1, het ziekenhuisbezoek): mislukt nooit en heeft geen beginpunt in de wereld. Đức gaat
+   * op de laatste speldag zelf (notitieboek, *Visit Ba*); anders begint ze vanzelf aan het einde van die dag.
+   */
+  verplicht?: boolean;
 };
 
 export type MissieStand = 'verborgen' | 'aangeboden' | 'bezig' | 'gelukt' | 'mislukt';
@@ -115,6 +120,25 @@ export function waaromNiet(st: Missies, defs: readonly MissieDef[], d: MissieDef
 
 export function kanStarten(st: Missies, defs: readonly MissieDef[], id: string, uur: number, dag?: number): boolean {
   return waaromNiet(st, defs, zoek(defs, id), uur, dag) === null;
+}
+
+/**
+ * Een verplichte missie begint (13.1): zonder venster, `na` of beginpunt. Een andere lopende missie
+ * houdt haar tegen (die moet eerst af); de deadline heeft die aan het einde van de dag al afgerond.
+ */
+export function startVerplicht(st: Missies, defs: readonly MissieDef[], id: string): boolean {
+  const d = zoek(defs, id);
+  if (!d.verplicht || st.lopend || afgerond(st.stand[id])) return false;
+  st.stand[id] = 'bezig';
+  st.lopend = id;
+  st.stap = 0;
+  st.keuze = null;
+  return true;
+}
+
+/** De verplichte missie (het ziekenhuisbezoek) van een maand, of null. */
+export function verplichteVan(defs: readonly MissieDef[], maand: number): MissieDef | null {
+  return defs.find((d) => d.verplicht && d.maand === maand) ?? null;
 }
 
 /** De missie begint (Đức is bij het beginpunt in het venster). */
@@ -213,10 +237,11 @@ export function deadline(st: Missies, defs: readonly MissieDef[], maand: number,
   for (const d of defs) {
     if (d.maand !== maand) continue;
     const s = st.stand[d.id];
+    if (d.verplicht) continue;
     if ((s === 'aangeboden' || s === 'bezig') && dag >= (d.deadlineDag ?? LAATSTE_DAG)) {
       if (st.lopend === d.id) rond(st, 'mislukt');
       else st.stand[d.id] = 'mislukt';
-      if (!d.rust) knopen.push(d.mislukt);
+      if (!d.rust && d.mislukt) knopen.push(d.mislukt);
     }
   }
   return knopen;
@@ -232,6 +257,7 @@ export function controleer(defs: readonly MissieDef[]): string[] {
   }
   for (const d of defs) {
     if (!d.stappen.length) fout.push(`${d.id}: geen stappen`);
+    if (!d.verplicht && !d.mislukt) fout.push(`${d.id}: geen mislukkingsknoop`);
     for (const n of d.na ?? []) if (!ids.has(n)) fout.push(`${d.id}: na onbekende missie ${n}`);
     d.stappen.forEach((s, i) => {
       if ((s.kijkers?.length ?? 0) > 6) fout.push(`${d.id} stap ${i + 1}: meer dan 6 kijkers`);
@@ -245,7 +271,7 @@ export function controleer(defs: readonly MissieDef[]): string[] {
 
 /** Alle Ink-knopen die een missie noemt (voor de controle van hoofdstuk 7). */
 export function knopenVan(d: MissieDef): string[] {
-  const k = new Set<string>([d.mislukt]);
+  const k = new Set<string>(d.mislukt ? [d.mislukt] : []);
   for (const s of d.stappen) {
     if (s.soort === 'praat' || s.soort === 'tafel') k.add(s.knoop);
     for (const v of Object.values(s.bij ?? {})) if (v) k.add(v);

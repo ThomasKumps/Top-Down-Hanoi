@@ -10,7 +10,8 @@ import { useKwaliteit, zetKwaliteit } from '../core/quality';
 import { buildColliders } from '../world/collision';
 import { MISSIES } from '../missie/missies';
 import { missiePlekken } from '../missie/plekken';
-import { notitieRegel, stapDoel } from '../missie/spel';
+import { bezoekNu, kanBezoeken, notitieRegel, stapDoel } from '../missie/spel';
+import { dialoogNu } from '../dialog/dialoog';
 
 const P = PALETTE;
 
@@ -99,6 +100,8 @@ function Graphics() {
   );
 }
 
+const bezoekKnop: CSSProperties = { height: 28, padding: '0 12px', borderRadius: 6, border: 'none', background: PALETTE.stad.basis, color: PALETTE.westerlingen.hoofd, font: 'inherit', fontSize: 13 };
+
 function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
   const klok = useGameValue((g) => ({ ...g.clock }));
   const doel = useGameValue((g) => g.doel);
@@ -115,6 +118,9 @@ function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
   );
   const { m: regels, n: notities } = JSON.parse(maand) as { m: (ReturnType<typeof notitieRegel>)[]; n: { maand: number; tekst: string }[] };
   const [blad2, setBlad2] = useState<'maand' | 'kaart'>('maand');
+  // Het ziekenhuisbezoek (13.1): op de laatste speldag kan Đức zelf gaan; daarna eindigt de maand
+  const bezoek = useGameValue((g) => (dialoogNu().actief ? null : kanBezoeken(g)));
+  const [bevestig, setBevestig] = useState(false);
   const wijs = (i: number) => {
     // Tik op een missie: de lampion naar haar beginpunt, of naar de lopende stap
     const d = MISSIES[i];
@@ -229,6 +235,31 @@ function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
                   <div key={d.id} onClick={() => !r.klaar && wijs(i)} style={{ padding: '4px 0', borderBottom: `1px solid ${P.stad.basis}22`, cursor: r.klaar ? 'default' : 'pointer' }}>
                     <div style={{ textDecoration: r.klaar ? 'line-through' : undefined, opacity: r.klaar ? 0.5 : 1 }}>{r.titel}</div>
                     {r.regel && <div style={{ fontSize: 12, opacity: 0.7 }}>{r.regel}</div>}
+                    {bezoek === d.id && (
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 4 }} onClick={(e) => e.stopPropagation()}>
+                        {!bevestig ? (
+                          <button style={bezoekKnop} onClick={() => setBevestig(true)}>
+                            Visit Ba
+                          </button>
+                        ) : (
+                          <>
+                            <span style={{ fontSize: 12 }}>The month ends after this.</span>
+                            <button
+                              style={bezoekKnop}
+                              onClick={() => {
+                                setBevestig(false);
+                                if (bezoekNu(game)) onClose();
+                              }}
+                            >
+                              Go
+                            </button>
+                            <button style={{ ...bezoekKnop, background: 'none', color: P.stad.basis, textDecoration: 'underline' }} onClick={() => setBevestig(false)}>
+                              Not yet
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}

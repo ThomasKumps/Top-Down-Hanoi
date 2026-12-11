@@ -5,7 +5,7 @@
 import type { GameState } from '../game/state';
 import { MISSIES } from './missies';
 import { DAGEN } from '../game/clock';
-import { bied, deadline, GA_AFSTAND, leesMissies, knoopBij, LAATSTE_DAG, lopend, maandBegin, rond, start, stapMissie, waaromNiet, zoek, type MissieGebeurtenis, type Waarneming } from './model';
+import { afgerond, bied, deadline, GA_AFSTAND, knopenVan, leesMissies, knoopBij, LAATSTE_DAG, lopend, maandBegin, rond, start, startVerplicht, stapMissie, verplichteVan, waaromNiet, zoek, type MissieGebeurtenis, type Waarneming } from './model';
 
 /** De functies die Ink krijgt (EXTERNAL bied, gelukt, mislukt, missie). Een onbekende id is een schrijffout. */
 export function missieFuncties(g: GameState) {
@@ -77,6 +77,44 @@ export function volgLampion(g: GameState, plekken: Plekken) {
   else if (g.doel?.missie) g.doel = null;
 }
 
+/**
+ * Het ziekenhuisbezoek (13.1). Kan Đức nu zelf gaan (*Visit Ba* in het notitieboek)? Op de laatste
+ * speldag, als het bezoek nog open staat en er geen andere missie loopt. Geeft de id, of null.
+ */
+export function kanBezoeken(g: GameState): string | null {
+  const d = verplichteVan(MISSIES, g.clock.maand);
+  if (!d || g.clock.dag !== LAATSTE_DAG || g.missies.lopend || afgerond(g.missies.stand[d.id])) return null;
+  return g.missies.stand[d.id] === 'aangeboden' ? d.id : null;
+}
+
+/** *Visit Ba*: het bezoek begint nu; daarna sluit de maand (Game.tsx: `verzoek.slapen` na het bezoek). */
+export function bezoekNu(g: GameState): boolean {
+  const id = kanBezoeken(g);
+  if (!id || !startVerplicht(g.missies, MISSIES, id)) return false;
+  begin(g);
+  return true;
+}
+
+/**
+ * De laatste speldag is voorbij en Đức ging niet: het bezoek begint vanzelf, na de mislukkingsknopen
+ * en vóór de maandafsluiting (13.1). Geeft de knoop, of null als het bezoek al gedaan is.
+ */
+export function bezoekVanzelf(g: GameState, maand: number): string | null {
+  const d = verplichteVan(MISSIES, maand);
+  if (!d || afgerond(g.missies.stand[d.id])) return null;
+  if (g.missies.lopend === d.id) return null;
+  if (g.missies.lopend) rond(g.missies, 'mislukt');
+  if (!startVerplicht(g.missies, MISSIES, d.id)) return null;
+  begin(g);
+  return lopend(g.missies, MISSIES)?.stap.soort === 'praat' ? g.missieRij[g.missieRij.length - 1] : null;
+}
+
+/** Is de net gelukte missie het bezoek van de lopende maand (Đức ging zelf)? Dan eindigt de dag en de maand. */
+export function naBezoek(g: GameState, id: string): boolean {
+  const d = zoek(MISSIES, id);
+  return !!d.verplicht && d.maand === g.clock.maand && g.clock.dag === LAATSTE_DAG;
+}
+
 /** Staat Đức bij het beginpunt van een missie die kan beginnen? Dan begint ze. Geeft haar id. */
 export function beginBij(g: GameState, plekken: Plekken, duc: { x: number; z: number }): string | null {
   if (g.missies.lopend) return null;
@@ -96,9 +134,10 @@ export function notitieRegel(g: GameState, id: string): { titel: string; regel: 
   const klaar = s === 'gelukt' || s === 'mislukt';
   const dag = DAGEN[d.deadlineDag ?? LAATSTE_DAG];
   let regel = `Before ${dag} ends.`;
+  if (d.verplicht) regel = g.clock.dag === LAATSTE_DAG ? 'Today. The month ends after it.' : `On ${dag}. The month ends after it.`;
   if (s === 'bezig') regel = 'Now.';
   else if (!klaar) {
-    const w = waaromNiet(g.missies, MISSIES, d, g.clock.minuut / 60, g.clock.dag);
+    const w = d.verplicht ? null : waaromNiet(g.missies, MISSIES, d, g.clock.minuut / 60, g.clock.dag);
     if (w === 'later' && d.venster) {
       const van = `${String(d.venster.van % 24).padStart(2, '0')}:00`;
       const dagen = d.venster.dagen?.filter((x) => x >= g.clock.dag).map((x) => DAGEN[x]);
@@ -123,7 +162,13 @@ export function noteer(g: GameState, tekst: string) {
  * gaan in de wachtrij; ze spelen vóór de maandafsluiting (maandSpel.ts wacht erop). Geeft ze terug.
  */
 export function dagVoorbij(g: GameState, maand: number, dag: number): string[] {
+  const was = g.missies.lopend;
   const knopen = deadline(g.missies, MISSIES, maand, dag);
+  // Mislukte de lopende missie, dan speelt haar wachtende stapknoop niet meer
+  if (was && !g.missies.lopend) {
+    const weg = new Set(knopenVan(zoek(MISSIES, was)).filter((k) => !knopen.includes(k)));
+    g.missieRij = g.missieRij.filter((k) => !weg.has(k));
+  }
   for (const k of knopen) if (!g.missieRij.includes(k)) g.missieRij.push(k);
   return knopen;
 }
@@ -147,7 +192,7 @@ export function laadMissies(g: GameState, raw: Partial<MissieSave> | undefined) 
     .filter((x): x is { maand: number; tekst: string } => !!x && typeof x.tekst === 'string' && typeof x.maand === 'number')
     .slice(-NOTITIES_MAX)
     .map((x) => ({ maand: x.maand, tekst: x.tekst }));
-  const bekend = new Set(MISSIES.flatMap((d) => [d.mislukt, ...d.stappen.flatMap((st) => [...(st.soort === 'praat' || st.soort === 'tafel' ? [st.knoop] : []), ...Object.values(st.bij ?? {})])]));
+  const bekend = new Set(MISSIES.flatMap((d) => [...(d.mislukt ? [d.mislukt] : []), ...d.stappen.flatMap((st) => [...(st.soort === 'praat' || st.soort === 'tafel' ? [st.knoop] : []), ...Object.values(st.bij ?? {})])]));
   g.missieRij = (Array.isArray(raw?.rij) ? raw.rij : []).filter((k): k is string => typeof k === 'string' && bekend.has(k));
   g.maandWacht = typeof raw?.maandWacht === 'number' ? raw.maandWacht : null;
   g.missieDoelSleutel = '';
