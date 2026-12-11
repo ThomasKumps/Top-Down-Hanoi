@@ -9,6 +9,13 @@ import { parcelFrame } from '../world/facades';
 import { zetOverdracht } from '../npc/overdracht';
 import { eetplekken } from '../npc/klanten';
 import type { Vrij } from '../npc/zicht';
+import { TEMPEL_DEUR, THE_HUC } from '../world/ngocSon';
+
+/**
+ * Het meer (hoofdstuk 12, De tempel op het meer): het hotel van het gezelschap ligt zo ver langs
+ * Đinh Tiên Hoàng van de brug (m, richting het noorden) aan de kant van de panden (voorstel).
+ */
+export const MEER_HOTEL = { vanBrug: -45 };
 
 export type Plek = { x: number; z: number; naam: string };
 
@@ -73,6 +80,17 @@ export function missiePlekken(layout: Pick<Layout, 'street' | 'sidewalk' | 'keys
     const p = o && vind(st, vrij, o.s, o.kant);
     if (p) uit[id] = { ...p, naam };
   };
+  // Het meer: hotel van het gezelschap, de oostkop van de brug en de tempeldeur
+  if (st.def.meer?.ngocSon) {
+    const [bx, bz] = THE_HUC.a;
+    // Vlak vóór de brug op de oever (de brug zelf begint in het park)
+    const brug = [0, 0.5, 1, 1.5, 2, 3].map((t) => ({ x: bx + t, z: bz })).find((p) => vrij(p.x, p.z)) ?? { x: bx, z: bz };
+    uit.brug = { ...brug, naam: 'Thê Húc Bridge' };
+    uit.tempel = { ...TEMPEL_DEUR, naam: 'Ngọc Sơn Temple' };
+    const s = st.project(bx, bz).s + MEER_HOTEL.vanBrug;
+    const h = deurBij(st, vrij, s, 1);
+    if (h) uit.meerhotel = { ...h, naam: "The tourists' hotel" };
+  }
   zet('hotel', 'The hotel', HOTEL, deurBij);
   zet('bar', "Lâm's karaoke bar", BAR, deurBij);
   zet('bia', 'Bia hơi corner', BIA, stoepBij);

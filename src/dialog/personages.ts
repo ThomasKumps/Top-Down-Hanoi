@@ -37,6 +37,10 @@ export const PERSONAGES: Personage[] = [
   { id: 'khoa', naam: 'Khoa', namen: ['Khoa'], uitdrukkingen: [], rand: P.oudeGarde.accent, silhouet: [P.familie.basis, HUID] },
   // De tempelwachter van Đền Ngọc Sơn (hoofdstuk 12): oude garde, zonder portret
   { id: 'wachter', naam: 'Temple keeper', namen: ['Temple keeper', 'Keeper'], uitdrukkingen: [], rand: P.oudeGarde.accent, silhouet: [P.oudeGarde.hoofd, HUID] },
+  // De tempel op het meer (mei): een gezin uit Europa, zonder portret
+  { id: 'ingrid', naam: 'Ingrid', namen: ['Ingrid'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.familie.accent, HUID] },
+  { id: 'paul', naam: 'Paul', namen: ['Paul'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.westerlingen.basis, HUID] },
+  { id: 'lotte', naam: 'Lotte', namen: ['Lotte'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.familie.hoofd, HUID] },
   { id: 'toerist', naam: 'Tourist', namen: ['Tourist'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.stad.accent, HUID] },
   { id: 'verkoper', naam: 'Vendor', namen: ['Vendor'], uitdrukkingen: [], rand: P.stad.hoofd, silhouet: [P.familie.basis, HUID] },
   { id: 'buur', naam: 'Neighbour', namen: ['Neighbour', 'Neighbor'], uitdrukkingen: [], rand: P.stad.accent, silhouet: [P.stad.accent, HUID] },

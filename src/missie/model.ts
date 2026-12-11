@@ -48,6 +48,8 @@ export type MissieDef = {
   /** Waar ze begint (een plek in de wereld). */
   begin: string;
   stappen: Stap[];
+  /** Een rustmissie (12.1, de toeristenklus): na de deadline verloopt ze stil, zonder mislukkingsknoop. */
+  rust?: boolean;
   /** De Ink-knoop met de prijs als ze mislukt (deadline, of een gebeurtenis die mislukt() aanroept). */
   mislukt: string;
 };
@@ -214,7 +216,7 @@ export function deadline(st: Missies, defs: readonly MissieDef[], maand: number,
     if ((s === 'aangeboden' || s === 'bezig') && dag >= (d.deadlineDag ?? LAATSTE_DAG)) {
       if (st.lopend === d.id) rond(st, 'mislukt');
       else st.stand[d.id] = 'mislukt';
-      knopen.push(d.mislukt);
+      if (!d.rust) knopen.push(d.mislukt);
     }
   }
   return knopen;

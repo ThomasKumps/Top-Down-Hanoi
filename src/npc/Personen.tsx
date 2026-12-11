@@ -7,6 +7,7 @@ import { mix } from '../core/color';
 import { PALETTE as P, STAD } from '../core/palette';
 import { personage } from '../dialog/personages';
 import { game } from '../game/state';
+import { tafelNu } from '../tafel/tafel';
 import { NAAM_AFSTAND, type Persoon } from './personen';
 import { npc } from './store';
 import type { Layout } from '../world/generate';
@@ -75,7 +76,8 @@ function Figuur({ p, k: HANH }: { p: Persoon; k: Kleding }) {
     // Zacht pulserende contour als je haar kunt aanspreken (1.7)
     if (rand.current) rand.current.opacity = praatbaar && !inGesprek ? 0.35 + 0.25 * Math.sin(game.time * 4) : 0;
     // Naam als je dichtbij komt (1.7)
-    const zichtbaar = !inGesprek && Math.hypot(game.duc.x - p.x, game.duc.z - p.z) < NAAM_AFSTAND;
+    // Niet in het tafel- of tempelbeeld: dan staat de stad niet in beeld (de HTML-laag wel)
+    const zichtbaar = !inGesprek && !tafelNu().toon && Math.hypot(game.duc.x - p.x, game.duc.z - p.z) < NAAM_AFSTAND;
     if (naam.current && naam.current.style.opacity !== (zichtbaar ? '1' : '0')) naam.current.style.opacity = zichtbaar ? '1' : '0';
   });
   return (

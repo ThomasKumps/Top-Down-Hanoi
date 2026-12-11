@@ -158,6 +158,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `zetStap(id, stap, ctx)` bij elke nieuwe stap (Game.tsx): klanten `mee` (begeleid), aan tafel, Lâm, Tùng;
              de overdracht volgt `Missies.keuze` (Ink-tag `# keuze:` → `kies`): bia / binnen / toilet (afstanden en
              tijden bovenaan opstelling.ts). Klanten: `mee` (lopen achter Đức) en `onrustig` (aandacht stijgt ook dichtbij).
+             `tempel_meer` (hoofdstuk 12, ink/tempel_meer.ink; aan het meer: plekken `meerhotel`, `brug`, `tempel`; Ingrid,
+             Paul en Lotte als klanten; `rust: true` = verloopt na de deadline zonder mislukkingsknoop).
              `og_aflossing` (Cô Lan, ink/og.ink; K2 in hanh.ink biedt haar aan, `venster.dagen` vr/za-avond).
              Deadline: `naKlok` → `dagVoorbij` (spel.ts) zet mislukkingsknopen in de rij; na de laatste dag wacht de
              maandafsluiting (`game.maandWacht`) tot ze gespeeld zijn (`wachtendeMaand`, Game.tsx).

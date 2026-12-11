@@ -9,6 +9,12 @@ const KLANTEN: Opstelling[] = [
   { id: 'mark', soort: 'klant', plek: 'hotel' },
   { id: 'jodie', soort: 'klant', plek: 'hotel' },
 ];
+/** De tempel op het meer: Ingrid, Paul en hun dochter Lotte (opstelling.ts zet ze neer). */
+const GEZELSCHAP: Opstelling[] = [
+  { id: 'ingrid', soort: 'klant', plek: 'meerhotel' },
+  { id: 'paul', soort: 'klant', plek: 'meerhotel' },
+  { id: 'lotte', soort: 'klant', plek: 'meerhotel' },
+];
 const LAM: Opstelling = { id: 'lam', soort: 'contact', plek: 'bar' };
 
 export const MISSIES: readonly MissieDef[] = [
@@ -54,6 +60,26 @@ export const MISSIES: readonly MissieDef[] = [
       { soort: 'praat', knoop: 'og_lan' },
       { soort: 'ga', plek: 'zilverwinkel' },
       { soort: 'praat', knoop: 'og_afleveren' },
+    ],
+  },
+  {
+    // Toeristenklus mei: De tempel op het meer (hoofdstuk 12, 12.1). Een rustmissie: geen gebeurtenis laat
+    // haar mislukken; alleen de deadline. Overdag, als de tempel open is (voorstel 8–18 u). Aan het meer (?plek=meer).
+    id: 'tempel_meer',
+    maand: 0,
+    soort: 'toerist',
+    titel: 'Three tourists, the lake temple.',
+    vanzelf: true,
+    rust: true,
+    venster: { van: 8, tot: 18 },
+    begin: 'meerhotel',
+    mislukt: 'tempel_mislukt',
+    stappen: [
+      { soort: 'praat', knoop: 'tempel_ophalen', kijkers: GEZELSCHAP },
+      { soort: 'begeleid', plek: 'brug', kijkers: GEZELSCHAP, bij: { rusteloos: 'tempel_rusteloos' } },
+      { soort: 'praat', knoop: 'tempel_legende', kijkers: GEZELSCHAP },
+      { soort: 'begeleid', plek: 'tempel', kijkers: GEZELSCHAP, bij: { rusteloos: 'tempel_rusteloos' } },
+      { soort: 'praat', knoop: 'tempel_stokjes', kijkers: GEZELSCHAP },
     ],
   },
   {

@@ -222,6 +222,44 @@ OPSTELLING.og_aflossing = (stap, c) => {
   }
 };
 
+/** De tempel op het meer (12.1): Ingrid, Paul en Lotte. */
+function gezelschap(x: number, z: number, naar: P): Klantengroep {
+  const g = nieuweGroep(x, z, naar, 3);
+  ['Ingrid', 'Paul', 'Lotte'].forEach((n, i) => (g.leden[i].naam = n));
+  return g;
+}
+
+OPSTELLING.tempel_meer = (stap, c) => {
+  npc.overdracht = null;
+  npc.volgen = null;
+  const pl = c.plekken;
+  if (stap === 0) {
+    // Ze wachten vóór hun hotel, met hun gezicht naar het meer
+    const h = pl.meerhotel ?? c.duc;
+    const st = c.layout.street;
+    const { s, d } = st.project(h.x, h.z);
+    const [gx, gz] = st.pointAt(s + 1.5, d * 0.85);
+    const [mx, mz] = st.pointAt(s, -st.halfRoad - 4);
+    npc.klanten = gezelschap(gx, gz, { x: mx, z: mz });
+    kijkers(npc.klanten);
+    return;
+  }
+  if (!npc.klanten) npc.klanten = gezelschap(c.duc.x + 1, c.duc.z, c.duc);
+  const g = npc.klanten;
+  g.eten = false;
+  g.rustTot = 0;
+  if (stap === 1 || stap === 3) {
+    // Meelopen: naar de brug, daarna over de brug naar de tempel
+    g.mee = true;
+    g.aandacht = 0;
+  } else {
+    // Ze staan stil en kijken: bij de brug naar het water en het torentje, in de tempel naar het altaar
+    g.mee = false;
+    g.bezigMet = stap === 2 ? (pl.tempel ?? c.duc) : c.duc;
+  }
+  kijkers(g);
+};
+
 /** Na de missie: haar kijkers, klanten en overdracht weg. */
 export function ruimOp() {
   npc.kijkers = [];

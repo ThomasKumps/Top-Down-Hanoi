@@ -7,7 +7,11 @@
     Keeper: You have asked today. The sticks do not like to be asked twice.
     -> END
 }
-Keeper: Incense is free. Take one.
+{ wachter_kent:
+    Keeper: The guide from the lake hotel. Without your foreigners today?
+- else:
+    Keeper: Incense is free. Take one.
+}
 The old man holds out a stick of incense. Đức lights it from the lamp. # wacht: 0.4
 Keeper: One question. Ask it well.
 + [How is my father?] -> thanh

@@ -135,3 +135,21 @@ describe('de tempelwachter (12.4 stap 5)', () => {
     expect(buildColliders(layout).clampToWalkable(w!.x, w!.z, 0.2).moved).toBe(false);
   });
 });
+
+describe('De tempel op het meer: plekken (12.4 stap 6)', () => {
+  it('hotel, brug en tempel liggen op begaanbare grond', async () => {
+    const { missiePlekken } = await import('../missie/plekken');
+    const layout = generateLayout(HO_GUOM, 1010);
+    const col = buildColliders(layout);
+    const vrij = (x: number, z: number) => !col.clampToWalkable(x, z, 0).moved;
+    const pl = missiePlekken(layout, vrij);
+    for (const id of ['meerhotel', 'brug', 'tempel']) {
+      expect(pl[id], id).toBeDefined();
+      expect(vrij(pl[id].x, pl[id].z), id).toBe(true);
+    }
+    // Het hotel ligt een eind van de brug: een korte wandeling, geen sprong
+    const d = Math.hypot(pl.meerhotel.x - pl.brug.x, pl.meerhotel.z - pl.brug.z);
+    expect(d).toBeGreaterThan(30);
+    expect(d).toBeLessThan(120);
+  });
+});

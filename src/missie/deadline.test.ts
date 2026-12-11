@@ -123,3 +123,14 @@ describe('deadline en mislukking (hoofdstuk 11, stap 5)', () => {
     }
   });
 });
+
+describe('rustmissie (12.1)', () => {
+  it('de toeristenklus aan het meer verloopt na de deadline zonder mislukkingsknoop', () => {
+    const g = createGameState();
+    stapMissies(g, ver);
+    expect(g.missies.stand.tempel_meer).toBe('aangeboden');
+    for (let i = 0; i < 3; i++) volgendeDag(g);
+    expect(g.missies.stand.tempel_meer).toBe('mislukt');
+    expect(g.missieRij).not.toContain('tempel_mislukt');
+  });
+});
