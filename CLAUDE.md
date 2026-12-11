@@ -149,6 +149,9 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `zetStap(id, stap, ctx)` bij elke nieuwe stap (Game.tsx): klanten `mee` (begeleid), aan tafel, Lâm, Tùng;
              de overdracht volgt `Missies.keuze` (Ink-tag `# keuze:` → `kies`): bia / binnen / toilet (afstanden en
              tijden bovenaan opstelling.ts). Klanten: `mee` (lopen achter Đức) en `onrustig` (aandacht stijgt ook dichtbij).
+             `og_aflossing` (Cô Lan, ink/og.ink; K2 in hanh.ink biedt haar aan, `venster.dagen` vr/za-avond).
+             Deadline: `naKlok` → `dagVoorbij` (spel.ts) zet mislukkingsknopen in de rij; na de laatste dag wacht de
+             maandafsluiting (`game.maandWacht`) tot ze gespeeld zijn (`wachtendeMaand`, Game.tsx).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

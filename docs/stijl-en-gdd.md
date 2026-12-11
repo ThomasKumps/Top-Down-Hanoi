@@ -1073,8 +1073,8 @@ De meters per keuze staan in de verhaalbijbel en worden in Ink geschreven. Na de
 - [ ] In het notitieboek staat onder *This month* de kernmissie met haar deadline; tik je op het beginpunt, dan wijst de lampion de weg.
 - [x] *Bún chả en een envelop* is van begin tot einde speelbaar: ophalen, eten, naar de bar, de keuze bij de karaoke, de overdracht, de boodschapper, de fooi.
 - [x] Elke keuze bij de bar geeft een andere overdracht: veilig bij het bia hơi-hoekje, riskant binnen, of klanten die rusteloos worden.
-- [ ] Zien Mark of Jodie de overdracht, dan breken ze de rondleiding af. Het verhaal loopt door; K2 volgt nog steeds.
-- [ ] Na K2 staat de klus van de oude garde in het notitieboek. Laat je ze liggen tot de laatste dag, dan mislukt ze volgens de tabel voor de maandafsluiting.
+- [x] Zien Mark of Jodie de overdracht, dan breken ze de rondleiding af. Het verhaal loopt door; K2 volgt nog steeds.
+- [x] Na K2 staat de klus van de oude garde in het notitieboek. Laat je ze liggen tot de laatste dag, dan mislukt ze volgens de tabel voor de maandafsluiting.
 - [ ] Opslaan en laden midden in de missie zet je terug bij de stap waar je was.
 - [ ] De controle uit hoofdstuk 7 speelt alle missieknopen en meldt een fout bij een onbekende missie.
 
@@ -1111,6 +1111,9 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | Bún chả: de keuze bij de bar | Ink zet `# keuze: bia`, `binnen` of `toilet`; de overdrachtsstap zet Mark en Jodie daarnaar neer. **Bia hơi**: aan het hoekje met bier (60 s rust), ver weg: veilig. **Binnen**: 3 m van Lâm, een liedje kiezen (4 s), opgewonden (aandacht begint op 0,3 en stijgt ook dichtbij): ongeveer 12 s om te geven. **Toilet**: ze wachten 3 m verder op de stoep, wantrouwig (aandacht stijgt meteen): ongeveer 20 s. Zien kan alleen dichtbij (merken in 2 s vraagt een blik midden en kort), dus het verschil zit in de tijd |
 | Bún chả: argwanend | Geen zin bij *argwanend* tijdens de overdracht: een gesprek onderbreekt het vasthouden. De gele kegel waarschuwt; *rusteloos* geeft wel een zin ("That's a long toilet.") |
 | Bún chả: deadline | Niet gedaan voor het einde van de maand: Bảo belt ("The envelope is still in your bag, em."), NG −1. De verhaalbijbel zegt hier niets over; voorstel volgens pijler 2 (altijd een prijs) |
+| Deadline (stap 5) | Na elke speldag mislukt wat zijn deadline haalde (`deadline`). Na de laatste dag wacht de maandafsluiting (`maandWacht`) tot de mislukkingsknopen gespeeld zijn: eerst de prijs, dan het zwarte scherm van de nieuwe maand |
+| K2 en de kernmissie | Zolang *Bún chả* aangeboden of bezig is, stuurt Bà Hạnh Đức weg ("Come back when it is done."). K2 biedt daarna `og_aflossing` aan en schrijft de notitie "the interest does not sleep" |
+| OG mei: Cô Lan (voorstel) | Haar chè-kraampje staat aan het westeinde van Hàng Bạc, 6 m van de opening van Hàng Đào, waar de nachtmarkt begint (zie *Afwijkingen*). Venster vrijdag- en zaterdagavond 18–02 u. Stappen: gesprek met Cô Lan (Khoa knipoogt vanaf de overkant), naar de zilverwinkel, Tùng neemt het geld aan (de voordeur: de achterdeur bestaat nog niet). Elke keuze telt als gedane klus (`klus("og")`); uitstel geeft Tùngs "Soft hands" |
 | Bún chả: mislukt | Gezien: Rep −2, geen fooi, spoor `hotel` (het hotel stuurt niemand meer), NG +2 (de envelop komt aan) |
 
 ## Afwijkingen en aanvullingen op de verhaalbijbel
@@ -1124,6 +1127,7 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 | Kernmissie juli, "Regen op de steegjes" | Scooterachtervolging met gestolen ziekenhuismedicijnen door overstroomde steegjes | De achtervolging loopt ook door het spoorsteegje. Een naderende trein sluit de weg af: net ervoor oversteken, of omrijden en tijd verliezen (voorstel) | 3, later 11 |
 | Portretten | Geen | 8 personages × 3 uitdrukkingen, gemaakt met Gemini | 2 |
 | Karaokebar van Lâm, hotel van Mark en Jodie, bia hơi-hoekje | Hàng Buồm en elders in de Oude Wijk | Aan Hàng Bạc; de bar bij de opening van Tạ Hiện, omdat onze kaart alleen Hàng Bạc (en het spoorsteegje) heeft | 11 |
+| De nachtmarkt van Cô Lan | De weekendnachtmarkt van Đồng Xuân (Hàng Đào en verder) | Eén kraampje aan het westeinde van Hàng Bạc, bij de opening van Hàng Đào, waar de markt begint; de rest van de markt komt later | 11 |
 | Helm | Helmplicht als tijdsgeest | Idee voor later: zonder helm rijden valt op bij agenten (voorstel) | 4 |
 | Tijd en lengte van een maand | Geen klok; deadlines als "eind van de maand" | Vrije klok (30 echte minuten is 12 speluren) en een vast aantal speldagen per maand, met de deadline op de laatste dag | 5 |
 | Twee reputaties | Rep is de gidsreputatie; de onderwereldreputatie bestaat alleen als idee (de identiteitsas) | Reputatie bij gewone mensen en reputatie in de onderwereld bewegen tegen elkaar in, onder meer door scooters te nemen. Beslist (hoofdstuk 9): gewone mensen = Rep (een scooter nemen: Rep −1, hooguit één keer per speldag); de onderwereld is het vertrouwen van de facties (OG en NG), zonder nieuwe meter | 5, 9 |

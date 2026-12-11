@@ -41,6 +41,22 @@ export const MISSIES: readonly MissieDef[] = [
     ],
   },
   {
+    // Factieklus oude garde mei: Eerste aflossing (verhaalbijbel). Bà Hạnh biedt haar aan in K2 (ink/hanh.ink).
+    // Vrijdag- of zaterdagavond, de nachtmarkt (voorstel 18–02 u).
+    id: 'og_aflossing',
+    maand: 0,
+    soort: 'oudeGarde',
+    titel: 'Cô Lan, night market. Bà Hạnh is owed.',
+    venster: { van: 18, tot: 26, dagen: [1, 2] },
+    begin: 'colan',
+    mislukt: 'og_mislukt',
+    stappen: [
+      { soort: 'praat', knoop: 'og_lan' },
+      { soort: 'ga', plek: 'zilverwinkel' },
+      { soort: 'praat', knoop: 'og_afleveren' },
+    ],
+  },
+  {
     id: 'proef',
     maand: 0,
     soort: 'toerist',

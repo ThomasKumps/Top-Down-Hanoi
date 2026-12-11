@@ -77,6 +77,8 @@ export type GameState = {
   notities: { maand: number; tekst: string }[];
   /** Telt elke overgang naar een nieuwe maand; het zwarte maandbeeld (9.2) luistert hiernaar. */
   maandWissel: number;
+  /** Een afgelopen maand die wacht tot haar mislukkingsknopen gespeeld zijn (11.1), of null. */
+  maandWacht: number | null;
   /** Hoofdstuk 10: zichtkegels tonen (testpaneel), en een verdachte handeling vastzetten om te proeven. */
   kegels: boolean;
   /** 0 overdag, 1 's nachts (lampniveau uit sky.ts): de blik reikt dan minder ver (10.1). */
@@ -157,6 +159,7 @@ export function createGameState(): GameState {
     missieDoelSleutel: '',
     notities: [],
     maandWissel: 0,
+    maandWacht: null,
     kegels: true,
     donker: 0,
     verdachtProef: false,

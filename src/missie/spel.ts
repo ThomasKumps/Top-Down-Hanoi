@@ -5,7 +5,7 @@
 import type { GameState } from '../game/state';
 import { MISSIES } from './missies';
 import { DAGEN } from '../game/clock';
-import { bied, GA_AFSTAND, knoopBij, LAATSTE_DAG, lopend, maandBegin, rond, start, stapMissie, waaromNiet, zoek, type MissieGebeurtenis, type Waarneming } from './model';
+import { bied, deadline, GA_AFSTAND, knoopBij, LAATSTE_DAG, lopend, maandBegin, rond, start, stapMissie, waaromNiet, zoek, type MissieGebeurtenis, type Waarneming } from './model';
 
 /** De functies die Ink krijgt (EXTERNAL bied, gelukt, mislukt, missie). Een onbekende id is een schrijffout. */
 export function missieFuncties(g: GameState) {
@@ -25,7 +25,7 @@ function begin(g: GameState) {
 
 /** De missie begint (testpaneel nu; in stap 3 het beginpunt in de wereld). */
 export function startMissie(g: GameState, id: string): boolean {
-  const ok = start(g.missies, MISSIES, id, g.clock.minuut / 60);
+  const ok = start(g.missies, MISSIES, id, g.clock.minuut / 60, g.clock.dag);
   if (ok) begin(g);
   return ok;
 }
@@ -98,8 +98,12 @@ export function notitieRegel(g: GameState, id: string): { titel: string; regel: 
   let regel = `Before ${dag} ends.`;
   if (s === 'bezig') regel = 'Now.';
   else if (!klaar) {
-    const w = waaromNiet(g.missies, MISSIES, d, g.clock.minuut / 60);
-    if (w === 'later' && d.venster) regel = `From ${String(d.venster.van % 24).padStart(2, '0')}:00. ${regel}`;
+    const w = waaromNiet(g.missies, MISSIES, d, g.clock.minuut / 60, g.clock.dag);
+    if (w === 'later' && d.venster) {
+      const van = `${String(d.venster.van % 24).padStart(2, '0')}:00`;
+      const dagen = d.venster.dagen?.filter((x) => x >= g.clock.dag).map((x) => DAGEN[x]);
+      regel = dagen?.length ? `${dagen.join(' or ')}, from ${van}. ${regel}` : `From ${van}. ${regel}`;
+    }
     if (w === 'eerst') regel = `Later. ${regel}`;
   }
   return { titel: d.titel, regel: klaar ? '' : regel, klaar, begin: d.begin };
@@ -112,4 +116,14 @@ export function noteer(g: GameState, tekst: string) {
   if (!t || g.notities.some((n) => n.tekst === t)) return;
   g.notities.push({ maand: g.clock.maand, tekst: t });
   if (g.notities.length > NOTITIES_MAX) g.notities.splice(0, g.notities.length - NOTITIES_MAX);
+}
+
+/**
+ * Een speldag is voorbij (11.1): wat in die maand zijn deadline haalde, mislukt. De mislukkingsknopen
+ * gaan in de wachtrij; ze spelen vóór de maandafsluiting (maandSpel.ts wacht erop). Geeft ze terug.
+ */
+export function dagVoorbij(g: GameState, maand: number, dag: number): string[] {
+  const knopen = deadline(g.missies, MISSIES, maand, dag);
+  for (const k of knopen) if (!g.missieRij.includes(k)) g.missieRij.push(k);
+  return knopen;
 }

@@ -2,6 +2,7 @@
  * De maandregels in het spel (9.1): houdt bij wat er deze maand gebeurde en sluit de maand af na
  * de laatste speldag. De regels zelf staan puur in maand.ts.
  */
+import { dagVoorbij } from '../missie/spel';
 import type { GameState } from './state';
 import { DAGEN_PER_MAAND } from './clock';
 import {
@@ -88,8 +89,24 @@ export function sluitMaand(g: GameState, maand: number) {
   if (maand < OKTOBER) g.maandWissel += 1;
 }
 
-/** Na een stap van de klok: was dat het einde van de laatste speldag, dan sluit de maand af. */
+/**
+ * Na een stap van de klok. Was een speldag voorbij, dan mislukken de missies die hun deadline
+ * haalden (11.1). Na de laatste speldag sluit de maand af, maar pas als hun mislukkingsknopen
+ * gespeeld zijn (`maandWacht`; `wachtendeMaand` doet het daarna).
+ */
 export function naKlok(g: GameState, maandVoor: number, dagVoor: number) {
   const anders = g.clock.dag !== dagVoor || g.clock.maand !== maandVoor;
-  if (anders && dagVoor === DAGEN_PER_MAAND - 1) sluitMaand(g, maandVoor);
+  if (!anders) return;
+  const knopen = dagVoorbij(g, maandVoor, dagVoor);
+  if (dagVoor !== DAGEN_PER_MAAND - 1) return;
+  if (knopen.length || g.missieRij.length) g.maandWacht = maandVoor;
+  else sluitMaand(g, maandVoor);
+}
+
+/** Elk beeld: een maand die wacht op mislukkingsknopen sluit af zodra die gespeeld zijn en er geen gesprek loopt. */
+export function wachtendeMaand(g: GameState, gesprek: boolean) {
+  if (g.maandWacht === null || gesprek || g.missieRij.length) return;
+  const m = g.maandWacht;
+  g.maandWacht = null;
+  sluitMaand(g, m);
 }

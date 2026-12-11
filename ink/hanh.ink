@@ -7,12 +7,19 @@
 VAR hanh_k2 = false
 
 === hanh_praten ===
+// K2 komt na de kernmissie (verhaalbijbel): zolang die loopt of open staat, stuurt ze hem weg
+{ missie("bun_cha") == "aangeboden" or missie("bun_cha") == "bezig": -> nog_niet }
 { hanh_k2: -> opnieuw }
 Bà Hạnh rubs a silver bracelet with a soft cloth. She does not look up.
 Đức (neutral): Bà. I came about the debt.
 Hạnh (polishing): Everyone comes about the debt. Nobody comes for the tea.
 Hạnh (polite): Sit, cháu. You look like your father, back when he still had a stamp.
 -> hanh_thee
+
+= nog_niet
+Bà Hạnh looks at the bag on his shoulder, then back at her bracelet.
+Hạnh (polishing): You have work today, cháu. Come back when it is done.
+-> END
 
 = opnieuw
 Bà Hạnh does not look up from the bracelet.
@@ -62,10 +69,11 @@ Hạnh (hard): You were seen at Lâm's karaoke. Karaoke at two in the afternoon.
     Đức (guilty): A policeman has my brother, bà.
     Hạnh (polite): You did not lie to me, cháu. I will remember that.
 - Hạnh (polishing): Cô Lan at the night market owes me something.
+~ bied("og_aflossing")
 Hạnh (polite): What you collect from her comes off your father's interest.
 Hạnh (polite): Whoever collects, is collected from less.
 She sets the bracelet down and looks at him for the first time. # wacht: 0.8
-Hạnh (hard): The interest does not sleep, cháu. Not even when your father sleeps.
+Hạnh (hard): The interest does not sleep, cháu. Not even when your father sleeps. # notitie: Bà Hạnh: the interest does not sleep.
 -> uit
 
 = rust

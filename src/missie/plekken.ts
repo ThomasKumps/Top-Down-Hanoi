@@ -16,6 +16,8 @@ export type Plek = { x: number; z: number; naam: string };
 export const BAR = { zijstraat: 'Tạ Hiện', naast: 3 }; // oostkant van de opening, in de straat zelf
 export const BIA = { zijstraat: 'Đinh Liệt', naast: -3 }; // de westhoek van Đinh Liệt, schuin over de bar
 export const HOTEL = { zijstraat: 'Mã Mây', naast: -5 }; // westkant van Mã Mây (de backpackersbuurt)
+/** Cô Lan (OG, mei): haar chè-kraampje aan het westeinde, waar de nachtmarkt van Hàng Đào begint (voorstel). */
+export const COLAN = { zijstraat: 'Hàng Đào / Hàng Ngang', naast: 6 };
 /** Het bún chả-stalletje: het eetplekje het dichtst bij dit deel van de weg van het hotel naar de bar. */
 export const STAL_TUSSEN = 0.55;
 /** Zo ver van bar en hotel moet het stalletje minstens liggen (m). */
@@ -74,6 +76,7 @@ export function missiePlekken(layout: Pick<Layout, 'street' | 'sidewalk' | 'keys
   zet('hotel', 'The hotel', HOTEL, deurBij);
   zet('bar', "Lâm's karaoke bar", BAR, deurBij);
   zet('bia', 'Bia hơi corner', BIA, stoepBij);
+  zet('colan', "Cô Lan's chè stall", COLAN, stoepBij);
   const { hotel, bar } = uit;
   if (hotel && bar) {
     const mid = { x: bar.x + (hotel.x - bar.x) * STAL_TUSSEN, z: bar.z + (hotel.z - bar.z) * STAL_TUSSEN };

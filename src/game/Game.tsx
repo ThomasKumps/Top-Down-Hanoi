@@ -17,7 +17,7 @@ import { TREIN_VAL_TIJD, duwVanSpoor, newTrein, startTrein, stepTrein, treinDele
 import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter, repStraat } from './steal';
 import { leesMeters } from './meters';
-import { leesMaandStand, naKlok } from './maandSpel';
+import { leesMaandStand, naKlok, wachtendeMaand } from './maandSpel';
 import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn';
 import { dialoogNu, laadVerhaal, neemKnoopUit, startGesprek } from '../dialog/dialoog';
 import { beginBij, missieGebeurtenis, stapMissies, volgendeKnoop, volgLampion } from '../missie/spel';
@@ -419,6 +419,8 @@ export function Game({ layout }: { layout: Layout }) {
       const k = volgendeKnoop(game);
       if (k) startGesprek(k);
     }
+    // Een maand die wachtte op mislukkingsknopen (11.1) sluit nu af
+    wachtendeMaand(game, praat || dialoogNu().actief);
     stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1), isSpoor && game.trein.opgeruimd > 0, game.weer.regen);
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn
     if (npc.verkeer) {

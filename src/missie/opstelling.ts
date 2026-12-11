@@ -176,10 +176,7 @@ const OPSTELLING: Record<string, Zet> = {
         const { s, d } = st.project(bar.x, bar.z);
         const p = deurBij(st, c.vrij, s + 2, d >= 0 ? -1 : 1);
         if (!p) return;
-        const tung = nieuweKijker('contact', p.x, p.z, yawNaar(p, bar));
-        tung.naam = 'Tùng';
-        tung.k.bereik = 0;
-        kijkers(npc.klanten, lamNu(), tung);
+        kijkers(npc.klanten, lamNu(), figuur('Tùng', p, bar));
         return;
       }
     }
@@ -190,6 +187,40 @@ const OPSTELLING: Record<string, Zet> = {
 export function zetStap(id: string, stap: number, c: StapContext) {
   OPSTELLING[id]?.(stap, c);
 }
+
+/** Iemand die er alleen staat (geen kegel: een figuur met een naam). */
+function figuur(naam: string, p: P, naar: P): InWereld {
+  const w = nieuweKijker('contact', p.x, p.z, yawNaar(p, naar));
+  w.naam = naam;
+  w.k.bereik = 0;
+  return w;
+}
+
+/** De overkant van de straat, tegenover `p` (een deuropening), of null. */
+function overkant(c: StapContext, p: P, ds = 0): P | null {
+  const st = c.layout.street;
+  const { s, d } = st.project(p.x, p.z);
+  return deurBij(st, c.vrij, s + ds, d >= 0 ? -1 : 1);
+}
+
+OPSTELLING.og_aflossing = (stap, c) => {
+  npc.klanten = null;
+  npc.overdracht = null;
+  npc.volgen = null;
+  const lan = c.plekken.colan;
+  const winkel = c.plekken.zilverwinkel;
+  if (stap === 0 && lan) {
+    // Cô Lan achter haar kraampje; Khoa knipoogt vanaf de overkant
+    const khoa = overkant(c, lan, 3);
+    npc.kijkers = [figuur('Cô Lan', lan, c.duc), ...(khoa ? [figuur('Khoa', khoa, lan)] : [])];
+  } else if (stap >= 1 && winkel) {
+    // Tùng wacht naast de zilverwinkel
+    const st = c.layout.street;
+    const { s, d } = st.project(winkel.x, winkel.z);
+    const p = stoepBij(st, c.vrij, s + 3, d >= 0 ? 1 : -1);
+    npc.kijkers = p ? [figuur('Tùng', p, winkel)] : [];
+  }
+};
 
 /** Na de missie: haar kijkers, klanten en overdracht weg. */
 export function ruimOp() {

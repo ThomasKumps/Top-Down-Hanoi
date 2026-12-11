@@ -37,8 +37,8 @@ export type MissieDef = {
   soort: MissieSoort;
   /** Titel in het notitieboek, Engels, in Đứcs woorden. */
   titel: string;
-  /** Uren (0–28, zoals de klok) waarin ze kan beginnen; leeg = altijd. */
-  venster?: { van: number; tot: number };
+  /** Uren (0–28, zoals de klok) waarin ze kan beginnen, en eventueel op welke speldagen (0–2); leeg = altijd. */
+  venster?: { van: number; tot: number; dagen?: number[] };
   /** Vanzelf aangeboden bij het begin van de maand (de kernmissie); anders via Ink `bied`. */
   vanzelf?: boolean;
   /** Deze missies moeten eerst afgerond zijn. */
@@ -94,27 +94,30 @@ export function bied(st: Missies, defs: readonly MissieDef[], id: string) {
   if (st.stand[id] === 'verborgen') st.stand[id] = 'aangeboden';
 }
 
-/** Ligt het uur in het venster? */
-export function inVenster(d: MissieDef, uur: number): boolean {
-  return !d.venster || (uur >= d.venster.van && uur < d.venster.tot);
+/** Ligt het uur (en de speldag, als die gegeven is) in het venster? */
+export function inVenster(d: MissieDef, uur: number, dag?: number): boolean {
+  const v = d.venster;
+  if (!v) return true;
+  if (v.dagen && dag !== undefined && !v.dagen.includes(dag)) return false;
+  return uur >= v.van && uur < v.tot;
 }
 
 /** Wat het notitieboek over een aangeboden missie zegt als ze nu niet kan (en anders null). */
-export function waaromNiet(st: Missies, defs: readonly MissieDef[], d: MissieDef, uur: number): null | 'bezig' | 'eerst' | 'later' | 'niet' {
+export function waaromNiet(st: Missies, defs: readonly MissieDef[], d: MissieDef, uur: number, dag?: number): null | 'bezig' | 'eerst' | 'later' | 'niet' {
   if (st.stand[d.id] !== 'aangeboden') return 'niet';
   if (st.lopend) return 'bezig';
   if ((d.na ?? []).some((id) => !afgerond(st.stand[zoek(defs, id).id]))) return 'eerst';
-  if (!inVenster(d, uur)) return 'later';
+  if (!inVenster(d, uur, dag)) return 'later';
   return null;
 }
 
-export function kanStarten(st: Missies, defs: readonly MissieDef[], id: string, uur: number): boolean {
-  return waaromNiet(st, defs, zoek(defs, id), uur) === null;
+export function kanStarten(st: Missies, defs: readonly MissieDef[], id: string, uur: number, dag?: number): boolean {
+  return waaromNiet(st, defs, zoek(defs, id), uur, dag) === null;
 }
 
 /** De missie begint (Đức is bij het beginpunt in het venster). */
-export function start(st: Missies, defs: readonly MissieDef[], id: string, uur: number): boolean {
-  if (!kanStarten(st, defs, id, uur)) return false;
+export function start(st: Missies, defs: readonly MissieDef[], id: string, uur: number, dag?: number): boolean {
+  if (!kanStarten(st, defs, id, uur, dag)) return false;
   st.stand[id] = 'bezig';
   st.lopend = id;
   st.stap = 0;
@@ -232,6 +235,8 @@ export function controleer(defs: readonly MissieDef[]): string[] {
       if ((s.kijkers?.length ?? 0) > 6) fout.push(`${d.id} stap ${i + 1}: meer dan 6 kijkers`);
     });
     if (d.venster && !(d.venster.van < d.venster.tot)) fout.push(`${d.id}: leeg venster`);
+    if (d.venster?.dagen?.some((x) => x < 0 || x > LAATSTE_DAG)) fout.push(`${d.id}: onbekende speldag`);
+    if (d.venster?.dagen && Math.min(...d.venster.dagen) > (d.deadlineDag ?? LAATSTE_DAG)) fout.push(`${d.id}: venster na de deadline`);
   }
   return fout;
 }

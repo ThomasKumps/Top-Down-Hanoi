@@ -662,6 +662,20 @@ function MissieSectie({ layout }: { layout: Layout }) {
         <button
           style={k}
           onClick={() => {
+            // Bún chả als gelukt markeren (zonder meters), om K2 bij Bà Hạnh te proeven
+            if (game.missies.lopend === 'bun_cha') {
+              game.missies.lopend = null;
+              game.missies.stap = 0;
+              ruimOp();
+            }
+            game.missies.stand.bun_cha = 'gelukt';
+          }}
+        >
+          Bún chả done
+        </button>
+        <button
+          style={k}
+          onClick={() => {
             game.missies = nieuweMissies(MISSIES);
             game.missieRij = [];
             game.notities = [];
