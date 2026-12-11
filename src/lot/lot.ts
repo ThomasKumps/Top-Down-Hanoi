@@ -91,3 +91,15 @@ export function leesLot(b: unknown): LotStand {
   if (!l || typeof l.maand !== 'number' || typeof l.dag !== 'number' || typeof l.vraag !== 'string' || !isVraag(l.vraag)) return nieuwLot();
   return { laatst: { maand: l.maand, dag: l.dag, vraag: l.vraag } };
 }
+
+/**
+ * Bói Kiều-proef (12.4 stap 7, testpaneel): meterstanden (Ag, OG, NG) die elk één groep geven.
+ * Het ziekenhuis zelf volgt in hoofdstuk 13.
+ */
+export const KIEU_PROEFSTANDEN: readonly [KieuGroep, { ag: number; og: number; ng: number }][] = [
+  ['rustig', { ag: 1, og: 4, ng: 4 }],
+  ['onrust_og', { ag: 3, og: 2, ng: 5 }],
+  ['onrust_ng', { ag: 4, og: 5, ng: 2 }],
+  ['gevaar_og', { ag: 6, og: 2, ng: 5 }],
+  ['gevaar_ng', { ag: 7, og: 5, ng: 2 }],
+];

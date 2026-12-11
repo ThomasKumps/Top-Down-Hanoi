@@ -79,6 +79,11 @@
 ->->
 
 // Proef: het vers dat de huidige meters geven (testpaneel, en de controle speelt hiermee elke groep).
+// Proef aan het ziekenbed (12.4 stap 7; het ziekenhuis zelf volgt in hoofdstuk 13): Thanh slaat het boek
+// willekeurig open en leest voor. Hij legt de parallel met Kiều nooit uit.
 === test_kieu ===
+The ward smells of disinfectant and jasmine tea. Thanh opens the worn copy of Truyện Kiều without looking.
+Thanh (calm): Listen. Nguyễn Du knew everything.
 -> kieu_vers ->
+Thanh closes the book and keeps his hand on it. He does not say what he means.
 -> END

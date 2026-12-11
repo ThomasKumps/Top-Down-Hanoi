@@ -1183,12 +1183,12 @@ De versjes en verzen staan in `ink/xinxam.ink` en `ink/kieu.ink`, één knoop pe
 
 ### 12.3 Klaar als
 
-- [ ] In de tempel kies je een vraag, houd je de knop vast tot er een stokje valt, en hoor en lees je het versje.
-- [ ] Met de meterschuiven in het testpaneel geeft elke band van Th, Tí en Bu een ander soort versje; dezelfde stand geeft niet steeds dezelfde zin.
-- [ ] Na herladen heeft hetzelfde stokje hetzelfde nummer; een tweede vraag op dezelfde dag kan niet.
-- [ ] Met Ag, OG en NG in het testpaneel geeft Bói Kiều een vers uit de juiste groep, in het Vietnamees met de vertaling.
-- [ ] *De tempel op het meer* is van begin tot einde speelbaar, met de keuze bij het vertalen.
-- [ ] De controle speelt alle versjes en verzen en meldt een lege groep.
+- [x] In de tempel kies je een vraag, houd je de knop vast tot er een stokje valt, en hoor en lees je het versje.
+- [x] Met de meterschuiven in het testpaneel geeft elke band van Th, Tí en Bu een ander soort versje; dezelfde stand geeft niet steeds dezelfde zin.
+- [x] Na herladen heeft hetzelfde stokje hetzelfde nummer; een tweede vraag op dezelfde dag kan niet.
+- [x] Met Ag, OG en NG in het testpaneel geeft Bói Kiều een vers uit de juiste groep, in het Vietnamees met de vertaling.
+- [x] *De tempel op het meer* is van begin tot einde speelbaar, met de keuze bij het vertalen.
+- [x] De controle speelt alle versjes en verzen en meldt een lege groep.
 
 ### 12.4 Bouwopdracht voor Claude Code
 
@@ -1204,7 +1204,7 @@ Opdracht:
 4. Het tempelbeeld: een set in het tafelsysteem (altaar, wierook, koker), schudden door de knop vast te houden, het stokje valt, het nummer en het versje; tijdelijke klanken. **Gedaan (11 dec. 2026):** Ink-tags `# tempel: vraag`, `# schud`, `# tempel: uit`; de knop *Hold to shake* (of E/spatie vasthouden); het vallende stokje telt als de vraag van die dag. Proef: `test_tempel` (testpaneel, Lot).
 5. De tempel Đền Ngọc Sơn met de tempelwachter: aanspreken, een vraag kiezen, schudden. **Gedaan (11 dec. 2026):** de wachter staat onder de veranda naast de deur (`TEMPEL_WACHTER`), knoop `wachter_praten` in `ink/tempel.ink`; wierook gratis, vier keuzes (drie vragen of *Not today*), Đức zegt na het versje één zin. Ink-functie `magLot()`: een tweede vraag op dezelfde dag weigert hij.
 6. De toeristenklus De tempel op het meer: gegevensblok en Ink (Engels). **Gedaan (11 dec. 2026):** `tempel_meer` in missies.ts (vanzelf in mei, 8–18 u, begint aan het hotel aan Đinh Tiên Hoàng, `MEER_HOTEL`), `ink/tempel_meer.ink`: Ingrid, Paul en Lotte ophalen, begeleiden naar de brug (de legende van het teruggegeven zwaard), over de brug naar de tempel, Lotte vraagt naar de stokjes, Đức schudt (vraag over zijn vader) en vertaalt: goed nieuws Rep +1, Geld +1 of eerlijk Rep +1. Daarna `wachter_kent`: de wachter groet hem als gids. Nieuw in het model: `rust` (rustmissie: na de deadline verloopt ze stil, zonder mislukkingsknoop).
-7. Bói Kiều-proef: een knop in het testpaneel die een vers uit de huidige groep toont (het ziekenhuis volgt in hoofdstuk 13).
+7. Bói Kiều-proef: een knop in het testpaneel die een vers uit de huidige groep toont (het ziekenhuis volgt in hoofdstuk 13). **Gedaan (11 dec. 2026):** *Speel Bói Kiều* speelt `test_kieu` als proef aan het ziekenbed (Thanh slaat het boek open, leest, legt niets uit); vijf knoppen zetten Ag, OG en NG op een stand per groep (`KIEU_PROEFSTANDEN` in lot.ts). Daarmee is hoofdstuk 12 gebouwd.
 
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```

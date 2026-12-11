@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { startMeters } from '../game/meters';
-import { bandVan, kanVragen, kieuGroep, leesLot, lot, nieuwLot, schudDuur, SCHUD_MAX, SCHUD_MIN, stokje, vraagNu, VRAGEN } from './lot';
+import { KIEU_GROEPEN, KIEU_PROEFSTANDEN, bandVan, kanVragen, kieuGroep, leesLot, lot, nieuwLot, schudDuur, SCHUD_MAX, SCHUD_MIN, stokje, vraagNu, VRAGEN } from './lot';
 
 describe('Xin xăm', () => {
   it('banden: 0–3 ongunstig, 4–5 gemiddeld, 6–10 gunstig', () => {
@@ -77,5 +77,12 @@ describe('Bói Kiều', () => {
     expect(kieuGroep(met(4, 3, 3), 'og')).toBe('onrust_og');
     expect(kieuGroep(met(4, 3, 3), 'ng')).toBe('onrust_ng');
     expect(kieuGroep(met(6, 3, 3), null)).toBe('gevaar_ng');
+  });
+});
+
+describe('Bói Kiều-proef (12.4 stap 7)', () => {
+  it('de proefstanden van het testpaneel geven elk hun groep', () => {
+    expect(KIEU_PROEFSTANDEN.map(([g]) => g)).toEqual([...KIEU_GROEPEN]);
+    for (const [groep, m] of KIEU_PROEFSTANDEN) expect(kieuGroep({ ...startMeters(), ...m }, null)).toBe(groep);
   });
 });

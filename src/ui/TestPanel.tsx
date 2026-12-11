@@ -33,7 +33,7 @@ import { doeHandeling, openTafel, sluitTafel, useTafel } from '../tafel/tafel';
 import { GASTHEER_METER, theetekens, verhoudingVan } from '../tafel/theetekens';
 import { PERSONAGES, personage } from '../dialog/personages';
 import { herstelVerhaal, meldingen, startGesprek, useDialoog } from '../dialog/dialoog';
-import { kanVragen, kieuGroep, lot, nieuwLot, stokje, vraagNu, VRAGEN } from '../lot/lot';
+import { kanVragen, KIEU_PROEFSTANDEN, kieuGroep, lot, nieuwLot, stokje, vraagNu, VRAGEN } from '../lot/lot';
 
 const paneel: CSSProperties = {
   position: 'fixed',
@@ -637,6 +637,13 @@ function LotSectie({ seed }: { seed: number }) {
         <button style={{ ...knop, flex: 1, height: 28, fontSize: 12 }} onClick={() => startGesprek('test_tempel')}>
           Tempelbeeld: schud de koker
         </button>
+      </div>
+      <div style={{ ...rij, flexWrap: 'wrap', gap: 4 }}>
+        {KIEU_PROEFSTANDEN.map(([groep, m]) => (
+          <button key={groep} style={{ ...knop, height: 26, fontSize: 11, padding: '0 6px' }} onClick={() => Object.assign(game.meters, m)}>
+            {groep}
+          </button>
+        ))}
       </div>
       <div style={rij}>
         Bói Kiều: <b>{kieuGroep(game.meters, game.maandStand.verloop.klussen.laatste)}</b>
