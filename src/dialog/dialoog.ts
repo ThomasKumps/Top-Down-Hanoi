@@ -5,6 +5,7 @@ import { doeHandeling, handelingBezig, openTafel, sluitTafel, tafelNu } from '..
 import { Gesprek, type Keuze, type Melding, type Regel, type Stap, type TafelActie } from './reader';
 import { maakStory, spelWereld } from './story';
 import { noteer } from '../missie/spel';
+import { kies as kiesMissie } from '../missie/model';
 
 /**
  * Het lopende gesprek (7.1), buiten React. Eén verhaalstand voor het hele spel. Het tekstvak
@@ -107,6 +108,8 @@ function toon(s: Stap) {
   const bezig = voerUit(s.regel.acties ?? []);
   // Hoofdstuk 11: `# notitie: tekst` schrijft in het notitieboek
   if (s.regel.tags.notitie) noteer(game, s.regel.tags.notitie);
+  // `# keuze: waarde` bepaalt de opstelling van een latere missiestap (bún chả: bia, binnen, toilet)
+  if (s.regel.tags.keuze) kiesMissie(game.missies, s.regel.tags.keuze);
   const na = lees();
   vooruit = na.soort === 'keuzes' ? null : na;
   zet({

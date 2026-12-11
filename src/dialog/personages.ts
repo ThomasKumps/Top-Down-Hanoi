@@ -29,6 +29,9 @@ export const PERSONAGES: Personage[] = [
   // Zonder portret (1.6 en de generator voor toeristen en buurtbewoners)
   { id: 'ti', naam: 'Tí', namen: ['Tí', 'Ti'], uitdrukkingen: [], rand: P.familie.hoofd, silhouet: [P.familie.basis, HUID] },
   { id: 'tung', naam: 'Tùng', namen: ['Tùng', 'Tung'], uitdrukkingen: [], rand: P.westerlingen.hoofd, silhouet: [P.westerlingen.hoofd, HUID] },
+  // Mark en Jodie (mei, Bún chả en een envelop): toeristen, zonder portret
+  { id: 'mark', naam: 'Mark', namen: ['Mark'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.westerlingen.basis, HUID] },
+  { id: 'jodie', naam: 'Jodie', namen: ['Jodie'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.stad.accent, HUID] },
   { id: 'toerist', naam: 'Tourist', namen: ['Tourist'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.stad.accent, HUID] },
   { id: 'verkoper', naam: 'Vendor', namen: ['Vendor'], uitdrukkingen: [], rand: P.stad.hoofd, silhouet: [P.familie.basis, HUID] },
   { id: 'buur', naam: 'Neighbour', namen: ['Neighbour', 'Neighbor'], uitdrukkingen: [], rand: P.stad.accent, silhouet: [P.stad.accent, HUID] },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bied, controleer, deadline, GA_AFSTAND, kanStarten, knoopBij, knopenVan, leesMissies, lopend, maandBegin,
+  bied, controleer, kies, deadline, GA_AFSTAND, kanStarten, knoopBij, knopenVan, leesMissies, lopend, maandBegin,
   nieuweMissies, rond, start, stapMissie, waaromNiet, type MissieDef, type Waarneming,
 } from './model';
 
@@ -105,5 +105,17 @@ describe('missiemodel (hoofdstuk 11)', () => {
     expect(raar.stap).toBe(3); // begrensd tot de laatste stap
     expect(raar.stand.og).toBe('verborgen');
     expect(raar.stand.k2).toBe('aangeboden'); // bezig maar niet lopend
+  });
+
+  it('een keuze in Ink hoort bij de lopende missie: ze gaat mee in de save en verdwijnt na afloop', () => {
+    const st = nieuweMissies(DEFS);
+    kies(st, 'bia');
+    expect(st.keuze).toBeNull(); // geen missie
+    maandBegin(st, DEFS, 0);
+    start(st, DEFS, 'kern', 10);
+    kies(st, 'bia');
+    expect(leesMissies(JSON.parse(JSON.stringify(st)), DEFS).keuze).toBe('bia');
+    rond(st, 'gelukt');
+    expect(st.keuze).toBeNull();
   });
 });

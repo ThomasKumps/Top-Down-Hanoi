@@ -59,6 +59,8 @@ export type Missies = {
   /** Welke stap de lopende missie doet. */
   stap: number;
   lopend: string | null;
+  /** Een keuze in Ink die de opstelling van een latere stap bepaalt (`# keuze: bia`); per lopende missie. */
+  keuze: string | null;
 };
 
 /** Afronden van een stap (11.5, beslist). */
@@ -70,7 +72,7 @@ export const LAATSTE_DAG = 2;
 export function nieuweMissies(defs: readonly MissieDef[]): Missies {
   const stand: Record<string, MissieStand> = {};
   for (const d of defs) stand[d.id] = 'verborgen';
-  return { stand, stap: 0, lopend: null };
+  return { stand, stap: 0, lopend: null, keuze: null };
 }
 
 export function zoek(defs: readonly MissieDef[], id: string): MissieDef {
@@ -116,6 +118,7 @@ export function start(st: Missies, defs: readonly MissieDef[], id: string, uur: 
   st.stand[id] = 'bezig';
   st.lopend = id;
   st.stap = 0;
+  st.keuze = null;
   return true;
 }
 
@@ -188,6 +191,12 @@ export function rond(st: Missies, uitkomst: 'gelukt' | 'mislukt') {
   st.stand[st.lopend] = uitkomst;
   st.lopend = null;
   st.stap = 0;
+  st.keuze = null;
+}
+
+/** Ink-tag `# keuze: waarde` tijdens de lopende missie (zonder missie: niets). */
+export function kies(st: Missies, waarde: string) {
+  if (st.lopend) st.keuze = waarde.trim() || null;
 }
 
 /**
@@ -250,6 +259,7 @@ export function leesMissies(raw: unknown, defs: readonly MissieDef[]): Missies {
   const l = typeof r.lopend === 'string' && st.stand[r.lopend] === 'bezig' ? r.lopend : null;
   st.lopend = l;
   st.stap = l && typeof r.stap === 'number' ? Math.max(0, Math.min(zoek(defs, l).stappen.length - 1, Math.floor(r.stap))) : 0;
+  st.keuze = l && typeof r.keuze === 'string' ? r.keuze : null;
   // Een missie die bezig was maar niet lopend is, kan niet: terug naar aangeboden
   for (const d of defs) if (st.stand[d.id] === 'bezig' && st.lopend !== d.id) st.stand[d.id] = 'aangeboden';
   return st;

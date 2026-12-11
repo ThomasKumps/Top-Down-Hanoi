@@ -43,7 +43,7 @@ export function nieuwVerloop(): Maandverloop {
 export type Sporen = Record<string, boolean>;
 
 /** Sporen die Ink mag zetten (metersimulator, versie 4); een ander is een schrijffout. */
-export const SPOREN = ['foto', 'escort', 'lading_gestolen', 'verpleegster', 'schrift', 'chinh', 'video', 'sabotage', 'dossier'] as const;
+export const SPOREN = ['foto', 'escort', 'lading_gestolen', 'verpleegster', 'schrift', 'chinh', 'video', 'sabotage', 'dossier', 'hotel'] as const;
 /** Klussen die Ink meldt met `klus(soort)`. */
 export const KLUSSEN = ['og', 'ng', 'toerist'] as const;
 

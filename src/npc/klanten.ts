@@ -31,6 +31,9 @@ export const VERTEL_AFSTAND = 2.5;
 export const EETPLEK_AFSTAND = 3;
 /** Achter zijn eigen klanten telt Đức voor anderen als "in de massa" (juli: zijn dekmantel). */
 export const DEKKING_AFSTAND = 2.5;
+/** Meelopen (11.1, `begeleid`): ze lopen achter Đức tot zo dicht (m) en hooguit zo snel (m/s, iets boven wandelen). */
+export const MEE_AFSTAND = 1.6;
+export const MEE_SNELHEID = 1.7;
 
 export type Klantengroep = {
   leden: InWereld[];
@@ -45,6 +48,10 @@ export type Klantengroep = {
   volgen: boolean;
   /** De volle kegel van een klant, om bezig/rusteloos van af te leiden. */
   basisBereik: number;
+  /** Ze lopen met Đức mee (een `begeleid`-stap): ze zoeken hem niet, ze volgen hem. */
+  mee: boolean;
+  /** Hun aandacht stijgt ook als Đức dichtbij is (opgewonden, de karaokebar binnen). */
+  onrustig: boolean;
 };
 
 /** Een groep van `n` klanten rond (x, z), kijkend naar `bezigMet`. */
@@ -54,7 +61,7 @@ export function nieuweGroep(x: number, z: number, bezigMet: { x: number; z: numb
     const yaw = Math.atan2(bezigMet.x - x, bezigMet.z - z);
     return nieuweKijker('klant', x + Math.cos(yaw) * off, z - Math.sin(yaw) * off, yaw);
   });
-  return { leden, aandacht: 0, rustTot: 0, bezigMet, eten: false, volgen: false, basisBereik: leden[0].k.bereik };
+  return { leden, aandacht: 0, rustTot: 0, bezigMet, eten: false, volgen: false, basisBereik: leden[0].k.bereik, mee: false, onrustig: false };
 }
 
 export function rusteloos(g: Klantengroep): boolean {
@@ -121,21 +128,30 @@ export function stapGroep(
   if (t < g.rustTot) g.aandacht = 0;
   else {
     if (g.eten) g.eten = false; // klaar met eten
-    if (afstand > GIDS_AFSTAND) g.aandacht = Math.min(1, g.aandacht + dt / AANDACHT_S);
+    if (afstand > GIDS_AFSTAND || g.onrustig) g.aandacht = Math.min(1, g.aandacht + dt / AANDACHT_S);
   }
   const rust = rusteloos(g);
-  if (rust && !g.eten && afstand > VOLG_VANAF) g.volgen = true;
+  if (rust && !g.eten && !g.mee && afstand > VOLG_VANAF) g.volgen = true;
   if (g.volgen && (afstand <= VOLG_TOT || !rust)) g.volgen = false;
   const f = BEREIK_BEZIG + (BEREIK_RUSTELOOS - BEREIK_BEZIG) * g.aandacht;
-  for (const w of g.leden) {
+  g.leden.forEach((w, i) => {
     w.k.bereik = g.basisBereik * f;
-    const naar = rust ? duc : g.bezigMet;
+    const naar = rust || g.mee ? duc : g.bezigMet;
     w.eigenYaw = Math.atan2(naar.x - w.k.x, naar.z - w.k.z);
-    if (g.volgen) {
+    if (g.mee) {
+      // Achter Đức aan, elk een eigen afstand zodat ze niet op elkaar lopen
+      const dx = duc.x - w.k.x, dz = duc.z - w.k.z, d = Math.hypot(dx, dz) || 1;
+      const stap = Math.min(MEE_SNELHEID * dt, d - (MEE_AFSTAND + i * 0.7));
+      if (stap > 0) {
+        const p = houdBinnen(w.k.x + (dx / d) * stap, w.k.z + (dz / d) * stap);
+        w.k.x = p.x;
+        w.k.z = p.z;
+      }
+    } else if (g.volgen) {
       const dx = duc.x - w.k.x, dz = duc.z - w.k.z, d = Math.hypot(dx, dz) || 1;
       const p = houdBinnen(w.k.x + (dx / d) * LOOPSNELHEID * dt, w.k.z + (dz / d) * LOOPSNELHEID * dt);
       w.k.x = p.x;
       w.k.z = p.z;
     }
-  }
+  });
 }

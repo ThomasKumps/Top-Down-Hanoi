@@ -1048,7 +1048,7 @@ Op de kaart staat het beginpunt van elke aangeboden missie; tik je erop, dan ver
 
 | Stap | Soort | Wat er gebeurt |
 | --- | --- | --- |
-| 1 | `ga` | Mark en Jodie ophalen bij hun hotel (een deur aan Hàng Bạc, voorstel) |
+| 1 | `praat` | Mark en Jodie ophalen bij hun hotel (een deur aan Hàng Bạc bij Mã Mây, voorstel). Het hotel is het beginpunt, dus de eerste stap is het gesprek daar |
 | 2 | `begeleid` | Naar een bún chả-stalletje; aan tafel zetten zoals in hoofdstuk 10 (eten) |
 | 3 | `praat` | Gidsdialoog bij het eten ("Dip the meat, then the noodles"), Mark vraagt naar de tas |
 | 4 | `begeleid` | Naar de karaokebar van Lâm, met de envelop in de tas |
@@ -1071,8 +1071,8 @@ De meters per keuze staan in de verhaalbijbel en worden in Ink geschreven. Na de
 ### 11.3 Klaar als
 
 - [ ] In het notitieboek staat onder *This month* de kernmissie met haar deadline; tik je op het beginpunt, dan wijst de lampion de weg.
-- [ ] *Bún chả en een envelop* is van begin tot einde speelbaar: ophalen, eten, naar de bar, de keuze bij de karaoke, de overdracht, de boodschapper, de fooi.
-- [ ] Elke keuze bij de bar geeft een andere overdracht: veilig bij het bia hơi-hoekje, riskant binnen, of klanten die rusteloos worden.
+- [x] *Bún chả en een envelop* is van begin tot einde speelbaar: ophalen, eten, naar de bar, de keuze bij de karaoke, de overdracht, de boodschapper, de fooi.
+- [x] Elke keuze bij de bar geeft een andere overdracht: veilig bij het bia hơi-hoekje, riskant binnen, of klanten die rusteloos worden.
 - [ ] Zien Mark of Jodie de overdracht, dan breken ze de rondleiding af. Het verhaal loopt door; K2 volgt nog steeds.
 - [ ] Na K2 staat de klus van de oude garde in het notitieboek. Laat je ze liggen tot de laatste dag, dan mislukt ze volgens de tabel voor de maandafsluiting.
 - [ ] Opslaan en laden midden in de missie zet je terug bij de stap waar je was.
@@ -1105,6 +1105,13 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | Na laden | Een lopende missie begint opnieuw bij haar huidige stap, met de kijkers opnieuw neergezet |
 | Mislukte missie | Komt niet terug; geen opnieuw proberen |
 | Notities | Ink schrijft ze met `# notitie:`; het notitieboek toont de laatste 12 (voorstel) |
+| Bún chả: ligging (stap 4, voorstel) | Hotel 5 m west van Mã Mây (noordkant); karaokebar 3 m oost van Tạ Hiện (noordkant); bia hơi-hoekje 3 m west van Đinh Liệt (zuidkant, schuin over de bar); het bún chả-stalletje is het eetplekje het dichtst bij 55% van de weg van de bar naar het hotel, minstens 20 m van beide |
+| Bún chả: venster | Overdag, 7–19 u (het spel begint om 7:00) |
+| Bún chả: meelopen | Bij een `begeleid`-stap lopen Mark en Jodie achter Đức aan (1,6 m, hooguit 1,7 m/s). Rent Đức weg, dan raken ze achter en stijgt hun aandacht |
+| Bún chả: de keuze bij de bar | Ink zet `# keuze: bia`, `binnen` of `toilet`; de overdrachtsstap zet Mark en Jodie daarnaar neer. **Bia hơi**: aan het hoekje met bier (60 s rust), ver weg: veilig. **Binnen**: 3 m van Lâm, een liedje kiezen (4 s), opgewonden (aandacht begint op 0,3 en stijgt ook dichtbij): ongeveer 12 s om te geven. **Toilet**: ze wachten 3 m verder op de stoep, wantrouwig (aandacht stijgt meteen): ongeveer 20 s. Zien kan alleen dichtbij (merken in 2 s vraagt een blik midden en kort), dus het verschil zit in de tijd |
+| Bún chả: argwanend | Geen zin bij *argwanend* tijdens de overdracht: een gesprek onderbreekt het vasthouden. De gele kegel waarschuwt; *rusteloos* geeft wel een zin ("That's a long toilet.") |
+| Bún chả: deadline | Niet gedaan voor het einde van de maand: Bảo belt ("The envelope is still in your bag, em."), NG −1. De verhaalbijbel zegt hier niets over; voorstel volgens pijler 2 (altijd een prijs) |
+| Bún chả: mislukt | Gezien: Rep −2, geen fooi, spoor `hotel` (het hotel stuurt niemand meer), NG +2 (de envelop komt aan) |
 
 ## Afwijkingen en aanvullingen op de verhaalbijbel
 

@@ -22,7 +22,7 @@ import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn'
 import { dialoogNu, laadVerhaal, neemKnoopUit, startGesprek } from '../dialog/dialoog';
 import { beginBij, missieGebeurtenis, stapMissies, volgendeKnoop, volgLampion } from '../missie/spel';
 import { missiePlekken } from '../missie/plekken';
-import { ruimOp, zetOp } from '../missie/opstelling';
+import { ruimOp, zetStap } from '../missie/opstelling';
 import { tafelNu, tafelSpel } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
 import { drukte, endDay, tick, uur } from './clock';
@@ -67,7 +67,7 @@ export function Game({ layout }: { layout: Layout }) {
   useEffect(() => geluidVrijgeven(), []);
   // Voor tests in de browser: toestand bekijken via window.__hanoi
   useEffect(() => {
-    (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc, tafelSpel, dialoog: dialoogNu, tafel: tafelNu };
+    (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc, tafelSpel, dialoog: dialoogNu, tafel: tafelNu, plekken };
   }, []);
 
   // Bewaren telkens als de pagina naar de achtergrond gaat of gesloten wordt (5.1).
@@ -133,6 +133,7 @@ export function Game({ layout }: { layout: Layout }) {
   const claxonKlaar = useRef(0);
   const praatMet = useRef<Persoon | null>(null);
   const vorigeMissie = useRef<string | null>(null);
+  const vorigeStap = useRef('');
 
   const meting = useRef({ beelden: 0, tijd: 0, traag: 0, aanTafel: 0 });
   const isSpoor = layout.street.def.soort === 'spoor';
@@ -395,8 +396,7 @@ export function Game({ layout }: { layout: Layout }) {
     // Missies (hoofdstuk 11): is de lopende stap af? Wachtende knopen starten als er geen gesprek loopt.
     if (game.mode === 'lopen' && !praat) {
       // Bij het beginpunt van een aangeboden missie: ze begint, met haar opstelling
-      const id = beginBij(game, plekken, f);
-      if (id) zetOp(id, layout, vrij, plekken, game.time);
+      beginBij(game, plekken, f);
     }
     stapMissies(game, {
       duc: f,
@@ -409,6 +409,11 @@ export function Game({ layout }: { layout: Layout }) {
     // Afgerond (gelukt of mislukt, ook via Ink tussen twee beelden): de opstelling weg
     if (vorigeMissie.current && !game.missies.lopend) ruimOp();
     vorigeMissie.current = game.missies.lopend;
+    // Elke nieuwe stap (ook de eerste, en na laden) zet haar opstelling neer
+    const stapSleutel = game.missies.lopend ? `${game.missies.lopend}:${game.missies.stap}` : '';
+    if (stapSleutel !== vorigeStap.current && game.missies.lopend)
+      zetStap(game.missies.lopend, game.missies.stap, { layout, vrij, plekken, t: game.time, duc: f, keuze: game.missies.keuze });
+    vorigeStap.current = stapSleutel;
     volgLampion(game, plekken);
     if (!praat && !dialoogNu().actief) {
       const k = volgendeKnoop(game);

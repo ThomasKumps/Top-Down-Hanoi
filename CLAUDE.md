@@ -144,6 +144,11 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              van een missie neer, `ruimOp` na afloop. spel.ts: `beginBij` (aangeboden missie start binnen GA_AFSTAND van
              haar beginpunt), `volgLampion` (`game.doel` met `missie: true` volgt de stap), `notitieRegel` + `noteer`
              (Ink-tag `# notitie:` → `game.notities`, ≤ 12). Notebook.tsx: tabbladen This month / Map (beginpunten).
+             Mei: `bun_cha` (Bún chả en een envelop, ink/bun_cha.ink, vanzelf aangeboden, begint aan het hotel).
+             plekken.ts: `hotel`, `bar` (Tạ Hiện), `bia` (Đinh Liệt), `buncha`; `deurBij`/`stoepBij`. opstelling.ts:
+             `zetStap(id, stap, ctx)` bij elke nieuwe stap (Game.tsx): klanten `mee` (begeleid), aan tafel, Lâm, Tùng;
+             de overdracht volgt `Missies.keuze` (Ink-tag `# keuze:` → `kies`): bia / binnen / toilet (afstanden en
+             tijden bovenaan opstelling.ts). Klanten: `mee` (lopen achter Đức) en `onrustig` (aandacht stijgt ook dichtbij).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

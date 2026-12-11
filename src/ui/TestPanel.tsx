@@ -14,6 +14,7 @@ import { nieuwVolgen } from '../npc/volgen';
 import { MISSIES } from '../missie/missies';
 import { bied, nieuweMissies, zoek } from '../missie/model';
 import { missiePlekken } from '../missie/plekken';
+import { ruimOp } from '../missie/opstelling';
 import { createRng } from '../core/rng';
 import { buildColliders } from '../world/collision';
 import type { Layout } from '../world/generate';
@@ -647,9 +648,24 @@ function MissieSectie({ layout }: { layout: Layout }) {
         <button
           style={k}
           onClick={() => {
+            // Bún chả (mei): Đức naast het hotel van Mark en Jodie; de missie begint daar vanzelf (7–19 u)
+            if (game.mode !== 'lopen') return;
+            const col = buildColliders(layout);
+            const p = missiePlekken(layout, (x, z) => !col.clampToWalkable(x, z, 0).moved).hotel;
+            if (!p) return;
+            game.duc.x = p.x + 1.5;
+            game.duc.z = p.z + 1;
+          }}
+        >
+          To hotel
+        </button>
+        <button
+          style={k}
+          onClick={() => {
             game.missies = nieuweMissies(MISSIES);
             game.missieRij = [];
             game.notities = [];
+            ruimOp();
           }}
         >
           Reset
