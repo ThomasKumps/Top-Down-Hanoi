@@ -1,6 +1,7 @@
 import type { Story } from 'inkjs';
 import type { Handeling, Kant } from '../tafel/handelingen';
 import { VOORWERPEN, type Voorwerp } from '../tafel/sets';
+import { isVraag, VRAGEN, type Vraag } from '../lot/lot';
 import { personage, personageOpNaam, type Personage } from './personages';
 
 /**
@@ -47,10 +48,16 @@ export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'w
  * Wat een regel aan tafel laat gebeuren (8.1), vóór de tekst van die regel:
  * `# tafel: plek, gastheer`, `# tafel: uit`, `# schenk: wie[, voor wie]`, `# drink: wie[, slok]`, `# envelop`.
  */
-export type TafelActie = { soort: 'tafel'; plek: string; gastheer: string } | { soort: 'tafel-uit' } | Handeling;
+export type TafelActie =
+  | { soort: 'tafel'; plek: string; gastheer: string }
+  | { soort: 'tafel-uit' }
+  /** Het tempelbeeld (12.1): `# tempel: vraag` (thanh, ti, huis), `# schud`, `# tempel: uit`. */
+  | { soort: 'tempel'; vraag: Vraag }
+  | { soort: 'schud' }
+  | Handeling;
 
 /** Tags die een handeling aan tafel zijn; ze komen in `acties`, niet in `tags`. */
-const ACTIE_TAGS = new Set(['tafel', 'schenk', 'drink', 'envelop']);
+const ACTIE_TAGS = new Set(['tafel', 'schenk', 'drink', 'envelop', 'tempel', 'schud']);
 
 export type Opmaak = {
   /** Handelingen aan tafel, in de volgorde van de tags. */
@@ -133,7 +140,7 @@ export function ontleed(
 }
 
 /** Of het tafelbeeld open is, en met wie: de lezer houdt het bij om fouten in Ink te vinden. */
-export type TafelStand = { open: boolean; gastheer: string };
+export type TafelStand = { open: boolean; gastheer: string; tempel?: boolean };
 
 /** Personage-id uit een tag (id of naam). */
 function persoonId(x: string): string | null {
@@ -162,6 +169,32 @@ export function leesActies(ruweTags: readonly string[], stand: TafelStand, meld:
     const naam = (i < 0 ? t : t.slice(0, i)).trim().toLowerCase();
     if (!ACTIE_TAGS.has(naam)) continue;
     const delen = (i < 0 ? '' : t.slice(i + 1)).split(',').map((d) => d.trim()).filter(Boolean);
+    if (naam === 'tempel') {
+      const w = (delen[0] ?? '').toLowerCase();
+      if (delen.length === 1 && w === 'uit') {
+        if (!stand.open || !stand.tempel) meld('# tempel: uit, maar het tempelbeeld is niet open');
+        else uit.push({ soort: 'tafel-uit' });
+        stand.open = false;
+        stand.tempel = false;
+      } else if (delen.length !== 1 || !isVraag(w)) meld(`# tempel verwacht een vraag (${VRAGEN.join(', ')}) of "uit", niet "${delen.join(', ')}"`);
+      else {
+        if (stand.open) meld('# tempel, maar het tafelbeeld is al open');
+        else uit.push({ soort: 'tempel', vraag: w });
+        stand.open = true;
+        stand.tempel = true;
+        stand.gastheer = '';
+      }
+      continue;
+    }
+    if (naam === 'schud') {
+      if (!stand.open || !stand.tempel) meld('# schud zonder tempelbeeld (eerst # tempel: vraag)');
+      else uit.push({ soort: 'schud' });
+      continue;
+    }
+    if (stand.tempel) {
+      meld(`# ${naam} in het tempelbeeld`);
+      continue;
+    }
     if (naam === 'tafel') {
       if (delen.length === 1 && delen[0].toLowerCase() === 'uit') {
         if (!stand.open) meld('# tafel: uit, maar het tafelbeeld is niet open');
@@ -221,7 +254,7 @@ function leesVoorwerp(tags: readonly string[], stand: TafelStand, meld: (tekst: 
     meld(`onbekend voorwerp "${v}" (${VOORWERPEN.join(', ')})`);
     return null;
   }
-  if (!stand.open) {
+  if (!stand.open || stand.tempel) {
     meld(`keuze op voorwerp "${naam}" zonder tafelbeeld`);
     return null;
   }

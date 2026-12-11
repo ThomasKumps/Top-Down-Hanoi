@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { mix } from '../core/color';
 import { PALETTE as P, STAD } from '../core/palette';
 import { personage } from '../dialog/personages';
-import { SCHIKKING, TAFEL, TAFEL_CAMERA, tafelStijl, wereldVanPlek, type TafelStijl, type Voorwerp } from './sets';
+import { SCHIKKING, TAFEL, TAFEL_CAMERA, TEMPEL_CAMERA, tafelStijl, tempelStijl, wereldVanPlek, type TafelStijl, type Voorwerp } from './sets';
+import { TempelInhoud } from './Tempelbeeld';
 import { stapHandelingen, tafelKeuze, tafelNu, tafelSpel, tekensNu, useTafel } from './tafel';
 import { GROOT_KOPJE, handenGast, lekkernij, schaalPlek, theetekens, verhoudingVan, type Theetekens } from './theetekens';
 import { useGameValue } from '../ui/useGameValue';
@@ -524,25 +525,30 @@ export function Tafelbeeld() {
   const scene = useMemo(() => new THREE.Scene(), []);
   const size = useThree((s) => s.size);
   const cam = useMemo(() => new THREE.PerspectiveCamera(TAFEL_CAMERA.fov, 1, 0.05, 20), []);
+  const tempel = t.set === 'tempel';
   const stijl = useMemo(() => tafelStijl(wereldVanPlek(t.plek)), [t.plek]);
+  const achtergrond = tempel ? tempelStijl().achtergrond : stijl.achtergrond;
 
   useLayoutEffect(() => {
-    scene.background = new THREE.Color(stijl.achtergrond);
-    // Wazige randen zonder nabewerking (8.2): nevel achter de tafel, het vignet is een laag in de UI
-    scene.fog = new THREE.Fog(stijl.achtergrond, 1.7, 3.4);
-  }, [scene, stijl]);
+    scene.background = new THREE.Color(achtergrond);
+    // Wazige randen zonder nabewerking (8.2): nevel achter de tafel, het vignet is een laag in de UI.
+    // De tempel is dieper (het altaar staat verder weg): de nevel begint later.
+    scene.fog = tempel ? new THREE.Fog(achtergrond, 2.3, 4.6) : new THREE.Fog(achtergrond, 1.7, 3.4);
+  }, [scene, achtergrond, tempel]);
 
   useLayoutEffect(() => {
     cam.aspect = size.width / size.height;
+    cam.fov = tempel ? TEMPEL_CAMERA.fov : TAFEL_CAMERA.fov;
     cam.updateProjectionMatrix();
-  }, [cam, size]);
+  }, [cam, size, tempel]);
 
   // Prioriteit 1: wij tekenen. De stad als het tafelbeeld niet in beeld is, anders de tafel.
   useFrame(({ gl, scene: stad, camera }) => {
     if (tafelNu().toon) {
       const k = tafelSpel.kijk;
-      const [px, py, pz] = k ? k.positie : TAFEL_CAMERA.positie;
-      const [dx, dy, dz] = k ? k.doel : TAFEL_CAMERA.doel;
+      const c = tafelNu().set === 'tempel' ? TEMPEL_CAMERA : TAFEL_CAMERA;
+      const [px, py, pz] = k ? k.positie : c.positie;
+      const [dx, dy, dz] = k ? k.doel : c.doel;
       cam.position.set(px, py, pz);
       cam.lookAt(dx, dy, dz);
       gl.render(scene, cam);
@@ -550,5 +556,5 @@ export function Tafelbeeld() {
   }, 1);
 
   // De portal krijgt de tafelcamera, zodat useThree daarbinnen die camera geeft
-  return <>{t.toon && createPortal(<Inhoud plek={t.plek} gastheer={t.gastheer} />, scene, { camera: cam })}</>;
+  return <>{t.toon && createPortal(tempel ? <TempelInhoud /> : <Inhoud plek={t.plek} gastheer={t.gastheer} />, scene, { camera: cam })}</>;
 }

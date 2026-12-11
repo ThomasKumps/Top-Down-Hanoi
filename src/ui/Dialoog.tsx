@@ -6,7 +6,8 @@ import { tik } from '../dialog/klank';
 import type { Personage } from '../dialog/personages';
 import type { Regel } from '../dialog/reader';
 import type { Voorwerp } from '../tafel/sets';
-import { tafelKeuze } from '../tafel/tafel';
+import { tafelKeuze, tafelNu, tempelSpel, useTafel } from '../tafel/tafel';
+import { NUMMER_GRIJS } from './TafelLaag';
 
 /** Letters per seconde (7.1, voorstel). */
 export const TEKENS_PER_SEC = 45;
@@ -70,6 +71,7 @@ function Portret({ p, uitdrukking }: { p: Personage; uitdrukking: string | null 
 /** Het tekstvak (7.1, 7.2) en het vers in het midden van het beeld. */
 export function Dialoog() {
   const d = useDialoog();
+  const tafel = useTafel();
   const regel = d.regel;
   const tekens = regel ? Array.from(regel.tekst.normalize('NFC')) : [];
   const [getoond, setGetoond] = useState(0);
@@ -189,18 +191,28 @@ export function Dialoog() {
   keuzesRef.current = keuzesZichtbaar ? d.keuzes : null;
   useEffect(() => {
     if (!d.actief) return;
+    const actieToets = (e: KeyboardEvent) => e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE';
     const toets = (e: KeyboardEvent) => {
-      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') {
+      if (actieToets(e)) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (!e.repeat) tikkenRef.current();
+        // In de tempel (12.1): de toets vasthouden is de knop vasthouden
+        if (tafelNu().schudt) tempelSpel.vast = true;
+        else if (!e.repeat) tikkenRef.current();
       } else if (/^Digit[1-3]$/.test(e.code) || /^Numpad[1-3]$/.test(e.code)) {
         e.stopImmediatePropagation();
         if (keuzesRef.current) kies(Number(e.code.slice(-1)) - 1);
       }
     };
+    const los = (e: KeyboardEvent) => {
+      if (actieToets(e)) tempelSpel.vast = false;
+    };
     window.addEventListener('keydown', toets, { capture: true });
-    return () => window.removeEventListener('keydown', toets, { capture: true });
+    window.addEventListener('keyup', los, { capture: true });
+    return () => {
+      window.removeEventListener('keydown', toets, { capture: true });
+      window.removeEventListener('keyup', los, { capture: true });
+    };
   }, [d.actief]);
 
   if (!d.actief || !regel) return null;
@@ -256,7 +268,11 @@ export function Dialoog() {
             animation: 'dlg-fade 0.8s ease-out',
           }}
         >
-          <div style={{ fontSize: 22, lineHeight: 1.4 }}>{regel.tekst}</div>
+          {/* Het versje van een lotstokje (12.2): kleiner, met het nummer erboven in grijs */}
+          {tafel.set === 'tempel' && tafel.toon && tafel.stokje !== null && (
+            <div style={{ fontSize: 15, color: NUMMER_GRIJS, marginBottom: 10, letterSpacing: 1 }}>{tafel.stokje}</div>
+          )}
+          <div style={{ fontSize: tafel.set === 'tempel' && tafel.toon ? 18 : 22, lineHeight: 1.4 }}>{regel.tekst}</div>
           {regel.vertaling && <div style={{ fontSize: 15, marginTop: 10, fontStyle: 'italic', opacity: 0.75 }}>{regel.vertaling}</div>}
         </div>
       ) : (

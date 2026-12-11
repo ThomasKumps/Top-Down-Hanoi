@@ -24,7 +24,7 @@ import { dialoogNu, laadVerhaal, neemKnoopUit, startGesprek } from '../dialog/di
 import { beginBij, laadMissies, missieGebeurtenis, stapMissies, volgendeKnoop, volgLampion } from '../missie/spel';
 import { missiePlekken } from '../missie/plekken';
 import { ruimOp, zetStap } from '../missie/opstelling';
-import { tafelNu, tafelSpel } from '../tafel/tafel';
+import { tafelNu, tafelSpel, tempelSpel } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
 import { drukte, endDay, tick, uur } from './clock';
 import { buiNu, drukteBijRegen, planDag, weerOp, zonderRegen } from './weather';
@@ -65,10 +65,14 @@ export function Game({ layout }: { layout: Layout }) {
   const npcRng = useRef(createRng(1));
 
   useEffect(() => attachKeyboard(), []);
+  // Het stokje in de tempel (12.1) is seedbaar met de seed van de wereld
+  useEffect(() => {
+    tempelSpel.zaad = layout.seed;
+  }, [layout.seed]);
   useEffect(() => geluidVrijgeven(), []);
   // Voor tests in de browser: toestand bekijken via window.__hanoi
   useEffect(() => {
-    (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc, tafelSpel, dialoog: dialoogNu, tafel: tafelNu, plekken };
+    (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc, tafelSpel, tempelSpel, dialoog: dialoogNu, tafel: tafelNu, plekken };
   }, []);
 
   // Bewaren telkens als de pagina naar de achtergrond gaat of gesloten wordt (5.1).

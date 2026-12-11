@@ -1201,7 +1201,7 @@ Opdracht:
    b. De rode brug Thê Húc naar het eiland en Đền Ngọc Sơn, met Tháp Bút aan de oever.
 2. Lotmodel: een pure module (src/lot/) met de banden voor Xin xăm (Th, Tí, Bu), de groep voor Bói Kiều (Ag, OG, NG, laatste klus), het seedbare stokjesnummer en één vraag per speldag. Tests.
 3. Ink: EXTERNAL lot(vraag) en kieu(); ink/xinxam.ink en ink/kieu.ink; de controle speelt elke band en groep en meldt een groep met minder dan twee teksten.
-4. Het tempelbeeld: een set in het tafelsysteem (altaar, wierook, koker), schudden door de knop vast te houden, het stokje valt, het nummer en het versje; tijdelijke klanken.
+4. Het tempelbeeld: een set in het tafelsysteem (altaar, wierook, koker), schudden door de knop vast te houden, het stokje valt, het nummer en het versje; tijdelijke klanken. **Gedaan (11 dec. 2026):** Ink-tags `# tempel: vraag`, `# schud`, `# tempel: uit`; de knop *Hold to shake* (of E/spatie vasthouden); het vallende stokje telt als de vraag van die dag. Proef: `test_tempel` (testpaneel, Lot).
 5. De tempel Đền Ngọc Sơn met de tempelwachter: aanspreken, een vraag kiezen, schudden.
 6. De toeristenklus De tempel op het meer: gegevensblok en Ink (Engels).
 7. Bói Kiều-proef: een knop in het testpaneel die een vers uit de huidige groep toont (het ziekenhuis volgt in hoofdstuk 13).

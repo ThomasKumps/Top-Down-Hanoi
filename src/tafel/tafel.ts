@@ -4,6 +4,8 @@ import { buttons, joystick } from '../player/input';
 import { schenkRegel, theetekens, verhoudingVan, type Theetekens } from './theetekens';
 import { DUUR, naHandeling, type Handeling, type Tafelspel } from './handelingen';
 import type { Voorwerp } from './sets';
+import { vraagNu, type Vraag } from '../lot/lot';
+import { nieuwSchudden, stapSchudden, type SchudFase, type SchudKlank, type Schudden } from '../lot/schudden';
 
 /**
  * Of het tafelbeeld open is (8.1), buiten React. `open` = de scène loopt (klok stil, Đức staat);
@@ -13,7 +15,15 @@ export type TafelToestand = {
   open: boolean;
   toon: boolean;
   zwart: boolean;
-  set: 'tafel';
+  /** De theetafel (8.1) of het tempelbeeld (12.1): het altaar en de koker met stokjes. */
+  set: 'tafel' | 'tempel';
+  /** Tempelbeeld: de vraag van Đức, en het nummer van het gevallen stokje (in beeld, 12.2). */
+  vraag: Vraag | null;
+  stokje: number | null;
+  /** Tempelbeeld: er wordt gewacht tot de speler schudt (de knop "Hold to shake" staat in beeld). */
+  schudt: boolean;
+  /** Tempelbeeld: het nummer staat even groot in beeld (daarna klein en grijs boven het versje). */
+  groot: boolean;
   /** Plek (sleutelpand-id of vrije naam): bepaalt de wereld en dus hout en licht. */
   plek: string;
   /** Personage-id van de gastheer. */
@@ -23,7 +33,18 @@ export type TafelToestand = {
 /** Duur van het vervagen naar zwart, en terug (8.1, voorstel). */
 export const OVERGANG_S = 0.4;
 
-let toestand: TafelToestand = { open: false, toon: false, zwart: false, set: 'tafel', plek: '', gastheer: '' };
+let toestand: TafelToestand = {
+  open: false,
+  toon: false,
+  zwart: false,
+  set: 'tafel',
+  vraag: null,
+  stokje: null,
+  schudt: false,
+  groot: false,
+  plek: '',
+  gastheer: '',
+};
 const luisteraars = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -107,8 +128,58 @@ export function openTafel(plek: string, gastheer: string, spel: Partial<Tafelspe
   tafelSpel.nu = null;
   joystick.x = joystick.y = 0;
   buttons.action = buttons.horn = buttons.run = false;
-  zet({ open: true, set: 'tafel', plek, gastheer });
+  zet({ open: true, set: 'tafel', vraag: null, stokje: null, schudt: false, groot: false, plek, gastheer });
   wissel({ toon: true });
+}
+
+/**
+ * Het tempelbeeld (12.1): veranderlijk, buiten React. `zaad` zet Game.tsx (de seed van de wereld);
+ * `vast` = de speler houdt de knop vast (ui/TafelLaag.tsx, toetsen in ui/Dialoog.tsx).
+ */
+export const tempelSpel: { schud: Schudden | null; vast: boolean; zaad: number } = { schud: null, vast: false, zaad: 1 };
+
+function zaadNu() {
+  return { seed: tempelSpel.zaad, maand: game.clock.maand, dag: game.clock.dag };
+}
+
+/** Naar het tempelbeeld, met de vraag van Đức (`# tempel: vraag`). */
+export function openTempel(vraag: Vraag, plek = 'ngocSon') {
+  if (toestand.open) return;
+  tempelSpel.schud = null;
+  tempelSpel.vast = false;
+  joystick.x = joystick.y = 0;
+  buttons.action = buttons.horn = buttons.run = false;
+  zet({ open: true, set: 'tempel', vraag, stokje: null, schudt: false, groot: false, plek, gastheer: '' });
+  wissel({ toon: true });
+}
+
+/** `# schud`: de koker in Đứcs handen; de tekst wacht tot het stokje gevallen is. */
+export function beginSchudden() {
+  if (!toestand.open || toestand.set !== 'tempel' || !toestand.vraag) return;
+  tempelSpel.schud = nieuwSchudden(zaadNu(), toestand.vraag);
+  tempelSpel.vast = false;
+  zet({ schudt: true, stokje: null });
+}
+
+/** Loopt het schudden nog (tot het nummer weer uit beeld is)? */
+export function schuddenBezig(): boolean {
+  const s = tempelSpel.schud;
+  return !!s && s.fase !== 'klaar';
+}
+
+/** Laat het schudden lopen (Tempelbeeld.tsx, elke frame). Geeft de klanken van deze stap. */
+export function stapTempel(dt: number): SchudKlank[] {
+  const s = tempelSpel.schud;
+  if (!s || s.fase === 'klaar') return [];
+  const klanken = stapSchudden(s, tempelSpel.vast, dt, zaadNu());
+  if (klanken.includes('val')) {
+    // Đức heeft zijn vraag van vandaag gesteld (12.5: één per speldag; gaat mee in de save)
+    vraagNu(game.lot, game.clock, s.vraag);
+    tempelSpel.vast = false;
+    zet({ schudt: false, stokje: s.nummer, groot: true });
+  }
+  if ((s.fase as SchudFase) === 'klaar' && toestand.groot) zet({ groot: false });
+  return klanken;
 }
 
 export function sluitTafel() {
@@ -116,7 +187,9 @@ export function sluitTafel() {
   // `open` blijft waar tot het beeld terug is, zodat Đức niet al wegloopt in het zwart
   clearTimeout(timer);
   zet({ zwart: true });
-  timer = setTimeout(() => zet({ toon: false, zwart: false, open: false }), OVERGANG_S * 1000);
+  timer = setTimeout(() => zet({ toon: false, zwart: false, open: false, schudt: false, stokje: null, groot: false }), OVERGANG_S * 1000);
+  tempelSpel.schud = null;
+  tempelSpel.vast = false;
 }
 
 export function tafelNu(): TafelToestand {

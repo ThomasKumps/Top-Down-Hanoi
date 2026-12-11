@@ -34,3 +34,34 @@
 -> xinxam_ti ->
 -> xinxam_huis ->
 -> END
+
+// Proef voor het tempelbeeld (12.4 stap 4): kies een vraag, schud de koker (knop vasthouden),
+// het stokje valt, het nummer, dan het versje. Stap 5 laat de tempelwachter dit doen.
+=== test_tempel ===
+Đức kneels with the bamboo cup. Which question does he bring?
++ [How is my father?] -> thanh
++ [Will Tí come home?] -> ti
++ [Will the house stand?] -> huis
+
+= thanh
+# tempel: thanh
+# schud
+-> xinxam_thanh ->
+-> uit
+
+= ti
+# tempel: ti
+# schud
+-> xinxam_ti ->
+-> uit
+
+= huis
+# tempel: huis
+# schud
+-> xinxam_huis ->
+-> uit
+
+= uit
+# tempel: uit
+The smoke goes on rising. Outside, the lake is grey.
+-> END

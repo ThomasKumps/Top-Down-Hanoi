@@ -172,6 +172,12 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              na te kijken). Scènes roepen ze aan als tunnel (`-> xinxam_thanh ->`). controle.ts: tunnelknopen spelen via
              hun test_-knoop (`test_xinxam`, `test_kieu`); `controleerLot` speelt elke band en groep met 30 zaden en
              meldt minder dan 2 teksten of een Kiều-vers zonder vertaling.
+             Tempelbeeld (12.4 stap 4): schudden.ts (puur: `nieuwSchudden`, `stapSchudden` wacht/schud/valt/nummer/klaar,
+             loslaten = nieuwe poging, ratel versnelt), tafel/Tempelbeeld.tsx (set `tempel` in het tafelsysteem: altaar,
+             wierook met rook, koker; `TEMPEL`/`TEMPEL_CAMERA`/`tempelStijl` in sets.ts), tafel.ts `openTempel`/`beginSchudden`/
+             `tempelSpel` (vast, zaad = seed van de wereld; de val roept `vraagNu`). Ink: `# tempel: vraag`, `# schud` (tekst
+             wacht tot het stokje viel), `# tempel: uit`. TafelLaag: knop Hold to shake, groot nummer; Dialoog: versje kleiner,
+             nummer in grijs erboven. Klanken: `speelTempelKlank` (gong, ratel, val). Proef `test_tempel` (xinxam.ink).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

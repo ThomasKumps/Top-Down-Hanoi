@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { game } from '../game/state';
 import { buttons, joystick } from '../player/input';
-import { doeHandeling, handelingBezig, openTafel, sluitTafel, tafelNu } from '../tafel/tafel';
+import { beginSchudden, doeHandeling, handelingBezig, openTafel, openTempel, schuddenBezig, sluitTafel, tafelNu } from '../tafel/tafel';
 import { Gesprek, type Keuze, type Melding, type Regel, type Stap, type TafelActie } from './reader';
 import { maakStory, spelWereld } from './story';
 import { noteer } from '../missie/spel';
@@ -72,6 +72,8 @@ function voerUit(acties: readonly TafelActie[]): boolean {
   for (const a of acties) {
     if (a.soort === 'tafel') openTafel(a.plek, a.gastheer);
     else if (a.soort === 'tafel-uit') sluitTafel();
+    else if (a.soort === 'tempel') openTempel(a.vraag);
+    else if (a.soort === 'schud') beginSchudden();
     else if (tafelNu().open) doeHandeling(a);
     else {
       console.warn(`[ink] ${toestand.knoop}: ${a.soort} zonder tafelbeeld`);
@@ -84,7 +86,7 @@ function voerUit(acties: readonly TafelActie[]): boolean {
 
 /** Klaar als er geen handeling meer loopt en het beeld niet in een overgang zit. */
 function tafelRustig() {
-  return !handelingBezig() && !tafelNu().zwart;
+  return !handelingBezig() && !schuddenBezig() && !tafelNu().zwart;
 }
 
 /** Wacht tot de tafel rustig is; dan de tekst, of bij een stille regel meteen verder. */

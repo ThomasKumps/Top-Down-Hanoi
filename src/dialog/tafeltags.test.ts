@@ -71,6 +71,22 @@ describe('leesActies', () => {
     expect(s.open).toBe(false);
   });
 
+  it('leest het tempelbeeld (12.1): # tempel: vraag, # schud, # tempel: uit', () => {
+    const s = stand();
+    const m: string[] = [];
+    const meld = (t: string) => m.push(t);
+    expect(leesActies(['schud'], s, meld)).toEqual([]);
+    expect(m).toHaveLength(1);
+    expect(leesActies(['tempel: Thanh'], s, meld)).toEqual([{ soort: 'tempel', vraag: 'thanh' }]);
+    expect(leesActies(['schud'], s, meld)).toEqual([{ soort: 'schud' }]);
+    // Geen thee in de tempel
+    expect(leesActies(['schenk: duc'], s, meld)).toEqual([]);
+    expect(leesActies(['tempel: uit'], s, meld)).toEqual([{ soort: 'tafel-uit' }]);
+    expect(s.open).toBe(false);
+    expect(leesActies(['tempel: geld'], s, meld)).toEqual([]);
+    expect(m).toHaveLength(3);
+  });
+
   it('meldt handelingen zonder tafel, onbekende personen en wie niet aan tafel zit', () => {
     const s = stand();
     const m: string[] = [];

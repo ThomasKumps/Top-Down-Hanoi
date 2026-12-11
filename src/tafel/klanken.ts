@@ -84,3 +84,78 @@ export function speelKlank(k: Klank) {
     /* geen geluid */
   }
 }
+
+/** Gong bij het binnengaan van de tempel (1.5): een paar trage, licht ontstemde boventonen. */
+function gong(a: AudioContext, t: number) {
+  for (const [freq, v, duur] of [
+    [92, 0.16, 4.5],
+    [181, 0.08, 3.5],
+    [263, 0.05, 2.6],
+    [411, 0.025, 1.8],
+  ] as const) {
+    const o = a.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq * 1.01, t);
+    o.frequency.exponentialRampToValueAtTime(freq, t + 0.6);
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
+    o.connect(g).connect(a.destination);
+    o.start(t);
+    o.stop(t + duur + 0.05);
+  }
+}
+
+/** Eén ratel van bamboestokjes in de koker: een korte, droge klik. */
+let ratelTeller = 0;
+function ratel(a: AudioContext, t: number) {
+  // Vaste reeks (geen Math.random): elke klik iets anders van toon
+  ratelTeller = (ratelTeller + 1) % 7;
+  const duur = 0.035;
+  const bron = ruis(a, duur);
+  const f = a.createBiquadFilter();
+  f.type = 'bandpass';
+  f.Q.value = 6;
+  f.frequency.value = 1500 + ratelTeller * 230;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.12, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
+  bron.connect(f).connect(g).connect(a.destination);
+  bron.start(t);
+}
+
+/** Het stokje valt: één houten tik, lager dan porselein. */
+function val(a: AudioContext, t: number) {
+  for (const [freq, v] of [
+    [620, 0.1],
+    [1480, 0.035],
+  ] as const) {
+    const o = a.createOscillator();
+    o.type = 'triangle';
+    o.frequency.value = freq;
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    o.connect(g).connect(a.destination);
+    o.start(t);
+    o.stop(t + 0.13);
+  }
+}
+
+export type TempelKlank = 'gong' | 'ratel' | 'val';
+
+export function speelTempelKlank(k: TempelKlank) {
+  const a = audio();
+  if (!a) return;
+  try {
+    const t = a.currentTime + 0.01;
+    if (k === 'gong') gong(a, t);
+    else if (k === 'ratel') ratel(a, t);
+    else val(a, t);
+  } catch {
+    /* geen geluid */
+  }
+}
