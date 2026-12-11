@@ -43,6 +43,7 @@ export function leesMaandStand(b: unknown): MaandStand {
     s.verloop.klussen.ng = !!v.klussen.ng;
     s.verloop.klussen.laatste = v.klussen.laatste === 'og' || v.klussen.laatste === 'ng' ? v.klussen.laatste : null;
     s.verloop.envelop = !!v.envelop;
+    s.verloop.betaald = !!v.betaald;
   }
   if (o.sporen && typeof o.sporen === 'object')
     for (const n of SPOREN) if ((o.sporen as Sporen)[n]) s.sporen[n] = true;
@@ -66,12 +67,20 @@ export function zetSpoor(g: GameState, naam: string) {
   g.maandStand.sporen[naam] = true;
 }
 
-/** De envelop in het ziekenhuis (later het bezoek, hoofdstuk 13): één keer per maand. */
+/** De envelop in het ziekenhuis (het bezoek, hoofdstuk 13): één keer per maand. */
 export function envelopNu(g: GameState): Logregel[] {
   const s = g.maandStand;
   if (s.verloop.envelop) return [];
   s.verloop.envelop = true;
-  return betaalEnvelop(g.meters, g.clock.maand, s.sporen).log;
+  const r = betaalEnvelop(g.meters, g.clock.maand, s.sporen);
+  s.verloop.betaald = r.betaald;
+  return r.log;
+}
+
+/** Ink `envelop()` (13.1): betaalt de envelop van deze maand (één keer) en zegt of het lukte. */
+export function envelopBezoek(g: GameState): boolean {
+  envelopNu(g);
+  return g.maandStand.verloop.betaald;
 }
 
 /** Sluit `maand` af: de envelop als die er nog niet was, dan de maandregels. */

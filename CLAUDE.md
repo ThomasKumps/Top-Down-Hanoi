@@ -187,6 +187,9 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              nachtkastje (kom, boek), infuus, gang of raam; klanken.ts `startZiekenhuisGeluid`/`speelHoest`. Ink: ink/ziekenhuis.ink (`test_bed`).
              Het bed als meter: bedtekens.ts (puur, Th → 5 standen: ligplek, houding, infuus, kom, handen); `# bed: th` = ook de plek
              volgt Th; tafel.ts `bedTekensNu`; sets.ts `LIG`, `RAND_Z`, `bedCamera`; Bedbeeld.tsx `poseVan` (houdingen met de hand gezet).
+             Aan het bed: bedhandelingen.ts (puur: boek tas/kastje/bij/open/dicht, lezer, arts, envelop); tafel.ts `bedSpel` (wachtrij,
+             `th` = Th bij het openen), Ink `# boek: tas|geef|open[, duc]|dicht`, `# arts`, `# arts: weg`, `# envelop: arts`; EXTERNAL
+             `envelop()` = `envelopBezoek` (maandSpel.ts). Personage `arts` (Doctor).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

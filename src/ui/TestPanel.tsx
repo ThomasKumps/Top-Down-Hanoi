@@ -29,7 +29,7 @@ import { useGameValue } from './useGameValue';
 import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
 import { begrens, geldTekst, METER_DEFS, meterDef, startMeters, waarde } from '../game/meters';
 import { Gesprek, type Regel } from '../dialog/reader';
-import { doeHandeling, openTafel, sluitTafel, useTafel } from '../tafel/tafel';
+import { bedSpel, doeHandeling, openTafel, sluitTafel, useTafel } from '../tafel/tafel';
 import { GASTHEER_METER, theetekens, verhoudingVan } from '../tafel/theetekens';
 import { PERSONAGES, personage } from '../dialog/personages';
 import { herstelVerhaal, meldingen, startGesprek, useDialoog } from '../dialog/dialoog';
@@ -549,7 +549,7 @@ function InkSectie({ settings, layout }: { settings: WorldSettings; layout: Layo
 /** Eén regel zoals de lezer haar ziet, voor het testpaneel. */
 function beschrijf(r: Regel): string {
   const acties = (r.acties ?? []).map((a) =>
-    a.soort === 'tafel' ? `tafel ${a.plek}, ${a.gastheer}` : a.soort === 'tafel-uit' ? 'tafel uit' : a.soort === 'tempel' ? `tempel ${a.vraag}` : a.soort === 'schud' ? 'schud' : a.soort === 'bed' ? `bed ${a.plek}` : a.soort === 'schenk' ? `${a.wie} schenkt voor ${a.voor}` : a.soort === 'drink' ? `${a.wie} drinkt` : 'envelop',
+    a.soort === 'tafel' ? `tafel ${a.plek}, ${a.gastheer}` : a.soort === 'tafel-uit' ? 'tafel uit' : a.soort === 'tempel' ? `tempel ${a.vraag}` : a.soort === 'schud' ? 'schud' : a.soort === 'bed' ? `bed ${a.plek}` : a.soort === 'boek' ? `boek ${a.wat}` : a.soort === 'arts' ? (a.weg ? 'arts weg' : 'arts') : a.soort === 'bed-envelop' ? 'envelop naar de arts' : a.soort === 'schenk' ? `${a.wie} schenkt voor ${a.voor}` : a.soort === 'drink' ? `${a.wie} drinkt` : 'envelop',
   );
   const extra = [...acties, r.wacht !== undefined && `wacht ${r.wacht}s`, r.geluid && `geluid ${r.geluid}`, ...Object.entries(r.tags).map(([k, v]) => `${k} ${v}`)]
     .filter(Boolean)
@@ -644,7 +644,7 @@ function LotSectie({ seed }: { seed: number }) {
       <div style={{ ...rij, gap: 4 }}>
         <span style={{ fontSize: 12, opacity: 0.8 }}>Bed, Th:</span>
         {[0, 2, 4, 6, 7].map((th) => (
-          <button key={th} style={{ ...knop, height: 26, fontSize: 11, padding: '0 8px' }} onClick={() => (game.meters.th = th)}>
+          <button key={th} style={{ ...knop, height: 26, fontSize: 11, padding: '0 8px' }} onClick={() => (game.meters.th = bedSpel.th = th)}>
             {th}
           </button>
         ))}

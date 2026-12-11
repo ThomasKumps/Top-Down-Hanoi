@@ -24,6 +24,7 @@ const WERELD: Wereld = {
   lot: () => 'gunstig',
   kieu: () => 'rustig',
   magLot: () => true,
+  envelop: () => true,
 };
 
 function gesprekUit(json: string, knoop: string) {
@@ -102,6 +103,27 @@ describe('leesActies', () => {
     expect(leesActies(['bed: zaal'], s, meld)).toEqual([]);
     expect(leesActies(['bed: gang'], s, meld)).toEqual([{ soort: 'bed', plek: 'gang' }]);
     expect(m).toHaveLength(4);
+  });
+
+  it('leest de handelingen aan het bed (13.1): boek, arts, envelop', () => {
+    const s = stand();
+    const m: string[] = [];
+    const meld = (t: string) => m.push(t);
+    expect(leesActies(['boek: geef', 'arts'], s, meld)).toEqual([]);
+    expect(m).toHaveLength(2);
+    leesActies(['bed: gang'], s, meld);
+    expect(leesActies(['boek: tas', 'boek: geef', 'boek: open', 'boek: open, Duc', 'boek: dicht'], s, meld)).toEqual([
+      { soort: 'boek', wat: 'tas' },
+      { soort: 'boek', wat: 'geef' },
+      { soort: 'boek', wat: 'open', wie: 'thanh' },
+      { soort: 'boek', wat: 'open', wie: 'duc' },
+      { soort: 'boek', wat: 'dicht' },
+    ]);
+    // De envelop kan pas als de arts er is; daarna gaat hij weg
+    expect(leesActies(['envelop: arts'], s, meld)).toEqual([]);
+    expect(leesActies(['arts', 'envelop: arts', 'arts: weg'], s, meld)).toEqual([{ soort: 'arts', weg: false }, { soort: 'bed-envelop' }, { soort: 'arts', weg: true }]);
+    expect(leesActies(['arts: weg', 'boek: dicht, duc', 'envelop'], s, meld)).toEqual([]);
+    expect(m).toHaveLength(6);
   });
 
   it('meldt handelingen zonder tafel, onbekende personen en wie niet aan tafel zit', () => {

@@ -2,6 +2,7 @@ import type { Story } from 'inkjs';
 import type { Handeling, Kant } from '../tafel/handelingen';
 import { BED_PLEKKEN, isBedPlek, VOORWERPEN, type BedPlek, type Voorwerp } from '../tafel/sets';
 import { isVraag, VRAGEN, type Vraag } from '../lot/lot';
+import type { BedHandeling } from '../tafel/bedhandelingen';
 import { personage, personageOpNaam, type Personage } from './personages';
 
 /**
@@ -41,10 +42,12 @@ export type Wereld = {
   kieu(): string;
   /** Hoofdstuk 12: mag Đức vandaag nog een vraag stellen in de tempel (één per speldag)? */
   magLot(): boolean;
+  /** Hoofdstuk 13: betaalt de envelop van deze maand (één keer) en zegt of er genoeg Geld was. */
+  envelop(): boolean;
 };
 
 /** Ink-functies die de schrijver moet declareren met EXTERNAL (zie ink/main.ink). */
-export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen', 'klus', 'spoor', 'bied', 'gelukt', 'mislukt', 'missie', 'lot', 'kieu', 'magLot'] as const;
+export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen', 'klus', 'spoor', 'bied', 'gelukt', 'mislukt', 'missie', 'lot', 'kieu', 'magLot', 'envelop'] as const;
 
 /**
  * Wat een regel aan tafel laat gebeuren (8.1), vóór de tekst van die regel:
@@ -58,10 +61,12 @@ export type TafelActie =
   | { soort: 'schud' }
   /** Het ziekenhuisbed (13.1): `# bed: gang|raam`, `# bed: uit`. */
   | { soort: 'bed'; plek: BedPlek }
+  /** Aan het bed (13.1): `# boek: geef|open[, thanh|duc]|dicht|tas`, `# arts`, `# arts: weg`, `# envelop: arts`. */
+  | BedHandeling
   | Handeling;
 
 /** Tags die een handeling aan tafel zijn; ze komen in `acties`, niet in `tags`. */
-const ACTIE_TAGS = new Set(['tafel', 'schenk', 'drink', 'envelop', 'tempel', 'schud', 'bed']);
+const ACTIE_TAGS = new Set(['tafel', 'schenk', 'drink', 'envelop', 'tempel', 'schud', 'bed', 'boek', 'arts']);
 
 export type Opmaak = {
   /** Handelingen aan tafel, in de volgorde van de tags. */
@@ -144,7 +149,7 @@ export function ontleed(
 }
 
 /** Of het tafelbeeld open is, en met wie: de lezer houdt het bij om fouten in Ink te vinden. */
-export type TafelStand = { open: boolean; gastheer: string; tempel?: boolean; bed?: boolean };
+export type TafelStand = { open: boolean; gastheer: string; tempel?: boolean; bed?: boolean; arts?: boolean };
 
 /** Personage-id uit een tag (id of naam). */
 function persoonId(x: string): string | null {
@@ -197,6 +202,7 @@ export function leesActies(ruweTags: readonly string[], stand: TafelStand, meld:
         else uit.push({ soort: 'tafel-uit' });
         stand.open = false;
         stand.bed = false;
+        stand.arts = false;
       } else if (delen.length !== 1 || !isBedPlek(w)) meld(`# bed verwacht een plek (${BED_PLEKKEN.join(', ')}) of "uit", niet "${delen.join(', ')}"`);
       else {
         if (stand.open) meld('# bed, maar het tafelbeeld is al open');
@@ -210,6 +216,31 @@ export function leesActies(ruweTags: readonly string[], stand: TafelStand, meld:
     if (naam === 'schud') {
       if (!stand.open || !stand.tempel) meld('# schud zonder tempelbeeld (eerst # tempel: vraag)');
       else uit.push({ soort: 'schud' });
+      continue;
+    }
+    if (naam === 'boek' || naam === 'arts' || (naam === 'envelop' && stand.bed)) {
+      if (!stand.open || !stand.bed) {
+        meld(`# ${naam} zonder bedbeeld (eerst # bed: gang, raam of th)`);
+        continue;
+      }
+      const w = (delen[0] ?? '').toLowerCase();
+      if (naam === 'boek') {
+        const wie = delen[1]?.toLowerCase();
+        if (!['geef', 'open', 'dicht', 'tas'].includes(w) || delen.length > 2 || (wie !== undefined && (w !== 'open' || (wie !== 'thanh' && wie !== 'duc'))))
+          meld(`# boek verwacht geef, open[, thanh of duc], dicht of tas, niet "${delen.join(', ')}"`);
+        else if (w === 'open') uit.push({ soort: 'boek', wat: 'open', wie: wie === 'duc' ? 'duc' : 'thanh' });
+        else uit.push({ soort: 'boek', wat: w as 'geef' | 'dicht' | 'tas' });
+      } else if (naam === 'arts') {
+        const weg = w === 'weg';
+        if (delen.length > 1 || (delen.length === 1 && !weg)) meld(`# arts verwacht niets of "weg", niet "${delen.join(', ')}"`);
+        else if (weg !== !!stand.arts) meld(weg ? '# arts: weg, maar de arts is er niet' : '# arts, maar de arts is er al');
+        else {
+          uit.push({ soort: 'arts', weg });
+          stand.arts = !weg;
+        }
+      } else if (delen.length !== 1 || w !== 'arts') meld('# envelop aan het bed is "# envelop: arts"');
+      else if (!stand.arts) meld('# envelop: arts, maar de arts is er niet (eerst # arts)');
+      else uit.push({ soort: 'bed-envelop' });
       continue;
     }
     if (stand.tempel || stand.bed) {
@@ -301,6 +332,7 @@ export function koppel(story: Story, wereld: Wereld) {
   story.BindExternalFunction('lot', (v: string) => wereld.lot(v), true);
   story.BindExternalFunction('kieu', () => wereld.kieu(), true);
   story.BindExternalFunction('magLot', () => wereld.magLot(), true);
+  story.BindExternalFunction('envelop', () => wereld.envelop(), false);
 }
 
 /**

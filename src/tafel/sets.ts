@@ -260,6 +260,9 @@ export type BedStijl = {
   eiwit: string;
   dooier: string;
   fruit: string;
+  /** De witte jas van de arts, en de envelop. */
+  jas: string;
+  envelop: string;
   achtergrond: string;
 };
 
@@ -295,6 +298,8 @@ export function bedStijl(): BedStijl {
     eiwit: P.westerlingen.hoofd,
     dooier: mix(P.familie.hoofd, P.jubileum.accent, 0.4),
     fruit: mix(P.familie.hoofd, P.jubileum.hoofd, 0.3),
+    jas: mix(P.westerlingen.hoofd, Z.accent, 0.15),
+    envelop: mix(P.westerlingen.hoofd, P.stad.hoofd, 0.3),
     achtergrond: mix(P.stad.basis, Z.basis, 0.22),
   };
 }

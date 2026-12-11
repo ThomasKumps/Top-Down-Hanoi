@@ -29,10 +29,12 @@ export type Maandverloop = {
   klussen: { og: boolean; ng: boolean; laatste: 'og' | 'ng' | null };
   /** De envelop in het ziekenhuis is deze maand al afgehandeld (betaald of niet). */
   envelop: boolean;
+  /** …en betaald (genoeg Geld). */
+  betaald: boolean;
 };
 
 export function nieuwVerloop(): Maandverloop {
-  return { klussen: { og: false, ng: false, laatste: null }, envelop: false };
+  return { klussen: { og: false, ng: false, laatste: null }, envelop: false, betaald: false };
 }
 
 /**

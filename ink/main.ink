@@ -26,6 +26,8 @@ EXTERNAL lot(vraag)
 EXTERNAL kieu()
 // magLot(): mag Đức vandaag nog een vraag stellen in de tempel (één per speldag)?
 EXTERNAL magLot()
+// Hoofdstuk 13: envelop() betaalt de envelop van deze maand (één keer) en geeft terug of het lukte.
+EXTERNAL envelop()
 
 INCLUDE test.ink
 INCLUDE hanh.ink

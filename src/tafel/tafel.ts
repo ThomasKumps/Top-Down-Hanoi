@@ -6,6 +6,7 @@ import { DUUR, naHandeling, type Handeling, type Tafelspel } from './handelingen
 import type { BedPlek, Voorwerp } from './sets';
 import { isBedPlek } from './sets';
 import { bedtekens, type Bedtekens } from './bedtekens';
+import { bedDuur, naBedHandeling, nieuwBedSpel, type BedHandeling, type BedSpel } from './bedhandelingen';
 import { waarde } from '../game/meters';
 import { vraagNu, type Vraag } from '../lot/lot';
 import { nieuwSchudden, stapSchudden, type SchudFase, type SchudKlank, type Schudden } from '../lot/schudden';
@@ -135,9 +136,54 @@ export function openTafel(plek: string, gastheer: string, spel: Partial<Tafelspe
   wissel({ toon: true });
 }
 
-/** De tekens van het bed (13.1): volgen Th, ook terwijl het bed in beeld is (testpaneel). */
+/**
+ * De tekens van het bed (13.1): Th zoals het was toen het bed in beeld kwam (`bedSpel.th`). Zo
+ * springt Thanh niet midden in het bezoek naar een andere houding als de envelop Th verschuift; de
+ * volgende maand ligt hij er anders bij. Het testpaneel zet `bedSpel.th` mee.
+ */
 export function bedTekensNu(): Bedtekens {
-  return bedtekens(waarde(game.meters, 'th'), isBedPlek(toestand.plek) ? toestand.plek : 'gang');
+  return bedtekens(bedSpel.th, isBedPlek(toestand.plek) ? toestand.plek : 'gang');
+}
+
+/**
+ * Het ziekenhuisbed (13.1): wat er op en rond het bed is en welke handeling loopt. Veranderlijk,
+ * buiten React: Bedbeeld.tsx leest het elke frame en roept `stapBed` aan.
+ */
+export const bedSpel: { spel: BedSpel; rij: BedHandeling[]; nu: BedHandeling | null; t: number; th: number } = { spel: nieuwBedSpel(), rij: [], nu: null, t: 0, th: 6 };
+
+/** Wat er aan het bed is als alles in de rij gedaan is. */
+export function bedSpelNa(): BedSpel {
+  let s = bedSpel.spel;
+  for (const h of [...(bedSpel.nu ? [bedSpel.nu] : []), ...bedSpel.rij]) s = naBedHandeling(s, h);
+  return s;
+}
+
+export function doeBedHandeling(h: BedHandeling) {
+  bedSpel.rij.push(h);
+}
+
+export function bedBezig(): boolean {
+  return bedSpel.nu !== null || bedSpel.rij.length > 0;
+}
+
+/** Laat de handelingen aan het bed lopen. Geeft de handeling en de tijd vóór en na deze stap (klanken). */
+export function stapBed(dt: number): { h: BedHandeling; t0: number; t1: number; f: number } | null {
+  const s = bedSpel;
+  if (!s.nu) {
+    s.nu = s.rij.shift() ?? null;
+    s.t = 0;
+    if (!s.nu) return null;
+  }
+  const h = s.nu;
+  const duur = bedDuur(h);
+  const t0 = s.t;
+  s.t += dt * tafelSpel.tempo;
+  const t1 = Math.min(s.t, duur);
+  if (s.t >= duur) {
+    s.spel = naBedHandeling(s.spel, h);
+    s.nu = null;
+  }
+  return { h, t0, t1, f: duur > 0 ? t1 / duur : 1 };
 }
 
 /** Naar het ziekenhuisbed (13.1, `# bed: gang|raam`): de gastheer is Thanh. */
@@ -145,6 +191,10 @@ export function openBed(plek: BedPlek) {
   if (toestand.open) return;
   joystick.x = joystick.y = 0;
   buttons.action = buttons.horn = buttons.run = false;
+  bedSpel.spel = nieuwBedSpel();
+  bedSpel.rij = [];
+  bedSpel.nu = null;
+  bedSpel.th = waarde(game.meters, 'th');
   zet({ open: true, set: 'bed', vraag: null, stokje: null, schudt: false, groot: false, plek, gastheer: 'thanh' });
   wissel({ toon: true });
 }

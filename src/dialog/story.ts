@@ -2,7 +2,7 @@ import { Story } from 'inkjs';
 import json from 'virtual:ink-story';
 import type { GameState } from '../game/state';
 import { koppel, type Wereld } from './reader';
-import { meldKlus, zetSpoor } from '../game/maandSpel';
+import { envelopBezoek, meldKlus, zetSpoor } from '../game/maandSpel';
 import { missieFuncties } from '../missie/spel';
 import { isVraag, kieuGroep, lot, kanVragen } from '../lot/lot';
 import { isMeter, METERS, verschuifMeter, waarde, type MeterNaam } from '../game/meters';
@@ -49,5 +49,6 @@ export function spelWereld(g: GameState, jubileum: () => number): Wereld {
     },
     kieu: () => kieuGroep(g.meters, g.maandStand.verloop.klussen.laatste),
     magLot: () => kanVragen(g.lot, g.clock),
+    envelop: () => envelopBezoek(g),
   };
 }

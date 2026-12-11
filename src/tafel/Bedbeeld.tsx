@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import { STAD } from '../core/palette';
 import { useKwaliteit } from '../core/quality';
 import { createRng } from '../core/rng';
-import { speelHoest, startZiekenhuisGeluid } from './klanken';
+import { speelBedKlank, speelHoest, startZiekenhuisGeluid } from './klanken';
 import type { Bedtekens, Houding, Ligplek } from './bedtekens';
+import { bedDuur, bedKlankenTussen, naBedHandeling, type BedSpel } from './bedhandelingen';
 import { BED, bedStijl, hoestIn, LIG, RAND_Z, tlNiveau, type BedPlek, type BedStijl } from './sets';
-import { bedTekensNu, tempelSpel } from './tafel';
+import { bedSpel, bedTekensNu, stapBed, tempelSpel } from './tafel';
 import { useGameValue } from '../ui/useGameValue';
 
 /**
@@ -291,8 +292,16 @@ function Hand({ a }: { a: { elleboog: Vec3; pols: Vec3 } }) {
 }
 
 /** Thanh in zijn houding, met kussen en deken; een buurman aan het voeteneinde als het bed gedeeld is. */
-function Thanh({ s, t, lig }: { s: BedStijl; t: Bedtekens; lig: (typeof LIG)[Ligplek] }) {
+function Thanh({ s, t, lig, boekHand }: { s: BedStijl; t: Bedtekens; lig: (typeof LIG)[Ligplek]; boekHand: { p: Vec3; open: boolean } | null }) {
   const p = useMemo(() => poseVan(t.houding, lig.breedte), [t.houding, lig.breedte]);
+  // Leest hij, dan houden zijn handen het boek aan weerszijden; heeft hij het net dichtgedaan, dan ligt één hand erop
+  const armen = useMemo(() => {
+    if (!boekHand) return p.armen;
+    const [bx, by, bz] = boekHand.p;
+    if (boekHand.open)
+      return p.armen.map((a, i) => ({ elleboog: a.elleboog, pols: [bx - 0.06, by + 0.01, bz + (i ? 0.13 : -0.13)] as Vec3 }));
+    return p.armen.map((a, i) => (i === 1 ? { elleboog: a.elleboog, pols: [bx - 0.07, by + 0.02, bz + 0.02] as Vec3 } : a));
+  }, [p, boekHand]);
   const L = lig.lengte;
   const B = lig.breedte;
   const x1 = L / 2 - 0.04;
@@ -345,24 +354,19 @@ function Thanh({ s, t, lig }: { s: BedStijl; t: Bedtekens; lig: (typeof LIG)[Lig
           <Mouw a={b.dij} b={b.scheen} r={0.042} s={s} />
         </group>
       ))}
-      {p.armen.map((a, i) => (
+      {armen.map((a, i) => (
         <group key={i}>
           <Mouw a={a.elleboog} b={a.pols} r={0.034} s={s} />
           <Hand a={a} />
         </group>
       ))}
-      {p.boek && (
-        <group position={p.boek.p} rotation-z={p.boek.rz} rotation-x={p.boek.rx}>
-          <Boek s={s} open={p.boek.open} />
-        </group>
-      )}
     </group>
   );
 }
 
 /** Nachtkastje (of bij de mat een kartonnen doos) met de kom en, als Thanh het niet heeft, het boek. */
 function Nachtkastje({ s, t }: { s: BedStijl; t: Bedtekens }) {
-  const { nachtkastje: n0, kom, boek } = BED;
+  const { nachtkastje: n0, kom } = BED;
   const doos = t.ligplek === 'mat';
   const n = doos ? { ...n0, h: 0.3, b: 0.38, d: 0.32, x: -1.22 } : n0;
   const dx = n.x - n0.x;
@@ -407,11 +411,6 @@ function Nachtkastje({ s, t }: { s: BedStijl; t: Bedtekens }) {
             </mesh>
           ))}
       </group>
-      {!poseVan(t.houding, 1).boek && (
-        <group position={[boek.x + dx, op + boek.h / 2, boek.z]} rotation-y={0.25}>
-          <Boek s={s} open={false} />
-        </group>
-      )}
     </group>
   );
 }
@@ -549,6 +548,82 @@ function Raam({ s, regenRef }: { s: BedStijl; regenRef: React.RefObject<THREE.In
   );
 }
 
+/** Waar het boek is en hoe het ligt, in wereldcoördinaten. */
+type BoekStand = { p: Vec3; rz: number; rx: number; ry: number; open: boolean; zichtbaar: boolean };
+
+/** Waar Thanh leest: bij de houdingen zonder boek in de pose op zijn borst of schoot (voorstel). */
+function leesplek(h: Houding, pose: Pose): { p: Vec3; rz: number; rx: number } {
+  const dh = BED.deken.h;
+  if (pose.boek && (h === 'zit' || h === 'rand')) return { p: pose.boek.p, rz: pose.boek.rz, rx: pose.boek.rx };
+  return { p: h === 'half' ? [-0.12, dh + 0.04, 0] : [-0.3, dh + 0.05, 0], rz: 0, rx: 0 };
+}
+
+/** Waar Đức het boek (of de envelop) aanreikt, en waar hij voorleest (vanaf juni). */
+function ducPlekken(boven: number) {
+  return {
+    aanreik: { p: [0.25, boven + 0.28, RAND_Z + 0.32] as Vec3, rz: 0, rx: 0.5, ry: 0, open: false, zichtbaar: true },
+    leest: { p: [0.12, boven + 0.3, RAND_Z + 0.28] as Vec3, rz: 0, rx: 0.9, ry: 0, open: true, zichtbaar: true },
+  };
+}
+
+function boekStand(spel: BedSpel, h: Houding, pose: Pose, lig: Ligplek, boven: number, zc: number): BoekStand {
+  const w = (l: Vec3): Vec3 => [l[0], l[1] + boven, l[2] + zc];
+  const mat = lig === 'mat';
+  const kastje: BoekStand = { p: [BED.boek.x + (mat ? 0.05 : 0), (mat ? 0.3 : BED.nachtkastje.h) + BED.boek.h / 2, BED.boek.z], rz: 0, rx: 0, ry: 0.25, open: false, zichtbaar: true };
+  const duc = ducPlekken(boven);
+  const lees = leesplek(h, pose);
+  switch (spel.boek) {
+    case 'tas':
+      return { ...duc.aanreik, zichtbaar: false };
+    case 'kastje':
+      return kastje;
+    case 'bij':
+      return pose.boek ? { p: w(pose.boek.p), rz: pose.boek.rz, rx: pose.boek.rx, ry: 0, open: pose.boek.open, zichtbaar: true } : kastje;
+    case 'open':
+      return spel.lezer === 'duc' ? duc.leest : { p: w(lees.p), rz: lees.rz, rx: lees.rx, ry: 0, open: true, zichtbaar: true };
+    case 'dicht':
+      return spel.lezer === 'duc'
+        ? { p: w([0.02, BED.deken.h + 0.016, 0.13]), rz: 0, rx: 0, ry: 0.2, open: false, zichtbaar: true }
+        : { p: w(lees.p), rz: lees.rz, rx: lees.rx, ry: 0, open: false, zichtbaar: true };
+  }
+}
+
+/** Waar Thanhs handen het boek vasthouden (lokaal t.o.v. het bed), of null. */
+function boekHandVan(spel: BedSpel, h: Houding, pose: Pose): { p: Vec3; open: boolean } | null {
+  if (spel.lezer !== 'thanh' || (spel.boek !== 'open' && spel.boek !== 'dicht')) return null;
+  return { p: leesplek(h, pose).p, open: spel.boek === 'open' };
+}
+
+/** Hoe ver de arts buiten beeld staat (m naar rechts) als hij er niet is. */
+const ARTS_WEG = 1.4;
+
+/** De arts (13.2): alleen witte mouwen en handen, een klembord; hij kijkt Đức niet aan. */
+function Arts({ s, boven, refje }: { s: BedStijl; boven: number; refje: React.RefObject<THREE.Group | null> }) {
+  const a = artsHanden(boven);
+  return (
+    <group ref={refje} visible={false}>
+      <Buis a={[1.3, boven + 0.72, -0.9]} b={a.bord} r={0.045} r2={0.05} kleur={s.jas} />
+      <Buis a={[1.5, boven + 0.66, -0.45]} b={a.vrij} r={0.045} r2={0.05} kleur={s.jas} />
+      {[a.bord, a.vrij].map((p, i) => (
+        <mesh key={i} position={[p[0] - 0.04, p[1], p[2]]} scale={[1.4, 0.5, 0.95]} castShadow>
+          <sphereGeometry args={[0.035, 12, 10]} />
+          <meshStandardMaterial color={STAD.huid} roughness={0.75} />
+        </mesh>
+      ))}
+      <group position={[a.bord[0] - 0.12, a.bord[1] + 0.01, a.bord[2] + 0.02]} rotation-y={0.35} rotation-z={0.25}>
+        <Doos maat={[0.22, 0.012, 0.3]} kleur={s.kastje} ruw={0.5} />
+        <Doos maat={[0.19, 0.004, 0.26]} kleur={s.laken} ruw={0.95} position={[0, 0.008, 0.01]} schaduw={false} />
+      </group>
+    </group>
+  );
+}
+
+function artsHanden(boven: number): { bord: Vec3; vrij: Vec3 } {
+  return { bord: [0.62, boven + 0.27, -0.52], vrij: [0.74, boven + 0.24, -0.2] };
+}
+
+const glad = (f: number) => f * f * (3 - 2 * f);
+
 export function BedInhoud({ plek }: { plek: BedPlek }) {
   const s = useMemo(() => bedStijl(), []);
   const schaduw = useKwaliteit() === 'hoog';
@@ -574,13 +649,77 @@ export function BedInhoud({ plek }: { plek: BedPlek }) {
   });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const t = useMemo(() => bedTekensNu(), [sleutel, plek]);
+  // Wat er aan het bed is na de lopende handeling (voor de handen van Thanh)
+  const doelSleutel = useGameValue(() => {
+    const d = bedSpel.nu ? naBedHandeling(bedSpel.spel, bedSpel.nu) : bedSpel.spel;
+    return `${d.boek}|${d.lezer}`;
+  });
+  const lig = LIG[t.ligplek];
+  const boven = lig.boven;
+  const zc = RAND_Z - lig.breedte / 2;
+  const pose = useMemo(() => poseVan(t.houding, lig.breedte), [t.houding, lig.breedte]);
+  const t_ = t;
+  const boekHand = useMemo(() => {
+    const [boek, lezer] = doelSleutel.split('|') as [BedSpel['boek'], BedSpel['lezer']];
+    return boekHandVan({ boek, lezer, arts: false, envelop: 'geen' }, t.houding, pose);
+  }, [doelSleutel, t.houding, pose]);
+  const boekRef = useRef<THREE.Group>(null);
+  const boekDicht = useRef<THREE.Group>(null);
+  const boekOpen = useRef<THREE.Group>(null);
+  const artsRef = useRef<THREE.Group>(null);
+  const envelopRef = useRef<THREE.Mesh>(null);
 
   useEffect(() => startZiekenhuisGeluid(t.achter), [t.achter]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
     t0.current ??= clock.elapsedTime;
     const t = clock.elapsedTime - t0.current;
     const zaad = tempelSpel.zaad;
+    // Handelingen aan het bed: het boek, de arts, de envelop
+    const stap = stapBed(Math.min(dt, 0.1));
+    if (stap) for (const k of bedKlankenTussen(stap.h, stap.t0, stap.t1)) speelBedKlank(k);
+    const nu = bedSpel.nu;
+    const f = nu ? glad(Math.min(1, bedSpel.t / Math.max(1e-6, bedDuur(nu)))) : 1;
+    const spel = bedSpel.spel;
+    const bg = boekRef.current;
+    if (bg) {
+      let van = boekStand(spel, t_.houding, pose, t_.ligplek, boven, zc);
+      let naar = van;
+      let g = 1;
+      if (nu?.soort === 'boek') {
+        naar = boekStand(naBedHandeling(spel, nu), t_.houding, pose, t_.ligplek, boven, zc);
+        if (!van.zichtbaar && naar.zichtbaar) van = ducPlekken(boven).aanreik;
+        g = f;
+      }
+      const boog = Math.hypot(naar.p[0] - van.p[0], naar.p[2] - van.p[2]) > 0.05 ? Math.sin(Math.PI * g) * 0.12 : 0;
+      bg.position.set(van.p[0] + (naar.p[0] - van.p[0]) * g, van.p[1] + (naar.p[1] - van.p[1]) * g + boog, van.p[2] + (naar.p[2] - van.p[2]) * g);
+      bg.rotation.set(van.rx + (naar.rx - van.rx) * g, van.ry + (naar.ry - van.ry) * g, van.rz + (naar.rz - van.rz) * g);
+      bg.visible = naar.zichtbaar || (g < 1 && van.zichtbaar);
+      const open = g < 0.5 ? van.open : naar.open;
+      if (boekOpen.current) boekOpen.current.visible = open;
+      if (boekDicht.current) boekDicht.current.visible = !open;
+    }
+    // De arts schuift van rechts in beeld, en weer weg
+    let off = spel.arts ? 0 : ARTS_WEG;
+    if (nu?.soort === 'arts') off = nu.weg ? ARTS_WEG * f : ARTS_WEG * (1 - f);
+    const ag = artsRef.current;
+    if (ag) {
+      ag.position.x = off;
+      ag.visible = off < ARTS_WEG - 0.01;
+    }
+    const em = envelopRef.current;
+    if (em) {
+      const a = artsHanden(boven).vrij;
+      const hand: Vec3 = [a[0] - 0.05 + off, a[1] + 0.02, a[2]];
+      if (nu?.soort === 'bed-envelop') {
+        const v: Vec3 = [0.3, boven + BED.deken.h + 0.03, RAND_Z - 0.03];
+        em.position.set(v[0] + (hand[0] - v[0]) * f, v[1] + (hand[1] - v[1]) * f + Math.sin(Math.PI * f) * 0.05, v[2] + (hand[2] - v[2]) * f);
+        em.visible = true;
+      } else {
+        em.visible = spel.envelop === 'arts' && off < ARTS_WEG - 0.01;
+        em.position.set(...hand);
+      }
+    }
     const n = tlNiveau(t, zaad);
     if (spot.current) spot.current.intensity = 4 * (0.25 + 0.75 * n);
     if (tlRef.current) tlRef.current.color.copy(tlUit).lerp(tlKleur, n);
@@ -621,11 +760,11 @@ export function BedInhoud({ plek }: { plek: BedPlek }) {
     }
   });
 
-  const lig = LIG[t.ligplek];
-  const boven = lig.boven;
-  const zc = RAND_Z - lig.breedte / 2;
-  const pols = poseVan(t.houding, lig.breedte).armen[0].pols;
+  const pols = pose.armen[0].pols;
   const randig = t.houding === 'rand';
+  // Leest Đức voor (vanaf juni), dan houden zijn handen het boek
+  const ducLeest = doelSleutel === 'open|duc';
+  const ducBoek = ducPlekken(boven).leest.p;
   return (
     <>
       <hemisphereLight args={[s.tl, s.achtergrond, 0.9]} />
@@ -647,16 +786,34 @@ export function BedInhoud({ plek }: { plek: BedPlek }) {
       {t.achter === 'raam' ? <Raam s={s} regenRef={regen} /> : <GangVol s={s} dampRef={damp} />}
       {t.ligplek === 'mat' ? <Mat x={0} z={zc} s={s} /> : t.ligplek === 'bed' ? <Ziekenbed x={0} z={zc} s={s} /> : <Brancard x={0} z={zc} s={s} />}
       <group position={[0, boven, zc]}>
-        <Thanh s={s} t={t} lig={lig} />
+        <Thanh s={s} t={t} lig={lig} boekHand={boekHand} />
       </group>
       <Nachtkastje s={s} t={t} />
+      {/* Zijn Truyện Kiều: één boek dat van plek wisselt (bedhandelingen.ts) */}
+      <group ref={boekRef}>
+        <group ref={boekDicht}>
+          <Boek s={s} open={false} />
+        </group>
+        <group ref={boekOpen} visible={false}>
+          <Boek s={s} open />
+        </group>
+      </group>
+      <Arts s={s} boven={boven} refje={artsRef} />
+      <mesh ref={envelopRef} visible={false} castShadow>
+        <boxGeometry args={[0.17, 0.006, 0.1]} />
+        <meshStandardMaterial color={s.envelop} roughness={0.9} />
+      </mesh>
       {t.infuus !== null && <Infuus s={s} vol={t.infuus} naar={[pols[0], pols[1] + boven, pols[2] + zc]} />}
       {/* Đức zit naast het bed (bij de mat op de vloer): zijn handen op de rand van het matras */}
-      {(
-        [
-          [[0.02, boven + (randig ? 0.015 : BED.deken.h + 0.012), RAND_Z - 0.04], [-0.2, boven + (t.ligplek === 'mat' ? 0.25 : -0.2), 0.75]],
-          [[0.3, boven + (randig ? 0.015 : BED.deken.h + 0.012), RAND_Z - 0.03], [0.5, boven + (t.ligplek === 'mat' ? 0.25 : -0.2), 0.75]],
-        ] as [Vec3, Vec3][]
+      {(ducLeest
+        ? ([
+            [[ducBoek[0] - 0.14, ducBoek[1] - 0.02, ducBoek[2] + 0.02], [-0.2, boven - 0.1, 0.75]],
+            [[ducBoek[0] + 0.14, ducBoek[1] - 0.02, ducBoek[2] + 0.02], [0.5, boven - 0.1, 0.75]],
+          ] as [Vec3, Vec3][])
+        : ([
+            [[0.02, boven + (randig ? 0.015 : BED.deken.h + 0.012), RAND_Z - 0.04], [-0.2, boven + (t.ligplek === 'mat' ? 0.25 : -0.2), 0.75]],
+            [[0.3, boven + (randig ? 0.015 : BED.deken.h + 0.012), RAND_Z - 0.03], [0.5, boven + (t.ligplek === 'mat' ? 0.25 : -0.2), 0.75]],
+          ] as [Vec3, Vec3][])
       ).map(([hand, schouder], i) => (
         <group key={i}>
           <mesh position={hand} scale={[0.95, 0.45, 1.4]} castShadow>

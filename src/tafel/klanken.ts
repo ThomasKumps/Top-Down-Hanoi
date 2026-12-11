@@ -249,3 +249,44 @@ export function speelHoest() {
     /* geen geluid */
   }
 }
+
+/** Aan het bed (13.1): het boek neergelegd of dichtgeslagen, een bladzijde, voetstappen, de envelop. */
+export function speelBedKlank(k: 'boek' | 'blad' | 'stap' | 'papier') {
+  const a = audio();
+  if (!a) return;
+  try {
+    const t = a.currentTime + 0.01;
+    if (k === 'papier') return papier(a, t);
+    if (k === 'boek' || k === 'stap') {
+      // Dof: laag gefilterde ruis (een boek op karton of laken; een schoen op beton)
+      const duur = k === 'boek' ? 0.12 : 0.09;
+      const bron = ruis(a, duur);
+      const f = a.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = k === 'boek' ? 380 : 650;
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(k === 'boek' ? 0.22 : 0.08, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
+      bron.connect(f).connect(g).connect(a.destination);
+      bron.start(t);
+      return;
+    }
+    // Een bladzijde: een korte, stijgende ruis
+    const duur = 0.28;
+    const bron = ruis(a, duur);
+    const f = a.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 0.8;
+    f.frequency.setValueAtTime(1800, t);
+    f.frequency.linearRampToValueAtTime(4200, t + duur);
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.05, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
+    bron.connect(f).connect(g).connect(a.destination);
+    bron.start(t);
+  } catch {
+    /* geen geluid */
+  }
+}

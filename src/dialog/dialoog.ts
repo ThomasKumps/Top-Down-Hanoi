@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { game } from '../game/state';
 import { buttons, joystick } from '../player/input';
-import { beginSchudden, doeHandeling, handelingBezig, openBed, openTafel, openTempel, schuddenBezig, sluitTafel, tafelNu } from '../tafel/tafel';
+import { bedBezig, beginSchudden, doeBedHandeling, doeHandeling, handelingBezig, openBed, openTafel, openTempel, schuddenBezig, sluitTafel, tafelNu } from '../tafel/tafel';
 import { Gesprek, type Keuze, type Melding, type Regel, type Stap, type TafelActie } from './reader';
 import { maakStory, spelWereld } from './story';
 import { noteer } from '../missie/spel';
@@ -74,6 +74,7 @@ function voerUit(acties: readonly TafelActie[]): boolean {
     else if (a.soort === 'tafel-uit') sluitTafel();
     else if (a.soort === 'tempel') openTempel(a.vraag);
     else if (a.soort === 'bed') openBed(a.plek);
+    else if (a.soort === 'boek' || a.soort === 'arts' || a.soort === 'bed-envelop') doeBedHandeling(a);
     else if (a.soort === 'schud') beginSchudden();
     else if (tafelNu().open) doeHandeling(a);
     else {
@@ -87,7 +88,7 @@ function voerUit(acties: readonly TafelActie[]): boolean {
 
 /** Klaar als er geen handeling meer loopt en het beeld niet in een overgang zit. */
 function tafelRustig() {
-  return !handelingBezig() && !schuddenBezig() && !tafelNu().zwart;
+  return !handelingBezig() && !schuddenBezig() && !bedBezig() && !tafelNu().zwart;
 }
 
 /** Wacht tot de tafel rustig is; dan de tekst, of bij een stille regel meteen verder. */

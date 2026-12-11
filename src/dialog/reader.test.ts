@@ -32,6 +32,7 @@ function testWereld(over: Partial<Wereld> = {}) {
     lot: () => 'gunstig',
     kieu: () => 'rustig',
   magLot: () => true,
+  envelop: () => true,
     ...over,
   };
   return { w, meters };

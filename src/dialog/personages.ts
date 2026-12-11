@@ -37,6 +37,8 @@ export const PERSONAGES: Personage[] = [
   { id: 'khoa', naam: 'Khoa', namen: ['Khoa'], uitdrukkingen: [], rand: P.oudeGarde.accent, silhouet: [P.familie.basis, HUID] },
   // De tempelwachter van Đền Ngọc Sơn (hoofdstuk 12): oude garde, zonder portret
   { id: 'wachter', naam: 'Temple keeper', namen: ['Temple keeper', 'Keeper'], uitdrukkingen: [], rand: P.oudeGarde.accent, silhouet: [P.oudeGarde.hoofd, HUID] },
+  // De arts in het ziekenhuis (hoofdstuk 13): zonder portret, alleen mouwen en handen in beeld
+  { id: 'arts', naam: 'Doctor', namen: ['Doctor'], uitdrukkingen: [], rand: P.ziekenhuis.hoofd, silhouet: [P.westerlingen.hoofd, HUID] },
   // De tempel op het meer (mei): een gezin uit Europa, zonder portret
   { id: 'ingrid', naam: 'Ingrid', namen: ['Ingrid'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.familie.accent, HUID] },
   { id: 'paul', naam: 'Paul', namen: ['Paul'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.westerlingen.basis, HUID] },
