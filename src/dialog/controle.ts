@@ -20,12 +20,12 @@ const MAX_PADEN = 300;
 
 export type Fout = { knoop: string; pad: string; tekst: string };
 
-type Variant = { naam: string; wereld: Omit<Wereld, 'meter' | 'verschuif' | 'klus' | 'spoor'> };
+type Variant = { naam: string; wereld: Omit<Wereld, 'meter' | 'verschuif' | 'klus' | 'spoor' | 'bied' | 'gelukt' | 'mislukt'> };
 
 /** Twee werelden, zodat ook takken op weer, maand en uur gelezen worden. */
 export const VARIANTEN: Variant[] = [
-  { naam: 'mei, droog, ochtend', wereld: { maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false } },
-  { naam: 'oktober, bui, nacht', wereld: { maand: () => 6, dag: () => 3, uur: () => 23, weer: () => 'bui', jubileum: () => 5, gestolen: () => true } },
+  { naam: 'mei, droog, ochtend', wereld: { maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, missie: () => 'verborgen' } },
+  { naam: 'oktober, bui, nacht', wereld: { maand: () => 6, dag: () => 3, uur: () => 23, weer: () => 'bui', jubileum: () => 5, gestolen: () => true, missie: () => 'gelukt' } },
 ];
 
 export type ControleOpties = {
@@ -33,6 +33,8 @@ export type ControleOpties = {
   meters: readonly string[];
   /** Knopen die het spel zelf start (personages, later missies). */
   startKnopen: readonly string[];
+  /** Missie-id's (hoofdstuk 11) voor bied en missie. */
+  missies: readonly string[];
   /** Ink-bronnen, om verwijzingen (`-> knoop`) te vinden. */
   bronnen: Record<string, string>;
 };
@@ -68,6 +70,15 @@ function speel(json: string, v: Variant, opties: ControleOpties, knoop: string, 
     },
     spoor: (n) => {
       if (!(SPOREN as readonly string[]).includes(n)) throw new Error(`onbekend spoor "${n}" (bekend: ${SPOREN.join(', ')})`);
+    },
+    bied: (id) => {
+      if (!opties.missies.includes(id)) throw new Error(`onbekende missie "${id}" (bekend: ${opties.missies.join(', ')})`);
+    },
+    gelukt: () => {},
+    mislukt: () => {},
+    missie: (id) => {
+      if (!opties.missies.includes(id)) throw new Error(`onbekende missie "${id}" (bekend: ${opties.missies.join(', ')})`);
+      return v.wereld.missie(id);
     },
   };
   const story = new Story(json);

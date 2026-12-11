@@ -11,6 +11,9 @@ import { MAX_KIJKERS, nieuweKijker } from '../npc/kijkers';
 import { nieuweGroep, RUSTELOOS_VANAF, rusteloos } from '../npc/klanten';
 import { OVERDRACHT_S, zetOverdracht } from '../npc/overdracht';
 import { nieuwVolgen } from '../npc/volgen';
+import { MISSIES } from '../missie/missies';
+import { nieuweMissies } from '../missie/model';
+import { startMissie } from '../missie/spel';
 import { createRng } from '../core/rng';
 import { buildColliders } from '../world/collision';
 import type { Layout } from '../world/generate';
@@ -535,6 +538,7 @@ function InkSectie({ settings, layout }: { settings: WorldSettings; layout: Layo
       <MeterSectie />
       <MaandregelSectie />
       <ZichtSectie layout={layout} />
+      <MissieSectie layout={layout} />
     </div>
   );
 }
@@ -591,6 +595,65 @@ function MeterSectie() {
 
 let volgTeller = 0;
 
+/** Proefscène De overdracht (10.4 stap 5): bij het dichtste eetstalletje. Ook voor de proefmissie. */
+function zetOverdrachtScene(layout: Layout) {
+  if (game.mode !== 'lopen') return;
+  const col = buildColliders(layout);
+  const s = zetOverdracht(layout, (x, z) => !col.clampToWalkable(x, z, 0).moved, game.duc, game.time);
+  if (!s) return;
+  npc.kijkers = [...s.klanten.leden, s.o.lam];
+  npc.volgen = null;
+  npc.klanten = s.klanten;
+  npc.overdracht = s.o;
+  game.duc.x = s.duc.x;
+  game.duc.z = s.duc.z;
+  game.duc.yaw = s.duc.yaw;
+  game.kegels = true;
+  game.verdachtProef = false;
+}
+
+/** Missies (hoofdstuk 11, stap 2): de stand, en de proefmissie aanbieden en starten. */
+function MissieSectie({ layout }: { layout: Layout }) {
+  const info = useGameValue((g) =>
+    MISSIES.map((d) => {
+      const s = g.missies.stand[d.id];
+      const stap = g.missies.lopend === d.id ? `, step ${g.missies.stap + 1}/${d.stappen.length} (${d.stappen[g.missies.stap].soort})` : '';
+      return `${d.id}: ${s}${stap}`;
+    }).join(' · ') + (g.missieRij.length ? ` | waiting: ${g.missieRij.join(', ')}` : ''),
+  );
+  const k = { ...knop, height: 26, fontSize: 12, flex: 1, minWidth: 0, padding: '0 4px' };
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
+      <div style={{ ...rij, fontWeight: 600 }}>Missies</div>
+      <div style={rij}>
+        <button style={k} onClick={() => startGesprek('test_bied_proef')}>
+          Bied (Ink)
+        </button>
+        <button
+          style={k}
+          onClick={() => {
+            // De proefmissie: eerst de opstelling van de overdracht, dan de missie
+            zetOverdrachtScene(layout);
+            startMissie(game, 'proef');
+          }}
+        >
+          Start proef
+        </button>
+        <button
+          style={k}
+          onClick={() => {
+            game.missies = nieuweMissies(MISSIES);
+            game.missieRij = [];
+          }}
+        >
+          Reset
+        </button>
+      </div>
+      <div style={{ fontSize: 11 }}>{info}</div>
+    </div>
+  );
+}
+
 /** Zicht (hoofdstuk 10, stap 3): kijkers neerzetten om de kegels te proeven, tot de proefscène er is. */
 const PROEF_KIJKERS: [KijkerSoort, string][] = [['klant', 'Klant'], ['bewaker', 'Bewaker'], ['agent', 'Agent'], ['doelwit', 'Doelwit']];
 function ZichtSectie({ layout }: { layout: Layout }) {
@@ -627,22 +690,7 @@ function ZichtSectie({ layout }: { layout: Layout }) {
     game.kegels = true;
     game.verdachtProef = false;
   };
-  const overdracht = () => {
-    // Proefscène De overdracht (10.4 stap 5): bij het dichtste eetstalletje
-    if (game.mode !== 'lopen') return;
-    const col = buildColliders(layout);
-    const s = zetOverdracht(layout, (x, z) => !col.clampToWalkable(x, z, 0).moved, game.duc, game.time);
-    if (!s) return;
-    npc.kijkers = [...s.klanten.leden, s.o.lam];
-    npc.volgen = null;
-    npc.klanten = s.klanten;
-    npc.overdracht = s.o;
-    game.duc.x = s.duc.x;
-    game.duc.z = s.duc.z;
-    game.duc.yaw = s.duc.yaw;
-    game.kegels = true;
-    game.verdachtProef = false;
-  };
+  const overdracht = () => zetOverdrachtScene(layout);
   const k = { ...knop, height: 26, fontSize: 12, flex: 1, minWidth: 0 };
   const aan = (b: boolean) => (b ? { background: 'rgba(243,238,226,0.35)' } : {});
   const zet = (soort: KijkerSoort) => {

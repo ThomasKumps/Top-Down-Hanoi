@@ -135,6 +135,11 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `bij` = gebeurtenis → Ink-knoop, mislukt-knoop), `Missies` (stand per id, lopend, stap; één tegelijk),
              `maandBegin`, `bied`, `start`, `stapMissie` (Waarneming → verder/gelukt), `knoopBij`, `rond`,
              `deadline` (open missies mislukken), `controleer`, `knopenVan`, `leesMissies` (save). Verandert nooit meters.
+             missies.ts: `MISSIES` (alle gegevensblokken; nu de proefmissie `proef`, ink/proef.ink). spel.ts: Ink-functies
+             `bied`/`gelukt`/`mislukt`/`missie` (EXTERNAL in main.ink, via spelWereld; controle kent `MISSIE_IDS`),
+             `missieGebeurtenis` (argwanend/gezien/kwijt/aangekomen/rusteloos/volgen → knoop uit `bij`), `stapMissies`
+             (elk frame in Game.tsx; `neemKnoopUit` uit dialoog.ts rondt praatstappen af, de overdracht een geefstap),
+             `game.missieRij` = knopen die wachten tot er geen gesprek loopt. Testpaneel: Missies.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

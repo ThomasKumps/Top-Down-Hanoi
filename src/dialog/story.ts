@@ -3,6 +3,7 @@ import json from 'virtual:ink-story';
 import type { GameState } from '../game/state';
 import { koppel, type Wereld } from './reader';
 import { meldKlus, zetSpoor } from '../game/maandSpel';
+import { missieFuncties } from '../missie/spel';
 import { isMeter, METERS, verschuifMeter, waarde, type MeterNaam } from '../game/meters';
 
 /** Een nieuw verhaal uit de gecompileerde Ink (hoofdstuk 7), met de functies uit `wereld`. */
@@ -40,5 +41,6 @@ export function spelWereld(g: GameState, jubileum: () => number): Wereld {
     gestolen: () => g.gestolen !== null,
     klus: (k) => meldKlus(g, k),
     spoor: (n) => zetSpoor(g, n),
+    ...missieFuncties(g),
   };
 }

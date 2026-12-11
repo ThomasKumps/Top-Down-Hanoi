@@ -145,7 +145,16 @@ export function kies(i: number) {
   toon(lees());
 }
 
+/** De knoop van het laatst gesloten gesprek, tot het spel hem leest (missiestappen, hoofdstuk 11). */
+let uitKnoop: string | null = null;
+export function neemKnoopUit(): string | null {
+  const k = uitKnoop;
+  uitKnoop = null;
+  return k;
+}
+
 export function sluit() {
+  if (toestand.actief && toestand.knoop) uitKnoop = toestand.knoop;
   gesprek = null;
   vooruit = null;
   clearTimeout(wachtTimer);

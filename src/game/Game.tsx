@@ -19,7 +19,8 @@ import { pakScooter, laatScooterStaan, pakbareScooter, repStraat } from './steal
 import { leesMeters } from './meters';
 import { leesMaandStand, naKlok } from './maandSpel';
 import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn';
-import { dialoogNu, laadVerhaal, startGesprek } from '../dialog/dialoog';
+import { dialoogNu, laadVerhaal, neemKnoopUit, startGesprek } from '../dialog/dialoog';
+import { missieGebeurtenis, stapMissies, volgendeKnoop } from '../missie/spel';
 import { tafelNu, tafelSpel } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
 import { drukte, endDay, tick, uur } from './clock';
@@ -29,7 +30,7 @@ import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
 import { npc, scheld } from '../npc/store';
 import { stapKijkers } from '../npc/kijkers';
-import { dektDuc, eetplekken, EETPLEK_AFSTAND, GIDS_KNOOP, stapGroep, VERTEL_AFSTAND, vertel, zetAanTafel } from '../npc/klanten';
+import { dektDuc, midden, rusteloos, eetplekken, EETPLEK_AFSTAND, GIDS_KNOOP, stapGroep, VERTEL_AFSTAND, vertel, zetAanTafel } from '../npc/klanten';
 import { lichtplekken, lichtVan } from '../world/glow';
 import { MAX_SCOOTERS, RUZIE_TIJD, VAL_TIJD, createTraffic, fillTraffic, placeXeOm, spelerTegenVerkeer, stepTraffic } from '../npc/traffic';
 import { DUC_STRAAL } from './sim';
@@ -256,7 +257,11 @@ export function Game({ layout }: { layout: Layout }) {
     const od = npc.overdracht;
     const bijL = game.mode === 'lopen' && !praat && !pers && bijLam(od, game.duc.x, game.duc.z);
     if (bijL) actie = false;
-    if (od && stapOverdracht(od, bijL && buttons.actionHeld, dt)) speelKlank('papier');
+    let gegeven: string | null = null;
+    if (od && stapOverdracht(od, bijL && buttons.actionHeld, dt)) {
+      speelKlank('papier');
+      gegeven = 'lam';
+    }
     // Klanten (10.1): vertellen, of aan een eetplek zetten als er een vlakbij is
     const kg = npc.klanten;
     const bijKlanten = !!kg && game.mode === 'lopen' && !praat && !pers && !bijL && kg.leden.some((w) => Math.hypot(w.k.x - game.duc.x, w.k.z - game.duc.z) < VERTEL_AFSTAND);
@@ -352,9 +357,20 @@ export function Game({ layout }: { layout: Layout }) {
     }
     // Kijkers (hoofdstuk 10): wat ze zien van wat Đức doet. Gebeurtenissen zijn voor hoofdstuk 11.
     // `game.donker` zet Lighting.tsx (volgt dag/nacht uit het testpaneel); onder een lamp telt het niet
-    if (npc.klanten) stapGroep(npc.klanten, f, game.time, dt, (x, z) => colliders.resolve(x, z, 0.25));
+    if (npc.klanten) {
+      // Hoofdstuk 11: rusteloos worden en gaan volgen zijn gebeurtenissen voor de missie
+      const was = { rust: rusteloos(npc.klanten), volgen: npc.klanten.volgen };
+      stapGroep(npc.klanten, f, game.time, dt, (x, z) => colliders.resolve(x, z, 0.25));
+      if (!was.rust && rusteloos(npc.klanten)) missieGebeurtenis(game, 'rusteloos');
+      if (!was.volgen && npc.klanten.volgen) missieGebeurtenis(game, 'volgen');
+    }
     // Volgen (10.1): het doelwit loopt of kijkt om; zet zijn kijkrichting en kegel voor stapKijkers
-    if (npc.volgen) stapVolgen(npc.volgen, f, vrij, dt);
+    let aangekomen: string | null = null;
+    if (npc.volgen) {
+      const u = stapVolgen(npc.volgen, f, vrij, dt);
+      if (u === 'kwijt' || u === 'aangekomen') missieGebeurtenis(game, u);
+      if (u === 'aangekomen') aangekomen = 'luc';
+    }
     if (npc.kijkers.length) {
       const gebeurd = stapKijkers(
         npc.kijkers,
@@ -367,9 +383,23 @@ export function Game({ layout }: { layout: Layout }) {
       );
       const v = npc.volgen;
       if (v) for (const e of gebeurd) if (e.id === v.doel.id && e.wat === 'gezien') gemerkt(v);
+      for (const e of gebeurd) missieGebeurtenis(game, e.wat);
       const o = npc.overdracht;
       if (o && geeft(o))
         for (const e of gebeurd) if (e.wat === 'gezien') noteerGezien(o, npc.kijkers.find((w) => w.id === e.id)?.naam ?? e.soort);
+    }
+    // Missies (hoofdstuk 11): is de lopende stap af? Wachtende knopen starten als er geen gesprek loopt.
+    stapMissies(game, {
+      duc: f,
+      klanten: npc.klanten ? midden(npc.klanten) : null,
+      plek: () => undefined, // plekken in de wereld: stap 3
+      knoopUit: neemKnoopUit(),
+      gegevenAan: gegeven,
+      aangekomen,
+    });
+    if (!praat && !dialoogNu().actief) {
+      const k = volgendeKnoop(game);
+      if (k) startGesprek(k);
     }
     stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1), isSpoor && game.trein.opgeruimd > 0, game.weer.regen);
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn

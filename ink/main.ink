@@ -14,9 +14,16 @@ EXTERNAL jubileum()
 EXTERNAL gestolen()
 EXTERNAL klus(soort)
 EXTERNAL spoor(naam)
+// Hoofdstuk 11: bied(id) biedt een missie aan; gelukt() en mislukt() ronden de lopende af;
+// missie(id) geeft haar stand ("verborgen", "aangeboden", "bezig", "gelukt", "mislukt").
+EXTERNAL bied(id)
+EXTERNAL gelukt()
+EXTERNAL mislukt()
+EXTERNAL missie(id)
 
 INCLUDE test.ink
 INCLUDE hanh.ink
 INCLUDE gids.ink
+INCLUDE proef.ink
 
 -> END

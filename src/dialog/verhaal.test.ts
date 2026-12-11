@@ -5,6 +5,8 @@ import { beschrijfFout, controleerVerhaal, MAX_KEUZE, MAX_ZIN } from './controle
 import { METERS } from './story';
 import { PERSOON_KNOOP } from '../npc/personen';
 import { GIDS_KNOOP } from '../npc/klanten';
+import { MISSIE_IDS, MISSIES } from '../missie/missies';
+import { knopenVan } from '../missie/model';
 
 const EXTERN = 'EXTERNAL meter(n)\nEXTERNAL verschuif(n, s)\nEXTERNAL weer()\n';
 
@@ -12,14 +14,15 @@ function controleer(ink: string, startKnopen: string[] = ['start']) {
   const bronnen = { 'main.ink': EXTERN + ink };
   const r = compileerInk(bronnen);
   expect(r.fouten).toEqual([]);
-  return controleerVerhaal(r.json!, { meters: METERS, startKnopen, bronnen }).map(beschrijfFout);
+  return controleerVerhaal(r.json!, { meters: METERS, startKnopen, bronnen, missies: ['proef'] }).map(beschrijfFout);
 }
 
 describe('het verhaal in ink/ (7.4 stap 6)', () => {
   it('elke knoop is bereikbaar en eindigt; sprekers, uitdrukkingen en lengtes kloppen', () => {
     const bronnen = leesInkMap('ink');
     const json = compileerInk(bronnen).json!;
-    const fouten = controleerVerhaal(json, { meters: METERS, startKnopen: [...Object.values(PERSOON_KNOOP), GIDS_KNOOP], bronnen });
+    const startKnopen = [...Object.values(PERSOON_KNOOP), GIDS_KNOOP, ...MISSIES.flatMap(knopenVan)];
+    const fouten = controleerVerhaal(json, { meters: METERS, startKnopen, bronnen, missies: MISSIE_IDS });
     expect(fouten.map(beschrijfFout)).toEqual([]);
   });
 });
@@ -71,6 +74,12 @@ describe('de controle vangt elke soort fout', () => {
 
   it('een gewone keuze die bij een tweede bezoek op is: het gesprek loopt dood', () => {
     expect(controleer('=== start ===\nHi.\n* [Once] -> END\n')[0]).toMatch(/bezoek 2.*ran out of content/);
+  });
+
+  it('een onbekende missie in bied of missie (hoofdstuk 11)', () => {
+    const extern = 'EXTERNAL bied(id)\nEXTERNAL missie(id)\n';
+    expect(controleer(`${extern}=== start ===\nHi.\n~ bied("proef")\n{ missie("proef") == "gelukt": Đức: Done. }\n-> END\n`)).toEqual([]);
+    expect(controleer(`${extern}=== start ===\nHi.\n~ bied("karaoke")\n-> END\n`)[0]).toMatch(/onbekende missie "karaoke"/);
   });
 
   it('een knoop waarnaar verwezen wordt is wel bereikbaar', () => {

@@ -7,6 +7,8 @@ import { nieuweMaandStand, type MaandStand } from './maandSpel';
 import { drukte, newClock, type Clock, type Drukte } from './clock';
 import { newTrein, type TreinState } from './train';
 import { DROOG, type Weer, type WeerPlan } from './weather';
+import { nieuweMissies, type Missies } from '../missie/model';
+import { MISSIES } from '../missie/missies';
 
 export type Mode = 'lopen' | 'rijden';
 
@@ -66,6 +68,9 @@ export type GameState = {
   repStraatDag: number;
   /** Wat er deze maand gebeurde, sporen en betrapt (9.1, game/maandSpel.ts). */
   maandStand: MaandStand;
+  /** Hoofdstuk 11: de stand van elke missie, en knopen die wachten tot er geen gesprek loopt. */
+  missies: Missies;
+  missieRij: string[];
   /** Telt elke overgang naar een nieuwe maand; het zwarte maandbeeld (9.2) luistert hiernaar. */
   maandWissel: number;
   /** Hoofdstuk 10: zichtkegels tonen (testpaneel), en een verdachte handeling vastzetten om te proeven. */
@@ -142,6 +147,8 @@ export function createGameState(): GameState {
     meters: startMeters(),
     repStraatDag: -1,
     maandStand: nieuweMaandStand(),
+    missies: nieuweMissies(MISSIES),
+    missieRij: [],
     maandWissel: 0,
     kegels: true,
     donker: 0,
