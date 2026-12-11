@@ -10,6 +10,8 @@ import { npc } from '../npc/store';
 import { MAX_KIJKERS, nieuweKijker } from '../npc/kijkers';
 import { nieuweGroep, RUSTELOOS_VANAF, rusteloos } from '../npc/klanten';
 import { OVERDRACHT_S, zetOverdracht } from '../npc/overdracht';
+import { nieuwVolgen } from '../npc/volgen';
+import { createRng } from '../core/rng';
 import { buildColliders } from '../world/collision';
 import type { Layout } from '../world/generate';
 import { stand as merkStand } from '../npc/merken';
@@ -587,6 +589,8 @@ function MeterSectie() {
   );
 }
 
+let volgTeller = 0;
+
 /** Zicht (hoofdstuk 10, stap 3): kijkers neerzetten om de kegels te proeven, tot de proefscène er is. */
 const PROEF_KIJKERS: [KijkerSoort, string][] = [['klant', 'Klant'], ['bewaker', 'Bewaker'], ['agent', 'Agent'], ['doelwit', 'Doelwit']];
 function ZichtSectie({ layout }: { layout: Layout }) {
@@ -598,8 +602,31 @@ function ZichtSectie({ layout }: { layout: Layout }) {
       (npc.overdracht
         ? `Overdracht: ${npc.overdracht.klaar ? 'klaar' : npc.overdracht.vast > 0 ? `geven ${npc.overdracht.vast.toFixed(1)} / ${OVERDRACHT_S} s` : 'nog niet'}` +
           (npc.overdracht.gezienDoor.length ? `, gezien door ${npc.overdracht.gezienDoor.join(' en ')}` : npc.overdracht.klaar ? ', niemand zag het' : '')
+        : '') +
+      '|' +
+      (npc.volgen
+        ? `Following Lực to ${npc.volgen.naar}: ${npc.volgen.afstand.toFixed(0)} m, ` +
+          (npc.volgen.uitkomst === 'gemerkt'
+            ? 'HE SAW YOU'
+            : npc.volgen.uitkomst === 'kwijt'
+              ? `LOST (${npc.volgen.reden})`
+              : npc.volgen.uitkomst === 'aangekomen'
+                ? 'arrived: success'
+                : `${npc.volgen.fase === 'lopen' ? `looks back in ${npc.volgen.klok.toFixed(1)} s` : 'looking back'}` +
+                  (npc.volgen.uitZicht > 0 ? `, out of sight ${npc.volgen.uitZicht.toFixed(1)} s` : ''))
         : ''),
   );
+  const volgen = () => {
+    // Volgen (10.4 stap 6): Lực begint 8 m vóór Đức; elke klik een nieuwe (seedbare) reeks omkijkmomenten
+    if (game.mode !== 'lopen') return;
+    const col = buildColliders(layout);
+    npc.volgen = nieuwVolgen(layout, (x, z) => !col.clampToWalkable(x, z, 0).moved, game.duc, createRng(layout.seed).fork(`volgen:${volgTeller++}`));
+    npc.kijkers = [npc.volgen.doel];
+    npc.klanten = null;
+    npc.overdracht = null;
+    game.kegels = true;
+    game.verdachtProef = false;
+  };
   const overdracht = () => {
     // Proefscène De overdracht (10.4 stap 5): bij het dichtste eetstalletje
     if (game.mode !== 'lopen') return;
@@ -607,6 +634,7 @@ function ZichtSectie({ layout }: { layout: Layout }) {
     const s = zetOverdracht(layout, (x, z) => !col.clampToWalkable(x, z, 0).moved, game.duc, game.time);
     if (!s) return;
     npc.kijkers = [...s.klanten.leden, s.o.lam];
+    npc.volgen = null;
     npc.klanten = s.klanten;
     npc.overdracht = s.o;
     game.duc.x = s.duc.x;
@@ -625,7 +653,7 @@ function ZichtSectie({ layout }: { layout: Layout }) {
     if (npc.kijkers.length >= MAX_KIJKERS) npc.kijkers.shift();
     npc.kijkers.push(nieuweKijker(soort, x, z, yaw + Math.PI));
   };
-  const [lijst, , , klantInfo, overdrachtInfo] = info.split('|');
+  const [lijst, , , klantInfo, overdrachtInfo, volgInfo] = info.split('|');
   const klanten = () => {
     // Twee klanten 3 m vóór Đức, kijkend naar een punt 3 m verder (een gevel, de etalage)
     const f = focus(game);
@@ -635,6 +663,7 @@ function ZichtSectie({ layout }: { layout: Layout }) {
     npc.kijkers.push(...g.leden);
     npc.klanten = g;
     npc.overdracht = null;
+    npc.volgen = null;
   };
   return (
     <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
@@ -662,6 +691,7 @@ function ZichtSectie({ layout }: { layout: Layout }) {
             npc.kijkers = [];
             npc.klanten = null;
             npc.overdracht = null;
+            npc.volgen = null;
           }}
         >
           Weg
@@ -669,7 +699,7 @@ function ZichtSectie({ layout }: { layout: Layout }) {
       </div>
       <div style={rij}>
         <button style={{ ...k, padding: '0 4px' }} onClick={overdracht}>
-          De overdracht
+          Overdracht
         </button>
         <button
           style={{ ...k, padding: '0 4px' }}
@@ -681,9 +711,13 @@ function ZichtSectie({ layout }: { layout: Layout }) {
             g.aandacht = Math.max(g.aandacht, RUSTELOOS_VANAF + 0.05);
           }}
         >
-          Klanten rusteloos
+          Rusteloos
+        </button>
+        <button style={{ ...k, padding: '0 4px' }} onClick={volgen}>
+          Volgen
         </button>
       </div>
+      {volgInfo && <div style={{ fontSize: 11 }}>{volgInfo}</div>}
       {overdrachtInfo && <div style={{ fontSize: 11 }}>{overdrachtInfo}</div>}
       {klantInfo && <div style={{ fontSize: 11 }}>{klantInfo}</div>}
       <div style={{ fontSize: 11, opacity: 0.8 }}>{lijst || 'Geen kijkers. Ze komen 5 m vóór Đức te staan en kijken naar hem.'}</div>

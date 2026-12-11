@@ -71,6 +71,9 @@ src/
              dichtste eetstalletje, Lâm als kijker `contact` (merkt nooit iets) 5 m verder in een deuropening),
              `stapOverdracht` (actieknop 2 s vasthouden: `buttons.actionHeld`, loslaten = opnieuw), `geeft` = verdachte
              handeling voor stapKijkers, `gezienDoor`. `npc.overdracht`; `game.klantActie` 'geef' → "Hold: hand over".
+             volgen.ts (puur, 10.4 stap 6): doelwit Lực met route (`maakRoute`: langs de rijweg een zijstraat in),
+             fasen lopen/omkijken/terug (om de 6–10 s, seedbaar; kegel alleen bij omkijken: `k.bereik` 0 anders),
+             uitkomst gemerkt (gezien) / kwijt (> 25 m of 6 s achter gevels) / aangekomen. `npc.volgen`; testpaneel Volgen.
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
   game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut

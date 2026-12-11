@@ -96,7 +96,7 @@ export function Kegels({ layout }: { layout: Layout }) {
           const t = ((r + 1) / RINGEN) * l;
           const x = w.k.x + Math.sin(a) * t, z = w.k.z + Math.cos(a) * t;
           const eigen = dichtbij.length ? bereikVan(w, { ...o, licht: lichtVan(dichtbij, o.donker, x, z) }) : donker;
-          const ver = Math.min(1, t / eigen);
+          const ver = eigen > 0 ? Math.min(1, t / eigen) : 1; // geen blik (doelwit dat niet omkijkt)
           const f = (1 - ver * ver) * (1 - zij * zij * zij);
           pos.setXYZ(b + 1 + s * RINGEN + r, x, hoogte(x, z), z);
           col.setXYZW(b + 1 + s * RINGEN + r, c.r, c.g, c.b, alfa * Math.max(0, f));

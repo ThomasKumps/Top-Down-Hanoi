@@ -6,6 +6,7 @@ import { buildColliders } from '../world/collision';
 import { cutUniforms } from '../world/cutaway';
 import { attachKeyboard, buttons, consume, moveVector, runHeld } from '../player/input';
 import { bijLam, geeft, noteerGezien, stapOverdracht } from '../npc/overdracht';
+import { gemerkt, stapVolgen } from '../npc/volgen';
 import { speelKlank } from '../tafel/klanken';
 import { game, focus } from './state';
 import { OPSTAP_AFSTAND, stepMount, stepScooter, stepWalk } from './sim';
@@ -352,6 +353,8 @@ export function Game({ layout }: { layout: Layout }) {
     // Kijkers (hoofdstuk 10): wat ze zien van wat Đức doet. Gebeurtenissen zijn voor hoofdstuk 11.
     // `game.donker` zet Lighting.tsx (volgt dag/nacht uit het testpaneel); onder een lamp telt het niet
     if (npc.klanten) stapGroep(npc.klanten, f, game.time, dt, (x, z) => colliders.resolve(x, z, 0.25));
+    // Volgen (10.1): het doelwit loopt of kijkt om; zet zijn kijkrichting en kegel voor stapKijkers
+    if (npc.volgen) stapVolgen(npc.volgen, f, vrij, dt);
     if (npc.kijkers.length) {
       const gebeurd = stapKijkers(
         npc.kijkers,
@@ -362,6 +365,8 @@ export function Game({ layout }: { layout: Layout }) {
         dt,
         dektDuc(npc.klanten, f.x, f.z),
       );
+      const v = npc.volgen;
+      if (v) for (const e of gebeurd) if (e.id === v.doel.id && e.wat === 'gezien') gemerkt(v);
       const o = npc.overdracht;
       if (o && geeft(o))
         for (const e of gebeurd) if (e.wat === 'gezien') noteerGezien(o, npc.kijkers.find((w) => w.id === e.id)?.naam ?? e.soort);
