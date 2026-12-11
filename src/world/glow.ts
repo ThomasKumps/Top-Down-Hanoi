@@ -109,3 +109,38 @@ export function dichtstbij(k: readonly Kandidaat[], x: number, z: number, n: num
     .slice(0, n)
     .map((e) => e.c);
 }
+
+/** Een plek die 's nachts verlicht is (hoofdstuk 10: "onder een lamp ziet iedereen alles"). */
+export type Lichtplek = { x: number; z: number; r: number };
+/** Volle licht tot dit deel van de straal, daarna aflopend tot 0 aan de rand (voorstel). */
+export const LICHT_KERN = 0.6;
+
+/**
+ * De lichtplekken van de straat: de vlek onder elke straatlamp (zelfde plek als in sidewalk.ts)
+ * en het licht voor de sleutelpanden. Hangt alleen af van de vorm (seed), niet van dag/nacht.
+ */
+export function lichtplekken(street: Street, poles: readonly { side: number; s: number }[], keys: readonly KeyBuilding[]): Lichtplek[] {
+  const uit: Lichtplek[] = poles.map((p) => {
+    const [x, z] = street.pointAt(p.s, p.side * (street.halfRoad - 0.6));
+    return { x, z, r: GLOED.lampVlek };
+  });
+  for (const k of sleutelLichten(street, keys)) uit.push({ x: k.x, z: k.z, r: 3 });
+  return uit;
+}
+
+/** Hoe verlicht (x, z) is door de lichtplekken: 1 in de kern, 0 erbuiten. */
+export function inLicht(plekken: readonly Lichtplek[], x: number, z: number): number {
+  let best = 0;
+  for (const p of plekken) {
+    const d = Math.hypot(p.x - x, p.z - z) / p.r;
+    if (d >= 1) continue;
+    best = Math.max(best, d <= LICHT_KERN ? 1 : (1 - d) / (1 - LICHT_KERN));
+    if (best >= 1) break;
+  }
+  return best;
+}
+
+/** Het licht op (x, z) bij dit lampniveau: de straatlampen branden pas vanaf `AAN_VANAF.lamp`. */
+export function lichtVan(plekken: readonly Lichtplek[], lampen: number, x: number, z: number): number {
+  return lampen >= (AAN_VANAF.lamp ?? 0) ? inLicht(plekken, x, z) : 0;
+}

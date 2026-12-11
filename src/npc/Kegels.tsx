@@ -9,6 +9,7 @@ import { stand } from './merken';
 import { straal, type Vrij } from './zicht';
 import type { Layout } from '../world/generate';
 import { buildColliders } from '../world/collision';
+import { lichtplekken, lichtVan } from '../world/glow';
 
 /** Stralen per kegel en ringen per straal (de vlek volgt rijweg en stoep). */
 const STRALEN = 24;
@@ -44,6 +45,7 @@ export function Kegels({ layout }: { layout: Layout }) {
     const col = buildColliders(layout);
     return (x, z) => !col.clampToWalkable(x, z, 0).moved;
   }, [layout]);
+  const lichten = useMemo(() => lichtplekken(street, layout.sidewalk.poles, layout.keys), [layout, street]);
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PER * MAX_KIJKERS * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -78,7 +80,10 @@ export function Kegels({ layout }: { layout: Layout }) {
       const c = KLEUR[st];
       // Helderder naarmate hij meer merkt (geen balkje, 10.2)
       const alfa = KEGEL_ALFA[st] * (st === 'rustig' ? 0.8 + 0.4 * w.m.waarde : 1);
-      const bereik = bereikVan(w, o);
+      // Stralen gaan zo ver als de blik in het licht komt; in het donker vervaagt de vlek eerder
+      const bereik = bereikVan(w, { ...o, licht: 1 });
+      const donker = bereikVan(w, o);
+      const dichtbij = bereik > donker ? lichten.filter((p) => Math.hypot(p.x - w.k.x, p.z - w.k.z) < bereik + p.r) : [];
       const half = (w.k.hoek * Math.PI) / 360;
       pos.setXYZ(b, w.k.x, hoogte(w.k.x, w.k.z), w.k.z);
       col.setXYZW(b, c.r, c.g, c.b, alfa);
@@ -89,7 +94,8 @@ export function Kegels({ layout }: { layout: Layout }) {
         for (let r = 0; r < RINGEN; r++) {
           const t = ((r + 1) / RINGEN) * l;
           const x = w.k.x + Math.sin(a) * t, z = w.k.z + Math.cos(a) * t;
-          const ver = t / bereik;
+          const eigen = dichtbij.length ? bereikVan(w, { ...o, licht: lichtVan(dichtbij, o.donker, x, z) }) : donker;
+          const ver = Math.min(1, t / eigen);
           const f = (1 - ver * ver) * (1 - zij * zij * zij);
           pos.setXYZ(b + 1 + s * RINGEN + r, x, hoogte(x, z), z);
           col.setXYZW(b + 1 + s * RINGEN + r, c.r, c.g, c.b, alfa * Math.max(0, f));

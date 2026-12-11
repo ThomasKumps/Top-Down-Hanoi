@@ -16,7 +16,7 @@ export function nieuweKijker(soort: KijkerSoort, x: number, z: number, yaw: numb
 }
 
 /** Het bereik van deze kijker nu (regen, donker, argwaan). */
-export function bereikVan(w: InWereld, o: { regen: number; donker: number }): number {
+export function bereikVan(w: InWereld, o: { regen: number; donker: number; licht?: number }): number {
   return bereikNu(w.k.bereik, { ...o, argwanend: stand(w.m) !== 'rustig' });
 }
 
@@ -24,7 +24,8 @@ export function stapKijkers(
   lijst: InWereld[],
   duc: { x: number; z: number },
   doen: Doen,
-  o: { regen: number; donker: number },
+  /** `licht`: hoe verlicht Đức staat (onder een lamp telt het donker niet) */
+  o: { regen: number; donker: number; licht?: number },
   vrij: Vrij,
   dt: number,
   /** Đức staat achter zijn eigen klanten: voor andere kijkers in de massa (10.1). */

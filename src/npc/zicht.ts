@@ -35,9 +35,10 @@ export function maakKijker(soort: KijkerSoort, x: number, z: number, yaw: number
  * Het bereik nu: regen (0–1, `game.weer.regen`) en donker (0 = onder een lamp of overdag,
  * 1 = 's nachts buiten het licht) maken het korter, argwaan langer.
  */
-export function bereikNu(basis: number, o: { regen?: number; donker?: number; argwanend?: boolean } = {}): number {
+export function bereikNu(basis: number, o: { regen?: number; donker?: number; argwanend?: boolean; licht?: number } = {}): number {
   const r = Math.max(0, Math.min(1, o.regen ?? 0));
-  const d = Math.max(0, Math.min(1, o.donker ?? 0));
+  // Onder een lamp ziet iedereen alles (10.1): het licht daar heft het donker op
+  const d = Math.max(0, Math.min(1, o.donker ?? 0)) * (1 - Math.max(0, Math.min(1, o.licht ?? 0)));
   return basis * (1 - (1 - REGEN_BEREIK) * r) * (1 - (1 - NACHT_BEREIK) * d) * (o.argwanend ? ARGWAAN_BEREIK : 1);
 }
 

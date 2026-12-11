@@ -36,6 +36,8 @@ export function Lighting({ tijd }: { tijd: WorldSettings['tijd'] }) {
 
   useFrame(() => {
     const l = metWeer(lichtOp(lichtUur(tijd)), game.weer.bewolking);
+    // Hoe donker het is voor de kijkers (hoofdstuk 10); volgt ook dag/nacht uit het testpaneel
+    game.donker = lichtOp(lichtUur(tijd)).lampen;
     const t = focus(game);
     const s = sun.current, h = hemi.current, g = glow.current;
     if (!s || !h || !g) return;

@@ -37,6 +37,9 @@ describe('zichtkegels (10.1)', () => {
   it('regen en donker maken het bereik korter, argwaan langer', () => {
     expect(bereikNu(10)).toBe(10);
     expect(bereikNu(10, { regen: 1 })).toBeCloseTo(6);
+    // Onder een lamp ziet iedereen alles: het licht heft het donker op
+    expect(bereikNu(10, { donker: 1, licht: 1 })).toBeCloseTo(10);
+    expect(bereikNu(10, { donker: 1, licht: 0.5 })).toBeCloseTo(8.5);
     expect(bereikNu(10, { donker: 1 })).toBeCloseTo(7);
     expect(bereikNu(10, { regen: 1, donker: 1 })).toBeCloseTo(4.2);
     expect(bereikNu(10, { argwanend: true })).toBeCloseTo(13);

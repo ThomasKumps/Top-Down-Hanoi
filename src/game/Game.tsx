@@ -27,7 +27,7 @@ import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepP
 import { npc, scheld } from '../npc/store';
 import { stapKijkers } from '../npc/kijkers';
 import { dektDuc, eetplekken, EETPLEK_AFSTAND, GIDS_KNOOP, stapGroep, VERTEL_AFSTAND, vertel, zetAanTafel } from '../npc/klanten';
-import { lichtOp } from '../world/sky';
+import { lichtplekken, lichtVan } from '../world/glow';
 import { MAX_SCOOTERS, RUZIE_TIJD, VAL_TIJD, createTraffic, fillTraffic, placeXeOm, spelerTegenVerkeer, stepTraffic } from '../npc/traffic';
 import { DUC_STRAAL } from './sim';
 import { SCOOTER_STRAAL } from '../vehicle/scooterModel';
@@ -48,6 +48,7 @@ export const START_S = 106;
 export function Game({ layout }: { layout: Layout }) {
   const colliders = useMemo(() => buildColliders(layout), [layout]);
   const eten = useMemo(() => eetplekken(layout), [layout]);
+  const lichten = useMemo(() => lichtplekken(layout.street, layout.sidewalk.poles, layout.keys), [layout]);
   const vrij = useMemo(() => (x: number, z: number) => !colliders.clampToWalkable(x, z, 0).moved, [colliders]);
   // Tijdens het renderen, zodat Personen.tsx (later in de boom) ze meteen ziet
   useMemo(() => {
@@ -342,14 +343,14 @@ export function Game({ layout }: { layout: Layout }) {
       }
     }
     // Kijkers (hoofdstuk 10): wat ze zien van wat Đức doet. Gebeurtenissen zijn voor hoofdstuk 11.
-    game.donker = lichtOp(uur(game.clock)).lampen;
+    // `game.donker` zet Lighting.tsx (volgt dag/nacht uit het testpaneel); onder een lamp telt het niet
     if (npc.klanten) stapGroep(npc.klanten, f, game.time, dt, (x, z) => colliders.resolve(x, z, 0.25));
     if (npc.kijkers.length)
       stapKijkers(
         npc.kijkers,
         f,
         { handeling: game.verdachtProef, rennen: game.mode === 'lopen' && game.duc.running, claxon: game.hornAge < 0.5, gestolen: game.gestolen !== null, massa: game.duc.crowded },
-        { regen: game.weer.regen, donker: game.donker },
+        { regen: game.weer.regen, donker: game.donker, licht: lichtVan(lichten, game.donker, f.x, f.z) },
         vrij,
         dt,
         dektDuc(npc.klanten, f.x, f.z),
