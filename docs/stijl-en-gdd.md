@@ -972,7 +972,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | --- | --- |
 | Kegel per soort (hoek, bereik) | Klant 70°, 8 m · doelwit 90°, 7 m (alleen tijdens omkijken) · slachtoffer 60°, 4 m · bewaker 60°, 12 m · agent 70°, 14 m · contact 60°, 6 m (voorstel, stap 5) |
 | Licht 's nachts | Een lichtvlek onder elke straatlamp (straal 4,5 m, volle kern tot 60%) en bij de sleutelpanden (3 m) heft het nachtbereik op; de kegel reikt daar verder (voorstel, bij stap 4) |
-| Proefscène De overdracht | Lâm 8 m verder dan het stalletje, in een deuropening aan dezelfde kant: buiten de kegel van etende klanten, binnen die van rusteloze. De knop 2 s vasthouden binnen 1,6 m van Lâm; loslaten begint opnieuw (voorstel) |
+| Proefscène De overdracht | Lâm 5 m verder dan het stalletje, in een deuropening aan dezelfde kant: buiten de kegel van etende klanten; rusteloze klanten zien de overdracht binnen de 2 s (eerst 8 m: dan werden ze hooguit argwanend). De knop 2 s vasthouden binnen 1,6 m van Lâm; loslaten begint opnieuw (voorstel) |
 | Snelheid van merken | Van 0 naar 1 in 1,5 s bij een verdachte handeling dichtbij en midden in de blik; aan de rand of ver weg 4 s; zakt 0,15 per seconde |
 | De massa | Kijkers merken Đức in de drukte aan 40% van de snelheid |
 | Regen en nacht | Bereik tot 60% bij een volle bui; 70% 's nachts buiten het licht van lampen |

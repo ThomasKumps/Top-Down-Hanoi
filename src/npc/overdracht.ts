@@ -14,8 +14,8 @@ export const OVERDRACHT_S = 2;
 /** Zo dicht bij Lâm kan Đức de envelop geven. */
 export const OVERDRACHT_AFSTAND = 1.6;
 /** Lâm staat zoveel meter verderop dan het stalletje (voorstel): buiten de korte kegel van etende
- *  klanten, binnen die van rusteloze (8 m × 1,25 = 10 m). */
-export const LAM_VERDER = 8;
+ *  klanten, dichtbij genoeg dat rusteloze klanten (bereik 10 m) het binnen 2 s echt zien. */
+export const LAM_VERDER = 5;
 
 export type Overdracht = {
   lam: InWereld;

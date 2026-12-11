@@ -77,7 +77,7 @@ describe('proefscène De overdracht (10.4 stap 5)', () => {
     for (const w of kijkers) expect(stand(w.m)).toBe('rustig');
   });
 
-  it('rusteloze klanten kijken naar Đức en zien de overdracht', () => {
+  it('rusteloze klanten kijken naar Đức en zien de overdracht (gezien)', () => {
     const s = scene();
     s.klanten.rustTot = 0;
     s.klanten.eten = false;
@@ -88,10 +88,9 @@ describe('proefscène De overdracht (10.4 stap 5)', () => {
       stapGroep(s.klanten, duc, 100 + t, 0.05);
       stapKijkers(s.klanten.leden, duc, rust, { regen: 0, donker: 0 }, vrij, 0.05);
     }
-    // Net niet klaar (1,9 s): hoe ver zijn ze dan met merken?
-    geef(s, 1.9, 102);
-    const voor = s.klanten.leden.map((w) => w.m.waarde);
-    expect(Math.max(...voor)).toBeGreaterThan(0.5);
+    geef(s, OVERDRACHT_S + 0.2, 102);
+    expect(s.o.klaar).toBe(true);
+    expect(s.o.gezienDoor.length).toBeGreaterThan(0);
     expect(s.o.lam.m.waarde).toBe(0);
   });
 });

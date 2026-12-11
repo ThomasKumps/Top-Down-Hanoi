@@ -68,7 +68,7 @@ src/
              (`eetplekken`: krukjes met tafeltje) laten haar zakken; `dektDuc`: achter zijn klanten telt Đức voor
              anderen als massa. `npc.klanten`, `game.klantActie` → actieknop Tell/Eat (Controls.tsx).
              overdracht.ts (puur, 10.4 stap 5): proefscène De overdracht: `zetOverdracht` (Mark en Jodie aan het
-             dichtste eetstalletje, Lâm als kijker `contact` (merkt nooit iets) 8 m verder in een deuropening),
+             dichtste eetstalletje, Lâm als kijker `contact` (merkt nooit iets) 5 m verder in een deuropening),
              `stapOverdracht` (actieknop 2 s vasthouden: `buttons.actionHeld`, loslaten = opnieuw), `geeft` = verdachte
              handeling voor stapKijkers, `gezienDoor`. `npc.overdracht`; `game.klantActie` 'geef' → "Hold: hand over".
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
