@@ -17,5 +17,6 @@ EXTERNAL spoor(naam)
 
 INCLUDE test.ink
 INCLUDE hanh.ink
+INCLUDE gids.ink
 
 -> END

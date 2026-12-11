@@ -62,6 +62,10 @@ src/
              kijkers.ts: `npc.kijkers` (≤ 6), `stapKijkers` in Game.tsx (zicht + merken + draaien; `game.donker` = lampniveau);
              Kegels.tsx: alle kegels als één mesh (stralen × ringen, hoogte volgt rijweg/stoep, vertex-alfa, additief),
              kleur per stand; eenvoudige figuren (InstancedMesh). Testpaneel Zicht: kijkers neerzetten, `game.kegels`, `game.verdachtProef`.
+             klanten.ts (puur, 10.1): `Klantengroep` met één aandacht 0–1 (stijgt > 6 m van Đức, rusteloos ≥ 0,5:
+             kegel langer en naar Đức, volgen > 15 m); `vertel` (Ink `gids_verhaal`, ink/gids.ink) en `zetAanTafel`
+             (`eetplekken`: krukjes met tafeltje) laten haar zakken; `dektDuc`: achter zijn klanten telt Đức voor
+             anderen als massa. `npc.klanten`, `game.klantActie` → actieknop Tell/Eat (Controls.tsx).
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
   game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut

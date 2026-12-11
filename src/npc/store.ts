@@ -4,12 +4,13 @@ import type { Eigenaar } from './owners';
 import type { Groepjes } from './crowds';
 import type { Persoon } from './personen';
 import type { InWereld } from './kijkers';
+import type { Klantengroep } from './klanten';
 
 /** Levende voetgangers en scooters; de spellus werkt ze bij, Pedestrians.tsx en Traffic.tsx tekenen ze. */
 /** Een scheldwolkje boven iemands hoofd tot spelseconde `tot`. */
 export type Wolkje = { x: number; z: number; van: number; tot: number };
 
-export const npc: { peds: Ped[]; verkeer: Traffic | null; wolkjes: Wolkje[]; eigenaars: Eigenaar[]; groepjes: Groepjes | null; personen: Persoon[]; kijkers: InWereld[] } = {
+export const npc: { peds: Ped[]; verkeer: Traffic | null; wolkjes: Wolkje[]; eigenaars: Eigenaar[]; groepjes: Groepjes | null; personen: Persoon[]; kijkers: InWereld[]; klanten: Klantengroep | null } = {
   peds: [],
   verkeer: null,
   wolkjes: [],
@@ -17,6 +18,7 @@ export const npc: { peds: Ped[]; verkeer: Traffic | null; wolkjes: Wolkje[]; eig
   groepjes: null,
   personen: [],
   kijkers: [],
+  klanten: null,
 };
 
 export const MAX_WOLKJES = 8;

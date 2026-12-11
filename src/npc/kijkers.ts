@@ -27,11 +27,14 @@ export function stapKijkers(
   o: { regen: number; donker: number },
   vrij: Vrij,
   dt: number,
+  /** Đức staat achter zijn eigen klanten: voor andere kijkers in de massa (10.1). */
+  dekking = false,
 ): { id: number; soort: KijkerSoort; wat: Gebeurtenis }[] {
   const uit: { id: number; soort: KijkerSoort; wat: Gebeurtenis }[] = [];
   for (const w of lijst) {
     const blik = zie(w.k, duc.x, duc.z, bereikVan(w, o), vrij);
-    for (const wat of stapMerken(w.m, w.k.soort, blik, doen, dt)) uit.push({ id: w.id, soort: w.k.soort, wat });
+    const d = dekking && w.k.soort !== 'klant' ? { ...doen, massa: true } : doen;
+    for (const wat of stapMerken(w.m, w.k.soort, blik, d, dt)) uit.push({ id: w.id, soort: w.k.soort, wat });
     w.k.yaw = draai(w.k.yaw, kijkDoel(w.k, w.m, duc.x, duc.z, w.eigenYaw), dt);
   }
   return uit;

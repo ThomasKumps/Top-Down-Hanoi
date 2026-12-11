@@ -8,6 +8,7 @@ import { JUBILEUM_PER_MAAND, jubileumNiveau } from '../world/jubilee';
 import { game, focus } from '../game/state';
 import { npc } from '../npc/store';
 import { MAX_KIJKERS, nieuweKijker } from '../npc/kijkers';
+import { nieuweGroep, rusteloos } from '../npc/klanten';
 import { stand as merkStand } from '../npc/merken';
 import type { KijkerSoort } from '../npc/zicht';
 import { MAX_SCOOTERS } from '../npc/traffic';
@@ -587,7 +588,9 @@ function MeterSectie() {
 const PROEF_KIJKERS: [KijkerSoort, string][] = [['klant', 'Klant'], ['bewaker', 'Bewaker'], ['agent', 'Agent'], ['doelwit', 'Doelwit']];
 function ZichtSectie() {
   const info = useGameValue(() =>
-    npc.kijkers.map((w) => `${w.k.soort} ${merkStand(w.m)} ${w.m.waarde.toFixed(2)}`).join(' · ') + `|${game.kegels}|${game.verdachtProef}`,
+    npc.kijkers.map((w) => `${w.k.soort} ${merkStand(w.m)} ${w.m.waarde.toFixed(2)}`).join(' · ') +
+      `|${game.kegels}|${game.verdachtProef}|` +
+      (npc.klanten ? `Klanten: aandacht ${npc.klanten.aandacht.toFixed(2)}, ${npc.klanten.eten ? 'eten' : rusteloos(npc.klanten) ? 'rusteloos' : 'bezig'}${npc.klanten.volgen ? ', volgen' : ''}` : ''),
   );
   const k = { ...knop, height: 26, fontSize: 12, flex: 1, minWidth: 0 };
   const aan = (b: boolean) => (b ? { background: 'rgba(243,238,226,0.35)' } : {});
@@ -599,12 +602,24 @@ function ZichtSectie() {
     if (npc.kijkers.length >= MAX_KIJKERS) npc.kijkers.shift();
     npc.kijkers.push(nieuweKijker(soort, x, z, yaw + Math.PI));
   };
-  const [lijst] = info.split('|');
+  const [lijst, , , klantInfo] = info.split('|');
+  const klanten = () => {
+    // Twee klanten 3 m vóór Đức, kijkend naar een punt 3 m verder (een gevel, de etalage)
+    const f = focus(game);
+    const yaw = game.mode === 'rijden' ? game.scooter.yaw : game.duc.yaw;
+    const g = nieuweGroep(f.x + Math.sin(yaw) * 3, f.z + Math.cos(yaw) * 3, { x: f.x + Math.sin(yaw) * 6, z: f.z + Math.cos(yaw) * 6 });
+    npc.kijkers = npc.kijkers.filter((w) => !npc.klanten?.leden.includes(w)).slice(-(MAX_KIJKERS - g.leden.length));
+    npc.kijkers.push(...g.leden);
+    npc.klanten = g;
+  };
   return (
     <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
       <div style={{ ...rij, fontWeight: 600 }}>Zicht (kijkers)</div>
       <div style={rij}>
-        {PROEF_KIJKERS.map(([soort, naam]) => (
+        <button style={{ ...k, padding: '0 4px' }} onClick={klanten}>
+          Klanten
+        </button>
+        {PROEF_KIJKERS.filter(([s]) => s !== 'klant').map(([soort, naam]) => (
           <button key={soort} style={{ ...k, padding: "0 4px" }} onClick={() => zet(soort)}>
             {naam}
           </button>
@@ -617,10 +632,17 @@ function ZichtSectie() {
         <button style={{ ...k, ...aan(game.verdachtProef) }} onClick={() => (game.verdachtProef = !game.verdachtProef)}>
           Verdacht doen
         </button>
-        <button style={k} onClick={() => (npc.kijkers = [])}>
+        <button
+          style={k}
+          onClick={() => {
+            npc.kijkers = [];
+            npc.klanten = null;
+          }}
+        >
           Weg
         </button>
       </div>
+      {klantInfo && <div style={{ fontSize: 11 }}>{klantInfo}</div>}
       <div style={{ fontSize: 11, opacity: 0.8 }}>{lijst || 'Geen kijkers. Ze komen 5 m vóór Đức te staan en kijken naar hem.'}</div>
     </div>
   );

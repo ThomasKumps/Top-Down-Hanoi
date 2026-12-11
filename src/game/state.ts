@@ -73,6 +73,8 @@ export type GameState = {
   /** 0 overdag, 1 's nachts (lampniveau uit sky.ts): de blik reikt dan minder ver (10.1). */
   donker: number;
   verdachtProef: boolean;
+  /** Wat de actieknop nu bij de klanten doet (10.1): vertellen of aan tafel zetten. */
+  klantActie: null | 'vertel' | 'eten';
   /**
    * Verhouding (−2 … +2) met een gastheer zonder eigen meter (Delacroix, Chính): de scène bepaalt
    * ze (9.5). Bà Hạnh en Bảo volgen OG en NG (`verhoudingVan` in tafel/theetekens.ts).
@@ -144,6 +146,7 @@ export function createGameState(): GameState {
     kegels: true,
     donker: 0,
     verdachtProef: false,
+    klantActie: null,
     verhouding: {},
     doel: null,
     verzoek: { slapen: false, bewaren: false },

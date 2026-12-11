@@ -59,7 +59,8 @@ export function Controls() {
   const canMount = useGameValue((g) => g.canMount);
   const pakbaar = useGameValue((g) => g.pakbaar !== null);
   const praat = useGameValue((g) => g.praatbaar !== null);
-  const actief = mode === 'rijden' || canMount || pakbaar || praat;
+  const klant = useGameValue((g) => g.klantActie);
+  const actief = mode === 'rijden' || canMount || pakbaar || praat || klant !== null;
   const right = 'calc(20px + env(safe-area-inset-right))';
   return (
     <>
@@ -76,7 +77,7 @@ export function Controls() {
         }}
         onTap={() => (buttons.action = true)}
       >
-        {mode === 'rijden' ? 'Get off' : praat ? 'Talk' : canMount ? 'Ride' : pakbaar ? 'Take' : 'Action'}
+        {mode === 'rijden' ? 'Get off' : praat ? 'Talk' : klant === 'vertel' ? 'Tell' : klant === 'eten' ? 'Eat' : canMount ? 'Ride' : pakbaar ? 'Take' : 'Action'}
       </TapButton>
       {/* Claxon: kleine knop rechts boven */}
       <TapButton

@@ -26,6 +26,7 @@ import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
 import { npc, scheld } from '../npc/store';
 import { stapKijkers } from '../npc/kijkers';
+import { dektDuc, eetplekken, EETPLEK_AFSTAND, GIDS_KNOOP, stapGroep, VERTEL_AFSTAND, vertel, zetAanTafel } from '../npc/klanten';
 import { lichtOp } from '../world/sky';
 import { MAX_SCOOTERS, RUZIE_TIJD, VAL_TIJD, createTraffic, fillTraffic, placeXeOm, spelerTegenVerkeer, stepTraffic } from '../npc/traffic';
 import { DUC_STRAAL } from './sim';
@@ -46,6 +47,7 @@ export const START_S = 106;
  */
 export function Game({ layout }: { layout: Layout }) {
   const colliders = useMemo(() => buildColliders(layout), [layout]);
+  const eten = useMemo(() => eetplekken(layout), [layout]);
   const vrij = useMemo(() => (x: number, z: number) => !colliders.clampToWalkable(x, z, 0).moved, [colliders]);
   // Tijdens het renderen, zodat Personen.tsx (later in de boom) ze meteen ziet
   useMemo(() => {
@@ -246,6 +248,19 @@ export function Game({ layout }: { layout: Layout }) {
       if (dialoogNu().actief) praatMet.current = pers;
       actie = false;
     }
+    // Klanten (10.1): vertellen, of aan een eetplek zetten als er een vlakbij is
+    const kg = npc.klanten;
+    const bijKlanten = !!kg && game.mode === 'lopen' && !praat && !pers && kg.leden.some((w) => Math.hypot(w.k.x - game.duc.x, w.k.z - game.duc.z) < VERTEL_AFSTAND);
+    const plek = bijKlanten && !kg!.eten ? eten.find((p) => Math.hypot(p.x - game.duc.x, p.z - game.duc.z) < EETPLEK_AFSTAND) : undefined;
+    game.klantActie = !bijKlanten ? null : plek ? 'eten' : 'vertel';
+    if (actie && kg && game.klantActie) {
+      if (plek) zetAanTafel(kg, plek, game.time);
+      else {
+        vertel(kg, game.time);
+        startGesprek(GIDS_KNOOP);
+      }
+      actie = false;
+    }
     const t = npc.verkeer;
     game.pakbaar = t && game.mode === 'lopen' ? pakbareScooter(t, game, OPSTAP_AFSTAND) : null;
     if (actie && t && game.pakbaar !== null) {
@@ -328,6 +343,7 @@ export function Game({ layout }: { layout: Layout }) {
     }
     // Kijkers (hoofdstuk 10): wat ze zien van wat Đức doet. Gebeurtenissen zijn voor hoofdstuk 11.
     game.donker = lichtOp(uur(game.clock)).lampen;
+    if (npc.klanten) stapGroep(npc.klanten, f, game.time, dt, (x, z) => colliders.resolve(x, z, 0.25));
     if (npc.kijkers.length)
       stapKijkers(
         npc.kijkers,
@@ -336,6 +352,7 @@ export function Game({ layout }: { layout: Layout }) {
         { regen: game.weer.regen, donker: game.donker },
         vrij,
         dt,
+        dektDuc(npc.klanten, f.x, f.z),
       );
     stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1), isSpoor && game.trein.opgeruimd > 0, game.weer.regen);
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn

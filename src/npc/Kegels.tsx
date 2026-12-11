@@ -16,8 +16,8 @@ const RINGEN = 6;
 /** Net boven rijweg (0) en stoep (0,12): zoals de lichtvlekken uit hoofdstuk 6. */
 const BOVEN_RIJWEG = 0.04;
 const BOVEN_STOEP = 0.16;
-/** Doorzichtigheid per stand (10.2, voorstel): rustig heel zacht, argwanend duidelijker. */
-export const KEGEL_ALFA = { rustig: 0.22, argwanend: 0.4, gezien: 0.55 } as const;
+/** Doorzichtigheid per stand (10.2, voorstel): rustig zacht maar leesbaar op een beschaduwde rijweg, argwanend duidelijker. */
+export const KEGEL_ALFA = { rustig: 0.5, argwanend: 0.55, gezien: 0.65 } as const;
 const KLEUR = {
   rustig: new THREE.Color(PALETTE.stad.hoofd),
   argwanend: new THREE.Color(PALETTE.familie.hoofd),
@@ -77,7 +77,7 @@ export function Kegels({ layout }: { layout: Layout }) {
       const st = stand(w.m);
       const c = KLEUR[st];
       // Helderder naarmate hij meer merkt (geen balkje, 10.2)
-      const alfa = KEGEL_ALFA[st] * (st === 'rustig' ? 0.7 + 0.6 * w.m.waarde : 1);
+      const alfa = KEGEL_ALFA[st] * (st === 'rustig' ? 0.8 + 0.4 * w.m.waarde : 1);
       const bereik = bereikVan(w, o);
       const half = (w.k.hoek * Math.PI) / 360;
       pos.setXYZ(b, w.k.x, hoogte(w.k.x, w.k.z), w.k.z);

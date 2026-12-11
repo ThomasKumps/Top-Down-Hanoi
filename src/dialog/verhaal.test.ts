@@ -4,6 +4,7 @@ import { leesInkMap } from './inkPlugin';
 import { beschrijfFout, controleerVerhaal, MAX_KEUZE, MAX_ZIN } from './controle';
 import { METERS } from './story';
 import { PERSOON_KNOOP } from '../npc/personen';
+import { GIDS_KNOOP } from '../npc/klanten';
 
 const EXTERN = 'EXTERNAL meter(n)\nEXTERNAL verschuif(n, s)\nEXTERNAL weer()\n';
 
@@ -18,7 +19,7 @@ describe('het verhaal in ink/ (7.4 stap 6)', () => {
   it('elke knoop is bereikbaar en eindigt; sprekers, uitdrukkingen en lengtes kloppen', () => {
     const bronnen = leesInkMap('ink');
     const json = compileerInk(bronnen).json!;
-    const fouten = controleerVerhaal(json, { meters: METERS, startKnopen: Object.values(PERSOON_KNOOP), bronnen });
+    const fouten = controleerVerhaal(json, { meters: METERS, startKnopen: [...Object.values(PERSOON_KNOOP), GIDS_KNOOP], bronnen });
     expect(fouten.map(beschrijfFout)).toEqual([]);
   });
 });
