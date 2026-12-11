@@ -18,6 +18,7 @@ import { bel, treinHoorn, treinRommel } from './trainSound';
 import { pakScooter, laatScooterStaan, pakbareScooter, repStraat } from './steal';
 import { leesMeters } from './meters';
 import { leesMaandStand, naKlok, wachtendeMaand } from './maandSpel';
+import { leesLot } from '../lot/lot';
 import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn';
 import { dialoogNu, laadVerhaal, neemKnoopUit, startGesprek } from '../dialog/dialoog';
 import { beginBij, laadMissies, missieGebeurtenis, stapMissies, volgendeKnoop, volgLampion } from '../missie/spel';
@@ -119,6 +120,7 @@ export function Game({ layout }: { layout: Layout }) {
       game.maandStand = leesMaandStand(save.maandStand);
       laadVerhaal(save.verhaal);
       laadMissies(game, save.missie);
+      game.lot = leesLot(save.lot);
       game.doel = save.doel;
       game.laatstBewaard = save.savedAt;
     }

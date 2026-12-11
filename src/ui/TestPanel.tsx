@@ -33,6 +33,7 @@ import { doeHandeling, openTafel, sluitTafel, useTafel } from '../tafel/tafel';
 import { GASTHEER_METER, theetekens, verhoudingVan } from '../tafel/theetekens';
 import { PERSONAGES, personage } from '../dialog/personages';
 import { herstelVerhaal, meldingen, startGesprek, useDialoog } from '../dialog/dialoog';
+import { kanVragen, kieuGroep, lot, nieuwLot, stokje, vraagNu, VRAGEN } from '../lot/lot';
 
 const paneel: CSSProperties = {
   position: 'fixed',
@@ -537,6 +538,7 @@ function InkSectie({ settings, layout }: { settings: WorldSettings; layout: Layo
         ))
       )}
       <MeterSectie />
+      <LotSectie seed={layout.seed} />
       <MaandregelSectie />
       <ZichtSectie layout={layout} />
       <MissieSectie layout={layout} />
@@ -591,6 +593,43 @@ function MeterSectie() {
         Geld op het scherm: {geldTekst(w.meter('geld'))}
       </div>
     </>
+  );
+}
+
+/** Lotsysteem (hoofdstuk 12, stap 2): wat Xin xăm en Bói Kiều nu zouden zeggen. */
+function LotSectie({ seed }: { seed: number }) {
+  const stand = useGameValue((g) =>
+    JSON.stringify([g.meters, g.clock.maand, g.clock.dag, g.lot, g.maandStand.verloop.klussen.laatste]),
+  );
+  const c = game.clock;
+  const mag = kanVragen(game.lot, c);
+  const l = game.lot.laatst;
+  return (
+    <div data-stand={stand}>
+      <div style={{ ...rij, fontWeight: 600, marginTop: 8 }}>
+        <span style={{ flex: 1 }}>Lot</span>
+        <button style={{ ...knop, height: 26, fontSize: 12 }} onClick={() => (game.lot = nieuwLot())}>
+          Vergeet vraag
+        </button>
+      </div>
+      {VRAGEN.map((v) => (
+        <div key={v} style={rij}>
+          <span style={{ flex: 1 }}>
+            Xin xăm <b>{v}</b>: {lot(game.meters, v)} <span style={{ opacity: 0.6 }}>· stokje {stokje(seed, c.maand, c.dag, v)}</span>
+          </span>
+          <button style={{ ...knop, height: 26, fontSize: 12, opacity: mag ? 1 : 0.4 }} onClick={() => vraagNu(game.lot, c, v)}>
+            Vraag
+          </button>
+        </div>
+      ))}
+      <div style={{ ...rij, opacity: 0.8, fontSize: 12 }}>
+        {mag ? 'Vandaag nog geen vraag' : `Vandaag al gevraagd${l ? ` (${l.vraag})` : ''}: morgen weer`}
+      </div>
+      <div style={rij}>
+        Bói Kiều: <b>{kieuGroep(game.meters, game.maandStand.verloop.klussen.laatste)}</b>
+        <span style={{ opacity: 0.6, fontSize: 12 }}>(laatste klus: {game.maandStand.verloop.klussen.laatste ?? 'geen'})</span>
+      </div>
+    </div>
   );
 }
 

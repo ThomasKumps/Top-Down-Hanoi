@@ -9,6 +9,7 @@ import { newTrein, type TreinState } from './train';
 import { DROOG, type Weer, type WeerPlan } from './weather';
 import { nieuweMissies, type Missies } from '../missie/model';
 import { MISSIES } from '../missie/missies';
+import { nieuwLot, type LotStand } from '../lot/lot';
 
 export type Mode = 'lopen' | 'rijden';
 
@@ -71,6 +72,8 @@ export type GameState = {
   /** Hoofdstuk 11: de stand van elke missie, en knopen die wachten tot er geen gesprek loopt. */
   missies: Missies;
   missieRij: string[];
+  /** Hoofdstuk 12: de laatste vraag in de tempel (één per speldag). */
+  lot: LotStand;
   /** Welke missiestap de lampion het laatst kreeg (`missie:stap`). */
   missieDoelSleutel: string;
   /** Ink `# notitie:` (11.1): afspraken en schulden, de laatste 12. */
@@ -156,6 +159,7 @@ export function createGameState(): GameState {
     maandStand: nieuweMaandStand(),
     missies: nieuweMissies(MISSIES),
     missieRij: [],
+    lot: nieuwLot(),
     missieDoelSleutel: '',
     notities: [],
     maandWissel: 0,

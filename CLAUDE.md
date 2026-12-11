@@ -162,6 +162,11 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              Deadline: `naKlok` → `dagVoorbij` (spel.ts) zet mislukkingsknopen in de rij; na de laatste dag wacht de
              maandafsluiting (`game.maandWacht`) tot ze gespeeld zijn (`wachtendeMaand`, Game.tsx).
              Save: `missieSave`/`laadMissies` (spel.ts) via save.ts `missie`; een praatstap zet haar knoop weer in de rij.
+  lot/       Lotsysteem (hoofdstuk 12). lot.ts (puur): Xin xăm `lot(meters, vraag)` (thanh/ti/huis → Th/Tí/Bu,
+             banden ongunstig 0–3 / gemiddeld 4–5 / gunstig 6–10), Bói Kiều `kieuGroep(meters, laatsteKlus)`
+             (rustig / onrust_og|ng / gevaar_og|ng), `stokje` (1–100, seed+maand+dag+vraag), `schudDuur` (1,5–3 s),
+             `LotStand` = één vraag per speldag (`kanVragen`/`vraagNu`, `game.lot`, in de save via `leesLot`).
+             Verandert nooit een meter. Testpaneel: Lot.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 
