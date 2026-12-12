@@ -31,6 +31,7 @@ import { Hud } from './ui/Hud';
 import { Kegels } from './npc/Kegels';
 import { MaandScherm } from './ui/MaandScherm';
 import { Titel } from './ui/Titel';
+import { Bewaard } from './ui/Bewaard';
 import { Notebook } from './ui/Notebook';
 import { EdgeArrow, TargetMarker } from './player/TargetMarker';
 import { useGameValue } from './ui/useGameValue';
@@ -91,6 +92,7 @@ export function App() {
       <MaandScherm />
       <Titel plek={layout.street.def.id} />
       <Notebook layout={layout} />
+      <Bewaard />
       <TestPanel settings={settings} onChange={setSettings} layout={layout} />
       <OsmAttributie />
       <DraaiMelding />

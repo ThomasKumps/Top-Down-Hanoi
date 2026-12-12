@@ -65,6 +65,8 @@ export type GameState = {
   pauzeMenu: boolean;
   /** Het titelscherm (14.1) staat open: klok stil, niet bewaren. */
   titel: boolean;
+  /** Telt de keren dat het spel zichtbaar bewaarde (slapen, maandbegin): ui/Bewaard.tsx toont *Saved* (14.1). */
+  bewaardTeken: number;
   /** De meters (hoofdstuk 9, game/meters.ts); Ink leest en verschuift ze (7.1). */
   meters: Meters;
   /** Speldag (maand × 3 + dag) waarop een daad in de straat het laatst Rep kostte (9.1: hooguit één per dag). */
@@ -157,6 +159,7 @@ export function createGameState(): GameState {
     pauze: false,
     pauzeMenu: false,
     titel: true,
+    bewaardTeken: 0,
     meters: startMeters(),
     repStraatDag: -1,
     maandStand: nieuweMaandStand(),

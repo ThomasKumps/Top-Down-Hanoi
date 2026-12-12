@@ -12,6 +12,9 @@ import { MISSIES } from '../missie/missies';
 import { missiePlekken } from '../missie/plekken';
 import { bezoekNu, kanBezoeken, notitieRegel, stapDoel } from '../missie/spel';
 import { dialoogNu } from '../dialog/dialoog';
+import { useVolume, zetVolume } from '../core/volume';
+import { herstelMaandbegin, maandbeginnen, saveGame, stopBewaren } from '../game/save';
+import { herlaad } from './Titel';
 
 const P = PALETTE;
 
@@ -72,6 +75,73 @@ const blad: CSSProperties = {
   overflow: 'hidden',
 };
 
+/**
+ * Het tabblad Menu (14.1): Graphics, Sound, Restart month, Title screen. Geen apart pauzemenu:
+ * het notitieboek zet de klok al stil.
+ */
+function MenuBlad({ layout }: { layout: Layout }) {
+  const plek = layout.street.def.id;
+  const volume = useVolume();
+  const maand = useGameValue((g) => g.clock.maand);
+  const [vraag, setVraag] = useState(false);
+  const kanOpnieuw = useMemo(() => maandbeginnen(plek).includes(maand), [plek, maand]);
+  const opnieuw = () => {
+    if (!herstelMaandbegin(plek, maand)) return;
+    stopBewaren(); // anders bewaart pagehide het spel van nu er weer overheen
+    herlaad('verder');
+  };
+  const naarTitel = () => {
+    game.laatstBewaard = saveGame(game, layout.seed, game.doel, plek).savedAt;
+    stopBewaren();
+    location.reload(); // zonder startteken: het titelscherm, met Continue
+  };
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', fontSize: 14 }}>
+      <Graphics />
+      <div style={{ marginTop: 14 }}>
+        <div style={{ fontSize: 13, marginBottom: 4 }}>Sound</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            value={Math.round(volume * 100)}
+            onChange={(e) => zetVolume(Number(e.target.value) / 100)}
+            style={{ flex: 1, accentColor: P.stad.basis }}
+            aria-label="Sound"
+          />
+          <span style={{ width: 40, textAlign: 'right', fontSize: 13 }}>{Math.round(volume * 100)} %</span>
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+        {vraag ? (
+          <>
+            <span style={{ fontSize: 13 }}>You lose everything since Thursday morning.</span>
+            <button style={bezoekKnop} onClick={opnieuw}>
+              Restart
+            </button>
+            <button style={{ ...bezoekKnop, background: 'transparent', color: P.stad.basis, textDecoration: 'underline' }} onClick={() => setVraag(false)}>
+              Not yet
+            </button>
+          </>
+        ) : (
+          <>
+            {kanOpnieuw && (
+              <button style={bezoekKnop} onClick={() => setVraag(true)}>
+                Restart month
+              </button>
+            )}
+            <button style={bezoekKnop} onClick={naarTitel}>
+              Title screen
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Kwaliteit (6.1): de speler kiest; het spel schakelt nooit vanzelf. */
 function Graphics() {
   const k = useKwaliteit();
@@ -86,7 +156,7 @@ function Graphics() {
     fontSize: 13,
   });
   return (
-    <div style={{ marginTop: 12 }}>
+    <div style={{ marginTop: 4 }}>
       <div style={{ fontSize: 13, marginBottom: 4 }}>Graphics</div>
       <div style={{ display: 'flex', gap: 6 }}>
         <button style={knop(k === 'hoog')} onClick={() => zetKwaliteit('hoog')}>
@@ -117,7 +187,7 @@ function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
     JSON.stringify({ m: MISSIES.map((d) => notitieRegel(g, d.id)), l: g.missies.lopend, s: g.missies.stap, n: g.notities }),
   );
   const { m: regels, n: notities } = JSON.parse(maand) as { m: (ReturnType<typeof notitieRegel>)[]; n: { maand: number; tekst: string }[] };
-  const [blad2, setBlad2] = useState<'maand' | 'kaart'>('maand');
+  const [blad2, setBlad2] = useState<'maand' | 'kaart' | 'menu'>('maand');
   // Het ziekenhuisbezoek (13.1): op de laatste speldag kan Đức zelf gaan; daarna eindigt de maand
   const bezoek = useGameValue((g) => (dialoogNu().actief ? null : kanBezoeken(g)));
   const [bevestig, setBevestig] = useState(false);
@@ -195,7 +265,6 @@ function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
               </div>
             ))}
           </div>
-          <Graphics />
           <button
             style={{ marginTop: 12, width: '100%', height: 36, borderRadius: 6, border: 'none', background: P.stad.basis, color: P.westerlingen.hoofd, font: 'inherit' }}
             onClick={onClose}
@@ -206,7 +275,7 @@ function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
         {/* Rechterblad: deze maand (11.1) of de stadskaart */}
         <div style={{ ...blad, flex: 1, display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
-            {(['maand', 'kaart'] as const).map((b) => (
+            {(['maand', 'kaart', 'menu'] as const).map((b) => (
               <button
                 key={b}
                 onClick={() => setBlad2(b)}
@@ -221,10 +290,11 @@ function Pages({ layout, onClose }: { layout: Layout; onClose: () => void }) {
                   fontSize: 13,
                 }}
               >
-                {b === 'maand' ? 'This month' : 'Map'}
+                {b === 'maand' ? 'This month' : b === 'kaart' ? 'Map' : 'Menu'}
               </button>
             ))}
           </div>
+          {blad2 === 'menu' && <MenuBlad layout={layout} />}
           {blad2 === 'maand' && (
             <div style={{ flex: 1, overflowY: 'auto', fontSize: 14 }}>
               {regels.every((r) => !r) && <div style={{ opacity: 0.6 }}>Nothing yet. Somebody will call.</div>}

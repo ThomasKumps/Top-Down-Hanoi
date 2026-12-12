@@ -1,4 +1,4 @@
-import { audio } from '../game/horn';
+import { audio, uitgang } from '../game/horn';
 
 /** Zacht tikje als een zin volledig staat (7.2); geen stemmen (1.9). */
 export function tik() {
@@ -10,7 +10,7 @@ export function tik() {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.035, t + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-    g.connect(ctx.destination);
+    g.connect(uitgang(ctx));
     const o = ctx.createOscillator();
     o.type = 'sine';
     o.frequency.setValueAtTime(1900, t);

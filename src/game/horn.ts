@@ -1,3 +1,4 @@
+import { opVolume, volumeNu } from '../core/volume';
 /** Hoe ver de claxon reikt (m, voorstel). */
 export const CLAXON_BEREIK = 9;
 
@@ -46,6 +47,23 @@ export function audio(): AudioContext | null {
   }
 }
 
+let meester: GainNode | null = null;
+/**
+ * De uitgang van alle klanken (14.1): één versterker met het volume uit het menu. Alles wat
+ * klinkt, verbindt hiermee en niet rechtstreeks met `destination`.
+ */
+export function uitgang(a: AudioContext): AudioNode {
+  if (!meester || meester.context !== a) {
+    meester = a.createGain();
+    meester.gain.value = volumeNu();
+    meester.connect(a.destination);
+  }
+  return meester;
+}
+opVolume(() => {
+  if (meester) meester.gain.setTargetAtTime(volumeNu(), meester.context.currentTime, 0.05);
+});
+
 /** Volume van de omgeving tijdens een gesprek (7.1: zachter, niet weg; voorstel). */
 export const OMGEVING_IN_GESPREK = 0.35;
 /** Volume van de omgeving aan tafel (8.1 en 1.9: de stilte, bijna niets; voorstel). */
@@ -67,7 +85,7 @@ let bus: GainNode | null = null;
 export function omgevingBus(a: AudioContext): AudioNode {
   if (!bus || bus.context !== a) {
     bus = a.createGain();
-    bus.connect(a.destination);
+    bus.connect(uitgang(a));
   }
   return bus;
 }

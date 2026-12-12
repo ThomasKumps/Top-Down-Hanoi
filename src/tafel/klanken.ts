@@ -1,4 +1,4 @@
-import { audio } from '../game/horn';
+import { audio, uitgang } from '../game/horn';
 import type { Klank } from './handelingen';
 
 /**
@@ -34,7 +34,7 @@ function schenk(a: AudioContext, t: number) {
   g.gain.exponentialRampToValueAtTime(0.09, t + 0.08);
   g.gain.setValueAtTime(0.09, t + duur - 0.2);
   g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
-  bron.connect(f).connect(g).connect(a.destination);
+  bron.connect(f).connect(g).connect(uitgang(a));
   bron.start(t);
 }
 
@@ -51,7 +51,7 @@ function tik(a: AudioContext, t: number) {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(v, t + 0.003);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-    o.connect(g).connect(a.destination);
+    o.connect(g).connect(uitgang(a));
     o.start(t);
     o.stop(t + 0.1);
   }
@@ -68,7 +68,7 @@ function papier(a: AudioContext, t: number) {
   g.gain.exponentialRampToValueAtTime(0.03, t + 0.15);
   g.gain.setValueAtTime(0.03, t + duur - 0.3);
   g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
-  bron.connect(f).connect(g).connect(a.destination);
+  bron.connect(f).connect(g).connect(uitgang(a));
   bron.start(t);
 }
 
@@ -101,7 +101,7 @@ function gong(a: AudioContext, t: number) {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(v, t + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
-    o.connect(g).connect(a.destination);
+    o.connect(g).connect(uitgang(a));
     o.start(t);
     o.stop(t + duur + 0.05);
   }
@@ -122,7 +122,7 @@ function ratel(a: AudioContext, t: number) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(0.12, t + 0.002);
   g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
-  bron.connect(f).connect(g).connect(a.destination);
+  bron.connect(f).connect(g).connect(uitgang(a));
   bron.start(t);
 }
 
@@ -139,7 +139,7 @@ function val(a: AudioContext, t: number) {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(v, t + 0.003);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-    o.connect(g).connect(a.destination);
+    o.connect(g).connect(uitgang(a));
     o.start(t);
     o.stop(t + 0.13);
   }
@@ -173,7 +173,7 @@ export function startZiekenhuisGeluid(plek: 'gang' | 'raam'): () => void {
     const t = a.currentTime + 0.01;
     uit.gain.setValueAtTime(0.0001, t);
     uit.gain.exponentialRampToValueAtTime(1, t + 0.8);
-    uit.connect(a.destination);
+    uit.connect(uitgang(a));
     // Zoem: 100 Hz (twee keer de netfrequentie) met boventonen, gedempt
     for (const [freq, v] of [
       [100, 0.012],
@@ -242,7 +242,7 @@ export function speelHoest() {
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(v, t + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
-      bron.connect(f).connect(g).connect(a.destination);
+      bron.connect(f).connect(g).connect(uitgang(a));
       bron.start(t);
     }
   } catch {
@@ -268,7 +268,7 @@ export function speelBedKlank(k: 'boek' | 'blad' | 'stap' | 'papier') {
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(k === 'boek' ? 0.22 : 0.08, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
-      bron.connect(f).connect(g).connect(a.destination);
+      bron.connect(f).connect(g).connect(uitgang(a));
       bron.start(t);
       return;
     }
@@ -284,7 +284,7 @@ export function speelBedKlank(k: 'boek' | 'blad' | 'stap' | 'papier') {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.05, t + 0.05);
     g.gain.exponentialRampToValueAtTime(0.0001, t + duur);
-    bron.connect(f).connect(g).connect(a.destination);
+    bron.connect(f).connect(g).connect(uitgang(a));
     bron.start(t);
   } catch {
     /* geen geluid */

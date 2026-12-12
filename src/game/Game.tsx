@@ -242,6 +242,7 @@ export function Game({ layout }: { layout: Layout }) {
       game.verzoek.slapen = false;
       endDay(game.clock);
       game.verzoek.bewaren = true;
+      game.bewaardTeken += 1; // slapen bewaart, en zegt het (14.1)
     }
     // Na de laatste speldag: de maandregels (9.1)
     naKlok(game, maandVoor, dagVoor);
@@ -251,6 +252,7 @@ export function Game({ layout }: { layout: Layout }) {
       game.verzoek.bewaren = false;
       sindsBewaard.current = 0;
       game.laatstBewaard = bewaarMaandbegin(game, layout.seed, game.doel, layout.street.def.id).savedAt;
+      game.bewaardTeken += 1;
     }
     sindsBewaard.current += dt;
     if (game.verzoek.bewaren || sindsBewaard.current > AUTOSAVE_SEC) {

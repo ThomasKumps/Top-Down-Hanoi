@@ -198,6 +198,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `sprong`, `kapot` (onleesbaar: nooit weg); `omzetten` (oude versies), `leesSave`, `herstelMaandbegin` (+ herladen, `stopBewaren`).
              ui/Titel.tsx: titelscherm (`game.titel`, `moetPauzeren`), Continue / New game / kapotte save; `nieuwSpel`, `herlaad('nieuw'|'verder')`
              (sessionStorage: na herladen meteen spelen, bij nieuw het kaartje *May 2010.*); `ladenUitkomst` in save.ts.
+             Notebook-tabblad Menu (`MenuBlad`: Graphics, Sound, Restart month, Title screen); core/volume.ts + horn.ts `uitgang` (alle
+             klanken via één versterker, nooit rechtstreeks naar `destination`); ui/Bewaard.tsx (*Saved*, `game.bewaardTeken`).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 
