@@ -290,3 +290,71 @@ export function speelBedKlank(k: 'boek' | 'blad' | 'stap' | 'papier') {
     /* geen geluid */
   }
 }
+
+/** Vuurwerk (6.1, de koude opening): een doffe knal met een sissende staart. */
+export function speelKnal(sterkte = 1) {
+  const a = audio();
+  if (!a || a.state !== 'running') return;
+  try {
+    const t = a.currentTime + 0.01;
+    const b = ruis(a, 1.2);
+    const f = a.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(1800, t);
+    f.frequency.exponentialRampToValueAtTime(140, t + 0.5);
+    const g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.35 * sterkte, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+    b.connect(f).connect(g).connect(uitgang(a));
+    b.start(t);
+    b.stop(t + 1.2);
+  } catch {
+    /* geen geluid */
+  }
+}
+
+/** De menigte aan het meer (de koude opening): een brede, golvende ruis. Geeft een stopfunctie. */
+export function startMenigteGeluid(): () => void {
+  const a = audio();
+  if (!a) return () => {};
+  const uit = a.createGain();
+  const bronnen: AudioScheduledSourceNode[] = [];
+  try {
+    const t = a.currentTime + 0.01;
+    uit.gain.setValueAtTime(0.0001, t);
+    uit.gain.exponentialRampToValueAtTime(1, t + 1.5);
+    uit.connect(uitgang(a));
+    const b = ruis(a, 3.1);
+    b.loop = true;
+    const f = a.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 650;
+    f.Q.value = 0.7;
+    const g = a.createGain();
+    g.gain.value = 0.05;
+    // Golven: de menigte zwelt aan en neemt af
+    const lfo = a.createOscillator();
+    lfo.frequency.value = 0.23;
+    const diepte = a.createGain();
+    diepte.gain.value = 0.025;
+    lfo.connect(diepte).connect(g.gain);
+    b.connect(f).connect(g).connect(uit);
+    b.start(t);
+    lfo.start(t);
+    bronnen.push(b, lfo);
+  } catch {
+    /* geen geluid */
+  }
+  return () => {
+    try {
+      const t = a.currentTime;
+      uit.gain.cancelScheduledValues(t);
+      uit.gain.setValueAtTime(Math.max(uit.gain.value, 0.0001), t);
+      uit.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      for (const b of bronnen) b.stop(t + 0.65);
+    } catch {
+      /* al gestopt */
+    }
+  };
+}

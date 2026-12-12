@@ -2,7 +2,11 @@ import { useFrame } from '@react-three/fiber';
 import { Outlines } from '@react-three/drei';
 import { useRef } from 'react';
 import * as THREE from 'three';
-import { STAD } from '../core/palette';
+import { PALETTE, STAD } from '../core/palette';
+import { mix } from '../core/color';
+
+/** Bloed (15.2): het rood van het palet, gedonkerd. */
+const BLOED = mix(PALETTE.jubileum.hoofd, PALETTE.stad.basis, 0.35);
 import { game } from '../game/state';
 import { SEAT } from '../vehicle/scooterModel';
 
@@ -35,6 +39,7 @@ export function Duc() {
   const armL = useRef<THREE.Group>(null);
   const armR = useRef<THREE.Group>(null);
   const helm = useRef<THREE.Group>(null);
+  const bloed = useRef<THREE.Group>(null);
   const amp = useRef(0);
   const lig = useRef(0);
 
@@ -70,6 +75,7 @@ export function Duc() {
       body.current.rotation.x = d.running ? 0.18 * amp.current : 0;
       body.current.position.set(0, Math.abs(Math.cos(d.phase)) * 0.05 * amp.current, 0);
     }
+    if (bloed.current) bloed.current.visible = g.bloed;
     // Helm: van de tas naar het hoofd en terug
     const h = helm.current;
     if (h) {
@@ -94,6 +100,12 @@ export function Duc() {
         ))}
         {/* Romp: te grote windbreaker */}
         <Part geo={<capsuleGeometry args={[0.22, 0.32, 6, 12]} />} color={STAD.windbreaker} position-y={1.1} outline />
+        {/* De koude opening (15.2): bloed op de rug van de windbreaker, iets onder de jas */}
+        <group ref={bloed} visible={false}>
+          <Part geo={<sphereGeometry args={[0.14, 10, 8]} />} color={BLOED} position={[0.05, 1.16, -0.12]} scale={[1, 1.3, 0.75]} />
+          <Part geo={<sphereGeometry args={[0.08, 8, 6]} />} color={BLOED} position={[-0.1, 1.0, -0.15]} scale={[1, 1.2, 0.7]} />
+          <Part geo={<boxGeometry args={[0.24, 0.2, 0.1]} />} color={STAD.windbreaker} position={[0, 1.08, 0.2]} />
+        </group>
         {/* Armen (schouder op 1.38 m) */}
         {[
           [armL, 0.29],

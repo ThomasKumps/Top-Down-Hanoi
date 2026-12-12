@@ -32,6 +32,7 @@ import { AUTOSAVE_SEC, bewaarMaandbegin, loadGame, maandbeginnen, saveGame, stop
 import { inSprong, neemSprongVerzoek } from './sprongModus';
 import { huidigeBeat, inOpening, neemOpeningEinde, openingStand } from '../opening/openingModus';
 import { VAR_NAMEN } from '../opening/opening';
+import { KOUD_CAMERA, koudPad } from '../opening/koud';
 import { sprongPunten, zetSprong } from './sprong';
 import { MISSIES } from '../missie/missies';
 import { createRng } from '../core/rng';
@@ -66,6 +67,9 @@ export function Game({ layout }: { layout: Layout }) {
   const slot = inSprong() ? 'sprong' : 'spel';
   // Speelt deze pagina een beat van de opening (hoofdstuk 15)? Dan niet laden of bewaren, en geen missies
   const opening = useMemo(() => inOpening(), []);
+  // De koude opening (beat 0): een vaste rit door de menigte, de speler doet niets
+  const koud = useMemo(() => opening && huidigeBeat()?.id === 0, [opening]);
+  const koudT = useRef(0);
   const vrij = useMemo(() => (x: number, z: number) => !colliders.clampToWalkable(x, z, 0).moved, [colliders]);
   // Tijdens het renderen, zodat Personen.tsx (later in de boom) ze meteen ziet
   useMemo(() => {
@@ -149,7 +153,7 @@ export function Game({ layout }: { layout: Layout }) {
     const [sx, sz] = layout.street.pointAt(start - 1.4, spoor ? 2.3 : 2.3);
     Object.assign(game.scooter, { x: sx, z: sz, yaw: Math.PI / 2 - 0.15, speed: 0, lean: 0, wobble: 0 });
     const f = focus(game);
-    if (!spoor) fillTraffic(npc.verkeer, layout, f, Math.round(drukte(uur(game.clock)).scooters * MAX_SCOOTERS * 0.8));
+    if (!spoor && !koud) fillTraffic(npc.verkeer, layout, f, Math.round(drukte(uur(game.clock)).scooters * MAX_SCOOTERS * 0.8));
     claxonKlaar.current = 0;
     wisselGezien.current = game.maandWissel;
     // De opening (15.1): de beat op haar uur, de klok stil, de keuzes van de vorige beats in Ink
@@ -161,6 +165,15 @@ export function Game({ layout }: { layout: Layout }) {
       if (p) {
         game.duc.x = p.x;
         game.duc.z = p.z;
+      }
+      if (beat.id === 0) {
+        game.mode = 'rijden';
+        game.helm = 1;
+        game.bloed = true;
+        game.cine = KOUD_CAMERA;
+        koudT.current = 0;
+        const k = koudPad(layout.street, 0);
+        Object.assign(game.scooter, { x: k.x, z: k.z, yaw: k.yaw, speed: 0, lean: 0, wobble: 0 });
       }
       const vars = openingStand()?.vars;
       if (vars) for (const n of VAR_NAMEN) zetInkVar(n, vars[n]);
@@ -395,6 +408,18 @@ export function Game({ layout }: { layout: Layout }) {
       if (p && game.mode === 'lopen') game.duc.yaw = draaiNaar(game.duc.yaw, yawNaar(game.duc.x, game.duc.z, p.x, p.z), dt * 6);
     } else if (game.mode === 'rijden') stepScooter(game, { mx, mz, run: false, brake: runHeld() }, dt, colliders, tuning, druk);
     else stepWalk(game, { mx, mz, run: runHeld() }, dt, colliders, tuning, druk);
+    // De koude opening (15.1): de scooter volgt het vaste pad, wat de speler ook doet
+    if (koud) {
+      koudT.current += dt;
+      const k = koudPad(layout.street, koudT.current);
+      const sc = game.scooter;
+      Object.assign(sc, { x: k.x, z: k.z, yaw: k.yaw, speed: k.snelheid, lean: Math.sin(koudT.current * 0.9) * 0.03, wobble: 0 });
+      game.mode = 'rijden';
+      game.helm = 1;
+      game.duc.x = k.x;
+      game.duc.z = k.z;
+      game.duc.yaw = k.yaw;
+    }
     // Personages kijken naar Đức zolang hij met hen praat, daarna terug naar hun rustrichting
     for (const p of npc.personen) {
       const doel = p === praatMet.current ? yawNaar(p.x, p.z, game.duc.x, game.duc.z) : p.rustYaw;
@@ -497,11 +522,11 @@ export function Game({ layout }: { layout: Layout }) {
     }
     // Een maand die wachtte op mislukkingsknopen (11.1) sluit nu af
     wachtendeMaand(game, praat || dialoogNu().actief);
-    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, game.drukte.voetgangers * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1), isSpoor && game.trein.opgeruimd > 0, game.weer.regen);
+    stepPedestrians(npc.peds, dt, layout, colliders, npcRng.current, speler, (koud ? 0 : game.drukte.voetgangers) * game.stats.schaal * (isSpoor ? STEEG_DRUKTE : 1), isSpoor && game.trein.opgeruimd > 0, game.weer.regen);
     // Scooterstroom (5.1): aantal volgt het uur; claxons van anderen klinken als ze dichtbij zijn
     if (npc.verkeer) {
       // In het spoorsteegje rijdt geen scooterstroom (te smal; Đức kan er wel door)
-      const doel = isSpoor ? 0 : Math.round(game.drukte.scooters * MAX_SCOOTERS * game.stats.schaal);
+      const doel = isSpoor || koud ? 0 : Math.round(game.drukte.scooters * MAX_SCOOTERS * game.stats.schaal);
       const vg = npc.peds.filter((pd) => pd.actief).map((pd) => ({ x: pd.x, z: pd.z, r: 0.25 }));
       if (game.mode !== 'rijden') vg.push({ x: game.scooter.x, z: game.scooter.z, r: 0.6 }); // geparkeerde eigen scooter
       const ev = stepTraffic(npc.verkeer, dt, layout, colliders, doel, { x: f.x, z: f.z, r: speler.straal }, vg);

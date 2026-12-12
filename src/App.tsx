@@ -32,6 +32,8 @@ import { Kegels } from './npc/Kegels';
 import { MaandScherm } from './ui/MaandScherm';
 import { Titel } from './ui/Titel';
 import { Opening } from './ui/Opening';
+import { Menigte } from './opening/Menigte';
+import { huidigeBeat, inOpening } from './opening/openingModus';
 import { Bewaard } from './ui/Bewaard';
 import { SprongLabel } from './ui/SprongMenu';
 import { Notebook } from './ui/Notebook';
@@ -60,6 +62,9 @@ export function App() {
     [settings, nacht, lampen, maand],
   );
   const kwaliteit = useKwaliteit();
+  // De koude opening (15.1): de menigte aan het meer
+  const [opening] = useState(() => inOpening());
+  const [koud] = useState(() => inOpening() && huidigeBeat()?.id === 0 && settings.plek === 'meer');
   useEffect(() => zetJubileumBron(() => wereld.jubileum), [wereld.jubileum]);
   // Tijdens een gesprek doet de joystick niets (7.1): joystick en knoppen verdwijnen
   const tafel = useTafel().open;
@@ -82,6 +87,7 @@ export function App() {
         <Personen layout={layout} />
         <Kegels layout={layout} />
         {def.soort === 'spoor' && <Train street={layout.street} nacht={nacht} />}
+        {koud && <Menigte layout={layout} />}
         <TargetMarker />
         <Tafelbeeld />
       </Canvas>
@@ -89,8 +95,8 @@ export function App() {
       {!praat && <Controls />}
       <TafelLaag />
       <Dialoog />
-      {!tafel && <Hud />}
-      {!tafel && <EdgeArrow />}
+      {!tafel && !opening && <Hud />}
+      {!tafel && !opening && <EdgeArrow />}
       <MaandScherm />
       <Titel plek={layout.street.def.id} />
       <Notebook layout={layout} />

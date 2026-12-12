@@ -65,6 +65,10 @@ export type GameState = {
   pauzeMenu: boolean;
   /** Het titelscherm (14.1) staat open: klok stil, niet bewaren. */
   titel: boolean;
+  /** De koude opening (15.1): bloed op de windbreaker, iets onder de jas. */
+  bloed: boolean;
+  /** Een filmisch camerabeeld (15.1): breedte (m) en helling (graden) in plaats van de spelcamera. */
+  cine: null | { breedte: number; helling: number; zuid?: number };
   /** Telt de keren dat het spel zichtbaar bewaarde (slapen, maandbegin): ui/Bewaard.tsx toont *Saved* (14.1). */
   bewaardTeken: number;
   /** De meters (hoofdstuk 9, game/meters.ts); Ink leest en verschuift ze (7.1). */
@@ -159,6 +163,8 @@ export function createGameState(): GameState {
     pauze: false,
     pauzeMenu: false,
     titel: true,
+    bloed: false,
+    cine: null,
     bewaardTeken: 0,
     meters: startMeters(),
     repStraatDag: -1,

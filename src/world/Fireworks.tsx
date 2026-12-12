@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mix } from '../core/color';
+import { speelKnal } from '../tafel/klanken';
 import { PALETTE } from '../core/palette';
 import { createRng } from '../core/rng';
 import { focus, game } from '../game/state';
@@ -50,12 +51,16 @@ export function Fireworks({ seed, aan }: { seed: number; aan: boolean }) {
         // Nieuwe pijl, ergens boven de straat in beeld
         pl.t = -rng.range(...PAUZE);
         pl.x = f.x + rng.range(-12, 12);
-        pl.y = rng.range(8.5, 11);
-        pl.z = f.z + rng.range(-3, 1);
+        // In een filmisch beeld (de koude opening, 15.1) lager en verder naar het noorden, zodat ze in beeld blijven
+        const laag = !!game.cine;
+        pl.y = laag ? rng.range(4.5, 6.5) : rng.range(8.5, 11);
+        pl.z = f.z + (laag ? rng.range(-6, -2) : rng.range(-3, 1));
         pl.r = rng.range(2.4, 3.6);
         pl.c = Math.floor(rng.next() * KLEUREN.length);
       }
       if (pl.t < 0) continue;
+      // Het openbarsten: een knal (tijdelijke klank, 1.9)
+      if (pl.t - dt < 0) speelKnal(pl.r / 3.6);
       const u = pl.t / DUUR;
       const uit = 1 - Math.pow(1 - Math.min(1, u * 1.6), 3); // snel open, dan langzaam
       const zak = 1.2 * u * u;

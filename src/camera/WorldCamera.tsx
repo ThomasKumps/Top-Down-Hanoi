@@ -53,7 +53,7 @@ export function WorldCamera() {
       ax = Math.sin(game.scooter.yaw) * tuning.vooruitkijken * v;
       az = Math.cos(game.scooter.yaw) * tuning.vooruitkijken * v;
     }
-    let tx = f.x + ax, tz = f.z + az;
+    let tx = f.x + ax, tz = f.z + az + (game.cine?.zuid ?? 0);
     const m = game.gesprekMet;
     if (m) {
       tx = (f.x + m.x) / 2;
@@ -76,7 +76,7 @@ export function WorldCamera() {
       s.z += oz * (1 - maxOff / off);
     }
     // Zoom: van zichtMin naar zichtMax bij topsnelheid, rustiger dan het volgen
-    const doel = m ? KADER_BREEDTE : tuning.zichtMin + (tuning.zichtMax - tuning.zichtMin) * v;
+    const doel = game.cine ? game.cine.breedte : m ? KADER_BREEDTE : tuning.zichtMin + (tuning.zichtMax - tuning.zichtMin) * v;
     s.breedte += (doel - s.breedte) * (1 - Math.exp(-dt / 0.6));
 
     const halfW = s.breedte / 2;
@@ -85,7 +85,7 @@ export function WorldCamera() {
     c.zoom = 1; c.near = 0.1; c.far = AFSTAND * 3;
     c.updateProjectionMatrix();
 
-    cameraRichting(tuning.cameraHelling, dir);
+    cameraRichting(game.cine?.helling ?? tuning.cameraHelling, dir);
     cutUniforms.uCutDir.value.copy(dir);
     kijk.set(s.x, 0, s.z - KIJK_NOORD_M);
     c.position.copy(kijk).addScaledVector(dir, AFSTAND);
