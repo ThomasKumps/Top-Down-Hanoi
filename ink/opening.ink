@@ -24,8 +24,9 @@ Tí: Look, the Wind is awake. Found your Westerners yet, anh?
 Đức (neutral): Two Australians at ten. What are you doing here? Shouldn't you be working?
 Tí: I've got something better. A friend of a friend. Real money.
 Thanh (calm): "A friend of a friend" is how every bad week starts.
-A man in a neat polo shirt walks up. He orders nothing. He puts a folded note on the counter.
+A man in a neat polo shirt walks up. He orders nothing. He puts a folded note on the counter. # regie: tung_komt
 Tùng: Bà Hạnh sends her greetings. She asks after your health. End of the month, chú.
+# regie: tung_weg
 He leaves. Thanh coughs, for a long time, and puts the note in his breast pocket without reading it.
 -> vragen
 

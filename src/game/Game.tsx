@@ -33,6 +33,11 @@ import { inSprong, neemSprongVerzoek } from './sprongModus';
 import { huidigeBeat, inOpening, neemOpeningEinde, openingStand } from '../opening/openingModus';
 import { VAR_NAMEN } from '../opening/opening';
 import { KOUD_CAMERA, koudPad } from '../opening/koud';
+import { STROOM_D, STROOM_S0, STROOM_S1, ochtendPersonen } from '../opening/ochtend';
+import { agentPlek, nieuweOmkoop, stapOmkoop } from '../opening/omkoop';
+import { regie, zetLopendeLayout } from '../opening/regie';
+import { speelFluit } from '../tafel/klanken';
+import { markeerHulp } from '../ui/hulp';
 import { sprongPunten, zetSprong } from './sprong';
 import { MISSIES } from '../missie/missies';
 import { createRng } from '../core/rng';
@@ -74,6 +79,14 @@ export function Game({ layout }: { layout: Layout }) {
   // Tijdens het renderen, zodat Personen.tsx (later in de boom) ze meteen ziet
   useMemo(() => {
     npc.personen = plaatsPersonen(layout);
+    zetLopendeLayout(layout);
+    // De opening (15.1): Thanh, Tí en Tùng voor het familiehuis; de agent op het kruispunt
+    const b = inOpening() ? huidigeBeat() : null;
+    if (b?.id === 1 && layout.street.def.soort === 'spoor') npc.personen.push(...ochtendPersonen(layout, b.knoop));
+    if (b?.id === 2 && layout.street.def.id === 'hangBac') {
+      const a = agentPlek(layout.street);
+      npc.personen.push({ id: 'agent', knoop: '', ...a, rustYaw: a.yaw, stil: true });
+    }
   }, [layout]);
   const npcRng = useRef(createRng(1));
 
@@ -85,7 +98,7 @@ export function Game({ layout }: { layout: Layout }) {
   useEffect(() => geluidVrijgeven(), []);
   // Voor tests in de browser: toestand bekijken via window.__hanoi
   useEffect(() => {
-    (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc, tafelSpel, tempelSpel, dialoog: dialoogNu, tafel: tafelNu, plekken };
+    (window as unknown as { __hanoi: unknown }).__hanoi = { game, npc, tafelSpel, tempelSpel, dialoog: dialoogNu, tafel: tafelNu, plekken, regie, street: layout.street };
   }, []);
 
   // Bewaren telkens als de pagina naar de achtergrond gaat of gesloten wordt (5.1).
@@ -174,6 +187,17 @@ export function Game({ layout }: { layout: Layout }) {
         koudT.current = 0;
         const k = koudPad(layout.street, 0);
         Object.assign(game.scooter, { x: k.x, z: k.z, yaw: k.yaw, speed: 0, lean: 0, wobble: 0 });
+      }
+      if (beat.id === 2) {
+        // De stroom: op de scooter aan het oosteinde, de lampion aan het westeinde (met de eenrichting mee)
+        game.mode = 'rijden';
+        game.helm = 1;
+        const [x, z] = layout.street.pointAt(STROOM_S0, STROOM_D);
+        const fr = layout.street.frameAt(STROOM_S0);
+        Object.assign(game.scooter, { x, z, yaw: Math.atan2(-fr.tx, -fr.tz), speed: 0, lean: 0, wobble: 0 });
+        const [ex, ez] = layout.street.pointAt(STROOM_S1, 0);
+        game.doel = { x: ex, z: ez };
+        regie.omkoop = nieuweOmkoop();
       }
       const vars = openingStand()?.vars;
       if (vars) for (const n of VAR_NAMEN) zetInkVar(n, vars[n]);
@@ -325,12 +349,14 @@ export function Game({ layout }: { layout: Layout }) {
       game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id, slot).savedAt;
     }
     const [mx, mz] = moveVector();
+    if (mx || mz) markeerHulp('move');
     const rijden = game.mode === 'rijden';
     const f0 = focus(game);
     const yaw = rijden ? game.scooter.yaw : game.duc.yaw;
     const speler = { x: f0.x, z: f0.z, fx: Math.sin(yaw), fz: Math.cos(yaw), straal: rijden ? SCOOTER_STRAAL : DUC_STRAAL };
     game.hornAge += dt;
     if (consume('horn') && !praat) {
+      markeerHulp('horn');
       game.hornAge = 0;
       playHorn();
       hornBlast(npc.peds, layout, speler);
@@ -342,6 +368,7 @@ export function Game({ layout }: { layout: Layout }) {
     game.praatbaar = pers?.id ?? null;
     if (actie && pers) {
       startGesprek(pers.knoop);
+      markeerHulp('talk');
       if (dialoogNu().actief) praatMet.current = pers;
       actie = false;
     }
@@ -408,6 +435,12 @@ export function Game({ layout }: { layout: Layout }) {
       if (p && game.mode === 'lopen') game.duc.yaw = draaiNaar(game.duc.yaw, yawNaar(game.duc.x, game.duc.z, p.x, p.z), dt * 6);
     } else if (game.mode === 'rijden') stepScooter(game, { mx, mz, run: false, brake: runHeld() }, dt, colliders, tuning, druk);
     else stepWalk(game, { mx, mz, run: runHeld() }, dt, colliders, tuning, druk);
+    // De omkoping op het kruispunt (15.1, beat 2): begint als Đức nadert
+    const om = regie.omkoop;
+    if (om && om.fase !== 'klaar') {
+      const ff = focus(game);
+      if (stapOmkoop(om, layout.street.project(ff.x, ff.z).s, dt) === 'fluit') speelFluit();
+    }
     // De koude opening (15.1): de scooter volgt het vaste pad, wat de speler ook doet
     if (koud) {
       koudT.current += dt;
@@ -529,6 +562,11 @@ export function Game({ layout }: { layout: Layout }) {
       const doel = isSpoor || koud ? 0 : Math.round(game.drukte.scooters * MAX_SCOOTERS * game.stats.schaal);
       const vg = npc.peds.filter((pd) => pd.actief).map((pd) => ({ x: pd.x, z: pd.z, r: 0.25 }));
       if (game.mode !== 'rijden') vg.push({ x: game.scooter.x, z: game.scooter.z, r: 0.6 }); // geparkeerde eigen scooter
+      // De scooter die aan de kant gezet wordt (15.1): het verkeer rijdt eromheen
+      if (om && om.fase !== 'wacht' && om.fase !== 'klaar') {
+        const [ox, oz] = layout.street.pointAt(om.s, om.d);
+        vg.push({ x: ox, z: oz, r: 0.7 });
+      }
       const ev = stepTraffic(npc.verkeer, dt, layout, colliders, doel, { x: f.x, z: f.z, r: speler.straal }, vg);
       claxonKlaar.current -= dt;
       // De speler tegen het verkeer: niet door elkaar; hard genoeg en beiden vallen

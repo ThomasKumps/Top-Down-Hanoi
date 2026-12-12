@@ -3,7 +3,10 @@ import { PALETTE } from '../core/palette';
 import { dialoogNu, inkVar, sluit, startGesprek, verder } from '../dialog/dialoog';
 import { startMenigteGeluid } from '../tafel/klanken';
 import { tafelNu } from '../tafel/tafel';
-import { game } from '../game/state';
+import { focus, game } from '../game/state';
+import { npc } from '../npc/store';
+import { AANKOMST_M, TUNG_SNELHEID, loopNaar, tungToonbank, tungWeg } from '../opening/ochtend';
+import { lopendeLayout } from '../opening/regie';
 import { kaartNa, leesVars, VAR_NAMEN } from '../opening/opening';
 import { beatAf, huidigeBeat, inOpening } from '../opening/openingModus';
 
@@ -19,6 +22,8 @@ export const KOUD_REGEL_S = 2.4;
 export const KOUD_LETTER_S = 0.045;
 /** Zo lang vasthouden slaat de koude opening over (15.5 nr. 4). */
 export const OVERSLAAN_S = 1;
+/** Zo hard rijdt Đức weg als beat 1 eindigt (m/s). */
+export const WEGRIJDEN_MS = 1.5;
 
 /**
  * De regie van de opening (hoofdstuk 15): elke beat begint in het zwart, de wereld verschijnt, de
@@ -84,17 +89,51 @@ export function Opening() {
     if (!beat) return;
     const t = setTimeout(() => {
       setZwart(false);
-      startGesprek(beat.knoop);
+      // Beat 1 begint pas als Đức iemand aanspreekt (de lampion wijst naar Thanh)
+      if (beat.start === 'knoop') startGesprek(beat.knoop);
+      else {
+        const th = npc.personen.find((p) => p.knoop === beat.knoop && !p.stil);
+        if (th) game.doel = { x: th.x, z: th.z };
+      }
       fase.current = 'speelt';
     }, OPENING_ZWART_S * 1000);
     let raf = 0;
     let gezien = false;
-    const kijk = () => {
+    let vorig = performance.now();
+    // Tùng (beat 1): komt aanlopen als de regel het zegt, en gaat weer
+    let tung: 'weg' | 'komt' | 'gaat' = 'weg';
+    const kijk = (nu: number) => {
       raf = requestAnimationFrame(kijk);
+      const dt = Math.min(0.1, (nu - vorig) / 1000);
+      vorig = nu;
       if (fase.current !== 'speelt' || game.pauze) return;
-      const loopt = dialoogNu().actief || tafelNu().open;
+      const d = dialoogNu();
+      const loopt = d.actief || tafelNu().open;
+      const r = d.regel?.tags?.regie;
+      if (r === 'tung_komt' && tung === 'weg') tung = 'komt';
+      if (r === 'tung_weg' && tung === 'komt') tung = 'gaat';
+      // Lazy: de spellus (in de Canvas) zet personen en wereld pas na dit effect
+      const tungP = npc.personen.find((p) => p.id === 'tung');
+      const layout = lopendeLayout();
+      if (tungP && layout && tung !== 'weg') loopNaar(tungP, tung === 'komt' ? tungToonbank(layout) : tungWeg(layout), TUNG_SNELHEID, dt);
+      let af = false;
       if (loopt) gezien = true;
-      else if (gezien) {
+      else if (gezien && beat.start === 'praten')
+        // Na het gesprek zijn ze uitgepraat: niemand begint het opnieuw
+        for (const p of npc.personen) if (p.knoop === beat.knoop) p.stil = true;
+      if (loopt) {
+        /* het gesprek loopt */
+      } else if (beat.einde === 'gesprek') af = gezien;
+      else if (beat.einde === 'wegrijden' && gezien) {
+        // Na het gesprek wijst de lampion naar de scooter; de beat is af bij het wegrijden
+        if (game.mode !== 'rijden') game.doel = { x: game.scooter.x, z: game.scooter.z };
+        else game.doel = null;
+        af = game.mode === 'rijden' && game.scooter.speed > WEGRIJDEN_MS;
+      } else if (beat.einde === 'aankomst' && gezien) {
+        const f = focus(game);
+        af = !!game.doel && Math.hypot(game.doel.x - f.x, game.doel.z - f.z) < AANKOMST_M;
+      }
+      if (af) {
         // De beat is af: de keuzes uit Ink, dan zwart en verder
         fase.current = 'af';
         const vars = leesVars(Object.fromEntries(VAR_NAMEN.map((n) => [n, inkVar(n)])));

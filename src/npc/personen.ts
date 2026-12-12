@@ -27,6 +27,8 @@ export type Persoon = {
   /** Huidige kijkrichting en de rustrichting (zoals Đức: vooruit = sin, cos). */
   yaw: number;
   rustYaw: number;
+  /** Niet aanspreekbaar en zonder naam boven het hoofd (de opening: Tùng, de agent). */
+  stil?: boolean;
 };
 
 export function plaatsPersonen(layout: Layout): Persoon[] {
@@ -52,6 +54,7 @@ export function praatbaar(personen: readonly Persoon[], x: number, z: number): P
   let best: Persoon | null = null;
   let bestD = PRAAT_AFSTAND;
   for (const p of personen) {
+    if (p.stil || !p.knoop) continue;
     const d = Math.hypot(p.x - x, p.z - z);
     if (d <= bestD) {
       best = p;

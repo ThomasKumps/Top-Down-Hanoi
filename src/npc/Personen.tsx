@@ -13,7 +13,7 @@ import { npc } from './store';
 import type { Layout } from '../world/generate';
 
 /** Kleding van Bà Hạnh (1.6): donkerbruine áo bà ba, haar in een knot, zilveren armband. */
-type Kleding = { bloes: string; broek: string; haar: string; armband: string | null; knot: boolean; poetst: boolean };
+type Kleding = { bloes: string; broek: string; haar: string; armband: string | null; knot: boolean; poetst: boolean; pet?: string };
 const HANH: Kleding = {
   // Donkerbruin (1.6), maar licht genoeg om tegen de straat op te vallen
   bloes: mix(P.oudeGarde.basis, P.familie.basis, 0.75),
@@ -32,7 +32,12 @@ const WACHTER: Kleding = {
   knot: false,
   poetst: false,
 };
-const KLEDING: Record<string, Kleding> = { hanh: HANH, wachter: WACHTER };
+/** De opening (15.1): Thanh (verschoten hemd), Tí (geel shirt, jeans), Tùng (nette polo), de agent (olijfgroen, pet). */
+const THANH: Kleding = { bloes: mix(P.familie.accent, P.westerlingen.hoofd, 0.35), broek: mix(P.stad.basis, P.familie.accent, 0.3), haar: mix(STAD.haar, P.oudeGarde.hoofd, 0.35), armband: null, knot: false, poetst: false };
+const TI: Kleding = { bloes: P.familie.hoofd, broek: STAD.jeans, haar: STAD.haar, armband: null, knot: false, poetst: false };
+const TUNG: Kleding = { bloes: mix(P.westerlingen.hoofd, P.stad.accent, 0.25), broek: P.stad.basis, haar: STAD.haar, armband: null, knot: false, poetst: false };
+const AGENT: Kleding = { bloes: P.nieuwGeld.basis, broek: mix(P.nieuwGeld.basis, P.stad.basis, 0.35), haar: STAD.haar, armband: null, knot: false, poetst: false, pet: mix(P.nieuwGeld.basis, P.stad.basis, 0.2) };
+const KLEDING: Record<string, Kleding> = { hanh: HANH, wachter: WACHTER, thanh: THANH, ti: TI, tung: TUNG, agent: AGENT };
 const CONTOUR = P.westerlingen.hoofd;
 /** Naam boven het hoofd (1.7), in het lettertype van de interface. */
 const NAAM_STIJL: CSSProperties = {
@@ -77,7 +82,7 @@ function Figuur({ p, k: HANH }: { p: Persoon; k: Kleding }) {
     if (rand.current) rand.current.opacity = praatbaar && !inGesprek ? 0.35 + 0.25 * Math.sin(game.time * 4) : 0;
     // Naam als je dichtbij komt (1.7)
     // Niet in het tafel- of tempelbeeld: dan staat de stad niet in beeld (de HTML-laag wel)
-    const zichtbaar = !inGesprek && !tafelNu().toon && Math.hypot(game.duc.x - p.x, game.duc.z - p.z) < NAAM_AFSTAND;
+    const zichtbaar = !p.stil && !inGesprek && !tafelNu().toon && Math.hypot(game.duc.x - p.x, game.duc.z - p.z) < NAAM_AFSTAND;
     if (naam.current && naam.current.style.opacity !== (zichtbaar ? '1' : '0')) naam.current.style.opacity = zichtbaar ? '1' : '0';
   });
   return (
@@ -108,6 +113,7 @@ function Figuur({ p, k: HANH }: { p: Persoon; k: Kleding }) {
       {/* Hoofd, grijzend haar en de knot */}
       <Deel geo={<sphereGeometry args={[0.125, 16, 12]} />} kleur={STAD.huid} position-y={1.44} />
       <Deel geo={<sphereGeometry args={[0.13, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />} kleur={HANH.haar} position={[0, 1.46, -0.01]} />
+      {HANH.pet && <Deel geo={<cylinderGeometry args={[0.15, 0.14, 0.09, 14]} />} kleur={HANH.pet} position={[0, 1.57, 0.01]} />}
       {HANH.knot && <Deel geo={<sphereGeometry args={[0.07, 10, 8]} />} kleur={HANH.haar} position={[0, 1.5, -0.13]} />}
       <group position-y={2.0}>
         <Html center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>

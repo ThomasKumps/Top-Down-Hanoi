@@ -358,3 +358,38 @@ export function startMenigteGeluid(): () => void {
     }
   };
 }
+
+/** De fluit van een verkeersagent (15.1): twee korte, scherpe tonen. */
+export function speelFluit() {
+  const a = audio();
+  if (!a || a.state !== 'running') return;
+  try {
+    const t = a.currentTime + 0.01;
+    for (const [van, duur] of [
+      [0, 0.18],
+      [0.26, 0.42],
+    ] as const) {
+      const o = a.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(2700, t + van);
+      // Het balletje in de fluit: snelle trilling
+      const lfo = a.createOscillator();
+      lfo.frequency.value = 38;
+      const diepte = a.createGain();
+      diepte.gain.value = 140;
+      lfo.connect(diepte).connect(o.frequency);
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, t + van);
+      g.gain.exponentialRampToValueAtTime(0.12, t + van + 0.02);
+      g.gain.setValueAtTime(0.12, t + van + duur - 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + van + duur);
+      o.connect(g).connect(uitgang(a));
+      o.start(t + van);
+      lfo.start(t + van);
+      o.stop(t + van + duur + 0.02);
+      lfo.stop(t + van + duur + 0.02);
+    }
+  } catch {
+    /* geen geluid */
+  }
+}
