@@ -101,7 +101,7 @@ export function App() {
       <TafelLaag />
       <Dialoog />
       {!tafel && !opening && <Hud />}
-      {!tafel && !opening && <EdgeArrow />}
+      {!tafel && !koud && <EdgeArrow />}
       <MaandScherm />
       <Titel plek={layout.street.def.id} />
       <Notebook layout={layout} />

@@ -37,7 +37,11 @@ const THANH: Kleding = { bloes: mix(P.familie.accent, P.westerlingen.hoofd, 0.35
 const TI: Kleding = { bloes: P.familie.hoofd, broek: STAD.jeans, haar: STAD.haar, armband: null, knot: false, poetst: false };
 const TUNG: Kleding = { bloes: mix(P.westerlingen.hoofd, P.stad.accent, 0.25), broek: P.stad.basis, haar: STAD.haar, armband: null, knot: false, poetst: false };
 const AGENT: Kleding = { bloes: P.nieuwGeld.basis, broek: mix(P.nieuwGeld.basis, P.stad.basis, 0.35), haar: STAD.haar, armband: null, knot: false, poetst: false, pet: mix(P.nieuwGeld.basis, P.stad.basis, 0.2) };
-const KLEDING: Record<string, Kleding> = { hanh: HANH, wachter: WACHTER, thanh: THANH, ti: TI, tung: TUNG, agent: AGENT };
+/** De toeristen van de opening (15.1): Mark en Jodie (Australisch koppel), Danny (bezweet, rood shirt, korte broek). */
+const MARK: Kleding = { bloes: P.westerlingen.basis, broek: mix(P.stad.hoofd, P.stad.basis, 0.3), haar: mix(P.stad.hoofd, STAD.haar, 0.3), armband: null, knot: false, poetst: false };
+const JODIE: Kleding = { bloes: P.stad.accent, broek: mix(P.westerlingen.hoofd, P.stad.hoofd, 0.5), haar: P.stad.hoofd, armband: null, knot: true, poetst: false };
+const DANNY: Kleding = { bloes: mix(P.jubileum.hoofd, P.stad.basis, 0.15), broek: mix(P.stad.hoofd, P.westerlingen.basis, 0.4), haar: mix(P.stad.hoofd, P.familie.basis, 0.4), armband: null, knot: false, poetst: false };
+const KLEDING: Record<string, Kleding> = { hanh: HANH, wachter: WACHTER, thanh: THANH, ti: TI, tung: TUNG, agent: AGENT, mark: MARK, jodie: JODIE, danny: DANNY };
 const CONTOUR = P.westerlingen.hoofd;
 /** Naam boven het hoofd (1.7), in het lettertype van de interface. */
 const NAAM_STIJL: CSSProperties = {

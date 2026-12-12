@@ -33,7 +33,8 @@ import { inSprong, neemSprongVerzoek } from './sprongModus';
 import { huidigeBeat, inOpening, neemOpeningEinde, openingStand } from '../opening/openingModus';
 import { VAR_NAMEN } from '../opening/opening';
 import { KOUD_CAMERA, koudPad } from '../opening/koud';
-import { STROOM_D, STROOM_S0, STROOM_S1, ochtendPersonen } from '../opening/ochtend';
+import { STROOM_D, STROOM_S0, STROOM_S1, ochtendPersonen, tungToonbank, tungWeg } from '../opening/ochtend';
+import { meerDoelen, meerOpstelling, meerPersonen } from '../opening/meerbeat';
 import { agentPlek, nieuweOmkoop, stapOmkoop } from '../opening/omkoop';
 import { regie, zetLopendeLayout } from '../opening/regie';
 import { speelFluit } from '../tafel/klanken';
@@ -82,12 +83,21 @@ export function Game({ layout }: { layout: Layout }) {
     zetLopendeLayout(layout);
     // De opening (15.1): Thanh, Tí en Tùng voor het familiehuis; de agent op het kruispunt
     const b = inOpening() ? huidigeBeat() : null;
-    if (b?.id === 1 && layout.street.def.soort === 'spoor') npc.personen.push(...ochtendPersonen(layout, b.knoop));
+    if (b?.id === 1 && layout.street.def.soort === 'spoor') {
+      npc.personen.push(...ochtendPersonen(layout, b.knoop));
+      regie.doelen = { tung_komt: tungToonbank(layout), tung_weg: tungWeg(layout) };
+    }
+    // Het meer (beat 3): Mark en Jodie bij het hotel, Danny verderop
+    const hotel = plekken.meerhotel;
+    if (b?.id === 3 && hotel) {
+      npc.personen.push(...meerPersonen(layout.street, hotel, b.knoop));
+      regie.doelen = meerDoelen(layout.street, hotel);
+    }
     if (b?.id === 2 && layout.street.def.id === 'hangBac') {
       const a = agentPlek(layout.street);
       npc.personen.push({ id: 'agent', knoop: '', ...a, rustYaw: a.yaw, stil: true });
     }
-  }, [layout]);
+  }, [layout, plekken]);
   const npcRng = useRef(createRng(1));
 
   useEffect(() => attachKeyboard(), []);
@@ -187,6 +197,12 @@ export function Game({ layout }: { layout: Layout }) {
         koudT.current = 0;
         const k = koudPad(layout.street, 0);
         Object.assign(game.scooter, { x: k.x, z: k.z, yaw: k.yaw, speed: 0, lean: 0, wobble: 0 });
+      }
+      if (beat.id === 3 && plekken.meerhotel) {
+        // Te voet, een eind van het hotel, de scooter naast hem geparkeerd
+        const o = meerOpstelling(layout.street, plekken.meerhotel);
+        Object.assign(game.duc, { x: o.duc.x, z: o.duc.z, yaw: o.ducYaw });
+        Object.assign(game.scooter, { x: o.scooter.x, z: o.scooter.z, yaw: o.ducYaw, speed: 0, lean: 0, wobble: 0 });
       }
       if (beat.id === 2) {
         // De stroom: op de scooter aan het oosteinde, de lampion aan het westeinde (met de eenrichting mee)

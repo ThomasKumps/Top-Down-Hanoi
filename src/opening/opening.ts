@@ -31,7 +31,7 @@ export const BEATS: readonly Beat[] = [
   { id: 0, naam: 'Cold open', plek: 'meer', maand: 5, minuut: 21 * 60, knoop: 'opening_koud', start: 'knoop', einde: 'gesprek' },
   { id: 1, naam: 'Morning', plek: 'spoorsteeg', maand: 0, minuut: 7 * 60 + 30, knoop: 'opening_ochtend', start: 'praten', einde: 'wegrijden' },
   { id: 2, naam: 'The stream', plek: 'hangBac', maand: 0, minuut: 9 * 60 + 40, knoop: 'opening_stroom', start: 'knoop', einde: 'aankomst' },
-  { id: 3, naam: 'The lake', plek: 'meer', maand: 0, minuut: 10 * 60, knoop: 'opening_meer', begin: 'meerhotel', start: 'knoop', einde: 'gesprek' },
+  { id: 3, naam: 'The lake', plek: 'meer', maand: 0, minuut: 10 * 60, knoop: 'opening_meer', start: 'praten', einde: 'gesprek' },
   { id: 4, naam: 'The hospital', plek: 'hangBac', maand: 0, minuut: 13 * 60, knoop: 'opening_ziekenhuis', start: 'knoop', einde: 'gesprek' },
   { id: 5, naam: 'The office', plek: 'hangBac', maand: 0, minuut: 20 * 60, knoop: 'opening_kantoor', start: 'knoop', einde: 'gesprek' },
 ];

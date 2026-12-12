@@ -393,3 +393,31 @@ export function speelFluit() {
     /* geen geluid */
   }
 }
+
+/** De telefoon van Đức trilt (15.1): drie korte, lage zoemstoten. */
+export function speelTril() {
+  const a = audio();
+  if (!a || a.state !== 'running') return;
+  try {
+    const t = a.currentTime + 0.01;
+    for (let i = 0; i < 3; i++) {
+      const van = t + i * 0.42;
+      const o = a.createOscillator();
+      o.type = 'square';
+      o.frequency.value = 140;
+      const f = a.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = 420;
+      const g = a.createGain();
+      g.gain.setValueAtTime(0.0001, van);
+      g.gain.exponentialRampToValueAtTime(0.09, van + 0.02);
+      g.gain.setValueAtTime(0.09, van + 0.24);
+      g.gain.exponentialRampToValueAtTime(0.0001, van + 0.28);
+      o.connect(f).connect(g).connect(uitgang(a));
+      o.start(van);
+      o.stop(van + 0.3);
+    }
+  } catch {
+    /* geen geluid */
+  }
+}

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { PALETTE } from '../core/palette';
 import { dialoogNu, inkVar, sluit, startGesprek, verder } from '../dialog/dialoog';
-import { startMenigteGeluid } from '../tafel/klanken';
 import { tafelNu } from '../tafel/tafel';
 import { focus, game } from '../game/state';
 import { npc } from '../npc/store';
-import { AANKOMST_M, TUNG_SNELHEID, loopNaar, tungToonbank, tungWeg } from '../opening/ochtend';
-import { lopendeLayout } from '../opening/regie';
+import { AANKOMST_M, TUNG_SNELHEID, loopNaar } from '../opening/ochtend';
+import { DANNY_SNELHEID } from '../opening/meerbeat';
+import { regie } from '../opening/regie';
+import { speelKlank, speelTril, startMenigteGeluid } from '../tafel/klanken';
 import { kaartNa, leesVars, VAR_NAMEN } from '../opening/opening';
 import { beatAf, huidigeBeat, inOpening } from '../opening/openingModus';
 
@@ -24,6 +25,7 @@ export const KOUD_LETTER_S = 0.045;
 export const OVERSLAAN_S = 1;
 /** Zo hard rijdt Đức weg als beat 1 eindigt (m/s). */
 export const WEGRIJDEN_MS = 1.5;
+const LOOP_SNELHEID: Record<string, number> = { tung: TUNG_SNELHEID, danny: DANNY_SNELHEID };
 
 /**
  * De regie van de opening (hoofdstuk 15): elke beat begint in het zwart, de wereld verschijnt, de
@@ -100,8 +102,9 @@ export function Opening() {
     let raf = 0;
     let gezien = false;
     let vorig = performance.now();
-    // Tùng (beat 1): komt aanlopen als de regel het zegt, en gaat weer
-    let tung: 'weg' | 'komt' | 'gaat' = 'weg';
+    // Wie loopt waarheen (Ink `# regie: <id>_<wat>`, doelen uit regie.doelen), en welke regel al gespeeld is
+    const lopend: Record<string, string> = {};
+    let regelGezien = -1;
     const kijk = (nu: number) => {
       raf = requestAnimationFrame(kijk);
       const dt = Math.min(0.1, (nu - vorig) / 1000);
@@ -110,12 +113,18 @@ export function Opening() {
       const d = dialoogNu();
       const loopt = d.actief || tafelNu().open;
       const r = d.regel?.tags?.regie;
-      if (r === 'tung_komt' && tung === 'weg') tung = 'komt';
-      if (r === 'tung_weg' && tung === 'komt') tung = 'gaat';
-      // Lazy: de spellus (in de Canvas) zet personen en wereld pas na dit effect
-      const tungP = npc.personen.find((p) => p.id === 'tung');
-      const layout = lopendeLayout();
-      if (tungP && layout && tung !== 'weg') loopNaar(tungP, tung === 'komt' ? tungToonbank(layout) : tungWeg(layout), TUNG_SNELHEID, dt);
+      if (r && d.teller !== regelGezien) {
+        regelGezien = d.teller;
+        if (r in regie.doelen) lopend[r.split('_')[0]] = r;
+        else if (r === 'telefoon') speelTril();
+        else if (r === 'fooi') speelKlank('papier');
+      }
+      // De spellus (in de Canvas) zet personen en doelen pas na dit effect: elk beeld opnieuw zoeken
+      for (const [id, wat] of Object.entries(lopend)) {
+        const p = npc.personen.find((x) => x.id === id);
+        const doel = regie.doelen[wat];
+        if (p && doel) loopNaar(p, doel, LOOP_SNELHEID[id] ?? 1.6, dt);
+      }
       let af = false;
       if (loopt) gezien = true;
       else if (gezien && beat.start === 'praten')

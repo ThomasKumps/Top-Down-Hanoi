@@ -54,7 +54,7 @@ Thanh (calm): Go to work. Tourists don't wait.
 
 // Beat 3: het meer. De toon van de gids, Danny, het telefoontje, de eerste keuze tussen geld en tijd.
 === opening_meer ===
-Mark and Jodie wait by the hotel, a guidebook in Jodie's hand.
+Jodie holds up a guidebook. Mark waves as if Đức might miss them.
 Đức (smile): Welcome to Hanoi! You see the little tower in the lake? Turtle Tower.
 Đức (smile): Old story: a king, a magic sword, a turtle who takes it back. I tell you everything, but first: are you hungry?
 How does Đức guide them?
@@ -67,7 +67,7 @@ How does Đức guide them?
 + [Quick]
     ~ gids_toon = "snel"
     Đức (neutral): Lake, tower, temple, lunch. This way.
-- A sweaty Brit with a beer bottle bumps into Jodie.
+- A sweaty Brit with a beer bottle bumps into Jodie. # regie: danny_komt
 Danny (drunk): Sorry, sorry! You lot doing a tour? Is he good? Mate, are you good?
 Danny (excited): I've been here three days. Well, three weeks. Is there anywhere real round here?
 + [Take him along]
@@ -75,8 +75,8 @@ Danny (excited): I've been here three days. Well, three weeks. Is there anywhere
     Đức (smile): Everywhere is real. Come.
 + [Send him off]
     Đức (neutral): Another day, my friend.
-    Danny (drunk): Fair enough. Fair enough.
-- Đức's phone buzzes. Tí.
+    Danny (drunk): Fair enough. Fair enough. # regie: danny_weg
+- Đức's phone buzzes. Tí. # regie: telefoon
 Tí: Anh, it's Ba. He just fell over behind the counter. They're taking him away. Come now.
 + [Leave them now]
     ~ weggelopen = true
@@ -84,7 +84,7 @@ Tí: Anh, it's Ba. He just fell over behind the counter. They're taking him away
     Mark and Jodie stand by the lake with their guidebook.
 + [Finish quickly]
     Đức (neutral): One more story, and then I have to go. I'm sorry.
-    Jodie presses a folded tip into his hand.
+    Jodie presses a folded tip into his hand. # regie: fooi
 - -> END
 
 // Beat 4: het ziekenhuis. De tussenpersoon (Cò Lực; in het tekstvak Middleman tot juni) en de fooi.
@@ -114,7 +114,7 @@ Middleman: Of course. The corridor is free.
 -> telefoon
 
 = telefoon
-Đức's phone rings. Unknown number.
+Đức's phone rings. Unknown number. # regie: telefoon
 Unknown number: Lê Văn Đức? Your brother is with me. Come by, take your time. We'll drink tea.
 # bed: uit
 -> END

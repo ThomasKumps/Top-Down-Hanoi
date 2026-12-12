@@ -2,7 +2,8 @@
 import type { Omkoop } from './omkoop';
 import type { Layout } from '../world/generate';
 
-export const regie: { omkoop: Omkoop | null } = { omkoop: null };
+/** `doelen`: waar de regie (Ink `# regie: <id>_<wat>`) iemand heen laat lopen in deze beat. */
+export const regie: { omkoop: Omkoop | null; doelen: Record<string, { x: number; z: number }> } = { omkoop: null, doelen: {} };
 
 /** De wereld van deze pagina (Game.tsx zet haar), voor de regie buiten de spellus. */
 let layoutNu: Layout | null = null;
