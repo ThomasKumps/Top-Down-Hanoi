@@ -200,7 +200,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Goedgekeurd |
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Goedgekeurd |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2, 3 | Goedgekeurd |
-| 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Te schrijven |
+| 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Concept |
 
 **Vast sjabloon per module:** doel en pijler · ontwerp (hoe het speelt) · stijl (hoe het eruitziet en klinkt) · klaar als (wat je op je telefoon moet kunnen zien of doen) · bouwopdracht voor Claude Code.
 
@@ -1329,6 +1329,94 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | 8 | De leugen | Geen meter; telt in `VAR thanh_leugens` voor het morele spoor (de eindes, later). De waarheid: Ag −1, zoals de verhaalbijbel |
 | 9 | De arts | Personage *Doctor*, zonder portret (silhouet), alleen mouwen en handen in beeld |
 | 10 | Wie het vers leest | In mei Thanh, vanaf juni Đức (verhaalbijbel); de flashbacks vanaf juli krijgen een eigen hoofdstuk, na de maand mei |
+
+## 14. Opslaan, menu's en sprongmenu
+
+> **Concept (12 dec. 2026), ter goedkeuring.** De verhaalbijbel zegt niets over opslaan, menu's of een sprongmenu; dit hoofdstuk is daarom bijna helemaal voorstel (verzameld in 14.5). Wat er wel uit komt: het spel begint met de opening (Scène 1, beat 0: zwart, de titel **GTA HANOI**, dan *May 2010. Five months earlier.*), de startwaarden van de meters (tabblad Missies), en na een einde volgt alleen de titel en de aftiteling, zonder samenvatting (Scène 4). De vier routes van de balanstest (familie, oude garde, Bảo's man, dubbelspel; `src/game/balanstest.json`) geven de meterstanden voor het sprongmenu.
+
+**Doel:** het spel als geheel bruikbaar maken op een telefoon: beginnen, verdergaan waar je was, een maand opnieuw doen, en (om te testen) meteen naar elk punt van het verhaal springen met geloofwaardige meters. **Pijler:** geen eigen pijler; het dient ze allemaal, en mag pijler 3 niet breken (geen meter in beeld, ook niet in een menu). **Mijlpaal:** 4, maand mei. Klaar is dit hoofdstuk als de speler het spel opent op een titelscherm, met *Continue* verdergaat waar hij was, en als de tester vanuit het sprongmenu in tien seconden bij elk onderdeel van mei staat.
+
+### 14.1 Ontwerp
+
+**Het titelscherm.** Bij het openen van de pagina, vóór de stad begint:
+
+- Achter het scherm draait de stad al, stil (klok stil, geen speler), donker en wazig, op het uur van de save (of 's avonds bij een nieuw spel). Geen afbeelding: de titel **GTA HANOI** in Be Vietnam Pro.
+- Knoppen: **Continue** (met eronder *May · Friday · 14:20*, uit de save), **New game**, en **Jump** (het sprongmenu, zie onder). Zonder save is er geen *Continue*.
+- De eerste tik op het titelscherm geeft ook het geluid vrij (iPhone, `geluidVrijgeven`); daarom begint het spel nooit zonder een tik.
+- **New game** met een bestaande save vraagt één keer: *This replaces your saved game.* (voorstel). Dan zwart, *May 2010.*, en Đức staat op donderdag om 7:00 voor het familiehuis met de startwaarden. Zolang de opening (Scène 1) niet bestaat, is dat het begin; daarna begint *New game* met de opening.
+
+**Opslaan.** Wat er nu is (5.1, beslist), blijft: bewaren bij slapen, om de 2 minuten, en als de pagina naar de achtergrond gaat. Daarbij komt:
+
+- **Eén spel, plus een begin per maand.** Er is één doorlopende save. Bij het begin van elke maand (na het maandscherm) wordt daarnaast een kopie bewaard: het **maandbegin**. Zo kan de speler een maand opnieuw doen zonder het hele spel opnieuw te beginnen. Geen vrije slots (voorstel).
+- **Versie en omzetten.** De save krijgt versie 2 met één plek waar oudere versies worden omgezet. Kan een save niet gelezen worden, dan wordt ze niet weggegooid: ze blijft als kopie bewaard (`…:kapot`), het titelscherm zegt *The saved game could not be read.* en biedt het laatste maandbegin aan, of *New game*.
+- **Teken van bewaren.** Bij slapen en bij het maandbegin verschijnt kort het notitieboekje met *Saved* (1 s, voorstel); het automatische bewaren is onzichtbaar.
+- **Wat erin zit,** zoals nu: klok, plek en houding van Đức en de scooter, meters, maandstand, Ink-stand, missies, notities, lot. Gesprekken worden niet midden in een zin bewaard: wie tijdens een gesprek afsluit, begint het gesprek opnieuw (zoals een praatstap in 11.5).
+
+**Het menu = het notitieboek.** Er komt geen apart pauzemenu: het notitieboek zet de klok al stil (5.1). Er komt een derde tabblad **Menu** naast *This month* en *Map*:
+
+| Knop | Wat het doet |
+| --- | --- |
+| Graphics: High / Low | De kwaliteit (6.1); verhuist van de linkerkolom hierheen |
+| Sound | Volume 0–100 % (één schuif voor alles, voorstel); bewaard op het toestel, niet in de save |
+| Restart month | Terug naar het maandbegin van deze maand, na één bevestiging: *You lose everything since Thursday morning.* |
+| Title screen | Bewaart en gaat naar het titelscherm |
+
+**Het sprongmenu (Jump).** Om te testen en te bekijken, niet als onderdeel van het verhaal:
+
+- **Waarheen:** een lijst per maand (mei tot oktober; alleen wat gebouwd is, staat erin), met per maand de punten: *Start of month*, het begin van elke missie (*Bún chả and an envelope*, *The lake temple*, *Cô Lan* …), *Last day* (zaterdagochtend) en *The hospital* (meteen het bezoek).
+- **Met welke meters:** een profiel uit de balanstest: *Start values* (alleen in mei), *Family first*, *Old guard*, *Bảo's man*, *Double game*. De meters zijn die van die route bij het begin van die maand (zoals maand.test.ts ze narekent); bij een punt midden in de maand ook de keuzes die die route daarvoor maakte, voor zover het spel ze kent (missiestand, klussen). In het sprongmenu staan de profielnamen, nooit de getallen (pijler 3; het testpaneel toont ze wel).
+- **Apart van het echte spel:** een sprong speelt in een eigen save (`…:sprong`) en raakt de doorlopende save niet. Bovenaan in beeld staat zolang een klein label *Jump* (voorstel); *Title screen* brengt je terug, en *Continue* gaat weer naar het echte spel.
+- **Plek:** de sprong kiest de testplek die bij het punt hoort (het meer voor de tempel, Hàng Bạc voor de rest), net als `?plek=`.
+- Het sprongmenu staat op het titelscherm zolang het spel in ontwikkeling is (voorstel: later alleen na een eerste einde, als *Chapters*), en in het testpaneel.
+
+**Na oktober.** Valt buiten mijlpaal 4. Afspraak voor later (Scène 4): na het slotbeeld de titel en de aftiteling, dan het titelscherm; de save staat dan op het laatste maandbegin (oktober), zodat *Continue* de climax opnieuw laat spelen.
+
+### 14.2 Stijl
+
+- **Titelscherm:** de stad op de achtergrond met de nevel van 6.1 en een vignet zoals aan tafel (8.2); titel groot in Be Vietnam Pro, knoppen in de stijl van het notitieboek (licht papier, donkere letter). Geen logo, geen muziek tot de eerste tik; daarna de đàn bầu-melodie (2.2) zodra die er is.
+- **Menu-tabblad:** dezelfde bladzijde als het notitieboek. Geen iconen voor instellingen, gewone woorden.
+- **Sprongmenu:** een eenvoudige lijst op een donker vlak, testlook mag (zoals het testpaneel); het label *Jump* rechtsboven klein en gedempt.
+- Alle tekst in het Engels (beslissing 9 dec.).
+
+### 14.3 Klaar als
+
+- [ ] Het spel opent op een titelscherm; de eerste tik geeft geluid. *Continue* staat er alleen met een save en toont maand, dag en uur.
+- [ ] *New game* met een save vraagt één keer; daarna begint mei op donderdag 7:00 met de startwaarden.
+- [ ] Na slapen en na het maandscherm verschijnt kort *Saved*; Safari dichtgooien en opnieuw openen brengt je terug waar je was.
+- [ ] *Restart month* zet je terug op donderdagochtend van deze maand, met de meters, missies en Ink-stand van toen.
+- [ ] Een kapotte of oude save gooit het spel niet weg: oude versies worden omgezet, een onleesbare save wordt bewaard en het titelscherm zegt het.
+- [ ] Het sprongmenu brengt je in tien seconden bij elk punt van mei, met elk van de profielen; de echte save blijft onaangeroerd.
+- [ ] Graphics en Sound staan in het notitieboek en blijven bewaard op het toestel.
+
+### 14.4 Bouwopdracht voor Claude Code
+
+```text
+Derde deel van mijlpaal 4 (maand mei). Lees hoofdstuk 14 (Opslaan, menu's en sprongmenu) in docs/stijl-en-gdd.md, plus 5.1, 6.1, 9.1 en 11.5.
+
+Opdracht:
+1. Opslaan versie 2: één module (save.ts) met versie en omzetten, slots `spel`, `maand:<n>` (maandbegin, na de maandafsluiting) en `sprong`; een onleesbare save blijft bewaard als `kapot`. Tests (omzetten, kapot, maandbegin terugzetten).
+2. Het titelscherm: stad stil en wazig erachter, Continue (maand, dag, uur), New game (met bevestiging), Jump; de eerste tik geeft het geluid vrij. Het testpaneel houdt zijn knop Nieuw spel.
+3. Het tabblad Menu in het notitieboek: Graphics, Sound (volume op het toestel), Restart month, Title screen; het teken *Saved*.
+4. Het sprongmenu: punten per maand uit MISSIES (start, missies, laatste dag, ziekenhuis), profielen uit balanstest.json (meters bij het begin van de maand), eigen slot, label Jump, juiste testplek. Ook in het testpaneel. Tests (elk punt en profiel geeft een geldige stand).
+5. Afronden: alle stromen nagelopen op de iPhone (achtergrond, herladen, kapotte save, sprong en terug).
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+### 14.5 Beslissingen (voorstellen, ter goedkeuring)
+
+| Nr | Onderwerp | Voorstel |
+| --- | --- | --- |
+| 1 | Aantal saves | Eén doorlopend spel, plus automatisch een maandbegin per maand; geen vrije slots |
+| 2 | Pauzemenu | Geen apart menu: een tabblad *Menu* in het notitieboek (Graphics, Sound, Restart month, Title screen) |
+| 3 | Titelscherm | De stad stil en wazig erachter, titel GTA HANOI, Continue / New game / Jump; de eerste tik geeft het geluid vrij |
+| 4 | Begin zonder opening | Tot Scène 1 bestaat: zwart, *May 2010.*, dan donderdag 7:00 voor het familiehuis met de startwaarden; `opening_fooi` blijft nee |
+| 5 | Teken van bewaren | Alleen bij slapen en maandbegin, kort *Saved* met het notitieboekje; het automatische bewaren is onzichtbaar |
+| 6 | Kapotte save | Nooit weggooien: bewaren als kopie, melden op het titelscherm, het laatste maandbegin aanbieden |
+| 7 | Sprongmenu: profielen | De vier routes van de balanstest plus de startwaarden; in het menu alleen de namen, geen getallen |
+| 8 | Sprongmenu: punten | Per maand: begin, elke missie, laatste dag, het ziekenhuis; alleen wat gebouwd is |
+| 9 | Sprongmenu: plaats | Op het titelscherm zolang het spel in ontwikkeling is (later *Chapters*, na een eerste einde), en in het testpaneel; een sprong raakt de echte save niet |
+| 10 | Geluid | Eén volumeschuif voor alles, bewaard op het toestel (zoals de kwaliteit) |
 
 ## Afwijkingen en aanvullingen op de verhaalbijbel
 
