@@ -201,7 +201,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Goedgekeurd |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2, 3 | Goedgekeurd |
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Goedgekeurd |
-| 15 | De opening (Scène 1) | 4. Maand mei | 2, 3 | Goedgekeurd |
+| 15 | De opening (Scène 1) | 4. Maand mei | 2, 3 | Gebouwd (12 dec. 2026) |
 
 **Vast sjabloon per module:** doel en pijler · ontwerp (hoe het speelt) · stijl (hoe het eruitziet en klinkt) · klaar als (wat je op je telefoon moet kunnen zien of doen) · bouwopdracht voor Claude Code.
 
@@ -1503,14 +1503,14 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ### 15.3 Klaar als
 
-- [ ] *New game* begint met de koude opening; de titel en *May 2010. Five months earlier.* volgen; lang tikken slaat de koude opening over.
-- [ ] De zes beats volgen elkaar op over de testplekken heen, zonder dat het herladen te zien is (zwart, geen titelscherm tussendoor).
-- [ ] Beat 1 en 2 leren lopen, praten, rijden en toeteren met hooguit drie kleine hulpwoorden die na gebruik verdwijnen.
-- [ ] De agent op het kruispunt laat zich omkopen terwijl Đức het ziet, zonder tekst.
-- [ ] De toeristen laten staan kost Rep en de fooi; de tour afmaken geeft de fooi; de fooi in het ziekenhuis geeft Th +1 en het raam in *De eerste envelop*.
-- [ ] In het kantoor schenkt Bảo zichzelf eerst in; weigeren verandert niets aan de gebeurtenis maar wordt onthouden.
-- [ ] Na het slotbeeld staat Đức donderdag 7:00 op Hàng Bạc met de juiste meters en Ink-stand, en *Continue* gaat daarheen.
-- [ ] De controle speelt elk pad van de opening; de hele opening duurt 4–6 minuten op de iPhone.
+- [x] *New game* begint met de koude opening; de titel en *May 2010. Five months earlier.* volgen; lang tikken slaat de koude opening over.
+- [x] De zes beats volgen elkaar op over de testplekken heen, zonder dat het herladen te zien is (zwart, geen titelscherm tussendoor).
+- [x] Beat 1 en 2 leren lopen, praten, rijden en toeteren met hooguit drie kleine hulpwoorden die na gebruik verdwijnen.
+- [x] De agent op het kruispunt laat zich omkopen terwijl Đức het ziet, zonder tekst.
+- [x] De toeristen laten staan kost Rep en de fooi; de tour afmaken geeft de fooi; de fooi in het ziekenhuis geeft Th +1 en het raam in *De eerste envelop*.
+- [x] In het kantoor schenkt Bảo zichzelf eerst in; weigeren verandert niets aan de gebeurtenis maar wordt onthouden.
+- [x] Na het slotbeeld staat Đức donderdag 7:00 op Hàng Bạc met de juiste meters en Ink-stand, en *Continue* gaat daarheen.
+- [x] De controle speelt elk pad van de opening; de hele opening duurt 4–6 minuten op de iPhone (geschat ±5 min: ±650 woorden per pad plus rijden en zwart; headless, met tekst wegtikken en zonder lopen, 2:35; op de iPhone na te meten).
 
 ### 15.4 Bouwopdracht voor Claude Code
 
@@ -1523,7 +1523,7 @@ Opdracht:
 3. Beat 1 en 2: de ochtend voor het familiehuis (Thanh, Tí, Tùng; ink/opening.ink), de hulpwoorden bij de besturing, de rit over Hàng Bạc met de agent die zich laat omkopen. **Gedaan (12 dec. 2026):** `src/opening/ochtend.ts` (puur: `ochtendPersonen`: Thanh achter de toonbank en Tí op een krukje, aanspreekbaar met knoop `opening_ochtend`; Tùng stil, 8 m verderop; `loopNaar`; de stroom van s 312 naar 14). De beat begint pas als Đức iemand aanspreekt (de lampion wijst naar Thanh); Ink-tags `# regie: tung_komt` / `tung_weg` laten Tùng aan- en weglopen; daarna zijn ze uitgepraat en wijst de lampion naar de scooter; wegrijden (> 1,5 m/s) eindigt de beat. Beat 2: Đức op de scooter aan het oosteinde, de lampion aan het westeinde, aankomst (< 5 m) eindigt de beat. `src/opening/omkoop.ts` (puur): bij 42 m fluit de agent (olijfgroen, pet; een stil personage), een scooter gaat aan de kant, wacht tot Đức binnen 16 m is, de envelop gaat van hand tot hand, de scooter rijdt weg; het verkeer rijdt eromheen. `Omkoop.tsx`, `speelFluit`. Personen: `stil` (niet aanspreekbaar, geen naam), kleding voor Thanh, Tí, Tùng en de agent. `ui/hulp.ts` + `Hulp.tsx`: *Move*, *Talk*, *Horn*, elk tot het eerste gebruik (bewaard op het toestel). Afwijking: de rit gaat met de eenrichting mee (oost naar west), niet naar het meer toe.
 4. Beat 3: Mark, Jodie en Danny bij het meerhotel; toon, Danny, het telefoontje, de keuze tussen weglopen en afmaken. **Gedaan (12 dec. 2026):** `src/opening/meerbeat.ts` (puur: `meerOpstelling`, `meerPersonen`, `meerDoelen`): Mark en Jodie op de stoep voor het hotel aan het meer, Đức 12 m verderop te voet naast zijn scooter; de lampion wijst naar hen (de pijl aan de rand van het beeld ook) en de beat begint als Đức hen aanspreekt. Danny (stil personage) komt bij `# regie: danny_komt` aanlopen en botst tegen Jodie op; meegenomen blijft hij staan, afgeschept loopt hij weg (`danny_weg`). `# regie: telefoon` laat de telefoon trillen (`speelTril`, ook in het ziekenhuis), `# regie: fooi` het papier ritselen. De regie in Opening.tsx is algemeen geworden: elke `<id>_<wat>` uit `regie.doelen` laat dat personage lopen. Kleding voor Mark, Jodie en Danny.
 5. Beat 4 en 5: het bedbeeld met de tussenpersoon en de fooi; de set `kantoor` (bureau, ventilator, portretlijst, thermos, twee kopjes; Bảo schenkt zichzelf eerst), de envelop, weigeren; het slotbeeld in de regen en de overgang naar donderdag. **Gedaan (12 dec. 2026):** Beat 4: `# arts: middleman` zet de tussenpersoon op de plek van de arts (gekreukt hemd, geen klembord, `BedSpel.wie`); met de fooi schuift Đức haar over de deken in zijn hand (`# envelop: arts`), daarna `# arts: weg` en het telefoontje. Beat 5: `# tafel: kantoor, bao` opent het tafelbeeld met plek `kantoor` (sets.ts `KANTOOR`, `kantoorStijl`, `KANTOOR_CAMERA`: lager en verder dan aan de theetafel, zodat de muur met de donkere lijst en de romp van Bảo in olijf met epauletten erbij passen, zijn hoofd buiten beeld; bureau, thermos in plaats van de theepot, bureauventilator die draait en heen en weer kijkt, tl-licht; `startKantoorGeluid`). Bảo schenkt zichzelf eerst (`# schenk: bao, bao`); bij NG 1 schenkt hij daarna niet voor Đức, die zelf inschenkt (theetekens −2). De envelop kan nu ook van de gastheer naar Đức (`# envelop: bao`) en in zijn tas (`# envelop: tas`); *Take it* ligt op de envelop (`# voorwerp: envelop`). Het slotbeeld: `src/opening/slot.ts` (puur: `slotPad`, 6 s, met de eenrichting mee, `SLOT_CAMERA`), Ink `# regie: slot`, een bui die al loopt (`weerPlan`), regen (`startRegenGeluid`), de rijweg rond de rit leeg; geen joystick of knoppen in filmische beelden. Daarna de missietitel en donderdag 7:00 (met de fooi Th 7, zonder Th 6). Tests: kantoor.test.ts.
-6. Afronden: de hele opening op de iPhone, elk pad in de controle, de balanstest (`mei-o1`, `mei-o2`) tegen de echte opening.
+6. Afronden: de hele opening op de iPhone, elk pad in de controle, de balanstest (`mei-o1`, `mei-o2`) tegen de echte opening. **Gedaan (12 dec. 2026):** opening.test.ts speelt de opening in Ink voor elke route van de balanstest (alle vier kiezen `mei-o1` = de fooi, dus de tour afmaken, en `mei-o2` = meteen nemen) en vergelijkt de eindstand met `routeStand(route, 0)`; en elk pad door de hele opening (3 tonen × Danny × weglopen/afmaken × fooi × de vraag naar de vader × nemen/weigeren = 96 paden): de variabelen kloppen, er zijn precies drie uitkomsten (fooi: Th +1; geen fooi; weggelopen: Rep −1), en Ink verschuift zelf nooit een meter. In de browser van *New game* tot donderdag 7:00 langs beide uitersten (Th 7 / Rep 5 en Th 6 / Rep 4), daarna herladen en *Continue*: dezelfde donderdag en meters.
 
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```

@@ -5,14 +5,17 @@ import { leesInkMap } from '../dialog/inkPlugin';
 import { Gesprek, koppel, type Wereld } from '../dialog/reader';
 import { BEATS, beginVars, eindStand, kaartNa, leesVars, OPENING_KNOPEN, VAR_NAMEN, volgendeBeat } from './opening';
 import { startMeters } from '../game/meters';
-import { routeStand } from '../game/sprong';
+import { routeStand, type ProfielId } from '../game/sprong';
+import balans from '../game/balanstest.json';
 
 /** Hoofdstuk 15 stap 1: de opening als reeks; de eindstand per keuzepad. */
 
 const JSON_ = compileerInk(leesInkMap('ink')).json!;
 
+/** Hoe vaak Ink een meter verschoof: de opening verschuift nooit zelf, alleen `eindStand` doet dat. */
+let verschoven = 0;
 const wereld: Wereld = {
-  meter: () => 0, verschuif: () => {}, maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1,
+  meter: () => 0, verschuif: () => void verschoven++, maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1,
   gestolen: () => false, klus: () => {}, spoor: () => {}, bied: () => {}, gelukt: () => {}, mislukt: () => {},
   missie: () => 'verborgen', lot: () => 'gemiddeld', kieu: () => 'rustig', magLot: () => true, envelop: () => true,
 };
@@ -87,5 +90,49 @@ describe('de opening (hoofdstuk 15)', () => {
     expect(aangeboden.opening_ziekenhuis).toEqual([['Not now']]);
     expect(vars).toMatchObject({ gids_toon: 'snel', weggelopen: true, opening_fooi: false, bao_geweigerd: true });
     expect(eindStand(vars).meters.rep).toBe(startMeters().rep - 1);
+  });
+
+  // Stap 6: de balanstest tegen de echte opening. Elke route kiest mei-o1 (de fooi: dus ook de tour
+  // afmaken) en mei-o2 (meteen nemen); de opening in Ink met die keuzes geeft dezelfde meters.
+  it('de balanstest (mei-o1, mei-o2) tegen de opening in Ink, per route', () => {
+    const routes = balans as unknown as Record<string, { trace: { keuzes: { k: string; e: Record<string, number> }[] }[] }>;
+    for (const route of Object.keys(routes)) {
+      const o = routes[route].trace[0].keuzes.filter((k) => /-o\d$/.test(k.k));
+      const fooi = (o.find((k) => k.k.endsWith('-o1'))?.e.Th ?? 0) > 0;
+      const nemen = Object.keys(o.find((k) => k.k.endsWith('-o2'))?.e ?? {}).length === 0;
+      const { vars } = speelOpening(
+        kiesTekst(['Go', 'Charming', 'Take him along', fooi ? 'Finish quickly' : 'Leave them now', fooi ? 'Give him the tip' : 'Not now', 'Say nothing', nemen ? 'Take it' : 'Refuse']),
+      );
+      expect(eindStand(vars).meters, route).toEqual(routeStand(route as ProfielId, 0).meters);
+      expect(vars.opening_fooi, route).toBe(routeStand(route as ProfielId, 0).fooi);
+    }
+  });
+
+  // Stap 6: elk pad door de hele opening (toon × Danny × weglopen/afmaken × fooi × weigeren)
+  it('elk pad door de opening eindigt goed, zonder meldingen, en Ink verschuift zelf geen meter', () => {
+    verschoven = 0;
+    const s = startMeters();
+    const gezien = new Set<string>();
+    for (const toon of ['Charming', 'Honest', 'Quick'])
+      for (const danny of ['Take him along', 'Send him off'])
+        for (const weg of ['Leave them now', 'Finish quickly'])
+          for (const tip of ['Give him the tip', 'Not now'])
+            for (const vader of ['Ask about his father', 'Say nothing'])
+              for (const bao of ['Take it', 'Refuse']) {
+                const { vars } = speelOpening(kiesTekst(['Go', toon, danny, weg, tip, vader, bao]));
+                const m = eindStand(vars).meters;
+                const weggelopen = weg === 'Leave them now';
+                expect(vars.weggelopen).toBe(weggelopen);
+                expect(vars.opening_fooi).toBe(!weggelopen && tip === 'Give him the tip');
+                expect(vars.bao_geweigerd).toBe(bao === 'Refuse');
+                expect(vars.danny_mee).toBe(danny === 'Take him along');
+                expect(m.th).toBe(s.th + (vars.opening_fooi ? 1 : 0));
+                expect(m.rep).toBe(s.rep - (weggelopen ? 1 : 0));
+                expect({ ...m, th: s.th, rep: s.rep }).toEqual(s);
+                gezien.add(`${m.th}/${m.rep}`);
+              }
+    // Drie uitkomsten: fooi, geen fooi, weggelopen
+    expect([...gezien].sort()).toEqual([`${s.th + 1}/${s.rep}`, `${s.th}/${s.rep - 1}`, `${s.th}/${s.rep}`].sort());
+    expect(verschoven).toBe(0);
   });
 });
