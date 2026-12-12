@@ -24,7 +24,7 @@ import { MAX_SCOOTERS } from '../npc/traffic';
 import { TREIN_INTERVAL_MIN } from '../game/train';
 import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { DAG_START, DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
-import { deleteSave } from '../game/save';
+import { deleteSave, heeftKapot, stopBewaren, herstelMaandbegin, maandbeginnen } from '../game/save';
 import { useGameValue } from './useGameValue';
 import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
 import { begrens, geldTekst, METER_DEFS, meterDef, startMeters, waarde } from '../game/meters';
@@ -143,7 +143,7 @@ export function TestPanel({ settings, onChange, layout }: Props) {
         ))}
       </div>
 
-      <KlokSectie />
+      <KlokSectie plek={layout.street.def.id} />
       {settings.plek === 'spoorsteeg' && <TreinSectie />}
       <WeerSectie />
       <SpelSectie />
@@ -394,7 +394,7 @@ function Afstelling() {
 }
 
 /** Klok (5.4 punt 1 en 3): versnellen, naar een uur springen, slapen en bewaren. */
-function KlokSectie() {
+function KlokSectie({ plek }: { plek: string }) {
   const tijd = useGameValue((g) => `${DAGEN[g.clock.dag]} ${g.clock.dag + 1}/3 · ${MAANDEN[g.clock.maand]} · ${formatTijd(g.clock)}`);
   const versnelling = useGameValue((g) => g.klokVersnelling);
   const bewaard = useGameValue((g) => Math.floor((Date.now() - g.laatstBewaard) / 1000));
@@ -443,6 +443,7 @@ function KlokSectie() {
       <div style={{ fontSize: 11, opacity: 0.65, marginTop: 4 }}>
         {game.laatstBewaard > 0 ? `Bewaard ${bewaard} s geleden` : 'Nog niet bewaard'}
       </div>
+      <SaveSectie plek={plek} />
     </div>
   );
 }
@@ -1098,3 +1099,40 @@ function OpeningFooi() {
     </label>
   );
 }
+
+/** Hoofdstuk 14 stap 1: maandbeginnen en een kapotte save, om te proberen. */
+function SaveSectie({ plek }: { plek: string }) {
+  const bewaard = useGameValue(() => `${maandbeginnen(plek).map((m) => MAANDEN[m]).join(', ') || 'geen'}${heeftKapot(plek) ? ' · kapotte save bewaard' : ''}`);
+  const sleutel = plek === 'hangBac' ? 'gta-hanoi:save' : `gta-hanoi:save:${plek}`;
+  return (
+    <>
+      <div style={{ fontSize: 11, opacity: 0.65, marginTop: 2 }}>Maandbegin: {bewaard}</div>
+      <div style={rij}>
+        <button
+          style={{ ...knop, flex: 1, fontSize: 12 }}
+          onClick={() => {
+            if (!confirm(`Terug naar het begin van ${MAANDEN[game.clock.maand]}?`)) return;
+            if (herstelMaandbegin(plek, game.clock.maand)) {
+              stopBewaren(); // anders bewaart pagehide het huidige spel er weer overheen
+              location.reload();
+            } else alert('Geen maandbegin voor deze maand');
+          }}
+        >
+          Maandbegin terug
+        </button>
+        <button
+          style={{ ...knop, flex: 1, fontSize: 12 }}
+          onClick={() => {
+            if (!confirm('Save onleesbaar maken en herladen?')) return;
+            localStorage.setItem(sleutel, '{"versie": 1, "clock": kapot');
+            stopBewaren(); // anders bewaart pagehide het huidige spel er weer overheen
+            location.reload();
+          }}
+        >
+          Maak save kapot
+        </button>
+      </div>
+    </>
+  );
+}
+

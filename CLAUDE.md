@@ -194,6 +194,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              (Notebook: *Visit Ba* op de laatste dag), `bezoekVanzelf` (naKlok na de laatste dag), `naBezoek` → slapen → maandafsluiting.
              *De eerste envelop*: ink/ziekenhuis.ink `zh_mei` (`VAR opening_fooi` = plek gang/raam, `VAR thanh_leugens`); dialoog.ts
              `inkVar`/`zetInkVar` (testpaneel); controle.ts `Variant.vars` zet Ink-variabelen per wereld; zhmei.test.ts.
+  Opslaan (hoofdstuk 14): game/save.ts versie 2: slots `spel`, `maand:<n>` (maandbegin, `bewaarMaandbegin` na het maandscherm),
+             `sprong`, `kapot` (onleesbaar: nooit weg); `omzetten` (oude versies), `leesSave`, `herstelMaandbegin` (+ herladen, `stopBewaren`).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

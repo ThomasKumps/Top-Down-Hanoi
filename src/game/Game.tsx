@@ -28,7 +28,7 @@ import { tafelNu, tafelSpel, tempelSpel } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
 import { drukte, endDay, tick, uur } from './clock';
 import { buiNu, drukteBijRegen, planDag, weerOp, zonderRegen } from './weather';
-import { AUTOSAVE_SEC, loadGame, saveGame } from './save';
+import { AUTOSAVE_SEC, bewaarMaandbegin, loadGame, maandbeginnen, saveGame } from './save';
 import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
 import { npc, scheld } from '../npc/store';
@@ -136,7 +136,13 @@ export function Game({ layout }: { layout: Layout }) {
     const f = focus(game);
     if (!spoor) fillTraffic(npc.verkeer, layout, f, Math.round(drukte(uur(game.clock)).scooters * MAX_SCOOTERS * 0.8));
     claxonKlaar.current = 0;
+    wisselGezien.current = game.maandWissel;
+    // Een nieuw spel (14.1): meteen het maandbegin van mei, zodat Restart month er altijd is. Niet als er
+    // al maandbeginnen zijn (een kapotte save): die blijven voor het titelscherm (14.5 nr. 6).
+    if (!save && game.clock.maand === 0 && game.clock.dag === 0 && maandbeginnen(layout.street.def.id).length === 0)
+      game.laatstBewaard = bewaarMaandbegin(game, layout.seed, game.doel, layout.street.def.id).savedAt;
   }, [layout]);
+  const wisselGezien = useRef(0);
   const claxonKlaar = useRef(0);
   const praatMet = useRef<Persoon | null>(null);
   const vorigeMissie = useRef<string | null>(null);
@@ -238,6 +244,13 @@ export function Game({ layout }: { layout: Layout }) {
     }
     // Na de laatste speldag: de maandregels (9.1)
     naKlok(game, maandVoor, dagVoor);
+    // Na het maandscherm (14.1): het maandbegin van de nieuwe maand, en het spel zelf
+    if (game.maandWissel !== wisselGezien.current) {
+      wisselGezien.current = game.maandWissel;
+      game.verzoek.bewaren = false;
+      sindsBewaard.current = 0;
+      game.laatstBewaard = bewaarMaandbegin(game, layout.seed, game.doel, layout.street.def.id).savedAt;
+    }
     sindsBewaard.current += dt;
     if (game.verzoek.bewaren || sindsBewaard.current > AUTOSAVE_SEC) {
       game.verzoek.bewaren = false;

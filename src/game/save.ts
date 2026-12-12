@@ -9,12 +9,32 @@ import { verhaalStand } from '../dialog/dialoog';
 import { missieSave, type MissieSave } from '../missie/spel';
 
 const KEY = 'gta-hanoi:save';
-/** Elke testplek bewaart apart; Hàng Bạc houdt de oude sleutel. */
-const sleutel = (plek: string) => (plek === 'hangBac' ? KEY : `${KEY}:${plek}`);
 export const AUTOSAVE_SEC = 120; // echte seconden (voorstel)
+export const SAVE_VERSIE = 2;
+
+/**
+ * Slots (14.1): `spel` = het doorlopende spel, `maand:<n>` = het maandbegin (kopie na het maandscherm),
+ * `sprong` = een sprong uit het sprongmenu (raakt het spel niet), `kapot` = een save die niet te lezen was.
+ */
+export type Slot = 'spel' | 'sprong' | 'kapot' | `maand:${number}`;
+
+/** Elke testplek bewaart apart; Hàng Bạc houdt de oude sleutel. */
+function sleutel(plek: string, slot: Slot = 'spel') {
+  const basis = plek === 'hangBac' ? KEY : `${KEY}:${plek}`;
+  return slot === 'spel' ? basis : `${basis}:${slot}`;
+}
+
+/** localStorage, of niets (privémodus, tests zonder opslag). */
+function opslag(): Storage | null {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
 
 export type SaveData = {
-  versie: 1;
+  versie: typeof SAVE_VERSIE;
   seed: number;
   /** Testplek (straat-id); oude saves zonder plek horen bij Hàng Bạc. */
   plek?: string;
@@ -40,9 +60,9 @@ export type SaveData = {
 /** Na 'Nieuw spel' niet meer bewaren tot de pagina herladen is. */
 let uit = false;
 
-export function saveGame(g: GameState, seed: number, doel: SaveData['doel'], plek = 'hangBac') {
-  const data: SaveData = {
-    versie: 1,
+export function maakSave(g: GameState, seed: number, doel: SaveData['doel'], plek = 'hangBac'): SaveData {
+  return {
+    versie: SAVE_VERSIE,
     seed,
     plek,
     savedAt: Date.now(),
@@ -59,41 +79,142 @@ export function saveGame(g: GameState, seed: number, doel: SaveData['doel'], ple
     missie: missieSave(g),
     lot: g.lot,
   };
-  if (uit) return data;
+}
+
+function schrijf(plek: string, slot: Slot, data: SaveData) {
+  if (uit) return;
   try {
-    localStorage.setItem(sleutel(plek), JSON.stringify(data));
+    opslag()?.setItem(sleutel(plek, slot), JSON.stringify(data));
   } catch {
     /* opslag vol of geblokkeerd */
   }
+}
+
+/** Bewaart het spel (slot `spel`, of `sprong` tijdens een sprong). */
+export function saveGame(g: GameState, seed: number, doel: SaveData['doel'], plek = 'hangBac', slot: Slot = 'spel') {
+  const data = maakSave(g, seed, doel, plek);
+  schrijf(plek, slot, data);
   return data;
 }
 
-export function loadGame(seed: number, plek = 'hangBac'): SaveData | null {
+/** Het maandbegin (14.1): na het maandscherm, en bij een nieuw spel voor mei. Ook het spel zelf. */
+export function bewaarMaandbegin(g: GameState, seed: number, doel: SaveData['doel'], plek = 'hangBac', slot: Slot = 'spel') {
+  const data = saveGame(g, seed, doel, plek, slot);
+  if (slot === 'spel') schrijf(plek, `maand:${g.clock.maand}`, data);
+  return data;
+}
+
+const getal = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
+const plaats = (x: unknown) => !!x && typeof x === 'object' && getal((x as { x: unknown }).x) && getal((x as { z: unknown }).z);
+
+/**
+ * Zet een save van elke bekende versie om naar de huidige (14.1); null als ze niet te gebruiken is.
+ * Versie 1 → 2: dezelfde velden (versie 2 voegt alleen de slots toe).
+ */
+export function omzetten(x: unknown): SaveData | null {
+  if (!x || typeof x !== 'object') return null;
+  const d = x as Omit<Partial<SaveData>, 'versie'> & { versie?: unknown };
+  if (d.versie !== 1 && d.versie !== 2) return null;
+  const c = d.clock as Partial<Clock> | undefined;
+  if (!c || !getal(c.maand) || !getal(c.dag) || !getal(c.minuut)) return null;
+  if (!getal(d.seed) || !plaats(d.duc) || !plaats(d.scooter)) return null;
+  if (d.mode !== 'lopen' && d.mode !== 'rijden') return null;
+  return { ...(d as SaveData), versie: SAVE_VERSIE, savedAt: getal(d.savedAt) ? d.savedAt! : 0, doel: d.doel ?? null };
+}
+
+export type Gelezen = { soort: 'leeg' } | { soort: 'kapot' } | { soort: 'ok'; data: SaveData };
+
+/**
+ * Leest een slot. Een save die niet te lezen is, wordt nooit weggegooid (14.5 nr. 6): ze gaat naar
+ * het slot `kapot` (de vorige kapotte wordt overschreven) en het slot zelf is daarna leeg.
+ */
+export function leesSave(plek = 'hangBac', slot: Slot = 'spel'): Gelezen {
+  const o = opslag();
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(sleutel(plek));
-    if (!raw) return null;
-    const d = JSON.parse(raw) as SaveData;
-    return d.versie === 1 && d.seed === seed && (d.plek ?? 'hangBac') === plek ? d : null;
+    raw = o?.getItem(sleutel(plek, slot)) ?? null;
   } catch {
-    return null;
+    return { soort: 'leeg' };
   }
+  if (raw === null) return { soort: 'leeg' };
+  let data: SaveData | null = null;
+  try {
+    data = omzetten(JSON.parse(raw));
+  } catch {
+    data = null;
+  }
+  if (data && (data.plek ?? 'hangBac') === plek) return { soort: 'ok', data };
+  if (slot !== 'kapot')
+    try {
+      o?.setItem(sleutel(plek, 'kapot'), raw);
+      o?.removeItem(sleutel(plek, slot));
+    } catch {
+      /* negeren */
+    }
+  return { soort: 'kapot' };
+}
+
+/** Het spel voor deze seed en plek, of null (geen, kapot, of een andere seed). */
+export function loadGame(seed: number, plek = 'hangBac', slot: Slot = 'spel'): SaveData | null {
+  const r = leesSave(plek, slot);
+  return r.soort === 'ok' && r.data.seed === seed ? r.data : null;
 }
 
 export function lastSave(plek = 'hangBac'): SaveData | null {
+  const r = leesSave(plek);
+  return r.soort === 'ok' ? r.data : null;
+}
+
+/** Is er een kapotte save bewaard (het titelscherm meldt het, 14.1)? */
+export function heeftKapot(plek = 'hangBac'): boolean {
   try {
-    const raw = localStorage.getItem(sleutel(plek));
-    return raw ? (JSON.parse(raw) as SaveData) : null;
+    return opslag()?.getItem(sleutel(plek, 'kapot')) != null;
   } catch {
-    return null;
+    return false;
   }
 }
 
+/** De maanden (0–5) waarvan een maandbegin bewaard is. */
+export function maandbeginnen(plek = 'hangBac'): number[] {
+  const uit: number[] = [];
+  for (let m = 0; m < 6; m++) if (leesSave(plek, `maand:${m}`).soort === 'ok') uit.push(m);
+  return uit;
+}
+
+/**
+ * Restart month (14.1): het maandbegin van `maand` wordt weer het spel. Daarna de pagina herladen,
+ * zodat alles (verkeer, Ink, missies) uit die save opnieuw begint. False als er geen maandbegin is.
+ */
+export function herstelMaandbegin(plek: string, maand: number): boolean {
+  const r = leesSave(plek, `maand:${maand}`);
+  if (r.soort !== 'ok') return false;
+  schrijf(plek, 'spel', { ...r.data, savedAt: Date.now() });
+  return true;
+}
+
+/** Nieuw spel: het spel en de maandbeginnen van alle plekken weg (een kapotte save blijft); daarna niet meer bewaren tot herladen. */
 export function deleteSave() {
   uit = true;
+  const o = opslag();
+  if (!o) return;
   try {
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(sleutel('spoorsteeg'));
+    const weg: string[] = [];
+    for (let i = 0; i < o.length; i++) {
+      const k = o.key(i);
+      if (k && k.startsWith(KEY) && !k.endsWith(':kapot')) weg.push(k);
+    }
+    for (const k of weg) o.removeItem(k);
   } catch {
     /* negeren */
   }
+}
+
+/** Niet meer bewaren tot de pagina herladen is (vóór een herlaad na Restart month). */
+export function stopBewaren() {
+  uit = true;
+}
+
+/** Alleen voor tests: weer bewaren na deleteSave. */
+export function _bewaarWeer() {
+  uit = false;
 }

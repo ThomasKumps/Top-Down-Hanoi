@@ -200,7 +200,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 11 | Missiesjabloon | 3. Missietest | 1, 2 | Goedgekeurd |
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Goedgekeurd |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2, 3 | Goedgekeurd |
-| 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Concept |
+| 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Goedgekeurd |
 
 **Vast sjabloon per module:** doel en pijler · ontwerp (hoe het speelt) · stijl (hoe het eruitziet en klinkt) · klaar als (wat je op je telefoon moet kunnen zien of doen) · bouwopdracht voor Claude Code.
 
@@ -1332,7 +1332,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ## 14. Opslaan, menu's en sprongmenu
 
-> **Concept (12 dec. 2026), ter goedkeuring.** De verhaalbijbel zegt niets over opslaan, menu's of een sprongmenu; dit hoofdstuk is daarom bijna helemaal voorstel (verzameld in 14.5). Wat er wel uit komt: het spel begint met de opening (Scène 1, beat 0: zwart, de titel **GTA HANOI**, dan *May 2010. Five months earlier.*), de startwaarden van de meters (tabblad Missies), en na een einde volgt alleen de titel en de aftiteling, zonder samenvatting (Scène 4). De vier routes van de balanstest (familie, oude garde, Bảo's man, dubbelspel; `src/game/balanstest.json`) geven de meterstanden voor het sprongmenu.
+> **Goedgekeurd op 12 dec. 2026**, met de voorstellen uit 14.5. De verhaalbijbel zegt niets over opslaan, menu's of een sprongmenu; dit hoofdstuk is daarom bijna helemaal voorstel (verzameld in 14.5). Wat er wel uit komt: het spel begint met de opening (Scène 1, beat 0: zwart, de titel **GTA HANOI**, dan *May 2010. Five months earlier.*), de startwaarden van de meters (tabblad Missies), en na een einde volgt alleen de titel en de aftiteling, zonder samenvatting (Scène 4). De vier routes van de balanstest (familie, oude garde, Bảo's man, dubbelspel; `src/game/balanstest.json`) geven de meterstanden voor het sprongmenu.
 
 **Doel:** het spel als geheel bruikbaar maken op een telefoon: beginnen, verdergaan waar je was, een maand opnieuw doen, en (om te testen) meteen naar elk punt van het verhaal springen met geloofwaardige meters. **Pijler:** geen eigen pijler; het dient ze allemaal, en mag pijler 3 niet breken (geen meter in beeld, ook niet in een menu). **Mijlpaal:** 4, maand mei. Klaar is dit hoofdstuk als de speler het spel opent op een titelscherm, met *Continue* verdergaat waar hij was, en als de tester vanuit het sprongmenu in tien seconden bij elk onderdeel van mei staat.
 
@@ -1394,7 +1394,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 Derde deel van mijlpaal 4 (maand mei). Lees hoofdstuk 14 (Opslaan, menu's en sprongmenu) in docs/stijl-en-gdd.md, plus 5.1, 6.1, 9.1 en 11.5.
 
 Opdracht:
-1. Opslaan versie 2: één module (save.ts) met versie en omzetten, slots `spel`, `maand:<n>` (maandbegin, na de maandafsluiting) en `sprong`; een onleesbare save blijft bewaard als `kapot`. Tests (omzetten, kapot, maandbegin terugzetten).
+1. Opslaan versie 2: één module (save.ts) met versie en omzetten, slots `spel`, `maand:<n>` (maandbegin, na de maandafsluiting) en `sprong`; een onleesbare save blijft bewaard als `kapot`. Tests (omzetten, kapot, maandbegin terugzetten). **Gedaan (12 dec. 2026):** save.ts versie 2: `Slot` (`spel`, `maand:<n>`, `sprong`, `kapot`), `omzetten` (versie 1 → 2, weigert wat geen save is), `leesSave` (leeg/kapot/ok; onleesbaar → slot `kapot`, nooit weg), `bewaarMaandbegin` (Game.tsx: na het maandscherm, en bij een nieuw spel voor mei, niet als er al maandbeginnen zijn), `herstelMaandbegin`, `maandbeginnen`, `heeftKapot`; *Nieuw spel* wist alle plekken behalve de kapotte save. Testpaneel (Klok): *Maandbegin terug*, *Maak save kapot*, en welke maandbeginnen er zijn. Tests in save.test.ts.
 2. Het titelscherm: stad stil en wazig erachter, Continue (maand, dag, uur), New game (met bevestiging), Jump; de eerste tik geeft het geluid vrij. Het testpaneel houdt zijn knop Nieuw spel.
 3. Het tabblad Menu in het notitieboek: Graphics, Sound (volume op het toestel), Restart month, Title screen; het teken *Saved*.
 4. Het sprongmenu: punten per maand uit MISSIES (start, missies, laatste dag, ziekenhuis), profielen uit balanstest.json (meters bij het begin van de maand), eigen slot, label Jump, juiste testplek. Ook in het testpaneel. Tests (elk punt en profiel geeft een geldige stand).
@@ -1403,7 +1403,7 @@ Opdracht:
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
 
-### 14.5 Beslissingen (voorstellen, ter goedkeuring)
+### 14.5 Beslissingen (goedgekeurd op 12 dec. 2026)
 
 | Nr | Onderwerp | Voorstel |
 | --- | --- | --- |
