@@ -1380,13 +1380,13 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ### 14.3 Klaar als
 
-- [ ] Het spel opent op een titelscherm; de eerste tik geeft geluid. *Continue* staat er alleen met een save en toont maand, dag en uur.
-- [ ] *New game* met een save vraagt één keer; daarna begint mei op donderdag 7:00 met de startwaarden.
-- [ ] Na slapen en na het maandscherm verschijnt kort *Saved*; Safari dichtgooien en opnieuw openen brengt je terug waar je was.
-- [ ] *Restart month* zet je terug op donderdagochtend van deze maand, met de meters, missies en Ink-stand van toen.
-- [ ] Een kapotte of oude save gooit het spel niet weg: oude versies worden omgezet, een onleesbare save wordt bewaard en het titelscherm zegt het.
-- [ ] Het sprongmenu brengt je in tien seconden bij elk punt van mei, met elk van de profielen; de echte save blijft onaangeroerd.
-- [ ] Graphics en Sound staan in het notitieboek en blijven bewaard op het toestel.
+- [x] Het spel opent op een titelscherm; de eerste tik geeft geluid. *Continue* staat er alleen met een save en toont maand, dag en uur.
+- [x] *New game* met een save vraagt één keer; daarna begint mei op donderdag 7:00 met de startwaarden.
+- [x] Na slapen en na het maandscherm verschijnt kort *Saved*; Safari dichtgooien en opnieuw openen brengt je terug waar je was.
+- [x] *Restart month* zet je terug op donderdagochtend van deze maand, met de meters, missies en Ink-stand van toen.
+- [x] Een kapotte of oude save gooit het spel niet weg: oude versies worden omgezet, een onleesbare save wordt bewaard en het titelscherm zegt het.
+- [x] Het sprongmenu brengt je in tien seconden bij elk punt van mei, met elk van de profielen; de echte save blijft onaangeroerd.
+- [x] Graphics en Sound staan in het notitieboek en blijven bewaard op het toestel.
 
 ### 14.4 Bouwopdracht voor Claude Code
 
@@ -1398,7 +1398,7 @@ Opdracht:
 2. Het titelscherm: stad stil en wazig erachter, Continue (maand, dag, uur), New game (met bevestiging), Jump; de eerste tik geeft het geluid vrij. Het testpaneel houdt zijn knop Nieuw spel. **Gedaan (12 dec. 2026):** `src/ui/Titel.tsx`: de stad stil (klok stil, `game.titel`, `moetPauzeren` in state.ts) en wazig achter de titel; zonder save om 19:00 (`TITEL_UUR_NIEUW`). *Continue* met maand, dag en uur; *New game* (met save: *This replaces your saved game.*, dan wissen en herladen) en het kaartje *May 2010.* (2 s); een onleesbare save: *The saved game could not be read.* met *Start of <maand>* (het laatste maandbegin). Na *New game*, *Restart month* en het herstel begint het spel na het herladen meteen (sessionStorage). Op het titelscherm wordt niet bewaard. *Jump* volgt in stap 4.
 3. Het tabblad Menu in het notitieboek: Graphics, Sound (volume op het toestel), Restart month, Title screen; het teken *Saved*. **Gedaan (12 dec. 2026):** Notebook.tsx: derde tabblad *Menu* (`MenuBlad`): Graphics (verhuisd uit de linkerkolom), Sound (schuif 0–100 %, `src/core/volume.ts`, bewaard op het toestel; alle klanken lopen via `uitgang` in game/horn.ts), *Restart month* (alleen als het maandbegin er is; bevestiging *You lose everything since Thursday morning.*), *Title screen* (bewaart en herlaadt naar het titelscherm). `ui/Bewaard.tsx`: *Saved* naast het notitieboekje (1 s, `BEWAARD_S`) bij slapen en maandbegin (`game.bewaardTeken`), na het maandscherm.
 4. Het sprongmenu: punten per maand uit MISSIES (start, missies, laatste dag, ziekenhuis), profielen uit balanstest.json (meters bij het begin van de maand), eigen slot, label Jump, juiste testplek. Ook in het testpaneel. Tests (elk punt en profiel geeft een geldige stand). **Gedaan (12 dec. 2026):** `src/game/sprong.ts` (puur): `PROFIELEN` (Start values, Family first, Old guard, Bảo's man, Double game), `routeStand(profiel, maand)` (de opening, mei-o1/o2, en elke eerdere maand volledig, zoals de metersimulator; getest tegen haar rijen), `sprongPunten` (per gebouwde maand: begin, elke missie behalve de proef, *Last day* za 9:00, *The hospital* za 18:00; de tempel aan het meer), `zetSprong`. `src/game/sprongModus.ts`: de sprong is een verzoek in sessionStorage dat na het herladen wordt toegepast (Game.tsx: Đức op het beginpunt, dus de missie begint meteen; of meteen het ziekenhuisbezoek); zolang speelt het spel in slot `sprong`, zonder titelscherm; `opening_fooi` volgt de route. `ui/SprongMenu.tsx`: het menu (titelscherm *Jump*, testpaneel *Sprongmenu*), het label *Jump · <profiel>*. Notebook → Menu → *Title screen* verlaat de sprong (terug naar de plek van voor de sprong, de echte save onaangeroerd); *Restart month* staat er niet in een sprong.
-5. Afronden: alle stromen nagelopen op de iPhone (achtergrond, herladen, kapotte save, sprong en terug).
+5. Afronden: alle stromen nagelopen op de iPhone (achtergrond, herladen, kapotte save, sprong en terug). **Gedaan (12 dec. 2026):** nagelopen in een nagebootste iPhone (Chromium, liggend; Safari zelf is hier niet beschikbaar): de pagina verlaten bewaart; herladen in een sprong houdt de sprong en begint het gesprek opnieuw; uit de sprong staat het echte spel er onaangeroerd; *Visit Ba*, herladen midden in het ziekenhuis (het bezoek begint opnieuw), uitspelen, maandscherm, juni met een maandbegin; de envelop één keer betaald; *Restart month* in juni; een save van versie 1 laadt. Verbeterd: na een sprong staat de scooter naast Đức; het sprongmenu ligt boven alles behalve de OSM-vermelding.
 
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```

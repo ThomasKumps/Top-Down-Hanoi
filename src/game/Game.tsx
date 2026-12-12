@@ -160,6 +160,10 @@ export function Game({ layout }: { layout: Layout }) {
       if (p) {
         game.duc.x = p.x;
         game.duc.z = p.z;
+        // Zijn scooter staat vlak bij hem aan de rand van de rijweg, zoals bij het begin van het spel
+        const { s: ps, d: pd } = layout.street.project(p.x, p.z);
+        const [qx, qz] = layout.street.pointAt(ps - 1.4, (pd < 0 ? -1 : 1) * 2.3);
+        Object.assign(game.scooter, { x: qx, z: qz, yaw: Math.PI / 2 - 0.15, speed: 0, lean: 0, wobble: 0 });
       }
       if (punt.soort === 'ziekenhuis') bezoekNu(game);
       game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id, 'sprong').savedAt;
