@@ -47,13 +47,20 @@ export function neemSprongVerzoek(): SprongVerzoek | null {
   }
 }
 
-/** Springen: verzoek bewaren, naar de juiste testplek, herladen. Het echte spel is al bewaard. */
-export function doeSprong(punt: SprongPunt, profiel: ProfielId) {
+/** De sprongmodus aanzetten (ook voor een sprong naar een beat van de opening, hoofdstuk 15). */
+export function zetSprongModus(profiel: ProfielId) {
   const s = sessie();
   if (!s) return;
   if (!inSprong()) s.setItem(TERUG, location.href);
   s.setItem(MODUS, 'sprong');
   s.setItem(`${MODUS}:profiel`, JSON.stringify(profiel));
+}
+
+/** Springen: verzoek bewaren, naar de juiste testplek, herladen. Het echte spel is al bewaard. */
+export function doeSprong(punt: SprongPunt, profiel: ProfielId) {
+  const s = sessie();
+  if (!s) return;
+  zetSprongModus(profiel);
   s.setItem(VERZOEK, JSON.stringify({ punt: punt.id, profiel } satisfies SprongVerzoek));
   bewaarNu(); // eerst het spel van nu (echt of sprong), dan niets meer
   stopBewaren();
@@ -80,6 +87,8 @@ export function verlaatSprong() {
   s?.removeItem(MODUS);
   s?.removeItem(`${MODUS}:profiel`);
   s?.removeItem(TERUG);
+  s?.removeItem('gta-hanoi:opening:nu'); // een opening in de sprong (hoofdstuk 15) houdt hier op
+  s?.removeItem('gta-hanoi:opening:sprong');
   bewaarNu(); // de sprong zelf (slot sprong), dan niets meer
   stopBewaren();
   if (terug && terug !== location.href) location.href = terug;

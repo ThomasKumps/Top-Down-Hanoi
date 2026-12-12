@@ -201,7 +201,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Goedgekeurd |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2, 3 | Goedgekeurd |
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Goedgekeurd |
-| 15 | De opening (Scène 1) | 4. Maand mei | 2, 3 | Concept |
+| 15 | De opening (Scène 1) | 4. Maand mei | 2, 3 | Goedgekeurd |
 
 **Vast sjabloon per module:** doel en pijler · ontwerp (hoe het speelt) · stijl (hoe het eruitziet en klinkt) · klaar als (wat je op je telefoon moet kunnen zien of doen) · bouwopdracht voor Claude Code.
 
@@ -1421,7 +1421,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ## 15. De opening (Scène 1)
 
-> **Concept (12 dec. 2026), wacht op goedkeuring.** Gebaseerd op de verhaalbijbel: tabblad Scène 1: Opening (zes beats, de tekst, de keuzes en *Wat deze opening vastlegt*), Mei 2010 (de opening leidt direct naar de kernmissie), Missies (startwaarden; "7 met de fooi in de opening"; NG: "Bảo kent Đức pas sinds de openingsscène"), Tab 1 (het theeritueel: "Bảo schenkt zichzelf eerst in") en Productieoverzicht (Scène 1: koude opening plus tutorial, 5 minuten). De verhaalbijbel zegt niets over camera, muziek of hoe de opening over onze aparte testplekken loopt; dat staat als voorstel in 15.5.
+> **Goedgekeurd op 12 dec. 2026**, met de voorstellen uit 15.5. Gebaseerd op de verhaalbijbel: tabblad Scène 1: Opening (zes beats, de tekst, de keuzes en *Wat deze opening vastlegt*), Mei 2010 (de opening leidt direct naar de kernmissie), Missies (startwaarden; "7 met de fooi in de opening"; NG: "Bảo kent Đức pas sinds de openingsscène"), Tab 1 (het theeritueel: "Bảo schenkt zichzelf eerst in") en Productieoverzicht (Scène 1: koude opening plus tutorial, 5 minuten). De verhaalbijbel zegt niets over camera, muziek of hoe de opening over onze aparte testplekken loopt; dat staat als voorstel in 15.5.
 
 **Doel:** de eerste vijf minuten. De speler ziet waar het verhaal heen gaat (een scooter met bloed op de windbreaker, in oktober), leert lopen, rijden en praten, ontmoet de familie, en eindigt met de envelop van kapitein Bảo in zijn tas. Daarna begint mei zoals het nu begint. **Pijlers:** 3 (kijken in plaats van uitleggen: de omkoping op het kruispunt staat in beeld zonder commentaar) en 2 (de eerste keuze tussen geld en tijd bij de vader). **Mijlpaal:** 4, maand mei. Klaar is dit hoofdstuk als *New game* met de opening begint en, na ongeveer vijf minuten, op donderdagochtend met de juiste meters bij *Bún chả en een envelop* uitkomt.
 
@@ -1518,7 +1518,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 Vierde deel van mijlpaal 4 (maand mei). Lees hoofdstuk 15 (De opening) in docs/stijl-en-gdd.md, plus 8.1, 11.1, 13.1 en 14.1.
 
 Opdracht:
-1. De opening als reeks: een pure module (beats, plek en uur per beat, keuzes) en een modus in sessionStorage zoals sprongModus.ts: herladen naar de plek van de beat achter zwart, niet bewaren tijdens de opening, aan het einde de echte save (donderdag 7:00, meters, Ink-variabelen). New game begint ermee. Sprongmenu en testpaneel: Opening en elke beat. Tests (de eindstand per keuzepad).
+1. De opening als reeks: een pure module (beats, plek en uur per beat, keuzes) en een modus in sessionStorage zoals sprongModus.ts: herladen naar de plek van de beat achter zwart, niet bewaren tijdens de opening, aan het einde de echte save (donderdag 7:00, meters, Ink-variabelen). New game begint ermee. Sprongmenu en testpaneel: Opening en elke beat. Tests (de eindstand per keuzepad). **Gedaan (12 dec. 2026):** `src/opening/opening.ts` (puur: `BEATS` met plek, maand, uur, knoop en beginpunt; `OpeningVars`; `eindStand`: Th +1 met de fooi, Rep −1 bij weglopen; `kaartNa`: de titel na beat 0, de missietitel na beat 5). `src/opening/openingModus.ts`: de stand op het toestel (in een sprong alleen in de sessie), `startOpening`, `beatAf` (volgende plek, of de eindstand naar Hàng Bạc), `hervatOpening` (Continue: *May 2010 · <beat>*), `springNaarOpening`. `ui/Opening.tsx`: zwart, de knoop van de beat, zwart (met kaartje), door. Game.tsx: tijdens de opening niet laden of bewaren, klok stil op het uur van de beat, geen missies; daarna het verse spel met de eindstand en het maandbegin van mei. `ink/opening.ink`: de zes knopen met de tekst uit 15.1 (de beats zelf volgen in stap 2 tot 5). Personages *Middleman* en *Unknown number*. Titelscherm: na de opening het kaartje *Thursday*; New game begint altijd met de opening (het testpaneel heeft ook *Nieuw spel* zonder opening). Een eerste bezoek bewaart niets meer tot het spel echt begint. Tests: opening.test.ts (eindstand, balanstest, Ink-paden).
 2. Beat 0: de koude opening aan het meer (nacht, jubileum 5, vuurwerk, menigte, Đức op de scooter langs een vast pad, camera), het vers zonder vertaling, de titel en het kaartje; lang tikken slaat over.
 3. Beat 1 en 2: de ochtend voor het familiehuis (Thanh, Tí, Tùng; ink/opening.ink), de hulpwoorden bij de besturing, de rit over Hàng Bạc met de agent die zich laat omkopen.
 4. Beat 3: Mark, Jodie en Danny bij het meerhotel; toon, Danny, het telefoontje, de keuze tussen weglopen en afmaken.
@@ -1528,7 +1528,7 @@ Opdracht:
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
 
-### 15.5 Beslissingen (voorstellen, wachten op goedkeuring)
+### 15.5 Beslissingen (goedgekeurd op 12 dec. 2026)
 
 | Nr | Onderwerp | Voorstel |
 | --- | --- | --- |

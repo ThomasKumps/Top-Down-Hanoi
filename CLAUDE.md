@@ -202,6 +202,11 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              klanken via één versterker, nooit rechtstreeks naar `destination`); ui/Bewaard.tsx (*Saved*, `game.bewaardTeken`).
              Sprongmenu: game/sprong.ts (puur: `PROFIELEN`, `routeStand`, `sprongPunten`, `zetSprong`), game/sprongModus.ts (sessionStorage:
              `doeSprong`/`neemSprongVerzoek`/`inSprong`/`verlaatSprong`; Game.tsx past het verzoek toe, slot `sprong`), ui/SprongMenu.tsx (+ `SprongLabel`).
+  opening/   De opening (hoofdstuk 15, Scène 1): opening.ts (puur: `BEATS` = zes beats met plek, maand, uur, Ink-knoop;
+             `OpeningVars`, `eindStand` = meters van mei: Th +1 fooi, Rep −1 weglopen), openingModus.ts (stand op het toestel,
+             in een sprong in de sessie; elke beat = herladen naar haar plek; `beatAf`, `hervatOpening`, `springNaarOpening`,
+             `neemOpeningEinde` → Game.tsx schrijft donderdag 7:00). ui/Opening.tsx: zwart, knoop, zwart (kaartje), door.
+             Tijdens de opening: niet laden/bewaren, klok stil, geen missies. ink/opening.ink.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

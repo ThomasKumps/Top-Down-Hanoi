@@ -4,6 +4,8 @@ import { PALETTE } from '../core/palette';
 import { MAANDEN } from '../game/clock';
 import { PROFIELEN, sprongPunten, type ProfielId } from '../game/sprong';
 import { doeSprong, inSprong, sprongProfiel } from '../game/sprongModus';
+import { BEATS } from '../opening/opening';
+import { springNaarOpening } from '../opening/openingModus';
 import { useGameValue } from './useGameValue';
 
 const P = PALETTE;
@@ -51,6 +53,16 @@ export function SprongMenu({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       <div style={{ overflowY: 'auto', flex: 1 }}>
+        <div style={{ marginBottom: 10 }}>
+          <div style={{ fontSize: 13, opacity: 0.7, marginBottom: 4 }}>Opening (start values)</div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {BEATS.map((b) => (
+              <button key={b.id} style={{ ...knop, fontWeight: 400 }} onClick={() => springNaarOpening(b.id)}>
+                {b.id === 0 ? 'Opening' : b.naam}
+              </button>
+            ))}
+          </div>
+        </div>
         {maanden.map((m) => (
           <div key={m} style={{ marginBottom: 10 }}>
             <div style={{ fontSize: 13, opacity: 0.7, marginBottom: 4 }}>{MAANDEN[m]}</div>

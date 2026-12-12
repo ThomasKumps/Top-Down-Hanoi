@@ -42,3 +42,4 @@ INCLUDE tempel_meer.ink
 INCLUDE ziekenhuis.ink
 
 -> END
+INCLUDE opening.ink

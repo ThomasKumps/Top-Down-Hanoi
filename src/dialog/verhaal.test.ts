@@ -1,3 +1,4 @@
+import { OPENING_KNOPEN } from '../opening/opening';
 import { describe, expect, it } from 'vitest';
 import { compileerInk } from './inkCompile';
 import { leesInkMap } from './inkPlugin';
@@ -21,7 +22,7 @@ describe('het verhaal in ink/ (7.4 stap 6)', () => {
   it('elke knoop is bereikbaar en eindigt; sprekers, uitdrukkingen en lengtes kloppen', () => {
     const bronnen = leesInkMap('ink');
     const json = compileerInk(bronnen).json!;
-    const startKnopen = [...Object.values(PERSOON_KNOOP), GIDS_KNOOP, ...MISSIES.flatMap(knopenVan)];
+    const startKnopen = [...Object.values(PERSOON_KNOOP), GIDS_KNOOP, ...MISSIES.flatMap(knopenVan), ...OPENING_KNOPEN];
     const fouten = controleerVerhaal(json, { meters: METERS, startKnopen, bronnen, missies: MISSIE_IDS });
     expect(fouten.map(beschrijfFout)).toEqual([]);
     // Speelt elk keuzepad van elke knoop in twee werelden: groeit met het verhaal (CI is trager dan lokaal)

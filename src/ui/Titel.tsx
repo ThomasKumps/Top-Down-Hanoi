@@ -6,6 +6,8 @@ import { deleteSave, herstelMaandbegin, ladenUitkomst, maandbeginnen, stopBeware
 import { useGameValue } from './useGameValue';
 import { SprongMenu } from './SprongMenu';
 import { inSprong, wisSprong } from '../game/sprongModus';
+import { hervatOpening, inOpening, openingStand, startOpening, wisOpening } from '../opening/openingModus';
+import { BEATS } from '../opening/opening';
 
 const P = PALETTE;
 
@@ -22,10 +24,19 @@ function zetTitel(open: boolean) {
   game.pauze = moetPauzeren(game);
 }
 
-/** Nieuw spel (ook uit het testpaneel): alles wissen, herladen, meteen beginnen met het kaartje. */
+/** Nieuw spel (ook uit het testpaneel): alles wissen en beginnen met de opening (hoofdstuk 15). */
 export function nieuwSpel() {
   wisSprong();
   deleteSave();
+  wisOpening();
+  startOpening(0);
+}
+
+/** Nieuw spel zonder opening (testpaneel): donderdag 7:00 met de startwaarden en het kaartje. */
+export function nieuwSpelZonderOpening() {
+  wisSprong();
+  deleteSave();
+  wisOpening();
   herlaad('nieuw');
 }
 
@@ -55,12 +66,16 @@ export function Titel({ plek }: { plek: string }) {
       /* negeren */
     }
     // In een sprong (14.1) meteen verder: het titelscherm hoort bij het echte spel
-    if (!st && inSprong()) st = 'verder';
+    if (!st && (inSprong() || inOpening())) st = 'verder';
     if (st) zetTitel(false);
     return st;
   });
   const [open, setOpen] = useState(!start);
-  const [kaart, setKaart] = useState<'uit' | 'in' | 'weg'>(start === 'nieuw' ? 'in' : 'uit');
+  const [kaart, setKaart] = useState<'uit' | 'in' | 'weg'>(start === 'nieuw' || start === 'opening' ? 'in' : 'uit');
+  // Na de opening (15.1) begint het spel op donderdag; zonder opening met *May 2010.*
+  const kaartTekst = start === 'opening' ? 'Thursday' : 'May 2010.';
+  // Een afgebroken opening (15.1): Continue hervat haar bij het begin van die beat
+  const [afgebroken] = useState(() => (inSprong() ? null : openingStand()));
   const [vraag, setVraag] = useState(false);
   const [springen, setSpringen] = useState(false);
   const uitkomst = useGameValue(() => ladenUitkomst());
@@ -91,17 +106,7 @@ export function Titel({ plek }: { plek: string }) {
     setOpen(false);
     zetTitel(false);
   };
-  const nieuw = () => {
-    if (uitkomst === 'leeg') {
-      // Er is nog niets bewaard behalve het verse maandbegin: meteen beginnen, op donderdag 7:00
-      game.clock.minuut = 7 * 60;
-      setKaart('in');
-      verder();
-      toonKaart();
-      return;
-    }
-    nieuwSpel();
-  };
+  const nieuw = () => nieuwSpel();
   const vanMaandbegin = (m: number) => {
     if (!herstelMaandbegin(plek, m)) return;
     stopBewaren();
@@ -116,7 +121,7 @@ export function Titel({ plek }: { plek: string }) {
           <div style={{ height: 28 }} />
           {vraag ? (
             <>
-              <div style={{ fontSize: 15, marginBottom: 12 }}>This replaces your saved game.</div>
+              <div style={{ fontSize: 15, marginBottom: 12 }}>{uitkomst === 'ok' ? 'This replaces your saved game.' : 'This starts the opening again.'}</div>
               <div style={{ display: 'flex', gap: 12 }}>
                 <button style={knop} onClick={nieuw}>
                   New game
@@ -132,6 +137,12 @@ export function Titel({ plek }: { plek: string }) {
                 <div style={{ fontSize: 14, opacity: 0.85, marginBottom: 12 }}>The saved game could not be read.</div>
               )}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'stretch', minWidth: 240 }}>
+                {uitkomst !== 'ok' && afgebroken && (
+                  <button style={knop} onClick={hervatOpening}>
+                    Continue
+                    <div style={{ fontSize: 12, fontWeight: 400, opacity: 0.7, marginTop: 2 }}>{`May 2010 · ${BEATS[afgebroken.beat].naam}`}</div>
+                  </button>
+                )}
                 {uitkomst === 'ok' && (
                   <button style={knop} onClick={verder}>
                     Continue
@@ -143,7 +154,7 @@ export function Titel({ plek }: { plek: string }) {
                     Start of {MAANDEN[beginnen[beginnen.length - 1]]}
                   </button>
                 )}
-                <button style={uitkomst === 'leeg' ? knop : { ...knop, ...stil }} onClick={() => (uitkomst === 'leeg' ? nieuw() : setVraag(true))}>
+                <button style={uitkomst === 'leeg' && !afgebroken ? knop : { ...knop, ...stil }} onClick={() => (uitkomst === 'leeg' && !afgebroken ? nieuw() : setVraag(true))}>
                   New game
                 </button>
                 <button style={{ ...knop, ...stil, minHeight: 36, fontSize: 14 }} onClick={() => setSpringen(true)}>
@@ -157,7 +168,7 @@ export function Titel({ plek }: { plek: string }) {
       )}
       {kaart !== 'uit' && (
         <div style={{ ...zwart, opacity: kaart === 'in' ? 1 : 0 }}>
-          <div style={{ fontSize: 30, fontWeight: 600 }}>May 2010.</div>
+          <div style={{ fontSize: 30, fontWeight: 600 }}>{kaartTekst}</div>
         </div>
       )}
     </>

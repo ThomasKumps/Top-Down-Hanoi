@@ -28,8 +28,10 @@ import { tafelNu, tafelSpel, tempelSpel } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
 import { drukte, endDay, tick, uur } from './clock';
 import { buiNu, drukteBijRegen, planDag, weerOp, zonderRegen } from './weather';
-import { AUTOSAVE_SEC, bewaarMaandbegin, loadGame, maandbeginnen, saveGame, zetBewaarder } from './save';
+import { AUTOSAVE_SEC, bewaarMaandbegin, loadGame, maandbeginnen, saveGame, stopBewaren, zetBewaarder } from './save';
 import { inSprong, neemSprongVerzoek } from './sprongModus';
+import { huidigeBeat, inOpening, neemOpeningEinde, openingStand } from '../opening/openingModus';
+import { VAR_NAMEN } from '../opening/opening';
 import { sprongPunten, zetSprong } from './sprong';
 import { MISSIES } from '../missie/missies';
 import { createRng } from '../core/rng';
@@ -62,6 +64,8 @@ export function Game({ layout }: { layout: Layout }) {
   const plekken = useMemo(() => missiePlekken(layout, (x, z) => !colliders.clampToWalkable(x, z, 0).moved), [layout, colliders]);
   // In welk slot het spel bewaart: het echte spel, of een sprong (14.1)
   const slot = inSprong() ? 'sprong' : 'spel';
+  // Speelt deze pagina een beat van de opening (hoofdstuk 15)? Dan niet laden of bewaren, en geen missies
+  const opening = useMemo(() => inOpening(), []);
   const vrij = useMemo(() => (x: number, z: number) => !colliders.clampToWalkable(x, z, 0).moved, [colliders]);
   // Tijdens het renderen, zodat Personen.tsx (later in de boom) ze meteen ziet
   useMemo(() => {
@@ -120,8 +124,10 @@ export function Game({ layout }: { layout: Layout }) {
     if (!spoor) placeXeOm(npc.verkeer, layout);
     // Een bewaard spel voor deze seed gaat voor: je bent hooguit een paar minuten kwijt.
     // Een sprong (14.1) begint vers en speelt in slot `sprong`.
-    const verzoek = neemSprongVerzoek();
-    const save = verzoek ? null : loadGame(layout.seed, layout.street.def.id, slot);
+    const verzoek = opening ? null : neemSprongVerzoek();
+    // Na de laatste beat van de opening (15.1): een vers spel met haar eindstand
+    const einde = opening || verzoek ? null : neemOpeningEinde();
+    const save = verzoek || opening || einde ? null : loadGame(layout.seed, layout.street.def.id, slot);
     if (save) {
       game.clock = { ...save.clock };
       Object.assign(game.duc, save.duc);
@@ -146,9 +152,28 @@ export function Game({ layout }: { layout: Layout }) {
     if (!spoor) fillTraffic(npc.verkeer, layout, f, Math.round(drukte(uur(game.clock)).scooters * MAX_SCOOTERS * 0.8));
     claxonKlaar.current = 0;
     wisselGezien.current = game.maandWissel;
+    // De opening (15.1): de beat op haar uur, de klok stil, de keuzes van de vorige beats in Ink
+    const beat = opening ? huidigeBeat() : null;
+    if (beat) {
+      stopBewaren();
+      game.clock = { maand: beat.maand, dag: 0, minuut: beat.minuut };
+      const p = beat.begin ? plekken[beat.begin] : null;
+      if (p) {
+        game.duc.x = p.x;
+        game.duc.z = p.z;
+      }
+      const vars = openingStand()?.vars;
+      if (vars) for (const n of VAR_NAMEN) zetInkVar(n, vars[n]);
+    }
+    if (einde) {
+      game.meters = einde.meters;
+      for (const n of VAR_NAMEN) zetInkVar(n, einde.vars[n]);
+      if (slot === 'sprong') game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id, 'sprong').savedAt;
+    }
     // Een nieuw spel (14.1): meteen het maandbegin van mei, zodat Restart month er altijd is. Niet als er
     // al maandbeginnen zijn (een kapotte save): die blijven voor het titelscherm (14.5 nr. 6).
-    if (!verzoek && slot === 'spel' && !save && game.clock.maand === 0 && game.clock.dag === 0 && maandbeginnen(layout.street.def.id).length === 0)
+    // Alleen als het spel echt begint (geen titelscherm meer: na de opening of New game zonder opening)
+    if (!verzoek && !opening && !game.titel && slot === 'spel' && !save && game.clock.maand === 0 && game.clock.dag === 0 && maandbeginnen(layout.street.def.id).length === 0)
       game.laatstBewaard = bewaarMaandbegin(game, layout.seed, game.doel, layout.street.def.id).savedAt;
     // De sprong (14.1): stand van het profiel, Đức bij het beginpunt van de missie, of meteen het ziekenhuis
     const punt = verzoek && sprongPunten().find((p) => p.id === verzoek.punt);
@@ -225,7 +250,7 @@ export function Game({ layout }: { layout: Layout }) {
     // Aan tafel de stilte (8.1): de stad op 10%, de handelingen blijven hoorbaar
     zetOmgeving(omgevingsNiveau({ gesprek: praat, tafel: aanTafel }));
     const maandVoor = game.clock.maand, dagVoor = game.clock.dag;
-    if (!praat) tick(game.clock, dt, game.klokVersnelling);
+    if (!praat && !opening) tick(game.clock, dt, game.klokVersnelling);
     // De trein (5.1): om de 2 speluren, zolang Đức bij het spoorsteegje is
     if (isSpoor) {
       const tr = game.trein;
@@ -443,11 +468,11 @@ export function Game({ layout }: { layout: Layout }) {
         for (const e of gebeurd) if (e.wat === 'gezien') noteerGezien(o, npc.kijkers.find((w) => w.id === e.id)?.naam ?? e.soort);
     }
     // Missies (hoofdstuk 11): is de lopende stap af? Wachtende knopen starten als er geen gesprek loopt.
-    if (game.mode === 'lopen' && !praat) {
+    if (game.mode === 'lopen' && !praat && !opening) {
       // Bij het beginpunt van een aangeboden missie: ze begint, met haar opstelling
       beginBij(game, plekken, f);
     }
-    const missieUit = stapMissies(game, {
+    const missieUit = opening ? null : stapMissies(game, {
       duc: f,
       klanten: npc.klanten ? midden(npc.klanten) : null,
       plek: (n) => plekken[n],

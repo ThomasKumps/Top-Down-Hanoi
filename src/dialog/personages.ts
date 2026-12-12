@@ -43,6 +43,9 @@ export const PERSONAGES: Personage[] = [
   { id: 'ingrid', naam: 'Ingrid', namen: ['Ingrid'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.familie.accent, HUID] },
   { id: 'paul', naam: 'Paul', namen: ['Paul'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.westerlingen.basis, HUID] },
   { id: 'lotte', naam: 'Lotte', namen: ['Lotte'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.familie.hoofd, HUID] },
+  // De opening (hoofdstuk 15): de tussenpersoon (Cò Lực; zijn naam pas in juni) en de stem aan de telefoon
+  { id: 'middleman', naam: 'Middleman', namen: ['Middleman'], uitdrukkingen: [], rand: P.ziekenhuis.hoofd, silhouet: [P.stad.hoofd, HUID] },
+  { id: 'onbekend', naam: 'Unknown number', namen: ['Unknown number'], uitdrukkingen: [], rand: P.nieuwGeld.basis, silhouet: [P.stad.basis, HUID] },
   { id: 'toerist', naam: 'Tourist', namen: ['Tourist'], uitdrukkingen: [], rand: P.westerlingen.accent, silhouet: [P.stad.accent, HUID] },
   { id: 'verkoper', naam: 'Vendor', namen: ['Vendor'], uitdrukkingen: [], rand: P.stad.hoofd, silhouet: [P.familie.basis, HUID] },
   { id: 'buur', naam: 'Neighbour', namen: ['Neighbour', 'Neighbor'], uitdrukkingen: [], rand: P.stad.accent, silhouet: [P.stad.accent, HUID] },

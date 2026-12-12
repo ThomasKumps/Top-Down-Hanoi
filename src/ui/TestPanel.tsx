@@ -25,7 +25,7 @@ import { TREIN_INTERVAL_MIN } from '../game/train';
 import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { DAG_START, DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
 import { heeftKapot, stopBewaren, herstelMaandbegin, maandbeginnen } from '../game/save';
-import { herlaad, nieuwSpel } from './Titel';
+import { herlaad, nieuwSpel, nieuwSpelZonderOpening } from './Titel';
 import { SprongMenu } from './SprongMenu';
 import { inSprong, verlaatSprong } from '../game/sprongModus';
 import { useGameValue } from './useGameValue';
@@ -436,10 +436,19 @@ function KlokSectie({ plek }: { plek: string }) {
           style={{ ...knop, flex: 1, fontSize: 12 }}
           onClick={() => {
             if (!confirm('Bewaard spel wissen en opnieuw beginnen?')) return;
-            nieuwSpel(); // wist, zet het bewaren uit en begint na het herladen meteen (zonder titelscherm)
+            nieuwSpelZonderOpening(); // wist, zet het bewaren uit en begint na het herladen meteen (zonder titelscherm)
           }}
         >
           Nieuw spel
+        </button>
+        <button
+          style={{ ...knop, flex: 1, fontSize: 12 }}
+          onClick={() => {
+            if (!confirm('Bewaard spel wissen en beginnen met de opening?')) return;
+            nieuwSpel();
+          }}
+        >
+          Met opening
         </button>
       </div>
       <div style={{ fontSize: 11, opacity: 0.65, marginTop: 4 }}>

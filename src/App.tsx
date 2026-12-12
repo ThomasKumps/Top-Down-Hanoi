@@ -31,6 +31,7 @@ import { Hud } from './ui/Hud';
 import { Kegels } from './npc/Kegels';
 import { MaandScherm } from './ui/MaandScherm';
 import { Titel } from './ui/Titel';
+import { Opening } from './ui/Opening';
 import { Bewaard } from './ui/Bewaard';
 import { SprongLabel } from './ui/SprongMenu';
 import { Notebook } from './ui/Notebook';
@@ -95,6 +96,7 @@ export function App() {
       <Notebook layout={layout} />
       <Bewaard />
       <SprongLabel />
+      <Opening />
       <TestPanel settings={settings} onChange={setSettings} layout={layout} />
       <OsmAttributie />
       <DraaiMelding />
