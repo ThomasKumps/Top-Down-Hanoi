@@ -24,7 +24,8 @@ describe('het verhaal in ink/ (7.4 stap 6)', () => {
     const startKnopen = [...Object.values(PERSOON_KNOOP), GIDS_KNOOP, ...MISSIES.flatMap(knopenVan)];
     const fouten = controleerVerhaal(json, { meters: METERS, startKnopen, bronnen, missies: MISSIE_IDS });
     expect(fouten.map(beschrijfFout)).toEqual([]);
-  });
+    // Speelt elk keuzepad van elke knoop in twee werelden: groeit met het verhaal (CI is trager dan lokaal)
+  }, 60_000);
 });
 
 describe('de controle vangt elke soort fout', () => {
