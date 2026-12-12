@@ -215,6 +215,16 @@ export function deleteSave() {
   }
 }
 
+let bewaarder: (() => void) | null = null;
+/** Game.tsx geeft hier zijn manier van bewaren door (het juiste slot, niet op het titelscherm). */
+export function zetBewaarder(f: () => void) {
+  bewaarder = f;
+}
+/** Nu bewaren zoals het spel het doet (vóór een sprong of herlaad). */
+export function bewaarNu() {
+  bewaarder?.();
+}
+
 /** Niet meer bewaren tot de pagina herladen is (vóór een herlaad na Restart month). */
 export function stopBewaren() {
   uit = true;

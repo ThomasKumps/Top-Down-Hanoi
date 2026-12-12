@@ -15,6 +15,7 @@ import { dialoogNu } from '../dialog/dialoog';
 import { useVolume, zetVolume } from '../core/volume';
 import { herstelMaandbegin, maandbeginnen, saveGame, stopBewaren } from '../game/save';
 import { herlaad } from './Titel';
+import { inSprong, verlaatSprong } from '../game/sprongModus';
 
 const P = PALETTE;
 
@@ -84,13 +85,15 @@ function MenuBlad({ layout }: { layout: Layout }) {
   const volume = useVolume();
   const maand = useGameValue((g) => g.clock.maand);
   const [vraag, setVraag] = useState(false);
-  const kanOpnieuw = useMemo(() => maandbeginnen(plek).includes(maand), [plek, maand]);
+  const sprong = inSprong();
+  const kanOpnieuw = useMemo(() => !sprong && maandbeginnen(plek).includes(maand), [plek, maand, sprong]);
   const opnieuw = () => {
     if (!herstelMaandbegin(plek, maand)) return;
     stopBewaren(); // anders bewaart pagehide het spel van nu er weer overheen
     herlaad('verder');
   };
   const naarTitel = () => {
+    if (sprong) return verlaatSprong(); // uit de sprong: het titelscherm van het echte spel
     game.laatstBewaard = saveGame(game, layout.seed, game.doel, plek).savedAt;
     stopBewaren();
     location.reload(); // zonder startteken: het titelscherm, met Continue

@@ -26,6 +26,8 @@ import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { DAG_START, DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
 import { heeftKapot, stopBewaren, herstelMaandbegin, maandbeginnen } from '../game/save';
 import { herlaad, nieuwSpel } from './Titel';
+import { SprongMenu } from './SprongMenu';
+import { inSprong, verlaatSprong } from '../game/sprongModus';
 import { useGameValue } from './useGameValue';
 import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
 import { begrens, geldTekst, METER_DEFS, meterDef, startMeters, waarde } from '../game/meters';
@@ -1102,6 +1104,7 @@ function OpeningFooi() {
 
 /** Hoofdstuk 14 stap 1: maandbeginnen en een kapotte save, om te proberen. */
 function SaveSectie({ plek }: { plek: string }) {
+  const [springen, setSpringen] = useState(false);
   const bewaard = useGameValue(() => `${maandbeginnen(plek).map((m) => MAANDEN[m]).join(', ') || 'geen'}${heeftKapot(plek) ? ' · kapotte save bewaard' : ''}`);
   const sleutel = plek === 'hangBac' ? 'gta-hanoi:save' : `gta-hanoi:save:${plek}`;
   return (
@@ -1132,6 +1135,17 @@ function SaveSectie({ plek }: { plek: string }) {
           Maak save kapot
         </button>
       </div>
+      <div style={rij}>
+        <button style={{ ...knop, flex: 1, fontSize: 12 }} onClick={() => setSpringen(true)}>
+          Sprongmenu
+        </button>
+        {inSprong() && (
+          <button style={{ ...knop, flex: 1, fontSize: 12 }} onClick={verlaatSprong}>
+            Uit de sprong
+          </button>
+        )}
+      </div>
+      {springen && <SprongMenu onClose={() => setSpringen(false)} />}
     </>
   );
 }

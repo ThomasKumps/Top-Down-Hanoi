@@ -32,6 +32,7 @@ import { Kegels } from './npc/Kegels';
 import { MaandScherm } from './ui/MaandScherm';
 import { Titel } from './ui/Titel';
 import { Bewaard } from './ui/Bewaard';
+import { SprongLabel } from './ui/SprongMenu';
 import { Notebook } from './ui/Notebook';
 import { EdgeArrow, TargetMarker } from './player/TargetMarker';
 import { useGameValue } from './ui/useGameValue';
@@ -93,6 +94,7 @@ export function App() {
       <Titel plek={layout.street.def.id} />
       <Notebook layout={layout} />
       <Bewaard />
+      <SprongLabel />
       <TestPanel settings={settings} onChange={setSettings} layout={layout} />
       <OsmAttributie />
       <DraaiMelding />

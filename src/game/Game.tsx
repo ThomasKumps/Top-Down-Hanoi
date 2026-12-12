@@ -20,15 +20,18 @@ import { leesMeters } from './meters';
 import { leesMaandStand, naKlok, wachtendeMaand } from './maandSpel';
 import { leesLot } from '../lot/lot';
 import { geluidVrijgeven, omgevingsNiveau, playHorn, zetOmgeving } from './horn';
-import { dialoogNu, laadVerhaal, neemKnoopUit, startGesprek } from '../dialog/dialoog';
-import { beginBij, laadMissies, missieGebeurtenis, naBezoek, stapMissies, volgendeKnoop, volgLampion } from '../missie/spel';
+import { dialoogNu, laadVerhaal, neemKnoopUit, startGesprek, zetInkVar } from '../dialog/dialoog';
+import { beginBij, bezoekNu, laadMissies, missieGebeurtenis, naBezoek, stapMissies, volgendeKnoop, volgLampion } from '../missie/spel';
 import { missiePlekken } from '../missie/plekken';
 import { ruimOp, zetStap } from '../missie/opstelling';
 import { tafelNu, tafelSpel, tempelSpel } from '../tafel/tafel';
 import { draaiNaar, plaatsPersonen, praatbaar, yawNaar, type Persoon } from '../npc/personen';
 import { drukte, endDay, tick, uur } from './clock';
 import { buiNu, drukteBijRegen, planDag, weerOp, zonderRegen } from './weather';
-import { AUTOSAVE_SEC, bewaarMaandbegin, loadGame, maandbeginnen, saveGame } from './save';
+import { AUTOSAVE_SEC, bewaarMaandbegin, loadGame, maandbeginnen, saveGame, zetBewaarder } from './save';
+import { inSprong, neemSprongVerzoek } from './sprongModus';
+import { sprongPunten, zetSprong } from './sprong';
+import { MISSIES } from '../missie/missies';
 import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
 import { npc, scheld } from '../npc/store';
@@ -57,6 +60,8 @@ export function Game({ layout }: { layout: Layout }) {
   const eten = useMemo(() => eetplekken(layout), [layout]);
   const lichten = useMemo(() => lichtplekken(layout.street, layout.sidewalk.poles, layout.keys), [layout]);
   const plekken = useMemo(() => missiePlekken(layout, (x, z) => !colliders.clampToWalkable(x, z, 0).moved), [layout, colliders]);
+  // In welk slot het spel bewaart: het echte spel, of een sprong (14.1)
+  const slot = inSprong() ? 'sprong' : 'spel';
   const vrij = useMemo(() => (x: number, z: number) => !colliders.clampToWalkable(x, z, 0).moved, [colliders]);
   // Tijdens het renderen, zodat Personen.tsx (later in de boom) ze meteen ziet
   useMemo(() => {
@@ -79,8 +84,9 @@ export function Game({ layout }: { layout: Layout }) {
   useEffect(() => {
     const bewaar = () => {
       if (game.titel) return; // op het titelscherm is er niets nieuws te bewaren
-      game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id).savedAt;
+      game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id, slot).savedAt;
     };
+    zetBewaarder(bewaar);
     const zicht = () => {
       game.pauze = moetPauzeren(game);
       if (document.hidden) bewaar();
@@ -113,7 +119,9 @@ export function Game({ layout }: { layout: Layout }) {
     game.gestolen = null;
     if (!spoor) placeXeOm(npc.verkeer, layout);
     // Een bewaard spel voor deze seed gaat voor: je bent hooguit een paar minuten kwijt.
-    const save = loadGame(layout.seed, layout.street.def.id);
+    // Een sprong (14.1) begint vers en speelt in slot `sprong`.
+    const verzoek = neemSprongVerzoek();
+    const save = verzoek ? null : loadGame(layout.seed, layout.street.def.id, slot);
     if (save) {
       game.clock = { ...save.clock };
       Object.assign(game.duc, save.duc);
@@ -140,8 +148,22 @@ export function Game({ layout }: { layout: Layout }) {
     wisselGezien.current = game.maandWissel;
     // Een nieuw spel (14.1): meteen het maandbegin van mei, zodat Restart month er altijd is. Niet als er
     // al maandbeginnen zijn (een kapotte save): die blijven voor het titelscherm (14.5 nr. 6).
-    if (!save && game.clock.maand === 0 && game.clock.dag === 0 && maandbeginnen(layout.street.def.id).length === 0)
+    if (!verzoek && slot === 'spel' && !save && game.clock.maand === 0 && game.clock.dag === 0 && maandbeginnen(layout.street.def.id).length === 0)
       game.laatstBewaard = bewaarMaandbegin(game, layout.seed, game.doel, layout.street.def.id).savedAt;
+    // De sprong (14.1): stand van het profiel, Đức bij het beginpunt van de missie, of meteen het ziekenhuis
+    const punt = verzoek && sprongPunten().find((p) => p.id === verzoek.punt);
+    if (verzoek && punt) {
+      const r = zetSprong(game, punt, verzoek.profiel);
+      zetInkVar('opening_fooi', r.fooi);
+      const d = punt.missie ? MISSIES.find((m) => m.id === punt.missie) : null;
+      const p = d ? plekken[d.begin] : null;
+      if (p) {
+        game.duc.x = p.x;
+        game.duc.z = p.z;
+      }
+      if (punt.soort === 'ziekenhuis') bezoekNu(game);
+      game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id, 'sprong').savedAt;
+    }
   }, [layout]);
   const wisselGezien = useRef(0);
   const claxonKlaar = useRef(0);
@@ -251,14 +273,14 @@ export function Game({ layout }: { layout: Layout }) {
       wisselGezien.current = game.maandWissel;
       game.verzoek.bewaren = false;
       sindsBewaard.current = 0;
-      game.laatstBewaard = bewaarMaandbegin(game, layout.seed, game.doel, layout.street.def.id).savedAt;
+      game.laatstBewaard = bewaarMaandbegin(game, layout.seed, game.doel, layout.street.def.id, slot).savedAt;
       game.bewaardTeken += 1;
     }
     sindsBewaard.current += dt;
     if (game.verzoek.bewaren || sindsBewaard.current > AUTOSAVE_SEC) {
       game.verzoek.bewaren = false;
       sindsBewaard.current = 0;
-      game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id).savedAt;
+      game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id, slot).savedAt;
     }
     const [mx, mz] = moveVector();
     const rijden = game.mode === 'rijden';

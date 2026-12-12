@@ -200,6 +200,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              (sessionStorage: na herladen meteen spelen, bij nieuw het kaartje *May 2010.*); `ladenUitkomst` in save.ts.
              Notebook-tabblad Menu (`MenuBlad`: Graphics, Sound, Restart month, Title screen); core/volume.ts + horn.ts `uitgang` (alle
              klanken via één versterker, nooit rechtstreeks naar `destination`); ui/Bewaard.tsx (*Saved*, `game.bewaardTeken`).
+             Sprongmenu: game/sprong.ts (puur: `PROFIELEN`, `routeStand`, `sprongPunten`, `zetSprong`), game/sprongModus.ts (sessionStorage:
+             `doeSprong`/`neemSprongVerzoek`/`inSprong`/`verlaatSprong`; Game.tsx past het verzoek toe, slot `sprong`), ui/SprongMenu.tsx (+ `SprongLabel`).
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

@@ -4,6 +4,8 @@ import { DAGEN, MAANDEN, formatTijd } from '../game/clock';
 import { game, moetPauzeren } from '../game/state';
 import { deleteSave, herstelMaandbegin, ladenUitkomst, maandbeginnen, stopBewaren } from '../game/save';
 import { useGameValue } from './useGameValue';
+import { SprongMenu } from './SprongMenu';
+import { inSprong, wisSprong } from '../game/sprongModus';
 
 const P = PALETTE;
 
@@ -22,6 +24,7 @@ function zetTitel(open: boolean) {
 
 /** Nieuw spel (ook uit het testpaneel): alles wissen, herladen, meteen beginnen met het kaartje. */
 export function nieuwSpel() {
+  wisSprong();
   deleteSave();
   herlaad('nieuw');
 }
@@ -51,12 +54,15 @@ export function Titel({ plek }: { plek: string }) {
     } catch {
       /* negeren */
     }
+    // In een sprong (14.1) meteen verder: het titelscherm hoort bij het echte spel
+    if (!st && inSprong()) st = 'verder';
     if (st) zetTitel(false);
     return st;
   });
   const [open, setOpen] = useState(!start);
   const [kaart, setKaart] = useState<'uit' | 'in' | 'weg'>(start === 'nieuw' ? 'in' : 'uit');
   const [vraag, setVraag] = useState(false);
+  const [springen, setSpringen] = useState(false);
   const uitkomst = useGameValue(() => ladenUitkomst());
   const waar = useGameValue((g) => `${MAANDEN[g.clock.maand]} · ${DAGEN[g.clock.dag]} · ${formatTijd(g.clock)}`);
   const [beginnen] = useState(() => maandbeginnen(plek));
@@ -140,9 +146,13 @@ export function Titel({ plek }: { plek: string }) {
                 <button style={uitkomst === 'leeg' ? knop : { ...knop, ...stil }} onClick={() => (uitkomst === 'leeg' ? nieuw() : setVraag(true))}>
                   New game
                 </button>
+                <button style={{ ...knop, ...stil, minHeight: 36, fontSize: 14 }} onClick={() => setSpringen(true)}>
+                  Jump
+                </button>
               </div>
             </>
           )}
+          {springen && <SprongMenu onClose={() => setSpringen(false)} />}
         </div>
       )}
       {kaart !== 'uit' && (
