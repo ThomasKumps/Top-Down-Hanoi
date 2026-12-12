@@ -7,7 +7,8 @@ import { npc } from '../npc/store';
 import { AANKOMST_M, TUNG_SNELHEID, loopNaar } from '../opening/ochtend';
 import { DANNY_SNELHEID } from '../opening/meerbeat';
 import { regie } from '../opening/regie';
-import { speelKlank, speelTril, startMenigteGeluid } from '../tafel/klanken';
+import { speelKlank, speelTril, startMenigteGeluid, startRegenGeluid } from '../tafel/klanken';
+import { SLOT_S } from '../opening/slot';
 import { kaartNa, leesVars, VAR_NAMEN } from '../opening/opening';
 import { beatAf, huidigeBeat, inOpening } from '../opening/openingModus';
 
@@ -105,6 +106,7 @@ export function Opening() {
     // Wie loopt waarheen (Ink `# regie: <id>_<wat>`, doelen uit regie.doelen), en welke regel al gespeeld is
     const lopend: Record<string, string> = {};
     let regelGezien = -1;
+    let regenStop: (() => void) | null = null;
     const kijk = (nu: number) => {
       raf = requestAnimationFrame(kijk);
       const dt = Math.min(0.1, (nu - vorig) / 1000);
@@ -118,7 +120,10 @@ export function Opening() {
         if (r in regie.doelen) lopend[r.split('_')[0]] = r;
         else if (r === 'telefoon') speelTril();
         else if (r === 'fooi') speelKlank('papier');
+        else if (r === 'slot') regie.slot ??= 0;
       }
+      // Het slotbeeld (beat 5): de regen klinkt zodra Đức buiten staat
+      if (regie.slot !== null && !regenStop) regenStop = startRegenGeluid();
       // De spellus (in de Canvas) zet personen en doelen pas na dit effect: elk beeld opnieuw zoeken
       for (const [id, wat] of Object.entries(lopend)) {
         const p = npc.personen.find((x) => x.id === id);
@@ -141,6 +146,10 @@ export function Opening() {
       } else if (beat.einde === 'aankomst' && gezien) {
         const f = focus(game);
         af = !!game.doel && Math.hypot(game.doel.x - f.x, game.doel.z - f.z) < AANKOMST_M;
+      } else if (beat.einde === 'slot' && gezien) {
+        // Na het kantoor het slotbeeld: ook als Ink het niet startte, begint het nu
+        regie.slot ??= 0;
+        af = regie.slot >= SLOT_S;
       }
       if (af) {
         // De beat is af: de keuzes uit Ink, dan zwart en verder
@@ -149,7 +158,10 @@ export function Opening() {
         setZwart(true);
         const k = kaartNa(beat.id);
         const naZwart = OPENING_FADE_S * 1000;
-        setTimeout(() => setKaart(k), naZwart);
+        setTimeout(() => {
+          setKaart(k);
+          regenStop?.();
+        }, naZwart);
         setTimeout(() => beatAf(vars), naZwart + (k ? (OPENING_KAART_S + OPENING_FADE_S) * 1000 : 200));
       }
     };
@@ -157,6 +169,7 @@ export function Opening() {
     return () => {
       clearTimeout(t);
       cancelAnimationFrame(raf);
+      regenStop?.();
     };
   }, [actief]);
 

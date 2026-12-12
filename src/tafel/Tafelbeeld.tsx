@@ -1,10 +1,10 @@
 import { createPortal, useFrame, useThree } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mix } from '../core/color';
 import { PALETTE as P, STAD } from '../core/palette';
 import { personage } from '../dialog/personages';
-import { BED_CAMERA, bedCamera, bedStijl, isBedPlek, SCHIKKING, TAFEL, TAFEL_CAMERA, TEMPEL_CAMERA, tafelStijl, tempelStijl, wereldVanPlek, type TafelStijl, type Voorwerp } from './sets';
+import { BED_CAMERA, bedCamera, bedStijl, isBedPlek, KANTOOR, KANTOOR_CAMERA, KANTOOR_PLEK, kantoorStijl, SCHIKKING, stijlVanPlek, TAFEL, TAFEL_CAMERA, TEMPEL_CAMERA, tempelStijl, type KantoorStijl, type TafelStijl, type Voorwerp } from './sets';
 import { BedInhoud } from './Bedbeeld';
 import { TempelInhoud } from './Tempelbeeld';
 import { bedTekensNu, stapHandelingen, tafelKeuze, tafelNu, tafelSpel, tekensNu, useTafel } from './tafel';
@@ -12,7 +12,7 @@ import { GROOT_KOPJE, handenGast, lekkernij, schaalPlek, theetekens, verhoudingV
 import { useGameValue } from '../ui/useGameValue';
 import { useKwaliteit } from '../core/quality';
 import { ARM_R, armIn, greepDelen, HAND_MAAT, klankenTussen, pose } from './handelingen';
-import { speelKlank } from './klanken';
+import { speelKlank, startKantoorGeluid } from './klanken';
 
 /**
  * Het tafelbeeld (8.1, 8.2): een eigen scène met een perspectiefcamera. Zolang het in beeld is,
@@ -59,6 +59,99 @@ function Tafel({ s }: { s: TafelStijl }) {
       {/* Vloer en achterwand: alleen om de tafel te dragen, de nevel neemt ze bijna weg */}
       <Doos maat={[6, 0.02, 6]} kleur={mix(s.achtergrond, s.houtDonker, 0.35)} position={[0, -0.01, -1]} />
       <Doos maat={[6, 3, 0.05]} kleur={mix(s.achtergrond, s.hout, 0.25)} position={[0, 1.5, -1.3]} />
+    </group>
+  );
+}
+
+/** De thermos in het kantoor (15.2): glanzend, met een dop en een korte tuit naar Đức toe. */
+function Thermos({ s, refje, rand }: { s: KantoorStijl; refje: React.RefObject<THREE.Group | null>; rand: Randen['theepot'] }) {
+  const { r, h } = KANTOOR.thermos;
+  // Het midden van de groep ligt waar de theepot zou staan (handelingen.ts); de thermos staat op tafel
+  const onder = -SCHIKKING.theepot.r * 0.85;
+  return (
+    <group ref={refje}>
+      <Rand refje={rand} position={[0, onder + h / 2, 0]} scale={[1.2, 1.08, 1.2]}>
+        <cylinderGeometry args={[r, r, h, 18]} />
+      </Rand>
+      <mesh castShadow position={[0, onder + h / 2, 0]}>
+        <cylinderGeometry args={[r, r * 0.95, h, 18]} />
+        <meshStandardMaterial color={s.thermos} roughness={0.18} metalness={0.3} />
+      </mesh>
+      <mesh castShadow position={[0, onder + h + 0.012, 0]}>
+        <cylinderGeometry args={[r * 0.7, r * 0.8, 0.024, 14]} />
+        <meshStandardMaterial color={s.metaal} roughness={0.25} metalness={0.6} />
+      </mesh>
+      <mesh castShadow position={[r * 0.95, onder + h - 0.01, 0]} rotation-z={-0.9}>
+        <cylinderGeometry args={[0.008, 0.012, 0.04, 8]} />
+        <meshStandardMaterial color={s.metaal} roughness={0.25} metalness={0.6} />
+      </mesh>
+      <mesh castShadow position={[-r - 0.012, onder + h * 0.6, 0]} rotation-x={Math.PI / 2}>
+        <torusGeometry args={[0.03, 0.007, 6, 14, Math.PI]} />
+        <meshStandardMaterial color={s.metaal} roughness={0.25} metalness={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Het kantoor rond de tafel (15.2): de muur met de donkere portretlijst (geen beeld), de romp van Bảo in
+ * uniform met epauletten, een bureauventilator die draait en heen en weer kijkt.
+ */
+function Kantoor({ s }: { s: KantoorStijl }) {
+  const kop = useRef<THREE.Group>(null);
+  const blad = useRef<THREE.Group>(null);
+  useEffect(() => startKantoorGeluid(), []);
+  useFrame(({ clock }, dt) => {
+    if (kop.current) kop.current.rotation.y = 0.55 + Math.sin(clock.elapsedTime * 0.45) * 0.6;
+    if (blad.current) blad.current.rotation.z += dt * 22;
+  });
+  const { wand, portret: pt, romp, ventilator: v, tl } = KANTOOR;
+  const rompY = (romp.onder + romp.boven) / 2;
+  return (
+    <group>
+      {/* De tl-buis aan het plafond (buiten beeld): groenig, vlak licht */}
+      <pointLight position={[0, tl.y, tl.z]} color={s.licht} intensity={tl.sterkte} decay={1.2} distance={4} />
+      {/* De muur en de lijst */}
+      <Doos maat={[4, 2.4, 0.04]} kleur={s.muur} position={[0, 1.2, wand.z - 0.02]} />
+      <Doos maat={[pt.breedte, pt.hoogte, 0.025]} kleur={s.lijst} position={[pt.x, pt.y, wand.z + 0.013]} />
+      <Doos maat={[pt.breedte - 2 * pt.rand, pt.hoogte - 2 * pt.rand, 0.01]} kleur={mix(s.lijst, s.muur, 0.25)} position={[pt.x, pt.y, wand.z + 0.027]} />
+      {/* Bảo: een romp in olijfgroen, de kraag, epauletten; het hoofd blijft buiten beeld */}
+      <Doos maat={[romp.breedte, romp.boven - romp.onder, romp.diepte]} kleur={s.uniform} position={[0, rompY, romp.z]} />
+      <Doos maat={[0.16, 0.04, 0.08]} kleur={mix(s.uniform, s.achtergrond, 0.3)} position={[0, romp.boven + 0.01, romp.z + 0.06]} />
+      {[-1, 1].map((k) => (
+        <Doos key={k} maat={[0.12, 0.02, 0.1]} kleur={s.epaulet} position={[k * (romp.breedte / 2 - 0.07), romp.boven + 0.01, romp.z]} />
+      ))}
+      <Doos maat={[0.018, 0.018, 0.006]} kleur={s.epaulet} position={[0.12, romp.boven - 0.08, romp.z + romp.diepte / 2 + 0.003]} />
+      {/* De bureauventilator */}
+      <group position={[v.x, Y, v.z]}>
+        <mesh castShadow position={[0, 0.01, 0]}>
+          <cylinderGeometry args={[v.voet, v.voet * 1.1, 0.02, 16]} />
+          <meshStandardMaterial color={s.metaal} roughness={0.4} metalness={0.5} />
+        </mesh>
+        <mesh castShadow position={[0, v.hoogte / 2, 0]}>
+          <cylinderGeometry args={[0.008, 0.008, v.hoogte, 8]} />
+          <meshStandardMaterial color={s.metaal} roughness={0.4} metalness={0.5} />
+        </mesh>
+        <group ref={kop} position={[0, v.hoogte, 0]}>
+          <mesh rotation-x={Math.PI / 2} position={[0, 0, -0.025]}>
+            <cylinderGeometry args={[0.025, 0.03, 0.05, 12]} />
+            <meshStandardMaterial color={s.metaal} roughness={0.4} metalness={0.5} />
+          </mesh>
+          {/* De kooi: een ring; de bladen draaien erin */}
+          <mesh position={[0, 0, 0.02]}>
+            <torusGeometry args={[v.r, 0.004, 6, 28]} />
+            <meshStandardMaterial color={s.metaal} roughness={0.3} metalness={0.6} />
+          </mesh>
+          <group ref={blad} position={[0, 0, 0.015]}>
+            {[0, 1, 2].map((i) => (
+              <mesh key={i} rotation-z={(i * Math.PI * 2) / 3} position={[0, 0, 0]}>
+                <boxGeometry args={[0.03, v.r * 1.7, 0.003]} />
+                <meshStandardMaterial color={mix(s.uniform, s.porselein, 0.5)} roughness={0.5} transparent opacity={0.75} />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      </group>
     </group>
   );
 }
@@ -307,7 +400,8 @@ function Hand({ mouw, spiegel, refje, armRef, armBuis }: {
 }
 
 function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
-  const s = useMemo(() => tafelStijl(wereldVanPlek(plek)), [plek]);
+  const kantoor = plek === KANTOOR_PLEK;
+  const s = useMemo(() => stijlVanPlek(plek), [plek]);
   // De theetekens volgen de meter van de gastheer (9.1; testpaneel: ook terwijl de tafel open is)
   const verhouding = useGameValue((g) => verhoudingVan(gastheer, g));
   const tekens = useMemo(() => theetekens(verhouding), [verhouding]);
@@ -315,7 +409,7 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
   const damp = useRef<THREE.InstancedMesh>(null);
   // Kwaliteit laag (6.1): geen schaduw aan tafel, de duurste stap van het tafelbeeld
   const schaduw = useKwaliteit() === 'hoog';
-  const mouwGast = personage(gastheer)?.silhouet[0] ?? P.stad.accent;
+  const mouwGast = kantoor ? kantoorStijl().uniform : (personage(gastheer)?.silhouet[0] ?? P.stad.accent);
   const sx = SCHIKKING;
   const pot = useRef<THREE.Group>(null);
   const kopjes = { duc: useRef<THREE.Group>(null), gast: useRef<THREE.Group>(null) };
@@ -488,7 +582,8 @@ function Inhoud({ plek, gastheer }: { plek: string; gastheer: string }) {
         <boxGeometry args={[sx.dienblad.b, 0.012, sx.dienblad.d]} />
         <meshStandardMaterial color={s.houtDonker} roughness={0.6} />
       </mesh>
-      <Theepot s={s} refje={pot} rand={randen.theepot} />
+      {kantoor ? <Thermos s={s as KantoorStijl} refje={pot} rand={randen.theepot} /> : <Theepot s={s} refje={pot} rand={randen.theepot} />}
+      {kantoor && <Kantoor s={s as KantoorStijl} />}
       <Kopje s={s} refje={kopjes.duc} thee={thee.duc} rand={randen.kopje} soort={tekens.kopje} kleur={thee_kleur} />
       <Kopje s={s} refje={kopjes.gast} thee={thee.gast} kleur={thee_kleur} />
       {Math.abs(tekens.verhouding) === 2 && <Bladeren vers={tekens.verhouding === 2} />}
@@ -528,7 +623,8 @@ export function Tafelbeeld() {
   const cam = useMemo(() => new THREE.PerspectiveCamera(TAFEL_CAMERA.fov, 1, 0.05, 20), []);
   const tempel = t.set === 'tempel';
   const bed = t.set === 'bed';
-  const stijl = useMemo(() => tafelStijl(wereldVanPlek(t.plek)), [t.plek]);
+  const stijl = useMemo(() => stijlVanPlek(t.plek), [t.plek]);
+  const kantoor = t.set === 'tafel' && t.plek === KANTOOR_PLEK;
   const achtergrond = tempel ? tempelStijl().achtergrond : bed ? bedStijl().achtergrond : stijl.achtergrond;
 
   useLayoutEffect(() => {
@@ -536,21 +632,28 @@ export function Tafelbeeld() {
     // Wazige randen zonder nabewerking (8.2): nevel achter de tafel, het vignet is een laag in de UI.
     // De tempel is dieper (het altaar staat verder weg): de nevel begint later.
     // Het bed: de gang loopt links en rechts weg in de nevel.
-    scene.fog = tempel ? new THREE.Fog(achtergrond, 2.3, 4.6) : bed ? new THREE.Fog(achtergrond, 2.2, 4.4) : new THREE.Fog(achtergrond, 1.7, 3.4);
-  }, [scene, achtergrond, tempel, bed]);
+    // Het kantoor: de muur met het portret moet zichtbaar blijven
+    scene.fog = tempel
+      ? new THREE.Fog(achtergrond, 2.3, 4.6)
+      : bed
+        ? new THREE.Fog(achtergrond, 2.2, 4.4)
+        : kantoor
+          ? new THREE.Fog(achtergrond, KANTOOR.nevel[0], KANTOOR.nevel[1])
+          : new THREE.Fog(achtergrond, 1.7, 3.4);
+  }, [scene, achtergrond, tempel, bed, kantoor]);
 
   useLayoutEffect(() => {
     cam.aspect = size.width / size.height;
-    cam.fov = tempel ? TEMPEL_CAMERA.fov : bed ? BED_CAMERA.fov : TAFEL_CAMERA.fov;
+    cam.fov = tempel ? TEMPEL_CAMERA.fov : bed ? BED_CAMERA.fov : kantoor ? KANTOOR_CAMERA.fov : TAFEL_CAMERA.fov;
     cam.updateProjectionMatrix();
-  }, [cam, size, tempel, bed]);
+  }, [cam, size, tempel, bed, kantoor]);
 
   // Prioriteit 1: wij tekenen. De stad als het tafelbeeld niet in beeld is, anders de tafel.
   useFrame(({ gl, scene: stad, camera }) => {
     if (tafelNu().toon) {
       const k = tafelSpel.kijk;
       const set = tafelNu().set;
-      const c = set === 'tempel' ? TEMPEL_CAMERA : set === 'bed' ? bedCamera(bedTekensNu().ligplek) : TAFEL_CAMERA;
+      const c = set === 'tempel' ? TEMPEL_CAMERA : set === 'bed' ? bedCamera(bedTekensNu().ligplek) : tafelNu().plek === KANTOOR_PLEK ? KANTOOR_CAMERA : TAFEL_CAMERA;
       const [px, py, pz] = k ? k.positie : c.positie;
       const [dx, dy, dz] = k ? k.doel : c.doel;
       cam.position.set(px, py, pz);

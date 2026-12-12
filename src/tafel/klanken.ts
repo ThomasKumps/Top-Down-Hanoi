@@ -222,6 +222,74 @@ export function startZiekenhuisGeluid(plek: 'gang' | 'raam'): () => void {
   };
 }
 
+/** Een lus van gefilterde ruis die zacht opkomt; geeft een stopfunctie (zacht weg). */
+function ruisLus(delen: { filter: BiquadFilterType; freq: number; v: number; golf?: number }[], opkomst = 0.8): () => void {
+  const a = audio();
+  if (!a) return () => {};
+  const bronnen: AudioScheduledSourceNode[] = [];
+  const uit = a.createGain();
+  try {
+    const t = a.currentTime + 0.01;
+    uit.gain.setValueAtTime(0.0001, t);
+    uit.gain.exponentialRampToValueAtTime(1, t + opkomst);
+    uit.connect(uitgang(a));
+    for (const d of delen) {
+      const b = ruis(a, 2.3);
+      b.loop = true;
+      const f = a.createBiquadFilter();
+      f.type = d.filter;
+      f.frequency.value = d.freq;
+      const g = a.createGain();
+      g.gain.value = d.v;
+      // Een trage golf in de sterkte (de ventilator die heen en weer kijkt)
+      if (d.golf) {
+        const lfo = a.createOscillator();
+        lfo.frequency.value = d.golf;
+        const diep = a.createGain();
+        diep.gain.value = d.v * 0.45;
+        lfo.connect(diep).connect(g.gain);
+        lfo.start(t);
+        bronnen.push(lfo);
+      }
+      b.connect(f).connect(g).connect(uit);
+      b.start(t);
+      bronnen.push(b);
+    }
+  } catch {
+    /* geen geluid */
+  }
+  return () => {
+    try {
+      const t = a.currentTime;
+      uit.gain.cancelScheduledValues(t);
+      uit.gain.setValueAtTime(Math.max(uit.gain.value, 0.0001), t);
+      uit.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+      for (const b of bronnen) b.stop(t + 0.45);
+    } catch {
+      /* al gestopt */
+    }
+  };
+}
+
+/** Het kantoor van Bảo (15.2): het zachte ruisen van de ventilator, dat aanzwelt als hij naar Đức kijkt. */
+export function startKantoorGeluid(): () => void {
+  return ruisLus([
+    { filter: 'bandpass', freq: 420, v: 0.05, golf: 0.45 / (2 * Math.PI) },
+    { filter: 'lowpass', freq: 160, v: 0.03 },
+  ]);
+}
+
+/** Regen op straat (15.2, het slotbeeld): ruis hoog en laag, zonder melodie. */
+export function startRegenGeluid(): () => void {
+  return ruisLus(
+    [
+      { filter: 'highpass', freq: 2500, v: 0.07 },
+      { filter: 'bandpass', freq: 900, v: 0.04 },
+    ],
+    1.5,
+  );
+}
+
 /** Iemand verderop in de gang hoest: twee korte, doffe stoten. */
 export function speelHoest() {
   const a = audio();

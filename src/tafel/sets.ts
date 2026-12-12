@@ -73,9 +73,60 @@ export function tafelStijl(wereld: Wereld): TafelStijl {
   };
 }
 
-/** De wereld van een plek: een sleutelpand, anders de stad. */
+/** De wereld van een plek: een sleutelpand, het kantoor van Bảo (de macht), anders de stad. */
 export function wereldVanPlek(plek: string): Wereld {
+  if (plek === KANTOOR_PLEK) return 'macht';
   return SLEUTELPANDEN.find((k) => k.id === plek)?.wereld ?? 'stad';
+}
+
+/**
+ * Het kantoor van kapitein Bảo (15.2): dezelfde schikking als de theetafel (`# tafel: kantoor, bao`),
+ * maar een bureau, een beige muur met een donkere portretlijst, een bureauventilator, een thermos in
+ * plaats van de theepot, en Bảo als romp in olijfgroen uniform met epauletten (het gezicht staat
+ * alleen in het portret van het tekstvak). Maten in meter (voorstel).
+ */
+export const KANTOOR_PLEK = 'kantoor';
+export const KANTOOR = {
+  wand: { z: -1.0 },
+  /** De lijst hangt links achter Bảo; alleen de onderkant valt in beeld. */
+  portret: { x: -0.5, y: 0.62, breedte: 0.32, hoogte: 0.4, rand: 0.03 },
+  /** De romp van Bảo: tot net onder de hals, zodat zijn hoofd buiten beeld blijft. */
+  romp: { z: -0.74, breedte: 0.5, diepte: 0.24, onder: 0.16, boven: 0.66 },
+  ventilator: { x: 0.37, z: -0.25, voet: 0.06, hoogte: 0.17, r: 0.085 },
+  thermos: { r: 0.046, h: 0.16 },
+  /** De tl-buis aan het plafond: groenig licht over de hele kamer, ook op de muur (de nevel begint verder). */
+  tl: { y: 1.7, z: -0.55, sterkte: 3 },
+  nevel: [2.6, 5.2] as const,
+} as const;
+
+/** De camera in het kantoor: lager en verder dan aan de theetafel, zodat Bảo en de muur erbij passen (voorstel). */
+export const KANTOOR_CAMERA = { fov: 52, positie: [0, 1.05, 0.95] as const, doel: [0, 0.05, -0.3] as const };
+
+export type KantoorStijl = TafelStijl & { muur: string; lijst: string; uniform: string; epaulet: string; metaal: string; thermos: string };
+
+/** Kleuren van het kantoor (15.2): de wereld van de macht, olijf, beige muur, groen tl-licht. */
+export function kantoorStijl(): KantoorStijl {
+  const olijf = P.nieuwGeld.basis;
+  const hout = mix(olijf, P.oudeGarde.basis, 0.55);
+  return {
+    ...tafelStijl('macht'),
+    hout,
+    houtDonker: mix(hout, P.stad.basis, 0.45),
+    licht: mix(P.ziekenhuis.hoofd, P.westerlingen.hoofd, 0.4),
+    achtergrond: mix(P.stad.basis, olijf, 0.22),
+    kaars: false,
+    muur: mix(P.stad.hoofd, P.ziekenhuis.accent, 0.55),
+    lijst: mix(P.macht.basis, P.oudeGarde.basis, 0.4),
+    uniform: olijf,
+    epaulet: P.macht.accent,
+    metaal: mix(P.oudeGarde.hoofd, P.stad.basis, 0.25),
+    thermos: mix(P.jubileum.hoofd, P.oudeGarde.basis, 0.35),
+  };
+}
+
+/** De stijl van een tafelplek: het kantoor heeft zijn eigen kleuren. */
+export function stijlVanPlek(plek: string): TafelStijl {
+  return plek === KANTOOR_PLEK ? kantoorStijl() : tafelStijl(wereldVanPlek(plek));
 }
 
 /** Voorwerpen waarop een keuze kan liggen (8.1: `# voorwerp:` op een keuze). `kopje` is dat van Đức. */
@@ -262,6 +313,8 @@ export type BedStijl = {
   fruit: string;
   /** De witte jas van de arts, en de envelop. */
   jas: string;
+  /** Het gekreukte overhemd van de tussenpersoon (15.1). */
+  hemd: string;
   envelop: string;
   achtergrond: string;
 };
@@ -299,6 +352,7 @@ export function bedStijl(): BedStijl {
     dooier: mix(P.familie.hoofd, P.jubileum.accent, 0.4),
     fruit: mix(P.familie.hoofd, P.jubileum.hoofd, 0.3),
     jas: mix(P.westerlingen.hoofd, Z.accent, 0.15),
+    hemd: mix(P.familie.accent, P.stad.hoofd, 0.55),
     envelop: mix(P.westerlingen.hoofd, P.stad.hoofd, 0.3),
     achtergrond: mix(P.stad.basis, Z.basis, 0.22),
   };

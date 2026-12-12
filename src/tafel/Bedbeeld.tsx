@@ -597,20 +597,24 @@ function boekHandVan(spel: BedSpel, h: Houding, pose: Pose): { p: Vec3; open: bo
 /** Hoe ver de arts buiten beeld staat (m naar rechts) als hij er niet is. */
 const ARTS_WEG = 1.4;
 
-/** De arts (13.2): alleen witte mouwen en handen, een klembord; hij kijkt Đức niet aan. */
-function Arts({ s, boven, refje }: { s: BedStijl; boven: number; refje: React.RefObject<THREE.Group | null> }) {
+/**
+ * De arts (13.2): alleen witte mouwen en handen, een klembord; hij kijkt Đức niet aan. De tussenpersoon
+ * (15.1) staat op dezelfde plek: een gekreukt hemd, geen klembord.
+ */
+function Arts({ s, boven, refje, middleman }: { s: BedStijl; boven: number; refje: React.RefObject<THREE.Group | null>; middleman: boolean }) {
   const a = artsHanden(boven);
+  const mouw = middleman ? s.hemd : s.jas;
   return (
     <group ref={refje} visible={false}>
-      <Buis a={[1.3, boven + 0.72, -0.9]} b={a.bord} r={0.045} r2={0.05} kleur={s.jas} />
-      <Buis a={[1.5, boven + 0.66, -0.45]} b={a.vrij} r={0.045} r2={0.05} kleur={s.jas} />
+      <Buis a={[1.3, boven + 0.72, -0.9]} b={a.bord} r={0.045} r2={0.05} kleur={mouw} />
+      <Buis a={[1.5, boven + 0.66, -0.45]} b={a.vrij} r={0.045} r2={0.05} kleur={mouw} />
       {[a.bord, a.vrij].map((p, i) => (
         <mesh key={i} position={[p[0] - 0.04, p[1], p[2]]} scale={[1.4, 0.5, 0.95]} castShadow>
           <sphereGeometry args={[0.035, 12, 10]} />
           <meshStandardMaterial color={STAD.huid} roughness={0.75} />
         </mesh>
       ))}
-      <group position={[a.bord[0] - 0.12, a.bord[1] + 0.01, a.bord[2] + 0.02]} rotation-y={0.35} rotation-z={0.25}>
+      <group visible={!middleman} position={[a.bord[0] - 0.12, a.bord[1] + 0.01, a.bord[2] + 0.02]} rotation-y={0.35} rotation-z={0.25}>
         <Doos maat={[0.22, 0.012, 0.3]} kleur={s.kastje} ruw={0.5} />
         <Doos maat={[0.19, 0.004, 0.26]} kleur={s.laken} ruw={0.95} position={[0, 0.008, 0.01]} schaduw={false} />
       </group>
@@ -667,6 +671,8 @@ export function BedInhoud({ plek }: { plek: BedPlek }) {
   const boekDicht = useRef<THREE.Group>(null);
   const boekOpen = useRef<THREE.Group>(null);
   const artsRef = useRef<THREE.Group>(null);
+  // Wie er aan het bed komt: de arts of de tussenpersoon (15.1)
+  const middleman = useGameValue(() => (bedSpel.nu?.soort === 'arts' && !bedSpel.nu.weg ? bedSpel.nu.wie : bedSpel.spel.wie) === 'middleman');
   const envelopRef = useRef<THREE.Mesh>(null);
 
   useEffect(() => startZiekenhuisGeluid(t.achter), [t.achter]);
@@ -798,7 +804,7 @@ export function BedInhoud({ plek }: { plek: BedPlek }) {
           <Boek s={s} open />
         </group>
       </group>
-      <Arts s={s} boven={boven} refje={artsRef} />
+      <Arts s={s} boven={boven} refje={artsRef} middleman={middleman} />
       <mesh ref={envelopRef} visible={false} castShadow>
         <boxGeometry args={[0.17, 0.006, 0.1]} />
         <meshStandardMaterial color={s.envelop} roughness={0.9} />

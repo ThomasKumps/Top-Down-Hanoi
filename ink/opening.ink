@@ -94,7 +94,7 @@ A crowded corridor. Two patients to a bed, families on mats, someone cooking ric
 Thanh (ashamed): Where's your brother?
 Đức (neutral): I thought he was here.
 Thanh (calm): He said he'd "sort it out".
-A man in a creased shirt stops at the bed. No white coat.
+A man in a creased shirt stops at the bed. No white coat. # arts: middleman
 Middleman: A bed by the window, a doctor who actually looks. Tomorrow already. You know how it works, em.
 Đức (neutral): How much?
 Middleman: More than a tour.
@@ -105,7 +105,7 @@ Middleman: More than a tour.
 
 = fooi
 ~ opening_fooi = true
-Đức slides the tourists' tip across the blanket. The man counts it without looking down.
+Đức slides the tourists' tip across the blanket. The man counts it without looking down. # envelop: arts
 Middleman: Tomorrow.
 -> telefoon
 
@@ -114,6 +114,7 @@ Middleman: Of course. The corridor is free.
 -> telefoon
 
 = telefoon
+The man is gone. # arts: weg
 Đức's phone rings. Unknown number. # regie: telefoon
 Unknown number: Lê Văn Đức? Your brother is with me. Come by, take your time. We'll drink tea.
 # bed: uit
@@ -122,7 +123,10 @@ Unknown number: Lê Văn Đức? Your brother is with me. Come by, take your tim
 // Beat 5: het kantoor van kapitein Bảo. Bảo schenkt zichzelf eerst in; weigeren verandert niets
 // aan wat er gebeurt, maar hij onthoudt het (bao_geweigerd).
 === opening_kantoor ===
-A small office. A fan, a portrait on the wall, a thermos of green tea. Captain Bảo pours two cups. His own first.
+# tafel: kantoor, bao
+A small office. A fan, a portrait on the wall, a thermos of green tea. # wacht: 0.5
+Captain Bảo pours. His own cup first. # schenk: bao, bao
+# schenk: bao, duc
 Bảo (friendly): Sit down, em. Your brother took a scooter that wasn't his. With a friend of a friend.
 Bảo (friendly): He's lucky I'm here tonight.
 Đức (neutral): What do I have to do, anh?
@@ -134,16 +138,17 @@ Bảo (friendly): See, clever. Like your father. Thanh was once an important man
     Đức says nothing.
 - Bảo (friendly): The jubilee is coming. A thousand years. The city has to be beautiful. And beautiful things take work.
 Bảo (friendly): I need someone who knows every alley. Someone with tourists behind him. Nobody looks at a guide.
-He slides a thick envelope across the table.
+He slides a thick envelope across the table. # envelop: bao
 Bảo (friendly): You have a tour tomorrow, right? Take this with you. A karaoke bar on Tạ Hiện. Say Bảo sent you.
 Bảo (bored): Your brother sleeps here tonight. Tomorrow we'll see.
-+ [Take it]
-    Đức puts the envelope in his canvas bag.
++ [Take it #voorwerp: envelop]
+    Đức puts the envelope in his canvas bag. # envelop: tas
 + [Refuse]
     ~ bao_geweigerd = true
     Đức (guilty): I'm a guide, anh. Not a postman.
     Bảo (cold): Of course. Take your time. Your brother has plenty of time.
     # wacht: 2
-    Đức takes the envelope anyway.
-- Outside it is raining. Đức puts on his helmet, looks at the envelope in his bag, and rides into the stream.
+    Đức takes the envelope anyway. # envelop: tas
+- # tafel: uit
+Outside it is raining. Đức puts on his helmet, looks at the envelope in his bag, and rides into the stream. # regie: slot
 -> END

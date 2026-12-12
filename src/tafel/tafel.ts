@@ -4,7 +4,7 @@ import { buttons, joystick } from '../player/input';
 import { schenkRegel, theetekens, verhoudingVan, type Theetekens } from './theetekens';
 import { DUUR, naHandeling, type Handeling, type Tafelspel } from './handelingen';
 import type { BedPlek, Voorwerp } from './sets';
-import { isBedPlek } from './sets';
+import { isBedPlek, KANTOOR_PLEK } from './sets';
 import { bedtekens, type Bedtekens } from './bedtekens';
 import { bedDuur, naBedHandeling, nieuwBedSpel, type BedHandeling, type BedSpel } from './bedhandelingen';
 import { waarde } from '../game/meters';
@@ -127,7 +127,8 @@ export function stapHandelingen(dt: number): { h: Handeling; t0: number; t1: num
 
 export function openTafel(plek: string, gastheer: string, spel: Partial<Tafelspel> = {}) {
   if (toestand.open) return;
-  tafelSpel.spel = { kopjes: { duc: 0, gast: 0 }, envelop: 'duc', ...spel };
+  // In het kantoor heeft Bảo de envelop (15.1): ze ligt nog niet op tafel
+  tafelSpel.spel = { kopjes: { duc: 0, gast: 0 }, envelop: plek === KANTOOR_PLEK ? 'weg' : 'duc', ...spel };
   tafelSpel.rij = [];
   tafelSpel.nu = null;
   joystick.x = joystick.y = 0;

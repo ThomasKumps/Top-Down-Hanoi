@@ -72,6 +72,9 @@ export function App() {
   // Tijdens een gesprek doet de joystick niets (7.1): joystick en knoppen verdwijnen
   const tafel = useTafel().open;
   const praat = useDialoog().actief || tafel;
+  // Filmische beelden (de koude opening, het slotbeeld na het kantoor): geen joystick of knoppen
+  const [film] = useState(() => inOpening() && (huidigeBeat()?.id === 0 || huidigeBeat()?.id === 5));
+  const bediening = !praat && !film;
   return (
     <>
       <Canvas dpr={DPR[kwaliteit]} shadows>
@@ -95,9 +98,9 @@ export function App() {
         <TargetMarker />
         <Tafelbeeld />
       </Canvas>
-      {!praat && <Joystick />}
-      {!praat && <Controls />}
-      {!praat && <Hulp />}
+      {bediening && <Joystick />}
+      {bediening && <Controls />}
+      {bediening && <Hulp />}
       <TafelLaag />
       <Dialoog />
       {!tafel && !opening && <Hud />}

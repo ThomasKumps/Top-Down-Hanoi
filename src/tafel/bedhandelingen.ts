@@ -19,12 +19,14 @@ export type BedSpel = {
   arts: boolean;
   /** De envelop: nog nergens, of in de hand van de arts. */
   envelop: 'geen' | 'arts';
+  /** Wie er aan het bed staat: de arts (witte jas) of de tussenpersoon (gekreukt hemd, geen klembord; 15.1). */
+  wie?: 'arts' | 'middleman';
 };
 
 export type BedHandeling =
   | { soort: 'boek'; wat: 'geef' | 'dicht' | 'tas' }
   | { soort: 'boek'; wat: 'open'; wie: Lezer }
-  | { soort: 'arts'; weg: boolean }
+  | { soort: 'arts'; weg: boolean; wie?: 'arts' | 'middleman' }
   | { soort: 'bed-envelop' };
 
 export function nieuwBedSpel(): BedSpel {
@@ -47,7 +49,7 @@ export function naBedHandeling(s: BedSpel, h: BedHandeling): BedSpel {
     return { ...s, boek: h.wat };
   }
   // De arts neemt de envelop mee
-  if (h.soort === 'arts') return { ...s, arts: !h.weg, envelop: h.weg ? 'geen' : s.envelop };
+  if (h.soort === 'arts') return { ...s, arts: !h.weg, envelop: h.weg ? 'geen' : s.envelop, wie: h.weg ? s.wie : h.wie };
   return { ...s, envelop: 'arts' };
 }
 

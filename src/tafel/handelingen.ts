@@ -9,7 +9,8 @@ export type Kant = 'duc' | 'gast';
 export type Handeling =
   | { soort: 'schenk'; wie: Kant; voor: Kant; /** Hoe vol (0–1); standaard vol. */ vol?: number }
   | { soort: 'drink'; wie: Kant; /** Alleen een slokje: het kopje blijft half vol. */ slok?: boolean }
-  | { soort: 'envelop' };
+  /** De envelop schuift over tafel: standaard van Đức naar de gastheer; `naar: 'weg'` = in Đứcs tas. */
+  | { soort: 'envelop'; van?: Kant; naar?: Kant | 'weg' };
 
 /** Wat er na de handelingen op tafel ligt. Kopjes: 0 = leeg, 1 = vol. */
 export type Tafelspel = { kopjes: Record<Kant, number>; envelop: 'weg' | 'duc' | 'gast' };
@@ -75,6 +76,9 @@ export const KOPJE_PLEK: Record<Kant, Vec> = {
 
 const ENVELOP_DUC: Vec = [SCHIKKING.envelop.x, Y + 0.004, SCHIKKING.envelop.z];
 const ENVELOP_GAST: Vec = [SCHIKKING.envelopGast.x, Y + 0.004, SCHIKKING.envelopGast.z];
+/** Naar de tas: van de tafelrand naar beneden, uit beeld. */
+const ENVELOP_TAS: Vec = [SCHIKKING.envelop.x + 0.1, Y - 0.12, SCHIKKING.envelop.z + 0.32];
+const ENVELOP_PLEK: Record<Kant | 'weg', Vec> = { duc: ENVELOP_DUC, gast: ENVELOP_GAST, weg: ENVELOP_TAS };
 
 // --- hulpjes ---
 const klem = (x: number) => Math.max(0, Math.min(1, x));
@@ -183,12 +187,18 @@ export function pose(
     return p;
   }
 
-  // Envelop: Đức legt ze neer en schuift ze naar de gastheer
-  const env = mengV(ENVELOP_DUC, ENVELOP_GAST, fase(t, 0.45, 1.8));
+  // Envelop: wie ze heeft, legt ze neer en schuift ze naar de ander (of Đức steekt ze in zijn tas)
+  const van = h.van ?? 'duc';
+  const doel = h.naar ?? (van === 'duc' ? 'gast' : 'duc');
+  const env = mengV(ENVELOP_PLEK[van], ENVELOP_PLEK[doel], fase(t, 0.45, 1.8));
   p.envelop = env;
-  const greep = plus(env, [0, 0.02, 0.03]);
+  // De hand van wie schuift; naar de tas: Đức pakt ze op
+  const hand = van === 'gast' ? 'gast' : 'duc';
+  const greep = plus(env, [0, 0.02, hand === 'gast' ? -0.03 : 0.03]);
+  const rustHand = hand === 'gast' ? rustGast[1] : HANDEN.duc[1];
   const naar = fase(t, 0, 0.45) - fase(t, 1.8, 2.3);
-  p.handen.duc[1] = t < 0.45 || t > 1.8 ? mengV(HANDEN.duc[1], greep, naar) : greep;
+  p.handen[hand][1] = t < 0.45 || t > 1.8 ? mengV(rustHand, greep, naar) : greep;
+  if (doel === 'weg' && t > 1.8) p.envelop = null;
   return p;
 }
 
@@ -197,7 +207,9 @@ export function naHandeling(spel: Tafelspel, h: Handeling): Tafelspel {
   const kopjes = { ...spel.kopjes };
   if (h.soort === 'schenk') kopjes[h.voor] = Math.max(kopjes[h.voor], h.vol ?? 1);
   if (h.soort === 'drink') kopjes[h.wie] = h.slok ? kopjes[h.wie] * (1 - SLOK) : 0;
-  return { kopjes, envelop: h.soort === 'envelop' ? 'gast' : spel.envelop };
+  if (h.soort !== 'envelop') return { kopjes, envelop: spel.envelop };
+  const naar = h.naar ?? ((h.van ?? 'duc') === 'duc' ? 'gast' : 'duc');
+  return { kopjes, envelop: naar };
 }
 
 /** Geluiden die vallen tussen t0 (niet meegeteld) en t1. */

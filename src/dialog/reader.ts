@@ -61,7 +61,7 @@ export type TafelActie =
   | { soort: 'schud' }
   /** Het ziekenhuisbed (13.1): `# bed: gang|raam`, `# bed: uit`. */
   | { soort: 'bed'; plek: BedPlek }
-  /** Aan het bed (13.1): `# boek: geef|open[, thanh|duc]|dicht|tas`, `# arts`, `# arts: weg`, `# envelop: arts`. */
+  /** Aan het bed (13.1): `# boek: geef|open[, thanh|duc]|dicht|tas`, `# arts`, `# arts: middleman`, `# arts: weg`, `# envelop: arts`. */
   | BedHandeling
   | Handeling;
 
@@ -232,10 +232,11 @@ export function leesActies(ruweTags: readonly string[], stand: TafelStand, meld:
         else uit.push({ soort: 'boek', wat: w as 'geef' | 'dicht' | 'tas' });
       } else if (naam === 'arts') {
         const weg = w === 'weg';
-        if (delen.length > 1 || (delen.length === 1 && !weg)) meld(`# arts verwacht niets of "weg", niet "${delen.join(', ')}"`);
+        const middleman = w === 'middleman';
+        if (delen.length > 1 || (delen.length === 1 && !weg && !middleman)) meld(`# arts verwacht niets, "middleman" of "weg", niet "${delen.join(', ')}"`);
         else if (weg !== !!stand.arts) meld(weg ? '# arts: weg, maar de arts is er niet' : '# arts, maar de arts is er al');
         else {
-          uit.push({ soort: 'arts', weg });
+          uit.push(middleman ? { soort: 'arts', weg, wie: 'middleman' } : { soort: 'arts', weg });
           stand.arts = !weg;
         }
       } else if (delen.length !== 1 || w !== 'arts') meld('# envelop aan het bed is "# envelop: arts"');
@@ -274,7 +275,12 @@ export function leesActies(ruweTags: readonly string[], stand: TafelStand, meld:
       continue;
     }
     if (naam === 'envelop') {
-      uit.push({ soort: 'envelop' });
+      // `# envelop` = Đức schuift ze naar de gastheer; `# envelop: bao` = de gastheer naar Đức; `# envelop: tas` = in Đứcs tas
+      const w = (delen[0] ?? '').toLowerCase();
+      if (!delen.length) uit.push({ soort: 'envelop' });
+      else if (delen.length === 1 && w === 'tas') uit.push({ soort: 'envelop', van: 'duc', naar: 'weg' });
+      else if (delen.length === 1 && kant(delen[0]) === 'gast') uit.push({ soort: 'envelop', van: 'gast' });
+      else meld(`# envelop verwacht niets, de gastheer of "tas", niet "${delen.join(', ')}"`);
       continue;
     }
     if (delen.length < 1 || delen.length > 2) {

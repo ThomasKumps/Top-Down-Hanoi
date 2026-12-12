@@ -206,6 +206,9 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `OpeningVars`, `eindStand` = meters van mei: Th +1 fooi, Rep −1 weglopen), openingModus.ts (stand op het toestel,
              in een sprong in de sessie; elke beat = herladen naar haar plek; `beatAf`, `hervatOpening`, `springNaarOpening`,
              `neemOpeningEinde` → Game.tsx schrijft donderdag 7:00). ui/Opening.tsx: zwart, knoop, zwart (kaartje), door.
+             Beats: koud.ts + Menigte.tsx (0), ochtend.ts + omkoop.ts/Omkoop.tsx (1, 2), meerbeat.ts (3), slot.ts (5: slotbeeld in de regen);
+             regie.ts (`# regie: <id>_<wat>` laat iemand lopen; `telefoon`, `fooi`, `slot`). Beat 4 = bedbeeld met `# arts: middleman`;
+             beat 5 = tafelplek `kantoor` (sets.ts `KANTOOR`, eigen camera en stijl; `# envelop: bao` / `# envelop: tas`).
              Tijdens de opening: niet laden/bewaren, klok stil, geen missies. ink/opening.ink.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```

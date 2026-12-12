@@ -37,6 +37,7 @@ import { STROOM_D, STROOM_S0, STROOM_S1, ochtendPersonen, tungToonbank, tungWeg 
 import { meerDoelen, meerOpstelling, meerPersonen } from '../opening/meerbeat';
 import { agentPlek, nieuweOmkoop, stapOmkoop } from '../opening/omkoop';
 import { regie, zetLopendeLayout } from '../opening/regie';
+import { SLOT_CAMERA, SLOT_REGEN, SLOT_S0, SLOT_VRIJ, slotPad } from '../opening/slot';
 import { speelFluit } from '../tafel/klanken';
 import { markeerHulp } from '../ui/hulp';
 import { sprongPunten, zetSprong } from './sprong';
@@ -214,6 +215,17 @@ export function Game({ layout }: { layout: Layout }) {
         const [ex, ez] = layout.street.pointAt(STROOM_S1, 0);
         game.doel = { x: ex, z: ez };
         regie.omkoop = nieuweOmkoop();
+      }
+      if (beat.id === 5) {
+        // Het kantoor, daarna het slotbeeld: Đức staat buiten op zijn scooter, in een bui die al loopt
+        game.mode = 'rijden';
+        game.helm = 1;
+        game.doel = null;
+        regie.slot = null;
+        const k = slotPad(layout.street, 0);
+        Object.assign(game.scooter, { x: k.x, z: k.z, yaw: k.yaw, speed: 0, lean: 0, wobble: 0 });
+        Object.assign(game.duc, { x: k.x, z: k.z, yaw: k.yaw });
+        game.weerPlan = { maand: beat.maand, dag: 0, buien: [{ start: beat.minuut - 40, duur: 120, zwaarte: SLOT_REGEN }] };
       }
       const vars = openingStand()?.vars;
       if (vars) for (const n of VAR_NAMEN) zetInkVar(n, vars[n]);
@@ -468,6 +480,28 @@ export function Game({ layout }: { layout: Layout }) {
       game.duc.x = k.x;
       game.duc.z = k.z;
       game.duc.yaw = k.yaw;
+    }
+    // Het slotbeeld van de opening (15.1, beat 5): hij rijdt de stroom in, de camera volgt filmisch
+    if (regie.slot !== null) {
+      // Bij het begin: de rijweg rond zijn rit leeg, zodat niemand door hem heen rijdt
+      if (regie.slot === 0 && npc.verkeer)
+        for (const b of npc.verkeer.bikes) {
+          const ps = layout.street.project(b.x, b.z, true).s;
+          if (b.fase === 'straat' && ps > SLOT_S0 - SLOT_VRIJ[0] && ps < SLOT_S0 + SLOT_VRIJ[1]) {
+            b.fase = 'weg';
+            b.z = -1e4;
+          }
+        }
+      regie.slot += dt;
+      const k = slotPad(layout.street, regie.slot);
+      const sc = game.scooter;
+      Object.assign(sc, { x: k.x, z: k.z, yaw: k.yaw, speed: k.snelheid, lean: 0, wobble: 0 });
+      game.mode = 'rijden';
+      game.helm = 1;
+      game.duc.x = k.x;
+      game.duc.z = k.z;
+      game.duc.yaw = k.yaw;
+      game.cine = SLOT_CAMERA;
     }
     // Personages kijken naar Đức zolang hij met hen praat, daarna terug naar hun rustrichting
     for (const p of npc.personen) {
