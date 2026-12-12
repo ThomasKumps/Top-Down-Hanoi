@@ -63,6 +63,8 @@ export type GameState = {
   pauze: boolean;
   /** Een menu (notitieboek) staat open. */
   pauzeMenu: boolean;
+  /** Het titelscherm (14.1) staat open: klok stil, niet bewaren. */
+  titel: boolean;
   /** De meters (hoofdstuk 9, game/meters.ts); Ink leest en verschuift ze (7.1). */
   meters: Meters;
   /** Speldag (maand × 3 + dag) waarop een daad in de straat het laatst Rep kostte (9.1: hooguit één per dag). */
@@ -154,6 +156,7 @@ export function createGameState(): GameState {
     klokVersnelling: 1,
     pauze: false,
     pauzeMenu: false,
+    titel: true,
     meters: startMeters(),
     repStraatDag: -1,
     maandStand: nieuweMaandStand(),
@@ -192,6 +195,11 @@ export function createGameState(): GameState {
 export const game = createGameState();
 
 /** Positie waar camera en doorkijkgat op richten. */
+/** Moet de klok stilstaan? Menu, titelscherm of verborgen pagina (het maandscherm zet pauze zelf). */
+export function moetPauzeren(g: GameState) {
+  return g.pauzeMenu || g.titel || (typeof document !== 'undefined' && document.hidden);
+}
+
 export function focus(g: GameState): { x: number; z: number } {
   return g.mode === 'rijden' ? { x: g.scooter.x, z: g.scooter.z } : { x: g.duc.x, z: g.duc.z };
 }

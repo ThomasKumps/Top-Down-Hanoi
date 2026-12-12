@@ -196,6 +196,8 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              `inkVar`/`zetInkVar` (testpaneel); controle.ts `Variant.vars` zet Ink-variabelen per wereld; zhmei.test.ts.
   Opslaan (hoofdstuk 14): game/save.ts versie 2: slots `spel`, `maand:<n>` (maandbegin, `bewaarMaandbegin` na het maandscherm),
              `sprong`, `kapot` (onleesbaar: nooit weg); `omzetten` (oude versies), `leesSave`, `herstelMaandbegin` (+ herladen, `stopBewaren`).
+             ui/Titel.tsx: titelscherm (`game.titel`, `moetPauzeren`), Continue / New game / kapotte save; `nieuwSpel`, `herlaad('nieuw'|'verder')`
+             (sessionStorage: na herladen meteen spelen, bij nieuw het kaartje *May 2010.*); `ladenUitkomst` in save.ts.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
 ```
 

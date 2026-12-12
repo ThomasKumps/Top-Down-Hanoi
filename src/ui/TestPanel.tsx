@@ -24,7 +24,8 @@ import { MAX_SCOOTERS } from '../npc/traffic';
 import { TREIN_INTERVAL_MIN } from '../game/train';
 import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
 import { DAG_START, DAGEN, MAANDEN, formatTijd, jumpTo } from '../game/clock';
-import { deleteSave, heeftKapot, stopBewaren, herstelMaandbegin, maandbeginnen } from '../game/save';
+import { heeftKapot, stopBewaren, herstelMaandbegin, maandbeginnen } from '../game/save';
+import { herlaad, nieuwSpel } from './Titel';
 import { useGameValue } from './useGameValue';
 import { knopen, maakStory, METERS, spelWereld } from '../dialog/story';
 import { begrens, geldTekst, METER_DEFS, meterDef, startMeters, waarde } from '../game/meters';
@@ -433,8 +434,7 @@ function KlokSectie({ plek }: { plek: string }) {
           style={{ ...knop, flex: 1, fontSize: 12 }}
           onClick={() => {
             if (!confirm('Bewaard spel wissen en opnieuw beginnen?')) return;
-            deleteSave(); // zet ook het bewaren uit, zodat herladen niet opnieuw bewaart
-            location.reload();
+            nieuwSpel(); // wist, zet het bewaren uit en begint na het herladen meteen (zonder titelscherm)
           }}
         >
           Nieuw spel
@@ -1114,7 +1114,7 @@ function SaveSectie({ plek }: { plek: string }) {
             if (!confirm(`Terug naar het begin van ${MAANDEN[game.clock.maand]}?`)) return;
             if (herstelMaandbegin(plek, game.clock.maand)) {
               stopBewaren(); // anders bewaart pagehide het huidige spel er weer overheen
-              location.reload();
+              herlaad('verder');
             } else alert('Geen maandbegin voor deze maand');
           }}
         >

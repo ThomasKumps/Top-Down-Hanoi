@@ -1,0 +1,202 @@
+import { useEffect, useState, type CSSProperties } from 'react';
+import { PALETTE } from '../core/palette';
+import { DAGEN, MAANDEN, formatTijd } from '../game/clock';
+import { game, moetPauzeren } from '../game/state';
+import { deleteSave, herstelMaandbegin, ladenUitkomst, maandbeginnen, stopBewaren } from '../game/save';
+import { useGameValue } from './useGameValue';
+
+const P = PALETTE;
+
+/** Hoe het spel na een herlaad begint (sessionStorage): meteen spelen, zonder titelscherm. */
+const START_SLEUTEL = 'gta-hanoi:start';
+/** Het uur achter het titelscherm zonder save: de avond (14.1, voorstel). */
+export const TITEL_UUR_NIEUW = 19;
+/** Het kaartje bij een nieuw spel: zwart, *May 2010.* (14.5 nr. 4), en de overgang (voorstel). */
+export const KAART_S = 2;
+export const KAART_FADE_S = 0.6;
+
+function zetTitel(open: boolean) {
+  game.titel = open;
+  game.pauze = moetPauzeren(game);
+}
+
+/** Nieuw spel (ook uit het testpaneel): alles wissen, herladen, meteen beginnen met het kaartje. */
+export function nieuwSpel() {
+  deleteSave();
+  herlaad('nieuw');
+}
+
+/** Herladen en meteen verder spelen (na Restart month). */
+export function herlaad(start: 'nieuw' | 'verder') {
+  try {
+    sessionStorage.setItem(START_SLEUTEL, start);
+  } catch {
+    /* privémodus: dan maar weer het titelscherm */
+  }
+  location.reload();
+}
+
+/**
+ * Het titelscherm (14.1): de stad stil en wazig erachter, de titel, Continue / New game. De eerste
+ * tik geeft het geluid vrij (geluidVrijgeven luistert naar elke tik). Na New game of het herstel van
+ * een maandbegin herlaadt de pagina en begint het spel meteen (sessionStorage).
+ */
+export function Titel({ plek }: { plek: string }) {
+  // Eén keer lezen en wissen: zo begint alleen deze herlaad zonder titelscherm.
+  const [start] = useState(() => {
+    let st: string | null = null;
+    try {
+      st = sessionStorage.getItem(START_SLEUTEL);
+      sessionStorage.removeItem(START_SLEUTEL);
+    } catch {
+      /* negeren */
+    }
+    if (st) zetTitel(false);
+    return st;
+  });
+  const [open, setOpen] = useState(!start);
+  const [kaart, setKaart] = useState<'uit' | 'in' | 'weg'>(start === 'nieuw' ? 'in' : 'uit');
+  const [vraag, setVraag] = useState(false);
+  const uitkomst = useGameValue(() => ladenUitkomst());
+  const waar = useGameValue((g) => `${MAANDEN[g.clock.maand]} · ${DAGEN[g.clock.dag]} · ${formatTijd(g.clock)}`);
+  const [beginnen] = useState(() => maandbeginnen(plek));
+
+  useEffect(() => {
+    if (open) zetTitel(true);
+  }, [open]);
+
+  // Zonder save staat de stad 's avonds achter de titel; New game zet de ochtend terug.
+  useEffect(() => {
+    if (open && uitkomst !== 'nog' && uitkomst !== 'ok') game.clock.minuut = TITEL_UUR_NIEUW * 60;
+  }, [open, uitkomst]);
+
+  const toonKaart = () => {
+    setKaart('in');
+    setTimeout(() => setKaart('weg'), (KAART_FADE_S + KAART_S) * 1000);
+    setTimeout(() => setKaart('uit'), (2 * KAART_FADE_S + KAART_S) * 1000);
+  };
+  // Na een herlaad voor een nieuw spel: het kaartje
+  useEffect(() => {
+    if (kaart === 'in' && !open) toonKaart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const verder = () => {
+    setOpen(false);
+    zetTitel(false);
+  };
+  const nieuw = () => {
+    if (uitkomst === 'leeg') {
+      // Er is nog niets bewaard behalve het verse maandbegin: meteen beginnen, op donderdag 7:00
+      game.clock.minuut = 7 * 60;
+      setKaart('in');
+      verder();
+      toonKaart();
+      return;
+    }
+    nieuwSpel();
+  };
+  const vanMaandbegin = (m: number) => {
+    if (!herstelMaandbegin(plek, m)) return;
+    stopBewaren();
+    herlaad('verder');
+  };
+
+  return (
+    <>
+      {open && uitkomst !== 'nog' && (
+        <div style={scherm} onPointerDown={(e) => e.stopPropagation()}>
+          <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: 6 }}>GTA HANOI</div>
+          <div style={{ height: 28 }} />
+          {vraag ? (
+            <>
+              <div style={{ fontSize: 15, marginBottom: 12 }}>This replaces your saved game.</div>
+              <div style={{ display: 'flex', gap: 12 }}>
+                <button style={knop} onClick={nieuw}>
+                  New game
+                </button>
+                <button style={{ ...knop, ...stil }} onClick={() => setVraag(false)}>
+                  Back
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {uitkomst === 'kapot' && (
+                <div style={{ fontSize: 14, opacity: 0.85, marginBottom: 12 }}>The saved game could not be read.</div>
+              )}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'stretch', minWidth: 240 }}>
+                {uitkomst === 'ok' && (
+                  <button style={knop} onClick={verder}>
+                    Continue
+                    <div style={{ fontSize: 12, fontWeight: 400, opacity: 0.7, marginTop: 2 }}>{waar}</div>
+                  </button>
+                )}
+                {uitkomst === 'kapot' && beginnen.length > 0 && (
+                  <button style={knop} onClick={() => vanMaandbegin(beginnen[beginnen.length - 1])}>
+                    Start of {MAANDEN[beginnen[beginnen.length - 1]]}
+                  </button>
+                )}
+                <button style={uitkomst === 'leeg' ? knop : { ...knop, ...stil }} onClick={() => (uitkomst === 'leeg' ? nieuw() : setVraag(true))}>
+                  New game
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      {kaart !== 'uit' && (
+        <div style={{ ...zwart, opacity: kaart === 'in' ? 1 : 0 }}>
+          <div style={{ fontSize: 30, fontWeight: 600 }}>May 2010.</div>
+        </div>
+      )}
+    </>
+  );
+}
+
+const scherm: CSSProperties = {
+  position: 'fixed',
+  inset: 0,
+  zIndex: 15, // onder de OSM-vermelding (16) en het testpaneel (20)
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  color: P.westerlingen.hoofd,
+  background: `radial-gradient(ellipse at center, ${P.stad.basis}88 0%, ${P.stad.basis}ee 75%)`,
+  backdropFilter: 'blur(6px)',
+  WebkitBackdropFilter: 'blur(6px)',
+  pointerEvents: 'auto',
+};
+
+const knop: CSSProperties = {
+  minHeight: 46,
+  padding: '8px 22px',
+  borderRadius: 8,
+  border: 'none',
+  background: P.westerlingen.hoofd,
+  color: P.stad.basis,
+  fontFamily: 'inherit',
+  fontSize: 17,
+  fontWeight: 600,
+  touchAction: 'manipulation',
+};
+
+const stil: CSSProperties = {
+  background: 'transparent',
+  color: P.westerlingen.hoofd,
+  border: `1px solid ${P.westerlingen.hoofd}88`,
+};
+
+const zwart: CSSProperties = {
+  position: 'fixed',
+  inset: 0,
+  zIndex: 30,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  background: P.stad.basis,
+  color: P.westerlingen.hoofd,
+  transition: `opacity ${KAART_FADE_S}s ease-in-out`,
+  pointerEvents: 'none',
+};

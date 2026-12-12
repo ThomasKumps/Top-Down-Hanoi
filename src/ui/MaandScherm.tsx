@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { game } from '../game/state';
+import { game, moetPauzeren } from '../game/state';
 import { MAANDEN } from '../game/clock';
 import { PALETTE } from '../core/palette';
 import { useGameValue } from './useGameValue';
@@ -28,7 +28,7 @@ export function MaandScherm() {
     // Geen opruimfunctie: de ref zorgt dat elke wissel één keer telt, ook als React het effect herhaalt
     setTimeout(() => {
       setZichtbaar(false);
-      game.pauze = game.pauzeMenu || document.hidden;
+      game.pauze = moetPauzeren(game);
     }, (MAANDSCHERM_FADE_S + MAANDSCHERM_S) * 1000);
     setTimeout(() => setMaand(null), (2 * MAANDSCHERM_FADE_S + MAANDSCHERM_S) * 1000);
   }, [wissel]);

@@ -8,7 +8,7 @@ import { attachKeyboard, buttons, consume, moveVector, runHeld } from '../player
 import { bijLam, geeft, noteerGezien, stapOverdracht } from '../npc/overdracht';
 import { gemerkt, stapVolgen } from '../npc/volgen';
 import { speelKlank } from '../tafel/klanken';
-import { game, focus } from './state';
+import { game, focus, moetPauzeren } from './state';
 import { OPSTAP_AFSTAND, stepMount, stepScooter, stepWalk } from './sim';
 import { MAX_EIGENAARS, eigenaarErbij, nieuweEigenaars, stepEigenaars } from '../npc/owners';
 import { AANTAL_VOETGANGERS } from '../npc/pedestrians';
@@ -78,10 +78,11 @@ export function Game({ layout }: { layout: Layout }) {
   // Bewaren telkens als de pagina naar de achtergrond gaat of gesloten wordt (5.1).
   useEffect(() => {
     const bewaar = () => {
+      if (game.titel) return; // op het titelscherm is er niets nieuws te bewaren
       game.laatstBewaard = saveGame(game, layout.seed, game.doel, layout.street.def.id).savedAt;
     };
     const zicht = () => {
-      game.pauze = document.hidden || game.pauzeMenu;
+      game.pauze = moetPauzeren(game);
       if (document.hidden) bewaar();
     };
     document.addEventListener('visibilitychange', zicht);

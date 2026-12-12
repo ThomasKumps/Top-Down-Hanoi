@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { PALETTE } from '../core/palette';
 import { DAGEN, MAANDEN, formatTijd } from '../game/clock';
-import { game } from '../game/state';
+import { game, moetPauzeren } from '../game/state';
 import type { Layout } from '../world/generate';
 import { parcelFrame } from '../world/facades';
 import { ZIJSTRAAT_DIEPTE } from '../world/collision';
@@ -33,7 +33,7 @@ export function Notebook({ layout }: { layout: Layout }) {
   const toggle = (v: boolean) => {
     setOpen(v);
     game.pauzeMenu = v;
-    game.pauze = v || document.hidden;
+    game.pauze = moetPauzeren(game);
   };
   return (
     <>

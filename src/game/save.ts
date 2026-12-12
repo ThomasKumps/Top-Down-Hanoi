@@ -154,10 +154,16 @@ export function leesSave(plek = 'hangBac', slot: Slot = 'spel'): Gelezen {
   return { soort: 'kapot' };
 }
 
+/** Wat het laden van het spel opleverde (voor het titelscherm, 14.1); 'nog' = nog niet geladen. */
+let uitkomst: 'nog' | 'leeg' | 'kapot' | 'ok' = 'nog';
+export const ladenUitkomst = () => uitkomst;
+
 /** Het spel voor deze seed en plek, of null (geen, kapot, of een andere seed). */
 export function loadGame(seed: number, plek = 'hangBac', slot: Slot = 'spel'): SaveData | null {
   const r = leesSave(plek, slot);
-  return r.soort === 'ok' && r.data.seed === seed ? r.data : null;
+  const d = r.soort === 'ok' && r.data.seed === seed ? r.data : null;
+  uitkomst = d ? 'ok' : r.soort === 'kapot' ? 'kapot' : 'leeg';
+  return d;
 }
 
 export function lastSave(plek = 'hangBac'): SaveData | null {

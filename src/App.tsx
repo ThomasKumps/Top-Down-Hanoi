@@ -30,6 +30,7 @@ import { TestPanel } from './ui/TestPanel';
 import { Hud } from './ui/Hud';
 import { Kegels } from './npc/Kegels';
 import { MaandScherm } from './ui/MaandScherm';
+import { Titel } from './ui/Titel';
 import { Notebook } from './ui/Notebook';
 import { EdgeArrow, TargetMarker } from './player/TargetMarker';
 import { useGameValue } from './ui/useGameValue';
@@ -88,6 +89,7 @@ export function App() {
       {!tafel && <Hud />}
       {!tafel && <EdgeArrow />}
       <MaandScherm />
+      <Titel plek={layout.street.def.id} />
       <Notebook layout={layout} />
       <TestPanel settings={settings} onChange={setSettings} layout={layout} />
       <OsmAttributie />
