@@ -201,6 +201,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 12 | Lotsysteem: Xin xăm en Bói Kiều | 4. Maand mei | 3 | Goedgekeurd |
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2, 3 | Goedgekeurd |
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Goedgekeurd |
+| 15 | De opening (Scène 1) | 4. Maand mei | 2, 3 | Concept |
 
 **Vast sjabloon per module:** doel en pijler · ontwerp (hoe het speelt) · stijl (hoe het eruitziet en klinkt) · klaar als (wat je op je telefoon moet kunnen zien of doen) · bouwopdracht voor Claude Code.
 
@@ -1418,6 +1419,133 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | 9 | Sprongmenu: plaats | Op het titelscherm zolang het spel in ontwikkeling is (later *Chapters*, na een eerste einde), en in het testpaneel; een sprong raakt de echte save niet |
 | 10 | Geluid | Eén volumeschuif voor alles, bewaard op het toestel (zoals de kwaliteit) |
 
+## 15. De opening (Scène 1)
+
+> **Concept (12 dec. 2026), wacht op goedkeuring.** Gebaseerd op de verhaalbijbel: tabblad Scène 1: Opening (zes beats, de tekst, de keuzes en *Wat deze opening vastlegt*), Mei 2010 (de opening leidt direct naar de kernmissie), Missies (startwaarden; "7 met de fooi in de opening"; NG: "Bảo kent Đức pas sinds de openingsscène"), Tab 1 (het theeritueel: "Bảo schenkt zichzelf eerst in") en Productieoverzicht (Scène 1: koude opening plus tutorial, 5 minuten). De verhaalbijbel zegt niets over camera, muziek of hoe de opening over onze aparte testplekken loopt; dat staat als voorstel in 15.5.
+
+**Doel:** de eerste vijf minuten. De speler ziet waar het verhaal heen gaat (een scooter met bloed op de windbreaker, in oktober), leert lopen, rijden en praten, ontmoet de familie, en eindigt met de envelop van kapitein Bảo in zijn tas. Daarna begint mei zoals het nu begint. **Pijlers:** 3 (kijken in plaats van uitleggen: de omkoping op het kruispunt staat in beeld zonder commentaar) en 2 (de eerste keuze tussen geld en tijd bij de vader). **Mijlpaal:** 4, maand mei. Klaar is dit hoofdstuk als *New game* met de opening begint en, na ongeveer vijf minuten, op donderdagochtend met de juiste meters bij *Bún chả en een envelop* uitkomt.
+
+### 15.1 Ontwerp
+
+**Zes beats, vijf plekken.** De verhaalbijbel speelt de opening op plekken die bij ons aparte testplekken of sets zijn. Elke beat gebruikt wat er al is:
+
+| Beat | Verhaalbijbel | Bij ons | Duur | Wat de speler leert |
+| --- | --- | --- | --- | --- |
+| 0. Koude opening | Hoàn Kiếm-meer, oktober, nacht, vuurwerk | Testplek `meer`, jubileum 5, nacht, vuurwerk (6.1) | 0:40 | Toon en belofte |
+| 1. Ochtend | Familiehuis en bia hơi | Testplek `spoor`, voor het familiehuis | 1:00 | Lopen, praten, de familie |
+| 2. De stroom | Straten van de Oude Wijk | Hàng Bạc, van west naar oost | 0:40 | Scooter rijden, toeteren |
+| 3. Het meer | Hoàn Kiếm | Testplek `meer`, bij het meerhotel | 1:00 | Gidsen, dialoogkeuzes |
+| 4. Het ziekenhuis | Staatsziekenhuis | Het bedbeeld (13, set `bed`, `gang`) | 0:50 | De eerste envelop |
+| 5. De agent | Districtskantoor | Nieuwe set `kantoor` in het tafelsysteem (8) | 1:00 | Het aanbod |
+
+**De opening als reeks.** Een plek wisselen betekent bij ons herladen (`?plek=`). De opening loopt daarom zoals het sprongmenu (14.1): een stand in sessionStorage (welke beat, welke keuzes) die na elk herladen verder gaat, achter zwart, zodat de speler het herladen niet ziet (voorstel). Tijdens de opening wordt niet bewaard. Na beat 5 schrijft de opening de echte save van Hàng Bạc: donderdag 7:00 met de startwaarden plus wat de opening verschoof, en de Ink-variabelen van de opening. Wie halverwege de pagina sluit, begint bij *Continue* aan het begin van die beat (voorstel).
+
+**De klok.** De opening speelt op de woensdag vóór de maand en valt buiten de drie speldagen. De klok staat stil; elke beat heeft een vast uur: 0 = 21:00 (oktober), 1 = 7:30, 2 = 9:40, 3 = 10:00, 4 = 13:00, 5 = 20:00 met regen (voorstel). Na beat 5 volgt het kaartje met de missietitel, zwart, en donderdag 7:00 op Hàng Bạc, zoals nu.
+
+**Beat 0, koude opening** (filmisch, de speler doet niets):
+
+- Nacht aan het meer, jubileum 5: vuurwerk, vlaggen, een dichte menigte op de weg langs het water. Een scooter snijdt door de massa: Đức, met bloed op zijn windbreaker, iets onder zijn jas geklemd. Hij kijkt niet naar het vuurwerk. De camera volgt hem iets lager en dichterbij dan in het spel (voorstel).
+- Thanh, als stem (tekstvak zonder portret, vers in het midden zoals 7.2): *Trăm năm trong cõi người ta, / chữ tài chữ mệnh khéo là ghét nhau…* **Niet vertaald** (verhaalbijbel; uitzondering op de Engelse speltaal, zoals de Kiều-verzen in 12).
+- Zwart. Titel **GTA HANOI**. Dan *May 2010. Five months earlier.* Dit kaartje vervangt het kaartje *May 2010.* van 14.1.
+- Lang op het scherm houden (1 s) slaat de koude opening over (voorstel); de rest van de opening niet, behalve via het sprongmenu.
+
+**Beat 1, ochtend** (spelen): zwart, het geluid van plastic krukjes en glazen; dan Đức in de deur van het familiehuis. Thanh tapt bia hơi achter de toonbank in de deuropening (mager, een gele zweem in zijn ogen: in het portret, niet in beeld). Tí zit op een krukje met een telefoon. De lampion (11) wijst naar Thanh: de speler leert lopen door ernaartoe te gaan en praten met de actieknop.
+
+- *Tí: "Look, the Wind is awake. Found your Westerners yet, anh?"* / *Đức: "Two Australians at ten. What are you doing here? Shouldn't you be working?"* / *Tí: "I've got something better. A friend of a friend. Real money."* / *Thanh (without looking up): "'A friend of a friend' is how every bad week starts."*
+- Tùng komt aanlopen in een nette polo, bestelt niets, legt een papiertje op de toonbank. *"Bà Hạnh sends her greetings. She asks after your health. End of the month, chú."* Hij gaat. Thanh hoest, lang, en steekt het papiertje in zijn borstzak. *"Go to work. Tourists don't wait."*
+- Keuzes zonder gevolg (alleen kennismaking): vraag Thanh naar het papiertje (hij ontwijkt), vraag Tí naar zijn vriend (hij lacht het weg), of ga. Daarna wijst de lampion naar de scooter: helm op, de beat eindigt bij het wegrijden.
+
+**Beat 2, de stroom** (spelen, rijden): Đức rijdt op Hàng Bạc van het westeinde naar het oosteinde (de lampion staat aan het einde). Het gewone verkeer van 5. Halverwege, op het kruispunt met Đinh Liệt, staat een agent in olijfgroen uniform (een kijker van soort `agent`, zonder kegel in beeld). Een scooter vóór Đức wordt aan de kant gezet; de bestuurder schuift iets in de hand van de agent en rijdt door. **Zonder commentaar**: geen tekst, geen camerabeweging; het gebeurt als Đức ±15 m ervan is, zodat hij het ziet (voorstel). Aan het einde: zwart.
+
+**Hulp bij de besturing.** Eén keer, klein en gedempt, bij het element zelf (voorstel): bij de joystick *Move*, bij de actieknop *Talk*, op de scooter *Horn* bij de claxon. Elk verdwijnt na het eerste gebruik en komt nooit terug (ook niet na herladen; bewaard op het toestel). Geen tekst midden in beeld.
+
+**Beat 3, het meer** (spelen, de gidsdialoog): Mark en Jodie wachten bij het meerhotel met een reisgids. Đức praat in zijn gidsstem: *"Welcome to Hanoi! You see the little tower in the lake? Turtle Tower. Old story: a king, a magic sword, a turtle who takes it back. I tell you everything, but first: are you hungry?"*
+
+- **De toon** (de basis van alle latere gidsmissies): *charming*, *honest* of *quick*. Geen meter (voorstel); de keuze wordt onthouden (`VAR gids_toon`) en kleurt de regels van Mark en Jodie in de kernmissie.
+- **Danny Fletcher** botst met een bierflesje tegen Jodie aan: *"Sorry, sorry! You lot doing a tour? Is he good? Mate, are you good? I've been here three days. Well, three weeks. Is there anywhere real round here?"* Meenemen of afschepen; geen meter (voorstel), wel `VAR danny_mee`. Meegenomen loopt hij als vierde klant mee tot het telefoontje.
+- **Het telefoontje.** Đứcs telefoon trilt (een korte klank, het tekstvak met *Tí*, geen telefoonscherm, voorstel). *"Anh, it's Ba. He just fell over behind the counter. They're taking him away. Come now."*
+- **De eerste keuze tussen geld en tijd:**
+  - *Leave them now.* Đức laat de toeristen staan. Rep −1 (een gids die wegloopt), geen fooi.
+  - *Finish quickly.* Nog één zin bij het meer; Jodie drukt hem een fooi in de hand. Geen meter; Đức heeft nu de fooi die hij in beat 4 kan geven. Thanh merkt het later: *"You took your time."* (voorstel).
+  - De fooi telt niet in Geld (voorstel): de verhaalbijbel geeft Đức 2 Geld in mei ("een paar fooien in zijn tas"), en deze fooi gaat in beat 4 meteen weer weg of blijft een fooi.
+
+**Beat 4, het ziekenhuis** (het bedbeeld, `# bed: gang`): een overvolle gang (zoals 13.2). Thanh op een brancard; Tí is er niet meer.
+
+- *Thanh (weak): "Where's your brother?"* / *Đức: "I thought he was here."* / *Thanh: "He said he'd 'sort it out'."*
+- Een man in een gekreukt overhemd, geen witte jas: de tussenpersoon. In de verhaalbijbel is dat Cò Lực (Productieoverzicht); in het tekstvak heet hij nu *Middleman*, met silhouet; zijn naam hoort Đức pas in juni (voorstel). *"A bed by the window, a doctor who actually looks. Tomorrow already. You know how it works, em."* / *Đức: "How much?"* / *"More than a tour."*
+- **De keuze** (balanstest `mei-o1`):
+  - *Give him the tip* (alleen met de fooi uit beat 3): Th +1, `VAR opening_fooi = true` (in *De eerste envelop* ligt Thanh dan bij het raam, 13.1). De hand van Đức schuift de fooi over de deken (`# envelop: arts`, hergebruikt).
+  - *Not now* (of zonder fooi): niets verschuift; Thanh blijft in de gang.
+  - De verhaalbijbel: "in beide gevallen weet hij nu wat enveloppen kosten. De meter van Thanh verschuift ongezien."
+- Het tweede telefoontje, onbekend nummer (*Unknown number*, silhouet): *"Lê Văn Đức? Your brother is with me. Come by, take your time. We'll drink tea."*
+
+**Beat 5, de agent** (het tafelbeeld, set `kantoor`): een klein kantoor, een ventilator, een portret aan de muur (een donkere lijst, geen beeld), een thermos groene thee. Kapitein Bảo schenkt twee kopjes in, **zichzelf eerst** (Tab 1). De theetekens van Bảo volgen NG (8, 9: `GASTHEER_METER`); bij NG 1 is dat het koudste teken, zonder dat iemand het zegt.
+
+- *Bảo: "Sit down, em. Your brother took a scooter that wasn't his. With a friend of a friend. He's lucky I'm here tonight."* / *Đức: "What do I have to do, anh?"* / *Bảo (smiles): "See, clever. Like your father. Thanh was once an important man in this district. People don't forget that."*
+- Een vraag naar zijn vader mag (*"Ask him yourself. While he still talks."*) of niet.
+- *"The jubilee is coming. A thousand years. The city has to be beautiful. And beautiful things take work. I need someone who knows every alley. Someone with tourists behind him. Nobody looks at a guide."* Hij schuift een dikke envelop over de tafel (`# envelop`, naar Đức toe). *"You have a tour tomorrow, right? Take this with you. A karaoke bar on Tạ Hiện, say Bảo sent you. Your brother sleeps here tonight. Tomorrow we'll see."* (De bar staat bij ons aan Tạ Hiện, zie *Afwijkingen*.)
+- **De keuze zonder echte uitweg** (balanstest `mei-o2`):
+  - *Take it.* Đức stopt de envelop in zijn canvas tas.
+  - *Refuse.* Bảo blijft glimlachen: *"Of course. Take your time. Your brother has plenty of time."* Een stilte (de tijdsbalk van 7, leeg), dan neemt Đức hem toch. `VAR bao_geweigerd = true`. Geen meter (voorstel): NG staat op 1 en de genadegrens in mei houdt hem daar; Bảo onthoudt het in latere regels.
+- **Slotbeeld:** Đức stapt naar buiten. Het regent. Hij zet zijn helm op, kijkt naar de envelop in zijn tas en rijdt de stroom in. Voorstel: dit beeld speelt op Hàng Bạc (regen, avond), filmisch, 6 s. Dan in beeld de missietitel **Bún chả and an envelope**, zwart, en het kaartje *Thursday* (voorstel); het spel begint om 7:00.
+
+**Wat de opening achterlaat.** Meters: de startwaarden, plus Th +1 met de fooi en Rep −1 als Đức de toeristen liet staan. Ink: `opening_fooi`, `gids_toon`, `danny_mee`, `bao_geweigerd`, `opening_gezien`. Notitieboek: één notitie (*End of the month: Bà Hạnh.*) en de envelop als begin van de kernmissie, zoals nu. De balanstest kiest `mei-o1` = de fooi (dus de tour afmaken) en `mei-o2` = meteen nemen; dat klopt met deze opening.
+
+**Het sprongmenu (14).** Mei krijgt een punt *Opening* (met de profielen alleen *Start values*) en per beat een punt, om elke beat apart te bekijken. De punten van mei zelf veranderen niet: de route zet de gevolgen van de opening zoals nu (`routeStand`).
+
+### 15.2 Stijl
+
+- **Koude opening:** het donkerste beeld van het spel, alleen het licht van vuurwerk, lantaarns en koplampen (6.1, Glow). De menigte dichter dan ooit in het spel (de grens van 80 lopers mag hier, alleen in deze beat, voorstel: zichtbare figuren in een strook langs de weg). Het bloed is een vlek in de rode tint van het palet (1.3), op de rug van de windbreaker; geen bloed elders.
+- **Titel:** zoals het titelscherm (14.2), Be Vietnam Pro, wit op zwart; *May 2010. Five months earlier.* kleiner eronder.
+- **Kantoor:** de set volgt het tafelbeeld (8.2): schuin van boven, vanaf de kant van Đức. Kleuren van de wereld van de macht (1.3): olijf, beige muur, groen tl-licht. De thermos en de kopjes zijn de enige glanzende dingen. Bảo als handen, mouwen met epauletten en een romp; het gezicht in het portret.
+- **Geluid** (1.9, tijdelijke WebAudio-klanken): vuurwerk en menigte (beat 0); krukjes en glazen (beat 1); claxons (beat 2, bestaat); het trillen van een telefoon (beat 3 en 4); ventilator, thee in kopjes (beat 5); regen (slot). Geen muziek tot de đàn bầu er is (2.2).
+- **Geen meterwoorden** en geen getal, ook niet bij de fooi.
+
+### 15.3 Klaar als
+
+- [ ] *New game* begint met de koude opening; de titel en *May 2010. Five months earlier.* volgen; lang tikken slaat de koude opening over.
+- [ ] De zes beats volgen elkaar op over de testplekken heen, zonder dat het herladen te zien is (zwart, geen titelscherm tussendoor).
+- [ ] Beat 1 en 2 leren lopen, praten, rijden en toeteren met hooguit drie kleine hulpwoorden die na gebruik verdwijnen.
+- [ ] De agent op het kruispunt laat zich omkopen terwijl Đức het ziet, zonder tekst.
+- [ ] De toeristen laten staan kost Rep en de fooi; de tour afmaken geeft de fooi; de fooi in het ziekenhuis geeft Th +1 en het raam in *De eerste envelop*.
+- [ ] In het kantoor schenkt Bảo zichzelf eerst in; weigeren verandert niets aan de gebeurtenis maar wordt onthouden.
+- [ ] Na het slotbeeld staat Đức donderdag 7:00 op Hàng Bạc met de juiste meters en Ink-stand, en *Continue* gaat daarheen.
+- [ ] De controle speelt elk pad van de opening; de hele opening duurt 4–6 minuten op de iPhone.
+
+### 15.4 Bouwopdracht voor Claude Code
+
+```text
+Vierde deel van mijlpaal 4 (maand mei). Lees hoofdstuk 15 (De opening) in docs/stijl-en-gdd.md, plus 8.1, 11.1, 13.1 en 14.1.
+
+Opdracht:
+1. De opening als reeks: een pure module (beats, plek en uur per beat, keuzes) en een modus in sessionStorage zoals sprongModus.ts: herladen naar de plek van de beat achter zwart, niet bewaren tijdens de opening, aan het einde de echte save (donderdag 7:00, meters, Ink-variabelen). New game begint ermee. Sprongmenu en testpaneel: Opening en elke beat. Tests (de eindstand per keuzepad).
+2. Beat 0: de koude opening aan het meer (nacht, jubileum 5, vuurwerk, menigte, Đức op de scooter langs een vast pad, camera), het vers zonder vertaling, de titel en het kaartje; lang tikken slaat over.
+3. Beat 1 en 2: de ochtend voor het familiehuis (Thanh, Tí, Tùng; ink/opening.ink), de hulpwoorden bij de besturing, de rit over Hàng Bạc met de agent die zich laat omkopen.
+4. Beat 3: Mark, Jodie en Danny bij het meerhotel; toon, Danny, het telefoontje, de keuze tussen weglopen en afmaken.
+5. Beat 4 en 5: het bedbeeld met de tussenpersoon en de fooi; de set `kantoor` (bureau, ventilator, portretlijst, thermos, twee kopjes; Bảo schenkt zichzelf eerst), de envelop, weigeren; het slotbeeld in de regen en de overgang naar donderdag.
+6. Afronden: de hele opening op de iPhone, elk pad in de controle, de balanstest (`mei-o1`, `mei-o2`) tegen de echte opening.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+### 15.5 Beslissingen (voorstellen, wachten op goedkeuring)
+
+| Nr | Onderwerp | Voorstel |
+| --- | --- | --- |
+| 1 | Plekken | Elke beat op een plek die er al is: koude opening en meer op `meer`, ochtend op `spoor`, de rit op Hàng Bạc, het ziekenhuis als bedbeeld, het kantoor als nieuwe tafelset. Geen nieuwe straten |
+| 2 | Wisselen van plek | Herladen achter zwart, met de stand in sessionStorage (zoals het sprongmenu); tijdens de opening niet bewaren; afsluiten = die beat opnieuw |
+| 3 | Klok | De opening speelt op woensdag, buiten de drie speldagen, met een vast uur per beat; daarna donderdag 7:00 zoals nu |
+| 4 | Overslaan | Alleen de koude opening (1 s vasthouden); de rest via het sprongmenu |
+| 5 | Hulp bij de besturing | Drie hulpwoorden bij het element zelf (*Move*, *Talk*, *Horn*), één keer, verdwijnen na gebruik; geen tekst midden in beeld |
+| 6 | De toon van de gids | Geen meter; `VAR gids_toon` voor latere regels |
+| 7 | Weglopen of afmaken | Weglopen: Rep −1, geen fooi. Afmaken: de fooi, die alleen in beat 4 telt (niet in Geld) |
+| 8 | De fooi in het ziekenhuis | Th +1 en `opening_fooi` (het raam in *De eerste envelop*); zonder fooi of *Not now*: niets |
+| 9 | De tussenpersoon | Cò Lực, maar in het tekstvak *Middleman* tot juni; silhouet, geen portret |
+| 10 | Bảo weigeren | Geen meter (de genadegrens houdt NG in mei op 1); `VAR bao_geweigerd` voor latere regels |
+| 11 | Telefoon | Het tekstvak met de naam (*Tí*, *Unknown number*) en een trilklank; geen telefoonscherm |
+| 12 | Slotbeeld | Op Hàng Bạc in de regen, 6 s, dan de missietitel en *Thursday* |
+| 13 | Taal | Alles Engels zoals afgesproken (ook wat Vietnamezen onderling zeggen), met *anh*, *em*, *chú*; het vers in beat 0 blijft Vietnamees zonder vertaling |
+
 ## Afwijkingen en aanvullingen op de verhaalbijbel
 
 De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toevoegt, staat het hier; bij een tegenstrijdigheid geldt voor dit project deze lijst.
@@ -1435,6 +1563,8 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 | Tijd en lengte van een maand | Geen klok; deadlines als "eind van de maand" | Vrije klok (30 echte minuten is 12 speluren) en een vast aantal speldagen per maand, met de deadline op de laatste dag | 5 |
 | Twee reputaties | Rep is de gidsreputatie; de onderwereldreputatie bestaat alleen als idee (de identiteitsas) | Reputatie bij gewone mensen en reputatie in de onderwereld bewegen tegen elkaar in, onder meer door scooters te nemen. Beslist (hoofdstuk 9): gewone mensen = Rep (een scooter nemen: Rep −1, hooguit één keer per speldag); de onderwereld is het vertrouwen van de facties (OG en NG), zonder nieuwe meter | 5, 9 |
 | Agenten op straat | Agenten alleen als personages in het verhaal (kapitein Bảo) | Ook een licht straatsysteem: agenten die wangedrag zien, fluiten en kort achtervolgen; ontsnappen of een envelop betalen | Open beslissingen |
+| De opening (Scène 1) | Zes beats op zes plekken, Vietnamezen onderling in het Vietnamees (ondertiteld) | Over de testplekken heen (meer, spoorsteeg, Hàng Bạc, bedbeeld, kantoorset), met herladen achter zwart; alles in het Engels behalve het vers van de koude opening; de tussenpersoon heet *Middleman* tot juni; de bar van Bảo aan Tạ Hiện | 15 |
+| Opening: gevolgen | Alleen de fooi (Th) en Bảo onthoudt een weigering | Ook: de toeristen laten staan kost Rep −1; de fooi bestaat alleen als Đức de tour afmaakt (voorstel) | 15 |
 | Zijmissies | Geen; alleen kernmissies en factie- en toeristenklussen | Extra gidstours, koerierritten, buurtverhalen, verkennen en verzamelen, om de 3 speldagen per maand te vullen | Open beslissingen |
 
 ## Open beslissingen
