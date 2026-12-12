@@ -211,6 +211,9 @@ ink/         Ink-bestanden: main.ink met INCLUDE per maand en per personage
              beat 5 = tafelplek `kantoor` (sets.ts `KANTOOR`, eigen camera en stijl; `# envelop: bao` / `# envelop: tas`).
              Tijdens de opening: niet laden/bewaren, klok stil, geen missies. ink/opening.ink.
   ui/        TestPanel.tsx, Joystick.tsx, Controls.tsx, Overlay.tsx, useGameValue.ts
+             portret/: getekende portretten voor het tekstvak (2.1): portretten.ts (puur: `UITERLIJK` per personage, `UITDRUKKINGEN`
+             = de drie uit 2.1, `GEWOON` voor de rest, `ZONDER_GEZICHT` = arts, middleman, onbekend), Tekening.tsx (SVG uit vormen,
+             palet, randlicht; `SilhouetBuste`). Dialoog.tsx: webp als het bestaat, anders de tekening.
 ```
 
 **Spellus.** `Game.tsx` doet per frame: invoer → op/afstappen → lopen of rijden →

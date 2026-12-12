@@ -168,6 +168,8 @@ Stylized bust portrait for a narrative video game set in Hanoi, Vietnam, in 2010
 - **Eén vast referentieportret per personage.** Een nieuw gesprek maakt een ander gezicht. Het goedgekeurde neutrale portret wordt daarom bij elke volgende uitdrukking als referentiebeeld meegegeven, ook voor de poetsende versie van Bà Hạnh.
 - **Geen echte emblemen.** Uniformen krijgen een verzonnen, algemeen embleem, zodat het spel geen echte instelling afbeeldt.
 
+**Getekende portretten (13 dec. 2026, op vraag van Thomas).** Zolang de Gemini-portretten er niet zijn, tekent het spel ze zelf, volgens dezelfde stijlregel en de beschrijvingen hierboven en in de verhaalbijbel (`src/ui/portret/`): borstbeeld, driekwart naar rechts (naar de tekst), het hoofd in de bovenste helft, effen donkere achtergrond, vlakke kleuren met een licht- en een schaduwtoon, geen lijnen rond het gezicht, een dun randlicht in de kleur uit de tabel. Alles is vorm en kleur uit het palet; geen afbeeldingsbestanden. De acht hoofdpersonages hebben hun drie uitdrukkingen (ogen, wenkbrauwen, mond, het hoofd voorover of achterover; Bà Hạnh poetst zilver met de handen in beeld, Lâm telt geld, Thanh houdt zijn boek vast). Wie verder spreekt, krijgt één portret in zijn eigen kleren (Tí, Tùng, Mark, Jodie, Cô Lan, Khoa, de tempelwachter, Ingrid, Paul, Lotte en de naamloze rollen). De arts, de tussenpersoon (tot juni) en de stem aan de telefoon houden bewust een silhouet, nu als borstbeeld. Een webp-portret in `public/portretten/` gaat altijd voor op de tekening.
+
 ### 2.2 Geluid
 
 Alleen de geluiden die een scène dragen. De rest (stappen, claxons, kliks) kan later.

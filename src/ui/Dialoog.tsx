@@ -8,6 +8,8 @@ import type { Regel } from '../dialog/reader';
 import type { Voorwerp } from '../tafel/sets';
 import { tafelKeuze, tafelNu, tempelSpel, useTafel } from '../tafel/tafel';
 import { NUMMER_GRIJS } from './TafelLaag';
+import { tekeningVan, ZONDER_GEZICHT } from './portret/portretten';
+import { SilhouetBuste, Tekening } from './portret/Tekening';
 
 /** Letters per seconde (7.1, voorstel). */
 export const TEKENS_PER_SEC = 45;
@@ -25,46 +27,38 @@ const ACHTERGROND = 'rgba(28,31,38,0.9)'; // stad.basis, licht doorzichtig (7.2)
 const KNOP_ACHTERGROND = mix(P.stad.basis, P.westerlingen.hoofd, 0.12);
 const REGIE_RAND = mix(P.stad.basis, P.stad.hoofd, 0.5);
 
-/** Ontbrekende portretbestanden: daarna meteen het silhouet. */
+/** Ontbrekende portretbestanden: daarna alleen de tekening. */
 const ontbreekt = new Set<string>();
 
 function portretUrl(p: Personage, uitdrukking: string) {
   return `${import.meta.env.BASE_URL}portretten/${p.id}_${uitdrukking}.webp`;
 }
 
-/** Silhouet uit 1.6: capsule als lichaam, bol als hoofd, in de kleuren van het personage. */
-function Silhouet({ p }: { p: Personage }) {
-  return (
-    <svg viewBox="0 0 100 100" width="100%" height="100%" style={{ display: 'block', background: P.stad.basis }}>
-      <rect x="27" y="58" width="46" height="70" rx="23" fill={p.silhouet[0]} />
-      <circle cx="50" cy="40" r="15" fill={p.silhouet[1]} />
-    </svg>
-  );
-}
-
+/**
+ * Het portret van wie spreekt (2.1, 7.2): een Gemini-portret (webp) als het bestaat, anders de tekening
+ * (portret/Tekening.tsx). Wie bewust geen gezicht heeft, of geen tekening, krijgt het silhouet als borstbeeld.
+ */
 function Portret({ p, uitdrukking }: { p: Personage; uitdrukking: string | null }) {
   const [, herteken] = useState(0);
   const url = uitdrukking ? portretUrl(p, uitdrukking) : null;
   const stijl: CSSProperties = { position: 'absolute', inset: 0, animation: `dlg-fade ${PORTRET_WISSEL}s ease-out` };
-  if (!url || ontbreekt.has(url)) {
-    return (
-      <div key={`sil-${p.id}`} style={stijl}>
-        <Silhouet p={p} />
-      </div>
-    );
-  }
+  const t = (ZONDER_GEZICHT as readonly string[]).includes(p.id) ? null : tekeningVan(p.id, uitdrukking);
   return (
-    <img
-      key={url}
-      src={url}
-      alt=""
-      draggable={false}
-      style={{ ...stijl, width: '100%', height: '100%', objectFit: 'cover' }}
-      onError={() => {
-        ontbreekt.add(url);
-        herteken((n) => n + 1);
-      }}
-    />
+    <div key={`${p.id}-${uitdrukking ?? ''}`} style={stijl}>
+      {t ? <Tekening u={t.u} e={t.e} rand={p.rand} /> : <SilhouetBuste lijf={p.silhouet[0]} hoofd={p.silhouet[1]} rand={p.rand} />}
+      {url && !ontbreekt.has(url) && (
+        <img
+          src={url}
+          alt=""
+          draggable={false}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+          onError={() => {
+            ontbreekt.add(url);
+            herteken((n) => n + 1);
+          }}
+        />
+      )}
+    </div>
   );
 }
 
