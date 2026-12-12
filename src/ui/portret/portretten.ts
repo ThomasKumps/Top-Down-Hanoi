@@ -10,7 +10,7 @@ import { PALETTE as P, STAD } from '../../core/palette';
 
 export type Ogen = 'open' | 'recht' | 'weg' | 'neer' | 'zwaar' | 'dicht' | 'blij' | 'wijd' | 'leeg' | 'zacht';
 export type Brauw = 'rustig' | 'op' | 'frons' | 'zorg' | 'scheef';
-export type Mond = 'recht' | 'glimlach' | 'breed' | 'neer' | 'smal' | 'scheef' | 'open';
+export type Mond = 'recht' | 'glimlach' | 'breed' | 'neer' | 'smal' | 'scheef' | 'open' | 'tanden';
 export type Handen = 'poetsen' | 'geld' | 'boek';
 
 export type Uitdrukking = {
@@ -22,6 +22,8 @@ export type Uitdrukking = {
   handen?: Handen;
   blos?: boolean;
   zweet?: boolean;
+  /** Donkere wallen onder de ogen (schuld, schaamte, moe, dronken). */
+  wallen?: boolean;
 };
 
 export type Haar = 'rommelig' | 'kort' | 'grijskort' | 'knot' | 'achterover' | 'gekamd' | 'stekel' | 'warrig' | 'staart' | 'bob' | 'vlechten' | 'kaal';
@@ -54,6 +56,12 @@ export type Uiterlijk = {
   kind?: boolean;
   /** Een smaller, ingevallen gezicht (Thanh). */
   mager?: boolean;
+  /** Zilveren oorbellen (Bà Hạnh). */
+  oorbel?: boolean;
+  /** Een speldje op de revers (Chính: een verzonnen partijspeld). */
+  speld?: boolean;
+  /** Een pen in het borstzakje (Paul). */
+  pen?: boolean;
 };
 
 // Huidtinten en haar, gemengd uit het palet
@@ -71,35 +79,38 @@ const BRUIN_HAAR = mix(P.familie.basis, P.oudeGarde.basis, 0.5);
 
 /** Hoe elk personage eruitziet (2.1, verhaalbijbel; de kleren volgen de figuur in de wereld, Personen.tsx). */
 export const UITERLIJK: Record<string, Uiterlijk> = {
-  duc: { huid: HUID, haar: 'rommelig', haarKleur: ZWART_HAAR, kleding: 'windbreaker', kledingKleur: STAD.windbreaker, leeftijd: 0, tasband: true },
+  duc: {
+    huid: HUID, haar: 'rommelig', haarKleur: ZWART_HAAR, kleding: 'windbreaker', kledingKleur: mix(STAD.windbreaker, P.familie.accent, 0.25),
+    kledingAccent: P.familie.hoofd, leeftijd: 0, tasband: true,
+  },
   thanh: {
     huid: HUID_GEEL, haar: 'grijskort', haarKleur: mix(ZWART_HAAR, GRIJS, 0.55), grijs: GRIJS, kleding: 'pyjama',
-    kledingKleur: mix(P.westerlingen.hoofd, P.ziekenhuis.accent, 0.4), kledingAccent: mix(P.familie.accent, P.stad.basis, 0.15),
+    kledingKleur: mix(P.westerlingen.hoofd, P.ziekenhuis.accent, 0.4), kledingAccent: mix(P.familie.accent, P.stad.basis, 0.3),
     leeftijd: 2, stoppels: true, mager: true,
   },
   hanh: {
     huid: HUID_OUD, haar: 'knot', haarKleur: mix(ZWART_HAAR, GRIJS, 0.3), grijs: ZILVERGRIJS, kleding: 'aobaba',
-    kledingKleur: mix(P.oudeGarde.basis, P.familie.basis, 0.25), leeftijd: 2, armband: true,
+    kledingKleur: mix(P.oudeGarde.basis, P.familie.basis, 0.3), kledingAccent: P.oudeGarde.hoofd, leeftijd: 2, armband: true, oorbel: true,
   },
   bao: {
     huid: HUID, haar: 'kort', haarKleur: ZWART_HAAR, hoofddeksel: 'pet', hoofddekselKleur: mix(P.nieuwGeld.basis, P.stad.basis, 0.15),
-    kleding: 'uniform', kledingKleur: P.nieuwGeld.basis, kledingAccent: P.macht.accent, leeftijd: 1,
+    kleding: 'uniform', kledingKleur: mix(P.nieuwGeld.basis, P.ziekenhuis.hoofd, 0.12), kledingAccent: P.macht.accent, leeftijd: 1,
   },
   chinh: {
     huid: HUID_OUD, haar: 'gekamd', haarKleur: GRIJS, kleding: 'pak', kledingKleur: mix(P.macht.basis, P.stad.basis, 0.4),
-    kledingAccent: P.westerlingen.hoofd, leeftijd: 2,
+    kledingAccent: P.westerlingen.hoofd, leeftijd: 2, speld: true,
   },
   delacroix: {
     huid: HUID_WESTERS, haar: 'kort', haarKleur: ZILVERGRIJS, hoofddeksel: 'panama', hoofddekselKleur: mix(P.westerlingen.hoofd, P.stad.hoofd, 0.3),
-    kleding: 'linnen', kledingKleur: P.westerlingen.hoofd, kledingAccent: mix(P.familie.accent, P.westerlingen.hoofd, 0.55), leeftijd: 2, snor: true,
+    kleding: 'linnen', kledingKleur: mix(P.westerlingen.hoofd, P.stad.hoofd, 0.18), kledingAccent: mix(P.familie.accent, P.westerlingen.hoofd, 0.45), leeftijd: 2, snor: true,
   },
   lam: { huid: HUID, haar: 'achterover', haarKleur: ZWART_HAAR, kleding: 'glimhemd', kledingKleur: mix(P.macht.basis, P.stad.basis, 0.3), leeftijd: 0, ketting: true },
   danny: {
     huid: HUID_ZON, haar: 'warrig', haarKleur: ZANDHAAR, kleding: 'voetbal', kledingKleur: mix(P.jubileum.hoofd, P.stad.basis, 0.15),
     kledingAccent: P.westerlingen.hoofd, leeftijd: 0, rugzak: true,
   },
-  ti: { huid: HUID, haar: 'stekel', haarKleur: ZWART_HAAR, kleding: 'tshirt', kledingKleur: P.familie.hoofd, leeftijd: 0 },
-  tung: { huid: HUID, haar: 'kort', haarKleur: ZWART_HAAR, kleding: 'polo', kledingKleur: mix(P.westerlingen.hoofd, P.stad.accent, 0.25), leeftijd: 0 },
+  ti: { huid: HUID, haar: 'stekel', haarKleur: ZWART_HAAR, kleding: 'tshirt', kledingKleur: P.familie.hoofd, kledingAccent: P.jubileum.hoofd, leeftijd: 0 },
+  tung: { huid: HUID, haar: 'kort', haarKleur: ZWART_HAAR, kleding: 'polo', kledingKleur: mix(P.westerlingen.hoofd, P.stad.accent, 0.25), kledingAccent: P.westerlingen.basis, leeftijd: 0 },
   mark: { huid: HUID_ZON, haar: 'kort', haarKleur: ZANDHAAR, kleding: 'hemd', kledingKleur: P.westerlingen.basis, leeftijd: 1 },
   jodie: { huid: HUID_WESTERS, haar: 'staart', haarKleur: P.stad.hoofd, kleding: 'blouse', kledingKleur: P.stad.accent, leeftijd: 1 },
   colan: {
@@ -112,9 +123,9 @@ export const UITERLIJK: Record<string, Uiterlijk> = {
     leeftijd: 2, snor: true,
   },
   ingrid: { huid: HUID_WESTERS, haar: 'bob', haarKleur: BLOND, kleding: 'blouse', kledingKleur: P.familie.accent, leeftijd: 1 },
-  paul: { huid: HUID_ZON, haar: 'kort', haarKleur: BRUIN_HAAR, kleding: 'hemd', kledingKleur: P.westerlingen.basis, leeftijd: 1, bril: true },
-  lotte: { huid: HUID_WESTERS, haar: 'vlechten', haarKleur: BLOND, kleding: 'tshirt', kledingKleur: P.familie.hoofd, leeftijd: 0, kind: true },
-  toerist: { huid: HUID_ZON, haar: 'kort', haarKleur: ZANDHAAR, hoofddeksel: 'petje', hoofddekselKleur: P.stad.accent, kleding: 'tshirt', kledingKleur: P.westerlingen.hoofd, leeftijd: 1 },
+  paul: { huid: HUID_ZON, haar: 'kort', haarKleur: BRUIN_HAAR, kleding: 'hemd', kledingKleur: P.westerlingen.basis, leeftijd: 1, bril: true, pen: true },
+  lotte: { huid: HUID_WESTERS, haar: 'vlechten', haarKleur: BLOND, kleding: 'tshirt', kledingKleur: P.familie.hoofd, kledingAccent: P.macht.hoofd, leeftijd: 0, kind: true },
+  toerist: { huid: HUID_ZON, haar: 'kort', haarKleur: ZANDHAAR, hoofddeksel: 'petje', hoofddekselKleur: P.stad.accent, kleding: 'tshirt', kledingKleur: P.westerlingen.hoofd, kledingAccent: P.familie.accent, leeftijd: 1 },
   verkoper: {
     huid: HUID_OUD, haar: 'knot', haarKleur: ZWART_HAAR, hoofddeksel: 'nonla', hoofddekselKleur: mix(P.familie.hoofd, P.westerlingen.hoofd, 0.45),
     kleding: 'aobaba', kledingKleur: P.familie.basis, leeftijd: 1,
@@ -129,43 +140,43 @@ export const UITERLIJK: Record<string, Uiterlijk> = {
 export const UITDRUKKINGEN: Record<string, Record<string, Uitdrukking>> = {
   duc: {
     neutral: { ogen: 'open', brauw: 'rustig', mond: 'recht' },
-    smile: { ogen: 'open', brauw: 'op', mond: 'breed', kantel: -2 },
-    guilty: { ogen: 'weg', brauw: 'zorg', mond: 'neer', kantel: 6 },
+    smile: { ogen: 'blij', brauw: 'op', mond: 'breed', kantel: -4 },
+    guilty: { ogen: 'weg', brauw: 'zorg', mond: 'neer', kantel: 11, wallen: true },
   },
   thanh: {
     calm: { ogen: 'open', brauw: 'rustig', mond: 'recht', handen: 'boek' },
-    loving: { ogen: 'zacht', brauw: 'zorg', mond: 'glimlach', handen: 'boek', kantel: 3 },
-    ashamed: { ogen: 'dicht', brauw: 'zorg', mond: 'neer', handen: 'boek', kantel: 8 },
+    loving: { ogen: 'blij', brauw: 'zorg', mond: 'glimlach', handen: 'boek', kantel: 6 },
+    ashamed: { ogen: 'dicht', brauw: 'zorg', mond: 'neer', handen: 'boek', kantel: 14, wallen: true },
   },
   hanh: {
-    polishing: { ogen: 'neer', brauw: 'rustig', mond: 'smal', handen: 'poetsen', kantel: 9 },
-    polite: { ogen: 'open', brauw: 'op', mond: 'glimlach' },
-    hard: { ogen: 'recht', brauw: 'frons', mond: 'smal', kantel: -2 },
+    polishing: { ogen: 'neer', brauw: 'rustig', mond: 'smal', handen: 'poetsen', kantel: 13 },
+    polite: { ogen: 'zwaar', brauw: 'op', mond: 'glimlach', kantel: -3 },
+    hard: { ogen: 'recht', brauw: 'frons', mond: 'neer', kantel: -5 },
   },
   bao: {
-    bored: { ogen: 'zwaar', brauw: 'rustig', mond: 'recht' },
-    friendly: { ogen: 'zwaar', brauw: 'op', mond: 'glimlach', kantel: -2 },
-    cold: { ogen: 'recht', brauw: 'frons', mond: 'smal', kantel: 2 },
+    bored: { ogen: 'zwaar', brauw: 'rustig', mond: 'neer', kantel: -3, wallen: true },
+    friendly: { ogen: 'blij', brauw: 'op', mond: 'breed', kantel: 4 },
+    cold: { ogen: 'recht', brauw: 'frons', mond: 'smal', kantel: -4 },
   },
   chinh: {
     composed: { ogen: 'open', brauw: 'rustig', mond: 'recht' },
-    fatherly: { ogen: 'blij', brauw: 'op', mond: 'glimlach', kantel: 2 },
-    empty: { ogen: 'leeg', brauw: 'rustig', mond: 'smal' },
+    fatherly: { ogen: 'blij', brauw: 'zorg', mond: 'glimlach', kantel: 5 },
+    empty: { ogen: 'leeg', brauw: 'rustig', mond: 'smal', wallen: true },
   },
   delacroix: {
     charming: { ogen: 'open', brauw: 'op', mond: 'glimlach' },
-    amused: { ogen: 'blij', brauw: 'op', mond: 'scheef', kantel: -3 },
-    dismissive: { ogen: 'zwaar', brauw: 'scheef', mond: 'neer', kantel: -6 },
+    amused: { ogen: 'blij', brauw: 'scheef', mond: 'breed', kantel: -6 },
+    dismissive: { ogen: 'zwaar', brauw: 'scheef', mond: 'scheef', kantel: -10 },
   },
   lam: {
     smooth: { ogen: 'zwaar', brauw: 'rustig', mond: 'scheef' },
-    pleased: { ogen: 'neer', brauw: 'rustig', mond: 'glimlach', handen: 'geld', kantel: 7 },
-    irritated: { ogen: 'open', brauw: 'frons', mond: 'neer' },
+    pleased: { ogen: 'neer', brauw: 'op', mond: 'scheef', handen: 'geld', kantel: 10 },
+    irritated: { ogen: 'recht', brauw: 'frons', mond: 'tanden', kantel: -3 },
   },
   danny: {
-    excited: { ogen: 'wijd', brauw: 'op', mond: 'breed', kantel: -3 },
-    drunk: { ogen: 'zwaar', brauw: 'op', mond: 'breed', blos: true, kantel: 5 },
-    scared: { ogen: 'wijd', brauw: 'zorg', mond: 'open', zweet: true },
+    excited: { ogen: 'wijd', brauw: 'op', mond: 'breed', kantel: -6 },
+    drunk: { ogen: 'zwaar', brauw: 'scheef', mond: 'scheef', blos: true, kantel: 12, wallen: true },
+    scared: { ogen: 'wijd', brauw: 'zorg', mond: 'open', zweet: true, kantel: 4 },
   },
 };
 
