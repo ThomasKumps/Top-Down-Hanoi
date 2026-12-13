@@ -10,6 +10,7 @@ import { DROOG, type Weer, type WeerPlan } from './weather';
 import { nieuweMissies, type Missies } from '../missie/model';
 import { MISSIES } from '../missie/missies';
 import { nieuwLot, type LotStand } from '../lot/lot';
+import { nieuwGeheugen, type AgentGeheugen } from '../npc/agenten';
 
 export type Mode = 'lopen' | 'rijden';
 
@@ -75,6 +76,10 @@ export type GameState = {
   meters: Meters;
   /** Speldag (maand × 3 + dag) waarop een daad in de straat het laatst Rep kostte (9.1: hooguit één per dag). */
   repStraatDag: number;
+  /** Spelseconde van de laatste daad die een agent voluit ziet: een scooter nemen, iemand omverrijden (16.1). */
+  straatDaad: number;
+  /** Hoofdstuk 16: herkend op een plek, aanhoudingen per speldag (in de save). */
+  agentGeheugen: AgentGeheugen;
   /** Wat er deze maand gebeurde, sporen en betrapt (9.1, game/maandSpel.ts). */
   maandStand: MaandStand;
   /** Hoofdstuk 11: de stand van elke missie, en knopen die wachten tot er geen gesprek loopt. */
@@ -168,6 +173,8 @@ export function createGameState(): GameState {
     bewaardTeken: 0,
     meters: startMeters(),
     repStraatDag: -1,
+    straatDaad: -99,
+    agentGeheugen: nieuwGeheugen(),
     maandStand: nieuweMaandStand(),
     missies: nieuweMissies(MISSIES),
     missieRij: [],

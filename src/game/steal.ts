@@ -61,6 +61,8 @@ export function laatScooterStaan(g: GameState, t: Traffic) {
  * hooguit één keer per speldag (9.1, beslist). Geeft true als het meetelde.
  */
 export function repStraat(g: GameState): boolean {
+  // Een agent die het ziet, telt het voluit (16.1), ook als het vandaag al Rep kostte
+  g.straatDaad = g.time;
   const dag = g.clock.maand * 3 + g.clock.dag;
   if (g.repStraatDag === dag) return false;
   g.repStraatDag = dag;

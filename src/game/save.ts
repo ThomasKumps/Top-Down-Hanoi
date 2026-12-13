@@ -55,6 +55,8 @@ export type SaveData = {
   missie?: Partial<MissieSave>;
   /** Hoofdstuk 12: wanneer Đức het laatst een stokje schudde; zonder: vandaag mag het weer. */
   lot?: unknown;
+  /** Hoofdstuk 16: herkend en aanhoudingen; zonder: vergeten. */
+  agenten?: unknown;
 };
 
 /** Na 'Nieuw spel' niet meer bewaren tot de pagina herladen is. */
@@ -78,6 +80,7 @@ export function maakSave(g: GameState, seed: number, doel: SaveData['doel'], ple
     doel,
     missie: missieSave(g),
     lot: g.lot,
+    agenten: g.agentGeheugen,
   };
 }
 

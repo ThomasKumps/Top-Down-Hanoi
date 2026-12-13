@@ -83,6 +83,9 @@ src/
              volgen.ts (puur, 10.4 stap 6): doelwit Lực met route (`maakRoute`: langs de rijweg een zijstraat in),
              fasen lopen/omkijken/terug (om de 6–10 s, seedbaar; kegel alleen bij omkijken: `k.bereik` 0 anders),
              uitkomst gemerkt (gezien) / kwijt (> 25 m of 6 s achter gevels) / aangekomen. `npc.volgen`; testpaneel Volgen.
+             agenten.ts (puur, hoofdstuk 16): posten per plek en uur, `teltStraat`, `stapAgent` (rustig → argwanend → fluit →
+             achtervolging → aangehouden/opgegeven), geheugen (herkend 3 speldagen, aanhoudingen per dag; `game.agentGeheugen`, save);
+             agentenSpel.ts: `stapStraatAgenten` elk frame (Game.tsx), `straatDoen`; `npc.agenten` (≤ 4). Testpaneel: Agenten (16).
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
   game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut

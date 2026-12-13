@@ -46,6 +46,9 @@ import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
 import { npc, scheld } from '../npc/store';
 import { stapKijkers } from '../npc/kijkers';
+import { leesGeheugen, postenVoor } from '../npc/agenten';
+import { plekVan, stapStraatAgenten } from '../npc/agentenSpel';
+import { jubileumNu } from '../dialog/dialoog';
 import { dektDuc, midden, rusteloos, eetplekken, EETPLEK_AFSTAND, GIDS_KNOOP, stapGroep, VERTEL_AFSTAND, vertel, zetAanTafel } from '../npc/klanten';
 import { lichtplekken, lichtVan } from '../world/glow';
 import { MAX_SCOOTERS, RUZIE_TIJD, VAL_TIJD, createTraffic, fillTraffic, placeXeOm, spelerTegenVerkeer, stepTraffic } from '../npc/traffic';
@@ -78,6 +81,8 @@ export function Game({ layout }: { layout: Layout }) {
   const koud = useMemo(() => opening && huidigeBeat()?.id === 0, [opening]);
   const koudT = useRef(0);
   const vrij = useMemo(() => (x: number, z: number) => !colliders.clampToWalkable(x, z, 0).moved, [colliders]);
+  // Agenten op straat (hoofdstuk 16): de posten van deze plek
+  const posten = useMemo(() => postenVoor(plekVan(layout.street), layout.street), [layout]);
   // Tijdens het renderen, zodat Personen.tsx (later in de boom) ze meteen ziet
   useMemo(() => {
     npc.personen = plaatsPersonen(layout);
@@ -164,6 +169,7 @@ export function Game({ layout }: { layout: Layout }) {
       game.helm = save.mode === 'rijden' ? 1 : 0;
       game.meters = leesMeters(save.meters);
       game.repStraatDag = save.repStraatDag ?? -1;
+      game.agentGeheugen = leesGeheugen(save.agenten);
       game.maandStand = leesMaandStand(save.maandStand);
       laadVerhaal(save.verhaal);
       laadMissies(game, save.missie);
@@ -575,6 +581,9 @@ export function Game({ layout }: { layout: Layout }) {
       if (o && geeft(o))
         for (const e of gebeurd) if (e.wat === 'gezien') noteerGezien(o, npc.kijkers.find((w) => w.id === e.id)?.naam ?? e.soort);
     }
+    // Agenten op straat (hoofdstuk 16): niet in de opening; stil tijdens een gesprek, aan tafel of als een missie eigen kijkers heeft
+    if (!opening)
+      stapStraatAgenten(game, layout.street, posten, { vrij, licht: lichtVan(lichten, game.donker, f.x, f.z), jubileum: jubileumNu(), seed: layout.seed, stil: praat || npc.kijkers.length > 0 }, dt);
     // Missies (hoofdstuk 11): is de lopende stap af? Wachtende knopen starten als er geen gesprek loopt.
     if (game.mode === 'lopen' && !praat && !opening) {
       // Bij het beginpunt van een aangeboden missie: ze begint, met haar opstelling

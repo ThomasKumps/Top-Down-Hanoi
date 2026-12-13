@@ -8,6 +8,8 @@ import { JUBILEUM_PER_MAAND, jubileumNiveau } from '../world/jubilee';
 import { game, focus } from '../game/state';
 import { npc } from '../npc/store';
 import { MAX_KIJKERS, nieuweKijker } from '../npc/kijkers';
+import { herkend, nieuwGeheugen, onthoud, speldagVan } from '../npc/agenten';
+import { agentLog, plekVan, straatDoen } from '../npc/agentenSpel';
 import { nieuweGroep, RUSTELOOS_VANAF, rusteloos } from '../npc/klanten';
 import { OVERDRACHT_S, zetOverdracht } from '../npc/overdracht';
 import { nieuwVolgen } from '../npc/volgen';
@@ -553,6 +555,7 @@ function InkSectie({ settings, layout }: { settings: WorldSettings; layout: Layo
       <LotSectie seed={layout.seed} />
       <MaandregelSectie />
       <ZichtSectie layout={layout} />
+      <AgentSectie layout={layout} />
       <MissieSectie layout={layout} />
     </div>
   );
@@ -893,6 +896,46 @@ function ZichtSectie({ layout }: { layout: Layout }) {
       {overdrachtInfo && <div style={{ fontSize: 11 }}>{overdrachtInfo}</div>}
       {klantInfo && <div style={{ fontSize: 11 }}>{klantInfo}</div>}
       <div style={{ fontSize: 11, opacity: 0.8 }}>{lijst || 'Geen kijkers. Ze komen 5 m vóór Đức te staan en kijken naar hem.'}</div>
+    </div>
+  );
+}
+
+/** Agenten op straat (hoofdstuk 16, stap 1): wie er staat, de stand en merken (alleen hier als getal). */
+function AgentSectie({ layout }: { layout: Layout }) {
+  const plek = plekVan(layout.street);
+  const info = useGameValue(() => {
+    const f = focus(game);
+    const dag = speldagVan(game.clock.maand, game.clock.dag);
+    const lijst = npc.agenten
+      .map((a) => `${a.post.id}${a.opScooter ? ' (scooter)' : ''}: ${a.stand} ${a.merken.toFixed(2)}, ${Math.hypot(a.x - f.x, a.z - f.z).toFixed(0)} m`)
+      .join(' · ');
+    const h = game.agentGeheugen.herkendTot[plek];
+    const herk = herkend(game.agentGeheugen, plek, dag) ? `herkend t/m speldag ${h} (nu ${dag})` : 'niet herkend';
+    const a = game.agentGeheugen.aanhoudingen;
+    const doen = straatDoen(game, layout.street);
+    const wat = Object.entries(doen).filter(([, v]) => v).map(([k]) => k).join(', ');
+    return `${lijst || 'Geen agent op deze plek, nu.'}|${herk}; aanhoudingen vandaag ${a.dag === dag ? a.n : 0}|Đức: ${wat || 'niets'}|${agentLog.join(' · ')}`;
+  });
+  const [lijst, herk, doen, log] = info.split('|');
+  const k = { ...knop, height: 26, fontSize: 12, flex: 1, minWidth: 0, padding: '0 4px' };
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
+      <div style={{ ...rij, fontWeight: 600 }}>Agenten (16)</div>
+      <div style={rij}>
+        <button style={k} onClick={() => (game.straatDaad = game.time)}>
+          Daad
+        </button>
+        <button style={k} onClick={() => onthoud(game.agentGeheugen, plek, speldagVan(game.clock.maand, game.clock.dag))}>
+          Herkend
+        </button>
+        <button style={k} onClick={() => (game.agentGeheugen = nieuwGeheugen())}>
+          Vergeet
+        </button>
+      </div>
+      <div style={{ fontSize: 11 }}>{lijst}</div>
+      <div style={{ fontSize: 11, opacity: 0.8 }}>{herk}</div>
+      <div style={{ fontSize: 11, opacity: 0.8 }}>{doen}</div>
+      {log && <div style={{ fontSize: 11, opacity: 0.8 }}>{log}</div>}
     </div>
   );
 }

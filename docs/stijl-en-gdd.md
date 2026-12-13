@@ -206,7 +206,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 13 | Ziekenhuisbezoek | 4. Maand mei | 2, 3 | Goedgekeurd |
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Goedgekeurd |
 | 15 | De opening (Scène 1) | 4. Maand mei | 2, 3 | Gebouwd (12 dec. 2026) |
-| 16 | Agenten op straat | Tussen 4 en 5 | 2, 4 | Ter goedkeuring (13 dec. 2026) |
+| 16 | Agenten op straat | Tussen 4 en 5 | 2, 4 | Goedgekeurd (13 dec. 2026) |
 
 **Vast sjabloon per module:** doel en pijler · ontwerp (hoe het speelt) · stijl (hoe het eruitziet en klinkt) · klaar als (wat je op je telefoon moet kunnen zien of doen) · bouwopdracht voor Claude Code.
 
@@ -1553,7 +1553,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ## 16. Agenten op straat
 
-> **Concept van 13 dec. 2026, ter goedkeuring; aangescherpt op vraag van Thomas ("agressief").** Uitwerking van de beslissing van 9 december 2026 (Open beslissingen): "een licht systeem: een agent die wangedrag ziet, fluit en achtervolgt kort; ontsnappen of een envelop betalen". Gebaseerd op de verhaalbijbel: Tab 1 (het Hoàn Kiếm-meer als "toeristisch centrum en politiepatrouilles"; kapitein Bảo als het gezicht van de macht), Juni 2010 (*Koerier medicijnen*: de controlepost, "een envelop betalen (Geld −2) of de dozen verliezen (NG −2)"), Missies (legende van de meters) en de opening (beat 2: de agent op het kruispunt die zich laat omkopen). Hoofdstuk 10 gaf de agent al een kegel (70°, 14 m) en de regel dat rennen, claxonneren en een gestolen scooter bij hem half tellen. De verhaalbijbel zegt niets over straatagenten buiten de controlepost; alles hieronder is voorstel (16.5).
+> **Goedgekeurd op 13 dec. 2026**, in de aangescherpte versie (op vraag van Thomas: "agressief"). Uitwerking van de beslissing van 9 december 2026 (Open beslissingen): "een licht systeem: een agent die wangedrag ziet, fluit en achtervolgt kort; ontsnappen of een envelop betalen". Gebaseerd op de verhaalbijbel: Tab 1 (het Hoàn Kiếm-meer als "toeristisch centrum en politiepatrouilles"; kapitein Bảo als het gezicht van de macht), Juni 2010 (*Koerier medicijnen*: de controlepost, "een envelop betalen (Geld −2) of de dozen verliezen (NG −2)"), Missies (legende van de meters) en de opening (beat 2: de agent op het kruispunt die zich laat omkopen). Hoofdstuk 10 gaf de agent al een kegel (70°, 14 m) en de regel dat rennen, claxonneren en een gestolen scooter bij hem half tellen. De verhaalbijbel zegt niets over straatagenten buiten de controlepost; alles hieronder is voorstel (16.5).
 
 **Doel:** de straat heeft regels die iets kosten, zonder dat het spel een politiespel wordt. Wie een scooter steelt of iemand omverrijdt onder de ogen van een agent, hoort een fluitje en moet kiezen: wegwezen of betalen. Zo leert de speler in mei, op kleine schaal, wat de controlepost in juni en het hele systeem later betekent: alles is te koop, en het is nooit gratis. **Pijlers:** 2 (niets is gratis: ontsnappen kost tijd en risico, betalen kost geld) en 4 (de stad is de klok: agenten staan op vaste plekken en uren). Pijler 3 blijft gelden: geen sterren, geen balkje, geen getal; alleen de kegel, het fluitje en het lichaam van de agent. **Mijlpaal:** tussen 4 (mei) en 5 (juni); de controlepost uit juni bouwt erop.
 
@@ -1639,7 +1639,7 @@ De bestaande Rep −1 voor stelen of omverrijden (hoofdstuk 5, hooguit één kee
 Hoofdstuk 16 (Agenten op straat). Lees hoofdstuk 16 in docs/stijl-en-gdd.md, plus 5.1, 10.1 en 11.1.
 
 Opdracht:
-1. Posten en standen: een pure module src/npc/agenten.ts. Posten per plek en uur (16.1), de standen rustig/argwanend/fluit/achtervolging/opgegeven/aangehouden, het geheugen per post per speldag. Gebruikt zicht.ts en merken.ts (soort agent) met de tabel uit 16.1 (wat telt). Tests.
+1. Posten en standen: een pure module src/npc/agenten.ts. Posten per plek en uur (16.1), de standen rustig/argwanend/fluit/achtervolging/opgegeven/aangehouden, het geheugen per post per speldag. Gebruikt zicht.ts en merken.ts (soort agent) met de tabel uit 16.1 (wat telt). Tests. **Gedaan (13 dec. 2026):** `src/npc/agenten.ts` (puur: `postenVoor` per plek, `bezet` per uur en jubileum, de avondronde in het steegje seedbaar tussen 19:00 en 21:30 voor 30 speelminuten (voorstel: de 10 minuten uit 16.1 zijn te kort om het steegje te lopen); `teltStraat` = de tabel uit 16.1; een daad (stelen, omverrijden) blijft 2 s te zien; `stapAgent`: rustig → argwanend → fluit (0,8 s) → achtervolging (te voet 5 m/s, na 1,5 s op de dienstscooter 10,5 m/s) → aangehouden of opgegeven → terug naar de post; `hoortFluit`, `laatGaan`; geheugen `onthoud`/`herkend`/`telAanhouding`/`leesGeheugen`, in de save). `src/npc/agentenSpel.ts`: posten bezetten, `straatDoen` (wat Đức nu doet), meedoen op het fluitje, ontsnapt = herkend; tot stap 4 laat een aanhouding Đức meteen gaan. `game.straatDaad` (gezet door `repStraat`). Testpaneel *Agenten (16)*: stand en merken, *Daad*, *Herkend*, *Vergeet*. Tests: agenten.test.ts.
 2. Tekenen en horen: de agenten als figuren (uniform, pet, fluitje), hun kegel binnen 25 m, het lichaam per stand, het fluitje. Testpaneel: agent neerzetten, merken tonen.
 3. Achtervolging: te voet 5 m/s, op de dienstscooter 10,5 m/s door het verkeer, andere agenten binnen 40 m komen af op het fluitje, opgeven na 40 s of 8 s uit zicht, terug naar de post. Tests (pure stapfunctie).
 4. Aanhouding: ink/agent.ink (knopen agent_aanhouding en agent_bao, Ink-functie aanhouding()), de drie keuzes en hun kosten, de inbeslagname tot de volgende ochtend, het herkennen (drie speldagen, in de save). Personage Officer (silhouet). De controle speelt elk pad.
@@ -1648,7 +1648,7 @@ Opdracht:
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
 ```
 
-### 16.5 Voorstellen (ter goedkeuring)
+### 16.5 Beslissingen (goedgekeurd op 13 dec. 2026)
 
 | Nr | Onderwerp | Voorstel |
 | --- | --- | --- |
@@ -1698,7 +1698,7 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 | Speeltaal | Engels | Alle Ink-tekst in het Engels; Vietnamese woorden (cáu, em, con) blijven staan. De verhaalbijbel blijft Nederlands en wordt bij het schrijven vertaald |
 | Portretten | 8 personages × 3 uitdrukkingen | 24 beelden, zoals in 2.1 |
 | Zijmissies | Alle vier soorten: extra gidstours, koerierritten, buurtverhalen, verkennen en verzamelen | Samen te schrijven ná de maand mei, in het ritme van de verhaalbijbel |
-| Agenten op straat | Licht systeem: een agent die wangedrag ziet, fluit en achtervolgt kort; ontsnappen of een envelop betalen | Uitgewerkt in hoofdstuk 16 (ter goedkeuring) |
+| Agenten op straat | Licht systeem: een agent die wangedrag ziet, fluit en achtervolgt kort; ontsnappen of een envelop betalen | Uitgewerkt in hoofdstuk 16 (goedgekeurd 13 dec. 2026) |
 | Kleurcodes | Tabel 1.3 blijft zoals ze is, na de stijltest | `src/core/palette.ts` is definitief; nieuwe kleuren alleen door mengen |
 | Camera | 55° gekanteld, 30 m breed (40 m op de scooter) | Vaste standaard in `src/core/tuning.ts`; het testpaneel blijft voor proeven |
 

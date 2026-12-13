@@ -52,6 +52,11 @@ export function zetJubileumBron(f: () => number) {
   jubileumBron = f;
 }
 
+/** Het jubileumniveau dat nu geldt (ook voor de agenten aan het meer, 16.1). */
+export function jubileumNu(): number {
+  return jubileumBron();
+}
+
 function verhaal() {
   story ??= maakStory(spelWereld(game, () => jubileumBron()));
   return story;
