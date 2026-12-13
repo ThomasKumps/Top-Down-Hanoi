@@ -60,6 +60,17 @@ export const MAX_AGENTEN = 4;
 export const KEGEL_TOT = 25;
 /** Na zoveel seconden uit het zicht fluit hij opnieuw als hij Đức weer ziet (16.2, voorstel). */
 export const OPNIEUW_GEZIEN_S = 1.5;
+/** Botsingsstraal van een agent: te voet en op de dienstscooter (zoals Đức). */
+export const AGENT_STRAAL = 0.3;
+export const AGENT_STRAAL_SCOOTER = 0.5;
+/** Uit het zicht gaat hij naar waar hij Đức het laatst zag; daar kijkt hij rond (rad/s, voorstel). */
+export const ZOEK_DRAAI = 1.6;
+/** Na het opgeven hijgt hij eerst uit (handen op de knieën), dan loopt hij terug (s, voorstel). */
+export const UITHIJGEN_S = 2.5;
+/** Komt hij niet bij zijn post (iets staat in de weg), dan staat hij er na zoveel seconden gewoon weer (voorstel). */
+export const TERUG_HOOGSTENS_S = 40;
+/** Stapgrootte bij het nagaan of de rechte weg vrij is (m). */
+const KOERS_STAP = 0.5;
 
 export type AgentRol = 'verkeer' | 'voet' | 'patrouille' | 'brug' | 'ronde';
 
@@ -217,6 +228,8 @@ export type Agent = {
   zietNiet: number;
   /** Tijd sinds het begin, voor het zwaaien van de verkeersagent. */
   klok: number;
+  /** Waar hij Đức het laatst zag (of waar het fluitje klonk); daar gaat hij heen als hij hem kwijt is. */
+  laatst: { x: number; z: number } | null;
 };
 
 /** Waar een post begint, in de wereld. */
@@ -231,7 +244,7 @@ export function postPlek(p: Post, street: Street): { x: number; z: number; yaw: 
 
 export function nieuweAgent(p: Post, street: Street): Agent {
   const w = postPlek(p, street);
-  return { post: p, ...w, s: p.s, richting: 1, merken: 0, stand: 'rustig', t: 0, opScooter: false, zietNiet: 0, klok: 0 };
+  return { post: p, ...w, s: p.s, richting: 1, merken: 0, stand: 'rustig', t: 0, opScooter: false, zietNiet: 0, klok: 0, laatst: null };
 }
 
 /** De kegel van de agent nu, als kijker uit hoofdstuk 10. */
@@ -244,17 +257,28 @@ export type AgentGebeurtenis = 'argwanend' | 'fluit' | 'aangehouden' | 'opgegeve
 
 export type DucNu = { x: number; z: number; rijdt: boolean; doen: StraatDoen };
 
-export type Omstandigheden = { regen: number; donker: number; licht?: number; herkend: boolean; vrij: Vrij };
+export type Omstandigheden = {
+  regen: number;
+  donker: number;
+  licht?: number;
+  herkend: boolean;
+  vrij: Vrij;
+  /** Botsing (gevels, obstakels, verkeer): van (x, z) naar (nx, nz) met straal r; waar hij uitkomt. Zonder: recht door. */
+  beweeg?: (x: number, z: number, nx: number, nz: number, r: number) => { x: number; z: number };
+  /** Snelheidsfactor hier (0–1): drukte te voet, verkeer op de scooter. Zonder: 1. */
+  traag?: (x: number, z: number, opScooter: boolean) => number;
+};
 
 function zet(a: Agent, s: AgentStand) {
   a.stand = s;
   a.t = 0;
 }
 
-/** Laat een agent (die het fluitje hoorde) meedoen aan de achtervolging. */
-export function hoortFluit(a: Agent) {
+/** Laat een agent (die het fluitje hoorde) meedoen aan de achtervolging; hij komt af op `waar` (Đức bij het fluiten). */
+export function hoortFluit(a: Agent, waar?: { x: number; z: number }) {
   if (a.stand === 'rustig' || a.stand === 'argwanend') {
     a.merken = 1;
+    a.laatst = waar ? { ...waar } : null;
     zet(a, 'achtervolging');
   }
 }
@@ -263,19 +287,55 @@ export function hoortFluit(a: Agent) {
 export function laatGaan(a: Agent) {
   a.merken = 0;
   a.opScooter = false;
+  a.laatst = null;
   zet(a, 'opgegeven');
 }
 
-/** Beweeg (x, z) naar (tx, tz) met hooguit `v·dt`; geeft de afstand die overblijft. */
-function naar(a: Agent, tx: number, tz: number, v: number, dt: number): number {
+/**
+ * Beweeg naar (tx, tz) met hooguit `v·dt`, langs gevels en obstakels (`o.beweeg`); geeft de afstand
+ * die overblijft.
+ */
+function naar(a: Agent, tx: number, tz: number, v: number, dt: number, o?: Omstandigheden): number {
   const dx = tx - a.x, dz = tz - a.z;
   const l = Math.hypot(dx, dz);
   if (l < 1e-6) return 0;
   const stap = Math.min(l, v * dt);
-  a.x += (dx / l) * stap;
-  a.z += (dz / l) * stap;
+  const nx = a.x + (dx / l) * stap, nz = a.z + (dz / l) * stap;
+  const p = o?.beweeg ? o.beweeg(a.x, a.z, nx, nz, a.opScooter ? AGENT_STRAAL_SCOOTER : AGENT_STRAAL) : { x: nx, z: nz };
+  a.x = p.x;
+  a.z = p.z;
   a.yaw = Math.atan2(dx, dz);
-  return l - stap;
+  return Math.hypot(tx - a.x, tz - a.z);
+}
+
+/** Is de rechte weg van a naar b vrij (binnen de begaanbare straat)? */
+function rechtVrij(ax: number, az: number, bx: number, bz: number, vrij: Vrij): boolean {
+  const l = Math.hypot(bx - ax, bz - az);
+  const n = Math.ceil(l / KOERS_STAP);
+  for (let i = 1; i < n; i++) if (!vrij(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n)) return false;
+  return true;
+}
+
+/**
+ * Waar hij nu heen loopt om bij (tx, tz) te komen. Is de rechte weg vrij, dan recht; anders eerst
+ * langs de straat naar de monding van de zijstraat (of uit de zijstraat terug naar de straat).
+ */
+export function koers(a: { x: number; z: number }, tx: number, tz: number, street: Street, vrij: Vrij): { x: number; z: number } {
+  if (rechtVrij(a.x, a.z, tx, tz, vrij)) return { x: tx, z: tz };
+  const A = street.project(a.x, a.z), T = street.project(tx, tz);
+  const F = street.frontage - 0.5;
+  const binnen = (d: number) => Math.max(-F, Math.min(F, d));
+  if (Math.abs(A.d) > F + 0.5) {
+    // Eerst de zijstraat uit
+    const [x, z] = street.pointAt(A.s, binnen(T.d));
+    return { x, z };
+  }
+  if (Math.abs(T.d) > F + 0.5) {
+    // Langs de straat tot de monding
+    const [x, z] = street.pointAt(T.s, binnen(A.d));
+    return { x, z };
+  }
+  return { x: tx, z: tz };
 }
 
 /**
@@ -317,21 +377,29 @@ export function stapAgent(a: Agent, street: Street, duc: DucNu, o: Omstandighede
       break;
     case 'fluit':
       a.yaw = draai(a.yaw, naarDuc, dt, 360);
+      a.laatst = { x: duc.x, z: duc.z };
       if (a.t >= FLUIT_S) zet(a, 'achtervolging');
       break;
     case 'achtervolging': {
       // Rijdt Đức weg, dan pakt de agent zijn dienstscooter (als zijn post er een heeft)
       if (duc.rijdt && !a.opScooter && a.post.scooter && a.t >= OPSTAP_S) a.opScooter = true;
-      const v = a.opScooter ? OP_SCOOTER : TE_VOET;
       const ziet = afstand <= ACHTERVOLG_ZICHT && zie({ soort: 'agent', x: a.x, z: a.z, yaw: naarDuc, hoek: 360, bereik: ACHTERVOLG_ZICHT }, duc.x, duc.z, ACHTERVOLG_ZICHT, o.vrij).ziet;
       a.zietNiet = ziet ? 0 : a.zietNiet + dt;
-      const rest = naar(a, duc.x, duc.z, v, dt);
-      if (rest <= (a.opScooter ? INHAAL_SCOOTER : INHAAL_TE_VOET)) {
+      // Hij jaagt op wat hij ziet; anders op de plek waar hij Đức het laatst zag (of het fluitje hoorde)
+      if (ziet || !a.laatst) a.laatst = { x: duc.x, z: duc.z };
+      const doel = a.laatst;
+      const v = (a.opScooter ? OP_SCOOTER : TE_VOET) * (o.traag ? o.traag(a.x, a.z, a.opScooter) : 1);
+      if (Math.hypot(doel.x - a.x, doel.z - a.z) > 0.2) {
+        const k = koers(a, doel.x, doel.z, street, o.vrij);
+        naar(a, k.x, k.z, v, dt, o);
+      } else if (!ziet) a.yaw += ZOEK_DRAAI * dt; // kwijt: rondkijken
+      if (Math.hypot(duc.x - a.x, duc.z - a.z) <= (a.opScooter ? INHAAL_SCOOTER : INHAAL_TE_VOET)) {
         zet(a, 'aangehouden');
         uit.push('aangehouden');
       } else if (a.t >= OPGEEF_NA || a.zietNiet >= UIT_ZICHT_S) {
         a.merken = 0;
         a.opScooter = false;
+        a.laatst = null;
         zet(a, 'opgegeven');
         uit.push('opgegeven');
       }
@@ -342,8 +410,13 @@ export function stapAgent(a: Agent, street: Street, duc: DucNu, o: Omstandighede
       break;
     case 'opgegeven': {
       // Terug naar de post (of het dichtste punt van zijn route)
+      if (a.t < UITHIJGEN_S) break;
       const doel = terugPunt(a, street);
-      if (naar(a, doel.x, doel.z, TERUG_SNELHEID, dt) < 0.05) {
+      const k = koers(a, doel.x, doel.z, street, o.vrij);
+      naar(a, k.x, k.z, TERUG_SNELHEID, dt, o);
+      if (Math.hypot(doel.x - a.x, doel.z - a.z) < 0.3 || a.t > TERUG_HOOGSTENS_S) {
+        a.x = doel.x;
+        a.z = doel.z;
         a.s = doel.s;
         zet(a, 'rustig');
       }

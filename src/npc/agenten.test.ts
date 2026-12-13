@@ -7,6 +7,9 @@ import { buildColliders } from '../world/collision';
 import { fluitSterkte } from './fluitje';
 import {
   kegelStand,
+  koers,
+  UITHIJGEN_S,
+  TERUG_HOOGSTENS_S,
   fluitMoment,
   OPNIEUW_GEZIEN_S,
   bezet,
@@ -239,5 +242,115 @@ describe('tekenen en horen (16.2)', () => {
     expect(fluitSterkte(30)).toBeGreaterThan(0);
     expect(fluitSterkte(30)).toBeLessThan(1);
     expect(fluitSterkte(80)).toBe(0);
+  });
+});
+
+describe('de achtervolging in de straat (16.4 stap 3)', () => {
+  const beweeg = (_x: number, _z: number, nx: number, nz: number, r: number) => {
+    const q = col.resolve(nx, nz, r);
+    return { x: q.x, z: q.z };
+  };
+  const omB = { ...om(), beweeg };
+  // Een zijstraat van Hàng Bạc en een punt 5 m erin
+  const gat = street.def.gaps[0];
+  const inGat = (diep: number) => {
+    const [x, z] = street.pointAt(gat.s, gat.side * (street.frontage + diep));
+    return { x, z };
+  };
+  const opStraat = (s: number, d = 0) => {
+    const [x, z] = street.pointAt(s, d);
+    return { x, z };
+  };
+  function jager(p: { x: number; z: number }, waar: { x: number; z: number }): Agent {
+    const a = kruispunt();
+    a.x = p.x;
+    a.z = p.z;
+    hoortFluit(a, waar);
+    return a;
+  }
+
+  it('de zijstraat in: via de monding, niet door de gevel', () => {
+    const d = inGat(5);
+    expect(vrij(d.x, d.z)).toBe(true);
+    const start = opStraat(Math.min(street.length - 5, gat.s + 14), -gat.side * street.halfRoad * 0.5);
+    const a = jager(start, d);
+    let gevangen = false;
+    for (let i = 0; i < 300 && !gevangen; i++) {
+      gevangen = stapAgent(a, street, duc(d), omB, 1 / 30).includes('aangehouden');
+      expect(vrij(a.x, a.z)).toBe(true);
+    }
+    expect(gevangen).toBe(true);
+  });
+
+  it('de koers gaat eerst naar de monding als de rechte weg dicht is', () => {
+    const d = inGat(8);
+    const start = opStraat(Math.min(street.length - 5, gat.s + 14), -gat.side * street.halfRoad);
+    const k = koers(start, d.x, d.z, street, vrij);
+    const K = street.project(k.x, k.z);
+    expect(Math.abs(K.s - gat.s)).toBeLessThan(0.5);
+    expect(Math.abs(K.d)).toBeLessThan(street.frontage);
+  });
+
+  it('uit het zicht gaat hij naar waar hij Đức het laatst zag, niet naar Đức', () => {
+    const a = kruispunt();
+    const gezien = voor(a, 6);
+    a.stand = 'achtervolging';
+    a.merken = 1;
+    stapAgent(a, street, duc(gezien), omB, 1 / 30);
+    // Đức verdwijnt ver weg achter de gevels
+    const weg = inGat(12);
+    const voor0 = Math.hypot(a.x - gezien.x, a.z - gezien.z);
+    for (let i = 0; i < 30; i++) stapAgent(a, street, duc(weg), omB, 1 / 30);
+    expect(Math.hypot(a.x - gezien.x, a.z - gezien.z)).toBeLessThan(voor0);
+    expect(a.laatst).toEqual(gezien);
+  });
+
+  it('kwijt: rondkijken op de laatste plek, na 8 s opgeven, uithijgen, dan terug', () => {
+    const a = kruispunt();
+    a.stand = 'achtervolging';
+    a.merken = 1;
+    a.laatst = { x: a.x, z: a.z };
+    const weg = inGat(12);
+    const yaw0 = a.yaw;
+    let uit: string[] = [];
+    for (let i = 0; i < 30 * 9 && !uit.includes('opgegeven'); i++) uit = stapAgent(a, street, duc(weg), omB, 1 / 30);
+    expect(uit).toContain('opgegeven');
+    expect(a.yaw).not.toBeCloseTo(yaw0);
+    const p = { x: a.x, z: a.z };
+    for (let i = 0; i < 30 * (UITHIJGEN_S - 0.2); i++) stapAgent(a, street, duc(weg), omB, 1 / 30);
+    expect(Math.hypot(a.x - p.x, a.z - p.z)).toBeLessThan(1e-6);
+  });
+
+  it('drukte of verkeer houdt hem op', () => {
+    const vrijBaan = jager(opStraat(60), opStraat(90));
+    const traag = jager(opStraat(60), opStraat(90));
+    const doel = duc(opStraat(90));
+    for (let i = 0; i < 30; i++) {
+      stapAgent(vrijBaan, street, doel, omB, 1 / 30);
+      stapAgent(traag, street, doel, { ...omB, traag: () => 0.5 }, 1 / 30);
+    }
+    const a0 = street.project(vrijBaan.x, vrijBaan.z).s - 60;
+    const a1 = street.project(traag.x, traag.z).s - 60;
+    expect(a0).toBeCloseTo(TE_VOET, 0);
+    expect(a1).toBeCloseTo(a0 / 2, 0);
+  });
+
+  it('na het opgeven in een zijstraat loopt hij terug naar zijn post', () => {
+    const a = kruispunt();
+    const post = { x: a.x, z: a.z };
+    const p = inGat(10);
+    a.x = p.x;
+    a.z = p.z;
+    laatGaan(a);
+    const ver = inGat(20);
+    let t = 0;
+    for (let i = 0; i < 30 * 90 && a.stand !== 'rustig'; i++) {
+      t = a.t;
+      stapAgent(a, street, duc(ver), omB, 1 / 30);
+      expect(vrij(a.x, a.z)).toBe(true);
+    }
+    expect(a.stand).toBe('rustig');
+    expect(t).toBeLessThan(TERUG_HOOGSTENS_S); // gelopen, niet teruggezet
+    expect(Math.hypot(a.x - post.x, a.z - post.z)).toBeLessThan(0.5);
   });
 });

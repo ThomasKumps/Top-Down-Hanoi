@@ -9,6 +9,9 @@ import type { Vrij } from './zicht';
 import type { GameState } from '../game/state';
 import { focus } from '../game/state';
 import { npc } from './store';
+import type { Colliders } from '../world/collision';
+import { spelerTegenVerkeer } from './traffic';
+import { crowdNear } from './pedestrians';
 import {
   bezet,
   DAAD_NAKLANK,
@@ -24,12 +27,18 @@ import {
   telAanhouding,
   zelfdeTempo,
   type AgentGebeurtenis,
+  type Omstandigheden,
   type Post,
   type StraatDoen,
 } from './agenten';
 
 /** Rijdt Đức tegen de eenrichting in vanaf deze snelheid (m/s). */
 export const TEGEN_VANAF = 1.5;
+/** Op de dienstscooter: zoveel trager met een scooter vlak voor of naast hem (16.3 stap 3, voorstel). */
+export const VERKEER_FACTOR = 0.5;
+export const VERKEER_M = 1.8;
+/** Hoe dichtbij mensen hem te voet ophouden (m), zoals bij Đức. */
+const DRUKTE_M = 0.75;
 
 export function plekVan(street: Street): Plek {
   const s = street.def.soort;
@@ -69,7 +78,7 @@ export function stapStraatAgenten(
   g: GameState,
   street: Street,
   posten: Post[],
-  o: { vrij: Vrij; licht: number; jubileum: number; seed: number; stil: boolean },
+  o: { vrij: Vrij; licht: number; jubileum: number; seed: number; stil: boolean; col?: Colliders; menigte?: number },
   dt: number,
 ): StraatUit {
   const plek = plekVan(street);
@@ -94,7 +103,28 @@ export function stapStraatAgenten(
   if (o.stil) return [];
   const f = focus(g);
   const duc = { x: f.x, z: f.z, rijdt: g.mode === 'rijden', doen: straatDoen(g, street) };
-  const om = { regen: g.weer.regen, donker: g.donker, licht: o.licht, herkend: herkend(g.agentGeheugen, plek, dag), vrij: o.vrij };
+  const col = o.col;
+  const menigte = o.menigte ?? 1;
+  const om: Omstandigheden = { regen: g.weer.regen, donker: g.donker, licht: o.licht, herkend: herkend(g.agentGeheugen, plek, dag), vrij: o.vrij };
+  if (col) {
+    // Gevels en obstakels; het verkeer remt voor hem (en hij gaat er niet doorheen)
+    om.beweeg = (_x, _z, nx, nz, r) => {
+      let x = nx, z = nz;
+      if (npc.verkeer) {
+        const p = spelerTegenVerkeer(npc.verkeer, { x, z, r, vx: 0, vz: 0, rijdt: false });
+        x += p.dx;
+        z += p.dz;
+      }
+      const q = col.resolve(x, z, r);
+      return { x: q.x, z: q.z };
+    };
+    // Te voet houdt de drukte hem op; op de scooter het verkeer
+    om.traag = (x, z, opScooter) => {
+      let f = col.inSlowZone(x, z) || (!opScooter && crowdNear(npc.peds, x, z, DRUKTE_M)) ? menigte : 1;
+      if (opScooter && npc.verkeer?.bikes.some((b) => b.fase !== 'weg' && b.fase !== 'gestolen' && Math.hypot(b.x - x, b.z - z) < VERKEER_M)) f *= VERKEER_FACTOR;
+      return f;
+    };
+  }
   const uit: StraatUit = [];
   for (const a of npc.agenten) {
     const wasAchter = a.stand === 'achtervolging';
@@ -103,7 +133,7 @@ export function stapStraatAgenten(
       agentLog.push(`${a.post.id}: ${wat}`);
       if (agentLog.length > 6) agentLog.shift();
       if (wat === 'fluit')
-        for (const b of npc.agenten) if (b !== a && Math.hypot(b.x - a.x, b.z - a.z) <= HOORT_M) hoortFluit(b);
+        for (const b of npc.agenten) if (b !== a && Math.hypot(b.x - a.x, b.z - a.z) <= HOORT_M) hoortFluit(b, duc);
       // Ontsnapt: de agenten op deze plek herkennen hem drie speldagen lang
       if (wat === 'opgegeven' && wasAchter) onthoud(g.agentGeheugen, plek, dag);
       if (wat === 'aangehouden') {

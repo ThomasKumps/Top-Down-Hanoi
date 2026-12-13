@@ -583,7 +583,7 @@ export function Game({ layout }: { layout: Layout }) {
     }
     // Agenten op straat (hoofdstuk 16): niet in de opening; stil tijdens een gesprek, aan tafel of als een missie eigen kijkers heeft
     if (!opening)
-      stapStraatAgenten(game, layout.street, posten, { vrij, licht: lichtVan(lichten, game.donker, f.x, f.z), jubileum: jubileumNu(), seed: layout.seed, stil: praat || npc.kijkers.length > 0 }, dt);
+      stapStraatAgenten(game, layout.street, posten, { vrij, licht: lichtVan(lichten, game.donker, f.x, f.z), jubileum: jubileumNu(), seed: layout.seed, stil: praat || npc.kijkers.length > 0, col: colliders, menigte: tuning.menigteFactor }, dt);
     // Missies (hoofdstuk 11): is de lopende stap af? Wachtende knopen starten als er geen gesprek loopt.
     if (game.mode === 'lopen' && !praat && !opening) {
       // Bij het beginpunt van een aangeboden missie: ze begint, met haar opstelling

@@ -16,7 +16,7 @@ import { focus, game } from '../game/state';
 import { useGameValue } from '../ui/useGameValue';
 import type { Street } from '../world/street';
 import type { Layout } from '../world/generate';
-import { fluitMoment, type Agent, type AgentStand } from './agenten';
+import { fluitMoment, UITHIJGEN_S, type Agent, type AgentStand } from './agenten';
 import { speelFluitje } from './fluitje';
 import { npc } from './store';
 import { SEAT, WIEL_STRAAL } from '../vehicle/scooterModel';
@@ -39,8 +39,6 @@ const DIENST = { romp: P.westerlingen.hoofd, baan: P.nieuwGeld.basis, lamp: P.ju
 /** Heuphoogte (lopend) en hoe snel de houding een nieuwe stand volgt. */
 const HEUP = 0.62;
 const VOLG = 10;
-/** Zo lang hijgt hij uit met de handen op de knieën na het opgeven (s, voorstel). */
-const UITHIJGEN_S = 2.5;
 
 function D({ geo, kleur, ...props }: { geo: React.ReactNode; kleur: string } & React.ComponentProps<'mesh'>) {
   return (
@@ -135,6 +133,18 @@ function Dienstscooter({ kant }: { kant: React.Ref<THREE.Group> }) {
   );
 }
 
+/** De pet, rond haar eigen midden: op het hoofd, of in de hand tijdens het rennen (16.2). */
+function Pet() {
+  return (
+    <>
+      <D geo={<cylinderGeometry args={[0.135, 0.135, 0.05, 14]} />} kleur={U.band} position-y={-0.03} />
+      <D geo={<cylinderGeometry args={[0.19, 0.14, 0.08, 16]} />} kleur={U.pet} position={[0, 0.03, 0.01]} />
+      <D geo={<boxGeometry args={[0.2, 0.02, 0.1]} />} kleur={U.riem} position={[0, -0.04, 0.16]} rotation-x={0.25} />
+      <D geo={<boxGeometry args={[0.06, 0.06, 0.02]} />} kleur={U.goud} position={[0, 0.03, 0.18]} />
+    </>
+  );
+}
+
 function Figuur({ id, street }: { id: string; street: Street }) {
   const root = useRef<THREE.Group>(null);
   const lijf = useRef<THREE.Group>(null);
@@ -143,6 +153,8 @@ function Figuur({ id, street }: { id: string; street: Street }) {
   const beenL = useRef<THREE.Group>(null);
   const beenR = useRef<THREE.Group>(null);
   const stok = useRef<THREE.Group>(null);
+  const petHoofd = useRef<THREE.Group>(null);
+  const petHand = useRef<THREE.Group>(null);
   const scooter = useRef<THREE.Group>(null);
   const vorig = useRef<{ x: number; z: number; fase: number; v: number; h: Houding | null; stand: AgentStand; zietNiet: number } | null>(null);
 
@@ -192,6 +204,10 @@ function Figuur({ id, street }: { id: string; street: Street }) {
     if (beenL.current) beenL.current.rotation.x = h.beenL;
     if (beenR.current) beenR.current.rotation.x = h.beenR;
     if (stok.current) stok.current.visible = a.post.rol === 'verkeer' && !a.opScooter;
+    // Rennen met de pet in de hand (16.2)
+    const inHand = a.stand === 'achtervolging' && !a.opScooter && p.v > 2;
+    if (petHoofd.current) petHoofd.current.visible = !inHand;
+    if (petHand.current) petHand.current.visible = inHand;
     // De dienstscooter: bij de post, of onder hem
     const s = scooter.current;
     if (s) {
@@ -210,6 +226,11 @@ function Figuur({ id, street }: { id: string; street: Street }) {
       {/* Witte manchet en hand */}
       <D geo={<cylinderGeometry args={[0.07, 0.075, 0.1, 10]} />} kleur={U.wit} position-y={-0.43} />
       <D geo={<sphereGeometry args={[0.058, 8, 6]} />} kleur={STAD.huid} position-y={-0.52} />
+      {kant === 1 && (
+        <group ref={petHand} position={[0.02, -0.62, 0.05]} rotation-x={Math.PI / 2} visible={false}>
+          <Pet />
+        </group>
+      )}
       {kant === -1 && (
         // De stok van de verkeersagent: wit met rode ringen
         <group ref={stok} position={[0, -0.54, 0.05]} rotation-x={Math.PI / 2}>
@@ -250,10 +271,9 @@ function Figuur({ id, street }: { id: string; street: Street }) {
           {/* Hoofd en pet: brede platte bol, rode band, klep en goud insigne */}
           <D geo={<sphereGeometry args={[0.125, 16, 12]} />} kleur={STAD.huid} position-y={0.82} />
           <D geo={<sphereGeometry args={[0.13, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />} kleur={STAD.haar} position={[0, 0.84, -0.01]} />
-          <D geo={<cylinderGeometry args={[0.135, 0.135, 0.05, 14]} />} kleur={U.band} position={[0, 0.92, 0]} />
-          <D geo={<cylinderGeometry args={[0.19, 0.14, 0.08, 16]} />} kleur={U.pet} position={[0, 0.98, 0.01]} />
-          <D geo={<boxGeometry args={[0.2, 0.02, 0.1]} />} kleur={U.riem} position={[0, 0.91, 0.16]} rotation-x={0.25} />
-          <D geo={<boxGeometry args={[0.06, 0.06, 0.02]} />} kleur={U.goud} position={[0, 0.98, 0.18]} />
+          <group ref={petHoofd} position-y={0.95}>
+            <Pet />
+          </group>
         </group>
       </group>
       <Dienstscooter kant={scooter} />

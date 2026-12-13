@@ -8,7 +8,7 @@ import { JUBILEUM_PER_MAAND, jubileumNiveau } from '../world/jubilee';
 import { game, focus } from '../game/state';
 import { npc } from '../npc/store';
 import { MAX_KIJKERS, nieuweKijker } from '../npc/kijkers';
-import { herkend, MAX_AGENTEN, nieuweAgent, nieuwGeheugen, onthoud, speldagVan, type Post } from '../npc/agenten';
+import { herkend, hoortFluit, HOORT_M, MAX_AGENTEN, nieuweAgent, nieuwGeheugen, onthoud, speldagVan, type Post } from '../npc/agenten';
 import { agentLog, plekVan, straatDoen } from '../npc/agentenSpel';
 import { nieuweGroep, RUSTELOOS_VANAF, rusteloos } from '../npc/klanten';
 import { OVERDRACHT_S, zetOverdracht } from '../npc/overdracht';
@@ -959,6 +959,15 @@ function AgentSectie({ layout }: { layout: Layout }) {
         </button>
         <button style={k} onClick={() => (npc.agenten = npc.agenten.filter((a) => !a.post.id.startsWith('proef')))}>
           Weg
+        </button>
+        <button
+          style={k}
+          onClick={() => {
+            const f = focus(game);
+            for (const a of npc.agenten) if (Math.hypot(a.x - f.x, a.z - f.z) <= HOORT_M) hoortFluit(a, f);
+          }}
+        >
+          Jaag
         </button>
       </div>
       <div style={{ fontSize: 11 }}>{lijst}</div>
