@@ -1553,7 +1553,7 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 ## 16. Agenten op straat
 
-> **Concept van 13 dec. 2026, ter goedkeuring.** Uitwerking van de beslissing van 9 december 2026 (Open beslissingen): "een licht systeem: een agent die wangedrag ziet, fluit en achtervolgt kort; ontsnappen of een envelop betalen". Gebaseerd op de verhaalbijbel: Tab 1 (het Hoàn Kiếm-meer als "toeristisch centrum en politiepatrouilles"; kapitein Bảo als het gezicht van de macht), Juni 2010 (*Koerier medicijnen*: de controlepost, "een envelop betalen (Geld −2) of de dozen verliezen (NG −2)"), Missies (legende van de meters) en de opening (beat 2: de agent op het kruispunt die zich laat omkopen). Hoofdstuk 10 gaf de agent al een kegel (70°, 14 m) en de regel dat rennen, claxonneren en een gestolen scooter bij hem half tellen. De verhaalbijbel zegt niets over straatagenten buiten de controlepost; alles hieronder is voorstel (16.5).
+> **Concept van 13 dec. 2026, ter goedkeuring; aangescherpt op vraag van Thomas ("agressief").** Uitwerking van de beslissing van 9 december 2026 (Open beslissingen): "een licht systeem: een agent die wangedrag ziet, fluit en achtervolgt kort; ontsnappen of een envelop betalen". Gebaseerd op de verhaalbijbel: Tab 1 (het Hoàn Kiếm-meer als "toeristisch centrum en politiepatrouilles"; kapitein Bảo als het gezicht van de macht), Juni 2010 (*Koerier medicijnen*: de controlepost, "een envelop betalen (Geld −2) of de dozen verliezen (NG −2)"), Missies (legende van de meters) en de opening (beat 2: de agent op het kruispunt die zich laat omkopen). Hoofdstuk 10 gaf de agent al een kegel (70°, 14 m) en de regel dat rennen, claxonneren en een gestolen scooter bij hem half tellen. De verhaalbijbel zegt niets over straatagenten buiten de controlepost; alles hieronder is voorstel (16.5).
 
 **Doel:** de straat heeft regels die iets kosten, zonder dat het spel een politiespel wordt. Wie een scooter steelt of iemand omverrijdt onder de ogen van een agent, hoort een fluitje en moet kiezen: wegwezen of betalen. Zo leert de speler in mei, op kleine schaal, wat de controlepost in juni en het hele systeem later betekent: alles is te koop, en het is nooit gratis. **Pijlers:** 2 (niets is gratis: ontsnappen kost tijd en risico, betalen kost geld) en 4 (de stad is de klok: agenten staan op vaste plekken en uren). Pijler 3 blijft gelden: geen sterren, geen balkje, geen getal; alleen de kegel, het fluitje en het lichaam van de agent. **Mijlpaal:** tussen 4 (mei) en 5 (juni); de controlepost uit juni bouwt erop.
 
@@ -1563,11 +1563,11 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 | Plek | Agenten | Wanneer |
 | --- | --- | --- |
-| Hàng Bạc | Eén verkeersagent op het kruispunt met Đinh Liệt (dezelfde plek en figuur als in beat 2 van de opening) | 7:00–11:00 en 16:00–20:00 (de spits) |
-| Het meer | Twee agenten die samen een stuk wandelpad op en neer lopen (de "politiepatrouilles" uit de verhaalbijbel) | Overdag en 's avonds tot 23:00; tijdens het jubileum (niveau 4–5) ook 's nachts |
-| Het spoorsteegje | Geen: hier komt geen agent | – |
+| Hàng Bạc | Een verkeersagent op het kruispunt met Đinh Liệt (dezelfde plek en figuur als in beat 2 van de opening), met een dienstscooter naast zich, plus een agent die te voet de straat op en neer loopt | 6:00–23:00 |
+| Het meer | Twee agenten die samen het wandelpad op en neer lopen (de "politiepatrouilles" uit de verhaalbijbel), met een dienstscooter bij de brug | De hele dag en nacht; tijdens het jubileum (niveau 3–5) een derde bij de rode brug |
+| Het spoorsteegje | Eén agent die 's avonds (19:00–22:00) een ronde loopt | Elke avond één ronde van 10 minuten |
 
-Buiten die uren staat de post leeg. Hooguit 3 agenten tegelijk; ze tellen niet mee in de 6 kijkers van een missie en ook niet in de 80 lopers.
+Buiten die uren staat de post leeg. Hooguit 4 agenten tegelijk; ze tellen niet mee in de 6 kijkers van een missie en ook niet in de 80 lopers.
 
 **Wat een agent merkt** (gebruikt hoofdstuk 10 zonder nieuwe regels: `zie`, `bereikNu`, `stapMerken` met soort `agent`):
 
@@ -1576,33 +1576,37 @@ Buiten die uren staat de post leeg. Hooguit 3 agenten tegelijk; ze tellen niet m
 | Een scooter nemen (de handeling zelf) | Voluit | Diefstal op straat |
 | Iemand omverrijden of een scooter laten vallen | Voluit, één keer | De botsing uit hoofdstuk 5 |
 | Rijden op een gestolen scooter | Half | De eigenaar roept, de scooter past niet bij hem (al zo in 10.1) |
-| Tegen de eenrichting in rijden | Half | Verkeersregel; de verkeersagent let erop, de patrouille niet |
-| Rennen | Half, alleen als Đức net iets deed wat voluit telt | Wie wegrent na iets, valt op; wie zomaar rent niet |
-| Claxonneren | Niet | Iedereen claxonneert in Hanoi (hoofdstuk 4); afwijking van 10.1 voor straatagenten |
+| Tegen de eenrichting in rijden | Voluit bij de verkeersagent, half bij de rest | Verkeersregel |
+| Rennen | Half | Wie rent bij een agent, valt op |
+| Claxonneren binnen 6 m van een agent | Half | Zo staat het in 10.1; verder weg telt het niet, want iedereen claxonneert |
+| Op de stoep rijden | Half | Ook een verkeersregel |
 | Lading van een missie | Volgens de missie (`MissieDef`) | Alleen bij de controlepost (juni) |
 
-De massa, de regen, de nacht en het licht onder lampen werken zoals in hoofdstuk 10.
+De massa, de regen, de nacht en het licht onder lampen werken zoals in hoofdstuk 10. Straatagenten kijken verder dan de agent uit 10.5: 80°, 18 m, en merken twee keer zo snel (van 0 naar 1 in 0,75 s dichtbij).
 
 **Vier standen,** af te lezen aan de kegel en het lichaam:
 
 1. **Rustig:** de verkeersagent kijkt naar het kruispunt en draait langzaam heen en weer; de patrouille kijkt in de looprichting.
 2. **Argwanend** (merken vanaf 0,5): hij stopt, draait zich naar Đức, steekt een hand op. Wie nu stopt met wat hij deed, ziet de kegel weer zakken.
 3. **Fluit** (merken 1): een scherp fluitje, de kegel kleurt rood, de agent komt op Đức af. Dit is het moment van de keuze: wegwezen of blijven staan.
-4. **Achtervolging:** te voet 4,6 m/s (zoals de eigenaar in 5.1), sneller dan lopen (1,5), net sneller dan rennen (4). Op de scooter ontsnapt Đức dus altijd, tenzij hij klem rijdt in de drukte. De achtervolging duurt kort: na 20 s of als de agent Đức 5 s niet ziet (gevels, drukte), geeft hij op.
+4. **Achtervolging:** te voet 5 m/s, sneller dan rennen (4): te voet wordt Đức vrijwel altijd ingehaald, tenzij hij de drukte in duikt. Rijdt Đức, dan springt de agent op zijn dienstscooter (topsnelheid 10,5 m/s tegen 11 voor Đức): wie twijfelt, botst of de drukte in rijdt, wordt ingehaald. Andere agenten binnen 40 m horen het fluitje en komen er ook op af. De agent geeft pas op na 40 s, of als hij Đức 8 s niet ziet.
 
-**Ontsnappen.** Geen meter, geen geld. Wel twee dingen die de stad onthoudt:
-- **Deze post herkent Đức** de rest van de speldag: merken stijgt bij die agent anderhalf keer zo snel. Morgen is het vergeten.
+**Ontsnappen.** Geen meter, geen geld. Wel dingen die de stad onthoudt:
+- **Alle agenten op die plek herkennen Đức** drie speldagen lang: ze merken hem twee keer zo snel, en een herkende Đức telt ook gewoon lopen binnen 8 m als half.
+- **Een volgende aanhouding kost dubbel** zolang hij herkend wordt.
 - **Wie ontsnapt op een gestolen scooter**, laat de eigenaar en de agent samen achter; de scooter van Đức zelf staat nog waar hij hem liet (hoofdstuk 5 regelt de eigen scooter al).
 
 **Aangehouden** (de agent komt binnen 1 m, of Đức blijft staan): een kort gesprek in het tekstvak (Ink, knoop `agent_aanhouding`), klok stil zoals elk gesprek. De keuzes:
 
 | Keuze | Gevolg | Meters |
 | --- | --- | --- |
-| Een envelop schuiven | De agent kijkt de andere kant op | Geld −1 (−2 als Đức een gestolen scooter bij zich heeft) |
-| Geen geld (Geld 0), of weigeren | De agent neemt de sleutel in: een gestolen scooter gaat terug naar het verkeer; met zijn eigen scooter verliest Đức een uur (de klok springt) | Geen meter; tijd |
-| De naam van kapitein Bảo noemen (alleen bij NG 6 of hoger) | De agent aarzelt, en laat hem gaan. Bảo hoort het | NG −1 (Bảo houdt niet van wie zijn naam gebruikt), geen Geld |
+| Een envelop schuiven | De agent kijkt de andere kant op | Geld −2 (−3 met een gestolen scooter; dubbel als hij herkend werd) |
+| Geen geld (te weinig Geld), of weigeren | De agent neemt de scooter in beslag: een gestolen scooter gaat terug, zijn eigen scooter staat tot de volgende ochtend op het bureau (Đức loopt de rest van de dag) en hij verliest twee uur | Rep −1 (de straat zag het) |
+| De naam van kapitein Bảo noemen (alleen bij NG 6 of hoger) | De agent aarzelt, belt, en laat hem gaan. Bảo hoort het | NG −2 (Bảo houdt niet van wie zijn naam gebruikt) |
 
-Altijd: Rep verandert hier niet (Rep −1 voor stelen of omverrijden bestaat al en blijft hooguit één keer per speldag, hoofdstuk 5). Nooit game over, nooit een cel: dat is Tí's lot, niet dat van Đức.
+**Twee keer op één speldag aangehouden:** de agent belt het bureau. De volgende ochtend staat kapitein Bảo bij de bia hơi (Ink-knoop `agent_bao`): hij zegt weinig, drinkt niets, en laat een bonnetje liggen. NG −1, Ag +1. Dat is de enige manier waarop de straat bij Bảo komt; zijn dossiers onthouden alles.
+
+De bestaande Rep −1 voor stelen of omverrijden (hoofdstuk 5, hooguit één keer per speldag) blijft daarnaast gelden. Nooit game over, nooit een cel: dat is Tí's lot, niet dat van Đức.
 
 **De controlepost (juni).** Een missie kan een post neerzetten met een eigen regel (`MissieDef`): de agenten houden *iedereen* met lading aan die er langs rijdt, ook zonder merken. De omweg door de steegjes is de andere keuze. De kosten staan in de missie (koerier: Geld −2 of de dozen kwijt, NG −2). Dit hoofdstuk bouwt alleen de post als opstelling en een proef in het testpaneel; de koeriersmissie zelf komt met juni.
 
@@ -1621,11 +1625,11 @@ Altijd: Rep verandert hier niet (Rep −1 voor stelen of omverrijden bestaat al 
 ### 16.3 Klaar als
 
 - [ ] Op Hàng Bạc staat in de spits een verkeersagent op het kruispunt; aan het meer lopen er twee langs het water. Buiten hun uren zijn ze weg.
-- [ ] Een scooter nemen of iemand omverrijden in zijn kegel: hij draait zich om, steekt een hand op, fluit.
+- [ ] Een scooter nemen, iemand omverrijden, tegen de eenrichting in of over de stoep rijden in zijn kegel: hij draait zich om, steekt een hand op, fluit.
 - [ ] Buiten zijn kegel, achter een gevel of in de drukte merkt hij het niet (of trager).
-- [ ] Wie wegrijdt, ontsnapt; wie te voet gaat, kan worden ingehaald. Na korte tijd of uit zicht geeft de agent op.
-- [ ] Aangehouden: de envelop kost Geld, zonder geld verlies je de gestolen scooter of een uur; met de naam van Bảo kom je weg tegen een prijs die je niet ziet.
-- [ ] Dezelfde dag ziet dezelfde agent je sneller; de volgende dag niet meer.
+- [ ] Te voet word je ingehaald tenzij je de drukte in duikt; op de scooter zit de agent je op zijn dienstscooter achterna en haalt je in als je botst of vastloopt. Andere agenten komen op het fluitje af.
+- [ ] Aangehouden: de envelop kost Geld; zonder geld is je scooter tot morgen weg en twee uur kwijt; met de naam van Bảo kom je weg tegen een prijs die je niet ziet. Twee keer op een dag: de volgende ochtend staat Bảo bij de bia hơi.
+- [ ] Na een ontsnapping zien de agenten op die plek je drie dagen lang sneller, en kost een aanhouding dubbel.
 - [ ] In het testpaneel: een agent neerzetten, merken als getal (alleen daar), en de proef *Controlepost*.
 - [ ] Met agenten in beeld haalt het spel nog 30 beelden per seconde op je iPhone.
 
@@ -1637,8 +1641,8 @@ Hoofdstuk 16 (Agenten op straat). Lees hoofdstuk 16 in docs/stijl-en-gdd.md, plu
 Opdracht:
 1. Posten en standen: een pure module src/npc/agenten.ts. Posten per plek en uur (16.1), de standen rustig/argwanend/fluit/achtervolging/opgegeven/aangehouden, het geheugen per post per speldag. Gebruikt zicht.ts en merken.ts (soort agent) met de tabel uit 16.1 (wat telt). Tests.
 2. Tekenen en horen: de agenten als figuren (uniform, pet, fluitje), hun kegel binnen 25 m, het lichaam per stand, het fluitje. Testpaneel: agent neerzetten, merken tonen.
-3. Achtervolging: te voet 4,6 m/s, opgeven na 20 s of 5 s uit zicht, terug naar de post. Op de scooter ontsnapt Đức. Tests (pure stapfunctie).
-4. Aanhouding: ink/agent.ink (knoop agent_aanhouding, Ink-functie aanhouding()), de drie keuzes en hun kosten, de gestolen scooter terug of een uur kwijt. Personage Officer (silhouet). De controle speelt elk pad.
+3. Achtervolging: te voet 5 m/s, op de dienstscooter 10,5 m/s door het verkeer, andere agenten binnen 40 m komen af op het fluitje, opgeven na 40 s of 8 s uit zicht, terug naar de post. Tests (pure stapfunctie).
+4. Aanhouding: ink/agent.ink (knopen agent_aanhouding en agent_bao, Ink-functie aanhouding()), de drie keuzes en hun kosten, de inbeslagname tot de volgende ochtend, het herkennen (drie speldagen, in de save). Personage Officer (silhouet). De controle speelt elk pad.
 5. De controlepost: een opstelling die een missie kan neerzetten (houdt iedereen met lading aan), en een proef in het testpaneel. De koeriersmissie zelf komt met juni.
 
 Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
@@ -1648,17 +1652,18 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 
 | Nr | Onderwerp | Voorstel |
 | --- | --- | --- |
-| 1 | Posten | Hàng Bạc: één verkeersagent op het kruispunt van de opening, 7–11 en 16–20 uur. Meer: twee agenten die samen patrouilleren, tot 23 uur (bij jubileum 4–5 ook 's nachts). Spoorsteegje: geen |
-| 2 | Hoeveel | Hooguit 3 tegelijk; los van de 6 kijkers en de 80 lopers |
-| 3 | Wat telt | Stelen en omverrijden voluit; gestolen scooter en tegen de eenrichting half; rennen half, alleen na iets wat voluit telt; claxonneren niet (afwijking van 10.1, alleen voor straatagenten) |
-| 4 | Achtervolging | Te voet 4,6 m/s; opgeven na 20 s, of na 5 s uit zicht; op de scooter ontsnapt Đức |
-| 5 | Ontsnappen | Geen meter; dezelfde post merkt Đức die speldag 1,5× zo snel |
-| 6 | Envelop | Geld −1, of −2 met een gestolen scooter |
-| 7 | Zonder geld of weigeren | Gestolen scooter terug naar het verkeer; met de eigen scooter een uur kwijt |
-| 8 | De naam van Bảo | Alleen bij NG 6 of hoger; geen Geld maar NG −1 (onzichtbaar) |
+| 1 | Posten | Hàng Bạc: verkeersagent op het kruispunt van de opening plus een voetpatrouille, 6–23 uur, met een dienstscooter. Meer: twee agenten dag en nacht, een derde bij de brug vanaf jubileum 3. Spoorsteegje: één avondronde |
+| 2 | Hoeveel | Hooguit 4 tegelijk; los van de 6 kijkers en de 80 lopers |
+| 3 | Wat telt | Stelen, omverrijden en (bij de verkeersagent) tegen de eenrichting voluit; gestolen scooter, rennen, op de stoep rijden en claxonneren binnen 6 m half. Kegel 80°, 18 m; merken twee keer zo snel als in 10.5 |
+| 4 | Achtervolging | Te voet 5 m/s; op de dienstscooter 10,5 m/s; andere agenten binnen 40 m komen af op het fluitje; opgeven na 40 s of 8 s uit zicht |
+| 5 | Ontsnappen | Geen meter; alle agenten op die plek merken Đức drie speldagen lang 2× zo snel, en een aanhouding kost dan dubbel |
+| 6 | Envelop | Geld −2, of −3 met een gestolen scooter; dubbel als hij herkend werd |
+| 7 | Zonder geld of weigeren | Scooter in beslag tot de volgende ochtend (de eigen ook), twee uur kwijt, Rep −1 |
+| 8 | De naam van Bảo | Alleen bij NG 6 of hoger; geen Geld maar NG −2 (onzichtbaar) |
+| 8b | Twee keer op één dag | De volgende ochtend Bảo bij de bia hơi: NG −1, Ag +1 |
 | 9 | Kegel | Altijd te zien binnen 25 m van een agent, ook buiten missies (afwijking van 10.2, dat kegels alleen in missies toont) |
 | 10 | Gezicht | *Officer* als silhouet in het tekstvak; geen portret |
-| 11 | Rep | Geen extra Rep; de bestaande Rep −1 (hoofdstuk 5) blijft |
+| 11 | Rep | Rep −1 bij inbeslagname; de bestaande Rep −1 (hoofdstuk 5) blijft daarnaast |
 | 12 | Controlepost | Alleen als opstelling en proef; de kosten staan in de missie (juni) |
 
 ## Afwijkingen en aanvullingen op de verhaalbijbel
