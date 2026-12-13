@@ -29,6 +29,7 @@ import { DraaiMelding, OsmAttributie } from './ui/Overlay';
 import { TestPanel } from './ui/TestPanel';
 import { Hud } from './ui/Hud';
 import { Kegels } from './npc/Kegels';
+import { Agenten } from './npc/Agenten';
 import { MaandScherm } from './ui/MaandScherm';
 import { Titel } from './ui/Titel';
 import { Opening } from './ui/Opening';
@@ -91,6 +92,7 @@ export function App() {
         <Owners />
         <Crowds />
         <Personen layout={layout} />
+        <Agenten layout={layout} />
         <Kegels layout={layout} />
         {def.soort === 'spoor' && <Train street={layout.street} nacht={nacht} />}
         {koud && <Menigte layout={layout} />}

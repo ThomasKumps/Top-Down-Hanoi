@@ -56,6 +56,10 @@ export const RONDE_TOT = 21.5 * 60;
 export const RONDE_DUUR = 30;
 /** Hooguit zoveel agenten tegelijk (16.5 nr. 2). */
 export const MAX_AGENTEN = 4;
+/** Hoe dichtbij Đức moet zijn om de kegel van een agent te zien (16.2): altijd, binnen 25 m. */
+export const KEGEL_TOT = 25;
+/** Na zoveel seconden uit het zicht fluit hij opnieuw als hij Đức weer ziet (16.2, voorstel). */
+export const OPNIEUW_GEZIEN_S = 1.5;
 
 export type AgentRol = 'verkeer' | 'voet' | 'patrouille' | 'brug' | 'ronde';
 
@@ -397,4 +401,21 @@ export function zelfdeTempo(a: Agent, b: Agent) {
 /** Hoek die de agent nu af moet leggen naar Đức (voor het lichaam: argwanend draait hij mee). */
 export function kijktNaar(a: Agent, x: number, z: number): number {
   return Math.abs(hoekVerschil(Math.atan2(x - a.x, z - a.z), a.yaw));
+}
+
+/** Kleur van de kegel (16.2): rustig, argwanend, of rood bij fluiten, achtervolgen en aanhouden. */
+export function kegelStand(a: Agent): 'rustig' | 'argwanend' | 'gezien' {
+  if (a.stand === 'argwanend') return 'argwanend';
+  if (a.stand === 'fluit' || a.stand === 'achtervolging' || a.stand === 'aangehouden') return 'gezien';
+  return 'rustig';
+}
+
+/**
+ * Het fluitje (16.2): het lange signaal (twee kort, een lang) als hij gaat fluiten, en één
+ * korte stoot als hij Đức tijdens de achtervolging terugziet na `OPNIEUW_GEZIEN_S` uit het zicht.
+ */
+export function fluitMoment(voor: { stand: AgentStand; zietNiet: number }, a: Agent): 'signaal' | 'stoot' | null {
+  if (a.stand === 'fluit' && voor.stand !== 'fluit') return 'signaal';
+  if (a.stand === 'achtervolging' && voor.stand === 'achtervolging' && voor.zietNiet >= OPNIEUW_GEZIEN_S && a.zietNiet === 0) return 'stoot';
+  return null;
 }

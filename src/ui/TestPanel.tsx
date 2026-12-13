@@ -8,7 +8,7 @@ import { JUBILEUM_PER_MAAND, jubileumNiveau } from '../world/jubilee';
 import { game, focus } from '../game/state';
 import { npc } from '../npc/store';
 import { MAX_KIJKERS, nieuweKijker } from '../npc/kijkers';
-import { herkend, nieuwGeheugen, onthoud, speldagVan } from '../npc/agenten';
+import { herkend, MAX_AGENTEN, nieuweAgent, nieuwGeheugen, onthoud, speldagVan, type Post } from '../npc/agenten';
 import { agentLog, plekVan, straatDoen } from '../npc/agentenSpel';
 import { nieuweGroep, RUSTELOOS_VANAF, rusteloos } from '../npc/klanten';
 import { OVERDRACHT_S, zetOverdracht } from '../npc/overdracht';
@@ -900,6 +900,24 @@ function ZichtSectie({ layout }: { layout: Layout }) {
   );
 }
 
+/**
+ * Een proefagent 8 m vóór Đức langs de straat, naar hem toe gekeerd (16.4 stap 2). `voet` loopt
+ * heen en weer; `verkeer` staat stil met de stok en heeft een dienstscooter. Hij blijft tot Weg.
+ */
+function proefAgent(layout: Layout, rol: 'voet' | 'verkeer') {
+  const st = layout.street;
+  const f = focus(game);
+  const { s, d } = st.project(f.x, f.z);
+  const s0 = Math.min(st.length - 2, s + 8);
+  const p: Post = { id: `proef_${rol}`, rol, s: s0, s1: rol === 'voet' ? Math.min(st.length - 2, s0 + 10) : undefined, d, van: 0, tot: 48 * 60 };
+  if (rol === 'verkeer') p.scooter = { s: s0 + 2.5, d: d >= 0 ? d + 0.8 : d - 0.8 };
+  const a = nieuweAgent(p, st);
+  a.yaw = Math.atan2(f.x - a.x, f.z - a.z);
+  npc.agenten = npc.agenten.filter((b) => b.post.id !== p.id);
+  if (npc.agenten.length >= MAX_AGENTEN) npc.agenten.shift();
+  npc.agenten.push(a);
+}
+
 /** Agenten op straat (hoofdstuk 16, stap 1): wie er staat, de stand en merken (alleen hier als getal). */
 function AgentSectie({ layout }: { layout: Layout }) {
   const plek = plekVan(layout.street);
@@ -930,6 +948,17 @@ function AgentSectie({ layout }: { layout: Layout }) {
         </button>
         <button style={k} onClick={() => (game.agentGeheugen = nieuwGeheugen())}>
           Vergeet
+        </button>
+      </div>
+      <div style={rij}>
+        <button style={k} onClick={() => proefAgent(layout, 'voet')}>
+          Agent hier
+        </button>
+        <button style={k} onClick={() => proefAgent(layout, 'verkeer')}>
+          + scooter
+        </button>
+        <button style={k} onClick={() => (npc.agenten = npc.agenten.filter((a) => !a.post.id.startsWith('proef')))}>
+          Weg
         </button>
       </div>
       <div style={{ fontSize: 11 }}>{lijst}</div>

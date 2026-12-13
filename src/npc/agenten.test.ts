@@ -4,7 +4,11 @@ import { HO_GUOM } from '../world/hoGuom';
 import { SPOORSTEEG } from '../world/spoorsteeg';
 import { generateLayout } from '../world/generate';
 import { buildColliders } from '../world/collision';
+import { fluitSterkte } from './fluitje';
 import {
+  kegelStand,
+  fluitMoment,
+  OPNIEUW_GEZIEN_S,
   bezet,
   herkend,
   hoortFluit,
@@ -204,5 +208,36 @@ describe('geheugen', () => {
     expect(leesGeheugen(JSON.parse(JSON.stringify(g)))).toEqual(g);
     expect(leesGeheugen('x')).toEqual(nieuwGeheugen());
     expect(leesGeheugen({ herkendTot: { meer: 'a' } })).toEqual(nieuwGeheugen());
+  });
+});
+
+describe('tekenen en horen (16.2)', () => {
+  it('de kegel kleurt mee met de stand', () => {
+    const a = kruispunt();
+    expect(kegelStand(a)).toBe('rustig');
+    a.stand = 'argwanend';
+    expect(kegelStand(a)).toBe('argwanend');
+    for (const s of ['fluit', 'achtervolging', 'aangehouden'] as const) {
+      a.stand = s;
+      expect(kegelStand(a)).toBe('gezien');
+    }
+    a.stand = 'opgegeven';
+    expect(kegelStand(a)).toBe('rustig');
+  });
+  it('het fluitje: het signaal bij het fluiten, een stoot bij het terugzien', () => {
+    const a = kruispunt();
+    a.stand = 'fluit';
+    expect(fluitMoment({ stand: 'argwanend', zietNiet: 0 }, a)).toBe('signaal');
+    expect(fluitMoment({ stand: 'fluit', zietNiet: 0 }, a)).toBeNull();
+    a.stand = 'achtervolging';
+    a.zietNiet = 0;
+    expect(fluitMoment({ stand: 'achtervolging', zietNiet: OPNIEUW_GEZIEN_S + 0.1 }, a)).toBe('stoot');
+    expect(fluitMoment({ stand: 'achtervolging', zietNiet: 0.5 }, a)).toBeNull();
+  });
+  it('het fluitje wordt zachter met de afstand', () => {
+    expect(fluitSterkte(3)).toBe(1);
+    expect(fluitSterkte(30)).toBeGreaterThan(0);
+    expect(fluitSterkte(30)).toBeLessThan(1);
+    expect(fluitSterkte(80)).toBe(0);
   });
 });

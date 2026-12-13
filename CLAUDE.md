@@ -86,6 +86,8 @@ src/
              agenten.ts (puur, hoofdstuk 16): posten per plek en uur, `teltStraat`, `stapAgent` (rustig → argwanend → fluit →
              achtervolging → aangehouden/opgegeven), geheugen (herkend 3 speldagen, aanhoudingen per dag; `game.agentGeheugen`, save);
              agentenSpel.ts: `stapStraatAgenten` elk frame (Game.tsx), `straatDoen`; `npc.agenten` (≤ 4). Testpaneel: Agenten (16).
+             Agenten.tsx: de figuren (uniform, pet, fluitje, stok; houding per stand) en de dienstscooter; Kegels.tsx tekent hun kegel
+             binnen `KEGEL_TOT` (25 m), kleur `kegelStand`; fluitje.ts: het fluitje (WebAudio via `uitgang`, `fluitMoment` in agenten.ts).
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
   game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut

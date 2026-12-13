@@ -6,7 +6,9 @@ import { game } from '../game/state';
 import { npc } from './store';
 import { bereikVan, MAX_KIJKERS } from './kijkers';
 import { stand } from './merken';
-import { straal, type Vrij } from './zicht';
+import { bereikNu, straal, type Vrij } from './zicht';
+import { alsKijker, kegelStand, KEGEL_TOT, MAX_AGENTEN, STRAAT_KEGEL } from './agenten';
+import { focus } from '../game/state';
 import type { Layout } from '../world/generate';
 import { buildColliders } from '../world/collision';
 import { lichtplekken, lichtVan } from '../world/glow';
@@ -35,6 +37,13 @@ const LIJF = {
 } as const;
 
 const PER = (STRALEN + 1) * RINGEN + 1;
+/** Plaatsen in de mesh: de kijkers van een missie en de straatagenten (16.2). */
+const PLAATSEN = MAX_KIJKERS + MAX_AGENTEN;
+/** Over de laatste meters voor `KEGEL_TOT` vervaagt de kegel van een agent (voorstel). */
+const AGENT_VERVAAG_M = 4;
+
+/** Eén vlek: waar, welke kant op, hoe ver hij in het licht en hier kijkt, kleur en sterkte. */
+type Vlek = { x: number; z: number; yaw: number; hoek: number; bereik: (licht?: number) => number; c: THREE.Color; alfa: number };
 
 /**
  * De zichtkegels als lichtvlek op de grond (10.2): één mesh voor alle kijkers, afgesneden door de
@@ -49,10 +58,10 @@ export function Kegels({ layout }: { layout: Layout }) {
   const lichten = useMemo(() => lichtplekken(street, layout.sidewalk.poles, layout.keys), [layout, street]);
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PER * MAX_KIJKERS * 3), 3).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(PER * MAX_KIJKERS * 4), 4).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PER * PLAATSEN * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(PER * PLAATSEN * 4), 4).setUsage(THREE.DynamicDrawUsage));
     const idx: number[] = [];
-    for (let k = 0; k < MAX_KIJKERS; k++) {
+    for (let k = 0; k < PLAATSEN; k++) {
       const b = k * PER;
       const v = (s: number, r: number) => b + 1 + s * RINGEN + r;
       for (let s = 0; s < STRALEN; s++) {
@@ -75,27 +84,44 @@ export function Kegels({ layout }: { layout: Layout }) {
     const col = geo.attributes.color as THREE.BufferAttribute;
     const o = { regen: game.weer.regen, donker: game.donker };
     const hoogte = (x: number, z: number) => (Math.abs(street.project(x, z, true).d) > street.halfRoad ? BOVEN_STOEP : BOVEN_RIJWEG);
-    lijst.forEach((w, k) => {
+    const vlekken: Vlek[] = [];
+    if (game.kegels)
+      for (const w of lijst) {
+        const st = stand(w.m);
+        // Helderder naarmate hij meer merkt (geen balkje, 10.2)
+        const alfa = KEGEL_ALFA[st] * (st === 'rustig' ? 0.8 + 0.4 * w.m.waarde : 1);
+        vlekken.push({ x: w.k.x, z: w.k.z, yaw: w.k.yaw, hoek: w.k.hoek, bereik: (licht) => bereikVan(w, { ...o, licht }), c: KLEUR[st], alfa });
+      }
+    // De straatagenten: altijd, als Đức binnen 25 m is (16.2)
+    const f = focus(game);
+    for (const a of npc.agenten) {
+      const ver = Math.hypot(a.x - f.x, a.z - f.z);
+      if (ver >= KEGEL_TOT) continue;
+      const st = kegelStand(a);
+      const dicht = Math.min(1, (KEGEL_TOT - ver) / AGENT_VERVAAG_M);
+      const k = alsKijker(a);
+      const argwanend = a.stand !== 'rustig' && a.stand !== 'opgegeven';
+      const alfa = KEGEL_ALFA[st] * (st === 'rustig' ? 0.8 + 0.4 * a.merken : 1) * dicht;
+      vlekken.push({ x: k.x, z: k.z, yaw: k.yaw, hoek: STRAAT_KEGEL.hoek, bereik: (licht) => bereikNu(STRAAT_KEGEL.bereik, { ...o, licht, argwanend }), c: KLEUR[st], alfa });
+    }
+    vlekken.forEach((w, k) => {
       const b = k * PER;
-      const st = stand(w.m);
-      const c = KLEUR[st];
-      // Helderder naarmate hij meer merkt (geen balkje, 10.2)
-      const alfa = KEGEL_ALFA[st] * (st === 'rustig' ? 0.8 + 0.4 * w.m.waarde : 1);
+      const { c, alfa } = w;
       // Stralen gaan zo ver als de blik in het licht komt; in het donker vervaagt de vlek eerder
-      const bereik = bereikVan(w, { ...o, licht: 1 });
-      const donker = bereikVan(w, o);
-      const dichtbij = bereik > donker ? lichten.filter((p) => Math.hypot(p.x - w.k.x, p.z - w.k.z) < bereik + p.r) : [];
-      const half = (w.k.hoek * Math.PI) / 360;
-      pos.setXYZ(b, w.k.x, hoogte(w.k.x, w.k.z), w.k.z);
+      const bereik = w.bereik(1);
+      const donker = w.bereik();
+      const dichtbij = bereik > donker ? lichten.filter((p) => Math.hypot(p.x - w.x, p.z - w.z) < bereik + p.r) : [];
+      const half = (w.hoek * Math.PI) / 360;
+      pos.setXYZ(b, w.x, hoogte(w.x, w.z), w.z);
       col.setXYZW(b, c.r, c.g, c.b, alfa);
       for (let s = 0; s <= STRALEN; s++) {
-        const a = w.k.yaw - half + (2 * half * s) / STRALEN;
-        const l = straal(w.k.x, w.k.z, a, bereik, vrij);
+        const a = w.yaw - half + (2 * half * s) / STRALEN;
+        const l = straal(w.x, w.z, a, bereik, vrij);
         const zij = Math.abs(s / STRALEN - 0.5) * 2;
         for (let r = 0; r < RINGEN; r++) {
           const t = ((r + 1) / RINGEN) * l;
-          const x = w.k.x + Math.sin(a) * t, z = w.k.z + Math.cos(a) * t;
-          const eigen = dichtbij.length ? bereikVan(w, { ...o, licht: lichtVan(dichtbij, o.donker, x, z) }) : donker;
+          const x = w.x + Math.sin(a) * t, z = w.z + Math.cos(a) * t;
+          const eigen = dichtbij.length ? w.bereik(lichtVan(dichtbij, o.donker, x, z)) : donker;
           const ver = eigen > 0 ? Math.min(1, t / eigen) : 1; // geen blik (doelwit dat niet omkijkt)
           const f = (1 - ver * ver) * (1 - zij * zij * zij);
           pos.setXYZ(b + 1 + s * RINGEN + r, x, hoogte(x, z), z);
@@ -103,10 +129,10 @@ export function Kegels({ layout }: { layout: Layout }) {
         }
       }
     });
-    geo.setDrawRange(0, lijst.length * STRALEN * (1 + (RINGEN - 1) * 2) * 3);
+    geo.setDrawRange(0, vlekken.length * STRALEN * (1 + (RINGEN - 1) * 2) * 3);
     pos.needsUpdate = true;
     col.needsUpdate = true;
-    if (mesh.current) mesh.current.visible = game.kegels && lijst.length > 0;
+    if (mesh.current) mesh.current.visible = vlekken.length > 0;
     // Figuren: lijf en hoofd; het hoofd staat iets naar voren, zodat je ziet waar hij kijkt
     if (lijf.current && kop.current) {
       lijst.forEach((w, i) => {
