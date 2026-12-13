@@ -66,7 +66,7 @@ function houding(a: Agent, fase: number, v: number): Houding {
   };
   if (a.opScooter) return { lijfX: 0.15, armL: [-1.15, 0.12], armR: [-1.15, -0.12], beenL: -1.2, beenR: -1.2, zit: 1 };
   const st: AgentStand = a.stand;
-  if (st === 'rustig' && a.post.rol === 'verkeer') {
+  if (st === 'rustig' && (a.post.rol === 'verkeer' || a.post.rol === 'controle')) {
     // De stok wijst het verkeer de weg
     h.armR = [-0.4, -1.25];
   } else if (st === 'rustig' && (a.post.rol === 'patrouille' || a.post.rol === 'brug')) {
@@ -203,7 +203,7 @@ function Figuur({ id, street }: { id: string; street: Street }) {
     beenR.current?.position.set(-0.09, heup, zitZ);
     if (beenL.current) beenL.current.rotation.x = h.beenL;
     if (beenR.current) beenR.current.rotation.x = h.beenR;
-    if (stok.current) stok.current.visible = a.post.rol === 'verkeer' && !a.opScooter;
+    if (stok.current) stok.current.visible = (a.post.rol === 'verkeer' || a.post.rol === 'controle') && !a.opScooter;
     // Rennen met de pet in de hand (16.2)
     const inHand = a.stand === 'achtervolging' && !a.opScooter && p.v > 2;
     if (petHoofd.current) petHoofd.current.visible = !inHand;
@@ -281,11 +281,48 @@ function Figuur({ id, street }: { id: string; street: Street }) {
   );
 }
 
-/** Alle straatagenten van nu (`npc.agenten`). */
+/** De controlepost (16.1, voorstel): twee rood-witte hekken die de rijweg tot een sluis versmallen, met kegels. */
+const HEK = { lengte: 0.38, hoogte: 0.95, strepen: 5 };
+function Controlepost({ street }: { street: Street }) {
+  const s = useGameValue(() => npc.controle?.s ?? null);
+  if (s === null) return null;
+  const f = street.frameAt(s);
+  const yaw = Math.atan2(f.tx, f.tz);
+  const breed = street.halfRoad * 2 * HEK.lengte;
+  const hekken = [-1, 1].map((kant) => {
+    const [x, z] = street.pointAt(s, kant * (street.halfRoad - breed / 2));
+    return { kant, x, z };
+  });
+  return (
+    <>
+      {hekken.map(({ kant, x, z }) => (
+        <group key={kant} position={[x, 0, z]} rotation-y={yaw}>
+          {/* Twee poten en een gestreepte balk dwars over de rijweg */}
+          {[-1, 1].map((p) => (
+            <D key={p} geo={<boxGeometry args={[0.06, HEK.hoogte, 0.35]} />} kleur={U.riem} position={[(p * breed) / 2, HEK.hoogte / 2, 0]} />
+          ))}
+          {Array.from({ length: HEK.strepen }, (_, i) => (
+            <D
+              key={i}
+              geo={<boxGeometry args={[breed / HEK.strepen, 0.16, 0.05]} />}
+              kleur={i % 2 ? U.wit : U.band}
+              position={[-breed / 2 + (breed / HEK.strepen) * (i + 0.5), HEK.hoogte - 0.12, 0]}
+            />
+          ))}
+          {/* Een kegel aan de open kant */}
+          <D geo={<coneGeometry args={[0.16, 0.5, 10]} />} kleur={DIENST.lamp} position={[(-kant * breed) / 2 - kant * 0.45, 0.25, 1.2]} />
+        </group>
+      ))}
+    </>
+  );
+}
+
+/** Alle straatagenten van nu (`npc.agenten`), en de controlepost als die er staat. */
 export function Agenten({ layout }: { layout: Layout }) {
   const ids = useGameValue(() => npc.agenten.map((a) => a.post.id).join(','));
   return (
     <>
+      <Controlepost street={layout.street} />
       {ids
         .split(',')
         .filter(Boolean)

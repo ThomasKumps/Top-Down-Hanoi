@@ -42,12 +42,13 @@ import { speelFluit } from '../tafel/klanken';
 import { markeerHulp } from '../ui/hulp';
 import { sprongPunten, zetSprong } from './sprong';
 import { MISSIES } from '../missie/missies';
+import { lopend } from '../missie/model';
 import { createRng } from '../core/rng';
 import { crowdNear, hornBlast, scooterTussenVoetgangers, spawnPedestrians, stepPedestrians } from '../npc/pedestrians';
 import { npc, scheld } from '../npc/store';
 import { stapKijkers } from '../npc/kijkers';
 import { leesGeheugen, postenVoor } from '../npc/agenten';
-import { plekVan, stapStraatAgenten } from '../npc/agentenSpel';
+import { plekVan, stapStraatAgenten, volgStap } from '../npc/agentenSpel';
 import { stapAanhouding } from '../npc/aanhoudingSpel';
 import { jubileumNu } from '../dialog/dialoog';
 import { dektDuc, midden, rusteloos, eetplekken, EETPLEK_AFSTAND, GIDS_KNOOP, stapGroep, VERTEL_AFSTAND, vertel, zetAanTafel } from '../npc/klanten';
@@ -616,12 +617,18 @@ export function Game({ layout }: { layout: Layout }) {
     // Ging Đức zelf naar het ziekenhuis (13.1), dan eindigen de dag en de maand: de volgende frame slaapt hij
     if (missieUit && 'gelukt' in missieUit && naBezoek(game, missieUit.gelukt)) game.verzoek.slapen = true;
     // Afgerond (gelukt of mislukt, ook via Ink tussen twee beelden): de opstelling weg
-    if (vorigeMissie.current && !game.missies.lopend) ruimOp();
+    if (vorigeMissie.current && !game.missies.lopend) {
+      ruimOp();
+      volgStap(game, layout.street, null, plekken);
+    }
     vorigeMissie.current = game.missies.lopend;
     // Elke nieuwe stap (ook de eerste, en na laden) zet haar opstelling neer
     const stapSleutel = game.missies.lopend ? `${game.missies.lopend}:${game.missies.stap}` : '';
-    if (stapSleutel !== vorigeStap.current && game.missies.lopend)
+    if (stapSleutel !== vorigeStap.current && game.missies.lopend) {
       zetStap(game.missies.lopend, game.missies.stap, { layout, vrij, plekken, t: game.time, duc: f, keuze: game.missies.keuze });
+      // Een controlepost en lading uit de stap (16.1)
+      volgStap(game, layout.street, lopend(game.missies, MISSIES)?.stap ?? null, plekken);
+    }
     vorigeStap.current = stapSleutel;
     volgLampion(game, plekken);
     // Na de aanhouding (16.1): de scooter terug in de ochtend, Bảo bij de bia hơi of het bonnetje

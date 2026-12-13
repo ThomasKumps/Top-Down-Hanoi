@@ -14,7 +14,13 @@ import { spelerTegenVerkeer } from './traffic';
 import { crowdNear } from './pedestrians';
 import { maakAanhouding, naTelling, redenNu, zwaarste } from './aanhouding';
 import { AANHOUDING_KNOOP } from './aanhoudingSpel';
+import { knoopBij } from '../missie/model';
+import { MISSIES } from '../missie/missies';
 import {
+  controlePosten,
+  CONTROLE_WACHT_S,
+  langsDePost,
+  postStopt,
   bezet,
   DAAD_NAKLANK,
   herkend,
@@ -63,6 +69,7 @@ export function straatDoen(g: GameState, street: Street): StraatDoen {
     daad: g.time - g.straatDaad < DAAD_NAKLANK,
     gestolen: g.gestolen !== null,
     rennen: !rijdt && g.duc.running,
+    lading: rijdt && g.lading,
     claxon: g.hornAge < 0.5,
     stoep: rijdt && Math.abs(sc.speed) > 1 && Math.abs(d) > street.halfRoad + 0.3,
     tegenrichting: rijdt && een !== 0 && langs * een < -TEGEN_VANAF,
@@ -77,11 +84,45 @@ export function straatDoen(g: GameState, street: Street): StraatDoen {
 export function houdAan(g: GameState, a: Agent, isHerkend: boolean) {
   const dag = speldagVan(g.clock.maand, g.clock.dag);
   naTelling(g.agentGeheugen, telAanhouding(g.agentGeheugen, dag), dag);
-  g.aanhouding = { ...maakAanhouding(g.overtreding, g.gestolen !== null, isHerkend, a.post.id), gestart: false };
-  g.missieRij = [AANHOUDING_KNOOP, ...g.missieRij.filter((k) => k !== AANHOUDING_KNOOP)];
+  // Een missie kan haar eigen knoop hebben (de koerier aan de post, 16.1); anders het gewone gesprek
+  const knoop = knoopBij(g.missies, MISSIES, 'aangehouden') ?? AANHOUDING_KNOOP;
+  g.aanhouding = { ...maakAanhouding(g.overtreding, g.gestolen !== null, isHerkend, a.post.id), gestart: false, knoop };
+  g.missieRij = [knoop, ...g.missieRij.filter((k) => k !== knoop)];
   a.stand = 'aangehouden';
   for (const b of npc.agenten) if (b.stand === 'achtervolging' || b.stand === 'fluit') b.stand = 'aangehouden';
   g.overtreding = null;
+}
+
+/** Zet een controlepost op `s` (16.1): twee agenten aan weerszijden van de rijweg. Een vorige post gaat weg. */
+export function zetControlepost(street: Street, s: number, bron: 'missie' | 'proef') {
+  haalControlepostWeg();
+  npc.controle = { s, bron };
+  for (const p of controlePosten(street, s)) {
+    if (npc.agenten.length >= MAX_AGENTEN) npc.agenten.shift();
+    npc.agenten.push(nieuweAgent(p, street));
+  }
+}
+
+export function haalControlepostWeg() {
+  npc.controle = null;
+  npc.agenten = npc.agenten.filter((a) => a.post.rol !== 'controle');
+  wachtBijPost.clear();
+}
+
+/** Ander verkeer met lading bij de post: hoe lang het nog stilstaat (id → s), of klaar (≤ 0). */
+const wachtBijPost = new Map<number, number>();
+
+/**
+ * Na een missiestap (Game.tsx, met `zetStap`): een post uit de stap neerzetten of weghalen, en de
+ * lading op Đứcs scooter. Een proefpost uit het testpaneel blijft staan.
+ */
+export function volgStap(g: GameState, street: Street, stap: { post?: { plek: string }; lading?: boolean } | null, plekken: Record<string, { x: number; z: number }>) {
+  g.lading = !!stap?.lading;
+  const plek = stap?.post ? plekken[stap.post.plek] : undefined;
+  if (plek) {
+    const s = street.project(plek.x, plek.z).s;
+    if (!npc.controle || npc.controle.s !== s) zetControlepost(street, s, 'missie');
+  } else if (npc.controle?.bron === 'missie') haalControlepostWeg();
 }
 
 export type StraatUit = { id: string; wat: AgentGebeurtenis }[];
@@ -165,6 +206,25 @@ export function stapStraatAgenten(
       // Ontsnapt: de agenten op deze plek herkennen hem drie speldagen lang
       if (wat === 'opgegeven' && wasAchter) onthoud(g.agentGeheugen, plek, dag);
       if (wat === 'aangehouden' && g.aanhouding === null) houdAan(g, a, om.herkend);
+    }
+  }
+  // De controlepost: wie met lading langs rijdt, wordt aangehouden; ander verkeer met lading wacht even
+  const post = npc.controle;
+  if (post) {
+    const wacht = npc.agenten.find((a) => a.post.rol === 'controle' && (a.stand === 'rustig' || a.stand === 'argwanend'));
+    if (wacht && g.aanhouding === null && postStopt(street, post.s, duc, g.lading)) {
+      g.overtreding = 'lading';
+      houdAan(g, wacht, om.herkend);
+      uit.push({ id: wacht.post.id, wat: 'aangehouden' });
+    }
+    for (const b of npc.verkeer?.bikes ?? []) {
+      if (!b.lading || b.fase !== 'straat') continue;
+      const t = wachtBijPost.get(b.id);
+      if (t === undefined && langsDePost(street, post.s, b.x, b.z)) wachtBijPost.set(b.id, CONTROLE_WACHT_S);
+      else if (t !== undefined && t > 0) {
+        wachtBijPost.set(b.id, t - dt);
+        b.speed = 0;
+      }
     }
   }
   return uit;

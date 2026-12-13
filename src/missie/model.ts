@@ -9,7 +9,8 @@
 export type MissieSoort = 'kern' | 'kernmoment' | 'oudeGarde' | 'nieuwGeld' | 'toerist' | 'ziekenhuis';
 
 /** Gebeurtenissen uit hoofdstuk 10 die een Ink-knoop kunnen starten. */
-export type MissieGebeurtenis = 'argwanend' | 'gezien' | 'kwijt' | 'aangekomen' | 'rusteloos' | 'volgen';
+/** `aangehouden` (16.1): een straatagent of de controlepost hield Đức aan; de knoop vervangt dan agent_aanhouding. */
+export type MissieGebeurtenis = 'argwanend' | 'gezien' | 'kwijt' | 'aangekomen' | 'rusteloos' | 'volgen' | 'aangehouden';
 
 /** Wie er in een stap kijkt (hoofdstuk 10): de wereldlaag zet ze neer. */
 export type Opstelling = { id: string; soort: 'klant' | 'doelwit' | 'slachtoffer' | 'bewaker' | 'agent' | 'contact'; plek: string };
@@ -28,6 +29,10 @@ export type Stap = (
   kijkers?: Opstelling[];
   /** Welke Ink-knoop bij welke gebeurtenis hoort; wat niet genoemd wordt, doet niets. */
   bij?: Partial<Record<MissieGebeurtenis, string>>;
+  /** Een controlepost (16.1) op deze plek: de agenten houden iedereen met lading aan die er langs rijdt. */
+  post?: { plek: string };
+  /** Đức heeft lading op zijn scooter (dozen) in deze stap. */
+  lading?: boolean;
 };
 
 export type MissieDef = {

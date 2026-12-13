@@ -3,6 +3,7 @@ import { Outlines } from '@react-three/drei';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { PALETTE, STAD } from '../core/palette';
+import { mix } from '../core/color';
 import { game } from '../game/state';
 import { WIEL_STRAAL } from './scooterModel';
 
@@ -17,6 +18,8 @@ function B({ p, s, c, r, outline }: { p: [number, number, number]; s: [number, n
 }
 
 const PUFFS = 4;
+/** Karton, zoals de dozen in het verkeer (Traffic.tsx). */
+const DOOS = mix(PALETTE.stad.hoofd, PALETTE.familie.basis, 0.3);
 
 /**
  * Đứcs scooter (4.2): oude stadsscooter zonder merknaam, dozen en cilinders in verbleekt
@@ -27,6 +30,7 @@ export function Scooter() {
   const wheels = useRef<(THREE.Group | null)[]>([]);
   const puffs = useRef<(THREE.Mesh | null)[]>([]);
   const lamp = useRef<THREE.Mesh>(null);
+  const lading = useRef<THREE.Group>(null);
 
   useFrame(() => {
     const r = root.current;
@@ -38,6 +42,8 @@ export function Scooter() {
     r.position.set(s.x, 0, s.z);
     r.rotation.set(0, s.yaw, s.lean);
     for (const w of wheels.current) if (w) w.rotation.x = s.wheel;
+    // Lading (16.1): dozen achterop zolang een missiestap dat zegt, en alleen op zijn eigen scooter onder hem
+    if (lading.current) lading.current.visible = game.lading && !weg;
     puffs.current.forEach((m, i) => {
       if (!m) return;
       const t = s.puff - i * 0.08;
@@ -83,6 +89,11 @@ export function Scooter() {
       <B p={[0.205, 0.55, -0.5]} s={[0.02, 0.12, 0.16]} c={PALETTE.jubileum.hoofd} />
       <B p={[-0.205, 0.5, -0.35]} s={[0.02, 0.1, 0.1]} c={PALETTE.familie.hoofd} />
       <B p={[0.12, 0.85, 0.63]} s={[0.1, 0.08, 0.02]} c={PALETTE.westerlingen.hoofd} r={[-0.25, 0, 0]} />
+      {/* Lading: twee kartonnen dozen achterop (16.1) */}
+      <group ref={lading} visible={false}>
+        <B p={[0, 1.05, -0.62]} s={[0.55, 0.4, 0.45]} c={DOOS} outline />
+        <B p={[0.03, 1.44, -0.62]} s={[0.5, 0.38, 0.42]} c={mix(DOOS, PALETTE.westerlingen.hoofd, 0.25)} outline />
+      </group>
       {/* Uitlaat en rookwolkjes */}
       <B p={[-0.22, 0.28, -0.75]} s={[0.07, 0.07, 0.35]} c={STAD.antenne} />
       {Array.from({ length: PUFFS }, (_, i) => (

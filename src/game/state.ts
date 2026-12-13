@@ -85,7 +85,9 @@ export type GameState = {
   overtreding: Reden | null;
   overtredingT: number;
   /** Een lopende aanhouding (16.1 stap 4): wat Ink leest; weg als het gesprek voorbij is. */
-  aanhouding: (Aanhouding & { gestart: boolean }) | null;
+  aanhouding: (Aanhouding & { gestart: boolean; knoop: string }) | null;
+  /** Đức heeft lading op zijn scooter (een missiestap, 16.1): de controlepost houdt hem aan. */
+  lading: boolean;
   /** Wat er deze maand gebeurde, sporen en betrapt (9.1, game/maandSpel.ts). */
   maandStand: MaandStand;
   /** Hoofdstuk 11: de stand van elke missie, en knopen die wachten tot er geen gesprek loopt. */
@@ -184,6 +186,7 @@ export function createGameState(): GameState {
     overtreding: null,
     overtredingT: -99,
     aanhouding: null,
+    lading: false,
     maandStand: nieuweMaandStand(),
     missies: nieuweMissies(MISSIES),
     missieRij: [],

@@ -93,6 +93,8 @@ src/
              Aanhouding (stap 4): aanhouding.ts (puur: reden, `envelopPrijs`, Bảo wacht/gemist, scooter op het bureau), aanhoudingSpel.ts
              (`neemInBeslag`, `stapAanhouding` elk beeld, `AGENT_KNOPEN`), `houdAan` in agentenSpel.ts; ink/agent.ink; Ink-functies
              `aanhouding()`/`boete()`/`inbeslag()` (Wereld); `game.aanhouding`, `game.overtreding`; personage `officer` (silhouet).
+             Controlepost (stap 5): missiestap `post: { plek }`, `lading: true`, `bij.aangehouden`; rol `controle`, `controlePosten`, `postStopt`
+             (agenten.ts); `zetControlepost`/`haalControlepostWeg`/`volgStap` (agentenSpel.ts, `npc.controle`); `game.lading` = dozen op de scooter.
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
   game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut

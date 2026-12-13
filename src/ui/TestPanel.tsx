@@ -9,7 +9,7 @@ import { game, focus } from '../game/state';
 import { npc } from '../npc/store';
 import { MAX_KIJKERS, nieuweKijker } from '../npc/kijkers';
 import { herkend, hoortFluit, HOORT_M, MAX_AGENTEN, nieuweAgent, nieuwGeheugen, onthoud, speldagVan, type Post } from '../npc/agenten';
-import { agentLog, houdAan, plekVan, straatDoen } from '../npc/agentenSpel';
+import { agentLog, haalControlepostWeg, houdAan, plekVan, straatDoen, zetControlepost } from '../npc/agentenSpel';
 import { nieuweGroep, RUSTELOOS_VANAF, rusteloos } from '../npc/klanten';
 import { OVERDRACHT_S, zetOverdracht } from '../npc/overdracht';
 import { nieuwVolgen } from '../npc/volgen';
@@ -933,7 +933,7 @@ function AgentSectie({ layout }: { layout: Layout }) {
     const doen = straatDoen(game, layout.street);
     const wat = Object.entries(doen).filter(([, v]) => v).map(([k]) => k).join(', ');
     const m = game.agentGeheugen;
-    const extra = `${m.beslag ? `; scooter op het bureau t/m speldag ${m.beslag.tot}` : ''}${m.bao !== null ? `; Bảo wacht op speldag ${m.bao}` : ''}${game.overtreding ? `; overtreding ${game.overtreding}` : ''}`;
+    const extra = `${m.beslag ? `; scooter op het bureau t/m speldag ${m.beslag.tot}` : ''}${m.bao !== null ? `; Bảo wacht op speldag ${m.bao}` : ''}${game.overtreding ? `; overtreding ${game.overtreding}` : ''}${npc.controle ? `; controlepost op ${npc.controle.s.toFixed(0)} m (${npc.controle.bron})` : ''}${game.lading ? '; lading' : ''}`;
     return `${lijst || 'Geen agent op deze plek, nu.'}|${herk}; aanhoudingen vandaag ${a.dag === dag ? a.n : 0}${extra}|Đức: ${wat || 'niets'}|${agentLog.join(' · ')}`;
   });
   const [lijst, herk, doen, log] = info.split('|');
@@ -986,6 +986,28 @@ function AgentSectie({ layout }: { layout: Layout }) {
         </button>
         <button style={k} onClick={() => (game.agentGeheugen.bao = speldagVan(game.clock.maand, game.clock.dag))}>
           Bảo vandaag
+        </button>
+      </div>
+      <div style={rij}>
+        <button
+          style={k}
+          onClick={() => {
+            // De proef Controlepost (16.1): 30 m vóór Đức in zijn rijrichting, en dozen achterop
+            if (npc.controle) return haalControlepostWeg();
+            const st = layout.street;
+            const f = focus(game);
+            const yaw = game.mode === 'rijden' ? game.scooter.yaw : game.duc.yaw;
+            const { s } = st.project(f.x, f.z);
+            const fr = st.frameAt(s);
+            const richting = Math.sin(yaw) * fr.tx + Math.cos(yaw) * fr.tz >= 0 ? 1 : -1;
+            zetControlepost(st, Math.max(4, Math.min(st.length - 4, s + richting * 30)), 'proef');
+            game.lading = true;
+          }}
+        >
+          Controlepost
+        </button>
+        <button style={k} onClick={() => (game.lading = !game.lading)}>
+          Lading
         </button>
       </div>
       <div style={{ fontSize: 11 }}>{lijst}</div>

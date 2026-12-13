@@ -56,6 +56,12 @@ export const RONDE_TOT = 21.5 * 60;
 export const RONDE_DUUR = 30;
 /** Hooguit zoveel agenten tegelijk (16.5 nr. 2). */
 export const MAX_AGENTEN = 4;
+/** De controlepost (16.1): wie met lading binnen zoveel meter langs de post rijdt, wordt aangehouden (voorstel). */
+export const CONTROLE_ZONE_S = 3;
+/** Ander verkeer met lading staat zo lang stil bij de post (s, voorstel). */
+export const CONTROLE_WACHT_S = 4;
+/** De twee agenten staan zoveel meter buiten de rijweg (voorstel). */
+export const CONTROLE_D = 0.7;
 /** Hoe dichtbij Đức moet zijn om de kegel van een agent te zien (16.2): altijd, binnen 25 m. */
 export const KEGEL_TOT = 25;
 /** Na zoveel seconden uit het zicht fluit hij opnieuw als hij Đức weer ziet (16.2, voorstel). */
@@ -72,7 +78,8 @@ export const TERUG_HOOGSTENS_S = 40;
 /** Stapgrootte bij het nagaan of de rechte weg vrij is (m). */
 const KOERS_STAP = 0.5;
 
-export type AgentRol = 'verkeer' | 'voet' | 'patrouille' | 'brug' | 'ronde';
+/** `controle`: een controlepost die een missie neerzet (16.1); staat als de verkeersagent, met de stok. */
+export type AgentRol = 'verkeer' | 'voet' | 'patrouille' | 'brug' | 'ronde' | 'controle';
 
 /** Een post: waar en wanneer een agent staat of loopt. Positie langs de straat (s, d). */
 export type Post = {
@@ -154,7 +161,7 @@ export type StraatDoen = {
 export function teltStraat(rol: AgentRol, d: StraatDoen, afstand: number, herkend: boolean): number {
   let f = 0;
   if (d.daad) f = 1;
-  if (d.tegenrichting) f = Math.max(f, rol === 'verkeer' ? 1 : 0.5);
+  if (d.tegenrichting) f = Math.max(f, rol === 'verkeer' || rol === 'controle' ? 1 : 0.5);
   if (d.gestolen || d.rennen || d.stoep) f = Math.max(f, 0.5);
   if (d.claxon && afstand <= CLAXON_M) f = Math.max(f, 0.5);
   if (herkend && afstand <= HERKEND_LOPEN_M) f = Math.max(f, 0.5);
@@ -245,7 +252,7 @@ export function postPlek(p: Post, street: Street): { x: number; z: number; yaw: 
   const [x, z] = street.pointAt(p.s, p.d + (p.naast ?? 0));
   const f = street.frameAt(p.s);
   // De verkeersagent kijkt dwars over de straat naar het kruispunt; lopers in hun looprichting
-  const yaw = p.rol === 'verkeer' ? Math.atan2(-f.nx * Math.sign(p.d), -f.nz * Math.sign(p.d)) : Math.atan2(f.tx, f.tz);
+  const yaw = p.rol === 'verkeer' || p.rol === 'controle' ? Math.atan2(-f.nx * Math.sign(p.d), -f.nz * Math.sign(p.d)) : Math.atan2(f.tx, f.tz);
   return { x, z, yaw };
 }
 
@@ -435,7 +442,7 @@ export function stapAgent(a: Agent, street: Street, duc: DucNu, o: Omstandighede
 
 function terugPunt(a: Agent, street: Street): { x: number; z: number; s: number } {
   const p = a.post;
-  if (p.wereld || p.rol === 'verkeer') {
+  if (p.wereld || p.rol === 'verkeer' || p.rol === 'controle') {
     const w = postPlek(p, street);
     return { x: w.x, z: w.z, s: p.s };
   }
@@ -447,12 +454,12 @@ function terugPunt(a: Agent, street: Street): { x: number; z: number; s: number 
 
 function rustigLopen(a: Agent, street: Street, dt: number) {
   const p = a.post;
-  if (p.rol === 'verkeer' || p.wereld) {
+  if (p.rol === 'verkeer' || p.rol === 'controle' || p.wereld) {
     // Op zijn plek; de verkeersagent kijkt heen en weer over het kruispunt
     const w = postPlek(p, street);
     a.x = w.x;
     a.z = w.z;
-    const zwaai = p.rol === 'verkeer' ? Math.sin((a.klok * 2 * Math.PI) / ZWAAI_S) * ZWAAI : 0;
+    const zwaai = p.rol === 'verkeer' || p.rol === 'controle' ? Math.sin((a.klok * 2 * Math.PI) / ZWAAI_S) * ZWAAI : 0;
     a.yaw = draai(a.yaw, w.yaw + zwaai, dt);
     return;
   }
@@ -498,4 +505,26 @@ export function fluitMoment(voor: { stand: AgentStand; zietNiet: number }, a: Ag
   if (a.stand === 'fluit' && voor.stand !== 'fluit') return 'signaal';
   if (a.stand === 'achtervolging' && voor.stand === 'achtervolging' && voor.zietNiet >= OPNIEUW_GEZIEN_S && a.zietNiet === 0) return 'stoot';
   return null;
+}
+
+// ——— De controlepost (16.1, stap 5) ———
+
+/** Twee posten aan weerszijden van de rijweg op `s`, altijd bezet zolang de post er staat. */
+export function controlePosten(street: Street, s: number): Post[] {
+  const d = street.halfRoad + CONTROLE_D;
+  return [
+    { id: 'controle_a', rol: 'controle', s, d: -d, van: 0, tot: 48 * 60 },
+    { id: 'controle_b', rol: 'controle', s, d, van: 0, tot: 48 * 60 },
+  ];
+}
+
+/** Rijdt wie hier is langs de post op `s` (binnen de zone, op de straat)? */
+export function langsDePost(street: Street, s: number, x: number, z: number): boolean {
+  const p = street.project(x, z);
+  return Math.abs(p.s - s) < CONTROLE_ZONE_S && Math.abs(p.d) <= street.frontage;
+}
+
+/** De regel van de post: rijdend, met lading, langs de post = aanhouden, ook zonder merken. */
+export function postStopt(street: Street, s: number, duc: { x: number; z: number; rijdt: boolean }, lading: boolean): boolean {
+  return duc.rijdt && lading && langsDePost(street, s, duc.x, duc.z);
 }

@@ -110,7 +110,7 @@ describe('inbeslag in het spel', () => {
 
   it('het gesprek voorbij: de aanhouding is weg', () => {
     const g = createGameState();
-    g.aanhouding = { reden: 'verdacht', prijs: 2, herkend: false, agent: 'kruispunt', gestart: false };
+    g.aanhouding = { reden: 'verdacht', prijs: 2, herkend: false, agent: 'kruispunt', gestart: false, knoop: 'agent_aanhouding' };
     stapAanhouding(g, null, null);
     expect(g.aanhouding).not.toBeNull(); // nog niet begonnen
     stapAanhouding(g, 'agent_aanhouding', null);

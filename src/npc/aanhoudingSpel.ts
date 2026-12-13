@@ -60,7 +60,7 @@ export function stapAanhouding(g: GameState, gesprek: string | null, bia: { x: n
   // Het gesprek van de aanhouding is begonnen, en daarna voorbij
   const a = g.aanhouding;
   if (a) {
-    if (gesprek === AANHOUDING_KNOOP) a.gestart = true;
+    if (gesprek === a.knoop) a.gestart = true;
     else if (a.gestart && gesprek === null) g.aanhouding = null;
   }
   // De ochtend na de inbeslagname: de scooter staat weer waar hij hem kwijtraakte
