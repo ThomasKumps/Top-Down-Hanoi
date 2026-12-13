@@ -207,4 +207,4 @@ export function tekeningVan(id: string, uitdrukking: string | null): { u: Uiterl
 }
 
 /** Bewust zonder gezicht (13, 15.5 nr. 9): de arts, de tussenpersoon tot juni, de stem aan de telefoon. */
-export const ZONDER_GEZICHT = ['arts', 'middleman', 'onbekend'] as const;
+export const ZONDER_GEZICHT = ['arts', 'middleman', 'onbekend', 'officer'] as const;

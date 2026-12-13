@@ -12,6 +12,8 @@ import { npc } from './store';
 import type { Colliders } from '../world/collision';
 import { spelerTegenVerkeer } from './traffic';
 import { crowdNear } from './pedestrians';
+import { maakAanhouding, naTelling, redenNu, zwaarste } from './aanhouding';
+import { AANHOUDING_KNOOP } from './aanhoudingSpel';
 import {
   bezet,
   DAAD_NAKLANK,
@@ -26,6 +28,7 @@ import {
   stapAgent,
   telAanhouding,
   zelfdeTempo,
+  type Agent,
   type AgentGebeurtenis,
   type Omstandigheden,
   type Post,
@@ -37,6 +40,8 @@ export const TEGEN_VANAF = 1.5;
 /** Op de dienstscooter: zoveel trager met een scooter vlak voor of naast hem (16.3 stap 3, voorstel). */
 export const VERKEER_FACTOR = 0.5;
 export const VERKEER_M = 1.8;
+/** Zo lang onthoudt de straat een overtreding als geen agent op zijn hoede is (s, voorstel). */
+export const OVERTREDING_S = 10;
 /** Hoe dichtbij mensen hem te voet ophouden (m), zoals bij Đức. */
 const DRUKTE_M = 0.75;
 
@@ -63,6 +68,20 @@ export function straatDoen(g: GameState, street: Street): StraatDoen {
     tegenrichting: rijdt && een !== 0 && langs * een < -TEGEN_VANAF,
     massa: g.duc.crowded,
   };
+}
+
+/**
+ * Agent `a` houdt Đức aan: het gesprek (ink/agent.ink) staat vooraan in de rij, de telling van
+ * vandaag loopt op, en wie meejoeg blijft erbij staan tot het gesprek voorbij is.
+ */
+export function houdAan(g: GameState, a: Agent, isHerkend: boolean) {
+  const dag = speldagVan(g.clock.maand, g.clock.dag);
+  naTelling(g.agentGeheugen, telAanhouding(g.agentGeheugen, dag), dag);
+  g.aanhouding = { ...maakAanhouding(g.overtreding, g.gestolen !== null, isHerkend, a.post.id), gestart: false };
+  g.missieRij = [AANHOUDING_KNOOP, ...g.missieRij.filter((k) => k !== AANHOUDING_KNOOP)];
+  a.stand = 'aangehouden';
+  for (const b of npc.agenten) if (b.stand === 'achtervolging' || b.stand === 'fluit') b.stand = 'aangehouden';
+  g.overtreding = null;
 }
 
 export type StraatUit = { id: string; wat: AgentGebeurtenis }[];
@@ -101,8 +120,17 @@ export function stapStraatAgenten(
     } else if (!nu && i >= 0 && npc.agenten[i].stand === 'rustig') npc.agenten.splice(i, 1);
   }
   if (o.stil) return [];
+  // Het gesprek van de aanhouding is voorbij: wie stond te wachten, laat hem gaan
+  if (g.aanhouding === null) for (const a of npc.agenten) if (a.stand === 'aangehouden') laatGaan(a);
   const f = focus(g);
   const duc = { x: f.x, z: f.z, rijdt: g.mode === 'rijden', doen: straatDoen(g, street) };
+  // De zwaarste overtreding sinds een agent op zijn hoede is (wat hij bij de aanhouding noemt)
+  const opZijnHoede = npc.agenten.some((a) => a.stand === 'argwanend' || a.stand === 'fluit' || a.stand === 'achtervolging');
+  const nu = redenNu(duc.doen);
+  if (nu) {
+    g.overtreding = zwaarste(g.overtreding, nu);
+    g.overtredingT = g.time;
+  } else if (!opZijnHoede && g.time - g.overtredingT > OVERTREDING_S) g.overtreding = null;
   const col = o.col;
   const menigte = o.menigte ?? 1;
   const om: Omstandigheden = { regen: g.weer.regen, donker: g.donker, licht: o.licht, herkend: herkend(g.agentGeheugen, plek, dag), vrij: o.vrij };
@@ -136,11 +164,7 @@ export function stapStraatAgenten(
         for (const b of npc.agenten) if (b !== a && Math.hypot(b.x - a.x, b.z - a.z) <= HOORT_M) hoortFluit(b, duc);
       // Ontsnapt: de agenten op deze plek herkennen hem drie speldagen lang
       if (wat === 'opgegeven' && wasAchter) onthoud(g.agentGeheugen, plek, dag);
-      if (wat === 'aangehouden') {
-        telAanhouding(g.agentGeheugen, dag);
-        // Tot stap 4 (het gesprek): de agent laat hem meteen gaan, en de anderen ook
-        for (const b of npc.agenten) if (b.stand === 'achtervolging' || b.stand === 'fluit' || b === a) laatGaan(b);
-      }
+      if (wat === 'aangehouden' && g.aanhouding === null) houdAan(g, a, om.herkend);
     }
   }
   return uit;

@@ -9,7 +9,7 @@ import { game, focus } from '../game/state';
 import { npc } from '../npc/store';
 import { MAX_KIJKERS, nieuweKijker } from '../npc/kijkers';
 import { herkend, hoortFluit, HOORT_M, MAX_AGENTEN, nieuweAgent, nieuwGeheugen, onthoud, speldagVan, type Post } from '../npc/agenten';
-import { agentLog, plekVan, straatDoen } from '../npc/agentenSpel';
+import { agentLog, houdAan, plekVan, straatDoen } from '../npc/agentenSpel';
 import { nieuweGroep, RUSTELOOS_VANAF, rusteloos } from '../npc/klanten';
 import { OVERDRACHT_S, zetOverdracht } from '../npc/overdracht';
 import { nieuwVolgen } from '../npc/volgen';
@@ -932,7 +932,9 @@ function AgentSectie({ layout }: { layout: Layout }) {
     const a = game.agentGeheugen.aanhoudingen;
     const doen = straatDoen(game, layout.street);
     const wat = Object.entries(doen).filter(([, v]) => v).map(([k]) => k).join(', ');
-    return `${lijst || 'Geen agent op deze plek, nu.'}|${herk}; aanhoudingen vandaag ${a.dag === dag ? a.n : 0}|Đức: ${wat || 'niets'}|${agentLog.join(' · ')}`;
+    const m = game.agentGeheugen;
+    const extra = `${m.beslag ? `; scooter op het bureau t/m speldag ${m.beslag.tot}` : ''}${m.bao !== null ? `; Bảo wacht op speldag ${m.bao}` : ''}${game.overtreding ? `; overtreding ${game.overtreding}` : ''}`;
+    return `${lijst || 'Geen agent op deze plek, nu.'}|${herk}; aanhoudingen vandaag ${a.dag === dag ? a.n : 0}${extra}|Đức: ${wat || 'niets'}|${agentLog.join(' · ')}`;
   });
   const [lijst, herk, doen, log] = info.split('|');
   const k = { ...knop, height: 26, fontSize: 12, flex: 1, minWidth: 0, padding: '0 4px' };
@@ -968,6 +970,22 @@ function AgentSectie({ layout }: { layout: Layout }) {
           }}
         >
           Jaag
+        </button>
+      </div>
+      <div style={rij}>
+        <button
+          style={k}
+          onClick={() => {
+            // De dichtste agent houdt Đức nu aan (het gesprek uit ink/agent.ink)
+            const f = focus(game);
+            const a = [...npc.agenten].sort((p, q) => Math.hypot(p.x - f.x, p.z - f.z) - Math.hypot(q.x - f.x, q.z - f.z))[0];
+            if (a && !game.aanhouding) houdAan(game, a, herkend(game.agentGeheugen, plek, speldagVan(game.clock.maand, game.clock.dag)));
+          }}
+        >
+          Aanhouden
+        </button>
+        <button style={k} onClick={() => (game.agentGeheugen.bao = speldagVan(game.clock.maand, game.clock.dag))}>
+          Bảo vandaag
         </button>
       </div>
       <div style={{ fontSize: 11 }}>{lijst}</div>

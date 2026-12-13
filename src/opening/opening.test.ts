@@ -17,7 +17,7 @@ let verschoven = 0;
 const wereld: Wereld = {
   meter: () => 0, verschuif: () => void verschoven++, maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1,
   gestolen: () => false, klus: () => {}, spoor: () => {}, bied: () => {}, gelukt: () => {}, mislukt: () => {},
-  missie: () => 'verborgen', lot: () => 'gemiddeld', kieu: () => 'rustig', magLot: () => true, envelop: () => true,
+  missie: () => 'verborgen', lot: () => 'gemiddeld', kieu: () => 'rustig', magLot: () => true, envelop: () => true, aanhouding: () => 'gestolen', boete: () => 2, inbeslag: () => 'geen',
 };
 
 /** Speelt de zes knopen na elkaar in één verhaal, zoals het spel (de variabelen gaan mee). */

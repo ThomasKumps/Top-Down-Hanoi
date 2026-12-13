@@ -167,10 +167,14 @@ export function teltStraat(rol: AgentRol, d: StraatDoen, afstand: number, herken
 export type AgentGeheugen = {
   herkendTot: Partial<Record<Plek, number>>;
   aanhoudingen: { dag: number; n: number };
+  /** Đứcs eigen scooter staat op het bureau t/m speldag `tot`; daarna weer op (x, z). */
+  beslag: { tot: number; x: number; z: number; yaw: number } | null;
+  /** Op deze speldag wacht kapitein Bảo 's ochtends bij de bia hơi (twee aanhoudingen de dag ervoor). */
+  bao: number | null;
 };
 
 export function nieuwGeheugen(): AgentGeheugen {
-  return { herkendTot: {}, aanhoudingen: { dag: -1, n: 0 } };
+  return { herkendTot: {}, aanhoudingen: { dag: -1, n: 0 }, beslag: null, bao: null };
 }
 
 export const speldagVan = (maand: number, dag: number) => maand * 3 + dag;
@@ -203,6 +207,9 @@ export function leesGeheugen(x: unknown): AgentGeheugen {
     }
   const a = o.aanhoudingen;
   if (a && typeof a.dag === 'number' && typeof a.n === 'number') g.aanhoudingen = { dag: a.dag, n: a.n };
+  const b = o.beslag;
+  if (b && [b.tot, b.x, b.z, b.yaw].every((v) => typeof v === 'number' && Number.isFinite(v))) g.beslag = { tot: b.tot, x: b.x, z: b.z, yaw: b.yaw };
+  if (typeof o.bao === 'number' && Number.isFinite(o.bao)) g.bao = o.bao;
   return g;
 }
 

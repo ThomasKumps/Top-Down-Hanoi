@@ -48,6 +48,7 @@ import { npc, scheld } from '../npc/store';
 import { stapKijkers } from '../npc/kijkers';
 import { leesGeheugen, postenVoor } from '../npc/agenten';
 import { plekVan, stapStraatAgenten } from '../npc/agentenSpel';
+import { stapAanhouding } from '../npc/aanhoudingSpel';
 import { jubileumNu } from '../dialog/dialoog';
 import { dektDuc, midden, rusteloos, eetplekken, EETPLEK_AFSTAND, GIDS_KNOOP, stapGroep, VERTEL_AFSTAND, vertel, zetAanTafel } from '../npc/klanten';
 import { lichtplekken, lichtVan } from '../world/glow';
@@ -81,6 +82,15 @@ export function Game({ layout }: { layout: Layout }) {
   const koud = useMemo(() => opening && huidigeBeat()?.id === 0, [opening]);
   const koudT = useRef(0);
   const vrij = useMemo(() => (x: number, z: number) => !colliders.clampToWalkable(x, z, 0).moved, [colliders]);
+  // Waar Bảo wacht na twee aanhoudingen (16.1): de bia hơi op Hàng Bạc, met zijn gezicht naar de straat
+  const biaPlek = useMemo(() => {
+    const b = plekken.bia;
+    if (!b) return null;
+    const { s, d } = layout.street.project(b.x, b.z);
+    const fr = layout.street.frameAt(s);
+    const k = d >= 0 ? 1 : -1;
+    return { x: b.x, z: b.z, yaw: Math.atan2(-fr.nx * k, -fr.nz * k) };
+  }, [plekken, layout]);
   // Agenten op straat (hoofdstuk 16): de posten van deze plek
   const posten = useMemo(() => postenVoor(plekVan(layout.street), layout.street), [layout]);
   // Tijdens het renderen, zodat Personen.tsx (later in de boom) ze meteen ziet
@@ -516,6 +526,12 @@ export function Game({ layout }: { layout: Layout }) {
     }
     const pm = praatMet.current;
     game.gesprekMet = praat && pm ? { x: pm.x, z: pm.z } : null;
+    // Aangehouden (16.1): de camera kadert Đức en de agent, Đức kijkt naar hem
+    const ah = praat && game.aanhouding ? npc.agenten.find((a) => a.post.id === game.aanhouding!.agent) : undefined;
+    if (ah) {
+      game.gesprekMet = { x: ah.x, z: ah.z };
+      if (game.mode === 'lopen') game.duc.yaw = draaiNaar(game.duc.yaw, yawNaar(game.duc.x, game.duc.z, ah.x, ah.z), dt * 6);
+    }
     // De trein (5.1 stap 5): wie nog op het spoor staat, wordt opzij geduwd en valt. Nooit game over.
     if (isSpoor && game.trein.fase === 'rijden') {
       const fs = focus(game);
@@ -608,6 +624,8 @@ export function Game({ layout }: { layout: Layout }) {
       zetStap(game.missies.lopend, game.missies.stap, { layout, vrij, plekken, t: game.time, duc: f, keuze: game.missies.keuze });
     vorigeStap.current = stapSleutel;
     volgLampion(game, plekken);
+    // Na de aanhouding (16.1): de scooter terug in de ochtend, Bảo bij de bia hơi of het bonnetje
+    if (!opening) stapAanhouding(game, dialoogNu().actief ? dialoogNu().knoop : null, biaPlek);
     if (!praat && !dialoogNu().actief) {
       const k = volgendeKnoop(game);
       if (k) startGesprek(k);

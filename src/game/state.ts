@@ -2,6 +2,7 @@
  * Toestand van de speler en zijn scooter. Eén veranderlijk object dat elk frame door de
  * simulatie (sim.ts) wordt bijgewerkt en door de tekencomponenten gelezen.
  */
+import type { Aanhouding, Reden } from '../npc/aanhouding';
 import { startMeters, type Meters } from './meters';
 import { nieuweMaandStand, type MaandStand } from './maandSpel';
 import { drukte, newClock, type Clock, type Drukte } from './clock';
@@ -80,6 +81,11 @@ export type GameState = {
   straatDaad: number;
   /** Hoofdstuk 16: herkend op een plek, aanhoudingen per speldag (in de save). */
   agentGeheugen: AgentGeheugen;
+  /** De zwaarste overtreding die een agent nu kan hebben gezien (16.1), en wanneer het laatst iets telde. */
+  overtreding: Reden | null;
+  overtredingT: number;
+  /** Een lopende aanhouding (16.1 stap 4): wat Ink leest; weg als het gesprek voorbij is. */
+  aanhouding: (Aanhouding & { gestart: boolean }) | null;
   /** Wat er deze maand gebeurde, sporen en betrapt (9.1, game/maandSpel.ts). */
   maandStand: MaandStand;
   /** Hoofdstuk 11: de stand van elke missie, en knopen die wachten tot er geen gesprek loopt. */
@@ -175,6 +181,9 @@ export function createGameState(): GameState {
     repStraatDag: -1,
     straatDaad: -99,
     agentGeheugen: nieuwGeheugen(),
+    overtreding: null,
+    overtredingT: -99,
+    aanhouding: null,
     maandStand: nieuweMaandStand(),
     missies: nieuweMissies(MISSIES),
     missieRij: [],

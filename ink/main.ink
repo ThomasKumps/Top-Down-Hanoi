@@ -28,6 +28,11 @@ EXTERNAL kieu()
 EXTERNAL magLot()
 // Hoofdstuk 13: envelop() betaalt de envelop van deze maand (één keer) en geeft terug of het lukte.
 EXTERNAL envelop()
+// Hoofdstuk 16: aanhouding() = waarom de agent Đức aanhoudt ("gestolen", "botsing", "eenrichting",
+// "lading", "verdacht"); boete() = wat de envelop kost; inbeslag() neemt de scooter (en twee uur).
+EXTERNAL aanhouding()
+EXTERNAL boete()
+EXTERNAL inbeslag()
 
 INCLUDE test.ink
 INCLUDE hanh.ink
@@ -40,6 +45,7 @@ INCLUDE kieu.ink
 INCLUDE tempel.ink
 INCLUDE tempel_meer.ink
 INCLUDE ziekenhuis.ink
+INCLUDE agent.ink
 
 -> END
 INCLUDE opening.ink

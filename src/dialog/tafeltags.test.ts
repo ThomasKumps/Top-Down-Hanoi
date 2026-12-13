@@ -25,6 +25,9 @@ const WERELD: Wereld = {
   kieu: () => 'rustig',
   magLot: () => true,
   envelop: () => true,
+  aanhouding: () => 'gestolen',
+  boete: () => 2,
+  inbeslag: () => 'geen',
 };
 
 function gesprekUit(json: string, knoop: string) {

@@ -30,8 +30,8 @@ type Variant = {
 
 /** Twee werelden, zodat ook takken op weer, maand en uur gelezen worden. */
 export const VARIANTEN: Variant[] = [
-  { naam: 'mei, droog, ochtend', vars: { opening_fooi: false }, wereld: { maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, missie: () => 'verborgen', lot: () => 'gunstig', kieu: () => 'rustig', magLot: () => true, envelop: () => true } },
-  { naam: 'oktober, bui, nacht', vars: { opening_fooi: true }, wereld: { maand: () => 6, dag: () => 3, uur: () => 23, weer: () => 'bui', jubileum: () => 5, gestolen: () => true, missie: () => 'gelukt', lot: () => 'ongunstig', kieu: () => 'gevaar_og', magLot: () => false, envelop: () => false } },
+  { naam: 'mei, droog, ochtend', vars: { opening_fooi: false }, wereld: { maand: () => 1, dag: () => 1, uur: () => 9, weer: () => 'droog', jubileum: () => 1, gestolen: () => false, missie: () => 'verborgen', lot: () => 'gunstig', kieu: () => 'rustig', magLot: () => true, envelop: () => true, aanhouding: () => 'gestolen', boete: () => 2, inbeslag: () => 'eigen' } },
+  { naam: 'oktober, bui, nacht', vars: { opening_fooi: true }, wereld: { maand: () => 6, dag: () => 3, uur: () => 23, weer: () => 'bui', jubileum: () => 5, gestolen: () => true, missie: () => 'gelukt', lot: () => 'ongunstig', kieu: () => 'gevaar_og', magLot: () => false, envelop: () => false, aanhouding: () => 'eenrichting', boete: () => 6, inbeslag: () => 'geen' } },
 ];
 
 export type ControleOpties = {

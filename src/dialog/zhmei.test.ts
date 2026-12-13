@@ -29,6 +29,9 @@ function speel(opts: { geld: boolean; fooi: boolean; keuze?: number }) {
     kieu: () => 'rustig',
     magLot: () => true,
     envelop: () => opts.geld,
+    aanhouding: () => 'gestolen',
+    boete: () => 2,
+    inbeslag: () => 'geen',
   };
   const story = new Story(JSON_);
   koppel(story, wereld);

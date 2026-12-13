@@ -44,10 +44,16 @@ export type Wereld = {
   magLot(): boolean;
   /** Hoofdstuk 13: betaalt de envelop van deze maand (één keer) en zegt of er genoeg Geld was. */
   envelop(): boolean;
+  /** Hoofdstuk 16: waarom de agent Đức aanhoudt ('gestolen', 'botsing', 'eenrichting', 'lading', 'verdacht'). */
+  aanhouding(): string;
+  /** Wat de envelop voor de agent kost (Geld), al verdubbeld als Đức herkend werd. */
+  boete(): number;
+  /** De agent neemt de scooter: 'gestolen' (gaat terug), 'eigen' (tot morgen op het bureau) of 'geen'; twee uur weg. */
+  inbeslag(): string;
 };
 
 /** Ink-functies die de schrijver moet declareren met EXTERNAL (zie ink/main.ink). */
-export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen', 'klus', 'spoor', 'bied', 'gelukt', 'mislukt', 'missie', 'lot', 'kieu', 'magLot', 'envelop'] as const;
+export const EXTERNE_FUNCTIES = ['meter', 'verschuif', 'maand', 'dag', 'uur', 'weer', 'jubileum', 'gestolen', 'klus', 'spoor', 'bied', 'gelukt', 'mislukt', 'missie', 'lot', 'kieu', 'magLot', 'envelop', 'aanhouding', 'boete', 'inbeslag'] as const;
 
 /**
  * Wat een regel aan tafel laat gebeuren (8.1), vóór de tekst van die regel:
@@ -339,6 +345,9 @@ export function koppel(story: Story, wereld: Wereld) {
   story.BindExternalFunction('kieu', () => wereld.kieu(), true);
   story.BindExternalFunction('magLot', () => wereld.magLot(), true);
   story.BindExternalFunction('envelop', () => wereld.envelop(), false);
+  story.BindExternalFunction('aanhouding', () => wereld.aanhouding(), true);
+  story.BindExternalFunction('boete', () => wereld.boete(), true);
+  story.BindExternalFunction('inbeslag', () => wereld.inbeslag(), false);
 }
 
 /**

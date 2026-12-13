@@ -90,6 +90,9 @@ src/
              binnen `KEGEL_TOT` (25 m), kleur `kegelStand`; fluitje.ts: het fluitje (WebAudio via `uitgang`, `fluitMoment` in agenten.ts).
              Achtervolging: `stapAgent` met `beweeg` (gevels + verkeer) en `traag` (drukte, verkeer) uit agentenSpel.ts; `laatst` = laatst gezien,
              `koers` (via de monding van een zijstraat).
+             Aanhouding (stap 4): aanhouding.ts (puur: reden, `envelopPrijs`, Bảo wacht/gemist, scooter op het bureau), aanhoudingSpel.ts
+             (`neemInBeslag`, `stapAanhouding` elk beeld, `AGENT_KNOPEN`), `houdAan` in agentenSpel.ts; ink/agent.ink; Ink-functies
+             `aanhouding()`/`boete()`/`inbeslag()` (Wereld); `game.aanhouding`, `game.overtreding`; personage `officer` (silhouet).
              crowds.ts + Crowds.tsx (eters, schakers, kraamklanten uit de stoepindeling; volgen drukte.eters)
              Grenzen: 60 scooters, 80 lopers (eigenaars meegeteld); onder 30 fps daalt `game.stats.schaal`
   game/weather.ts  weer als reeks (droog, bewolkt, bui, nadrogen): plan per speldag, `game.weer` per minuut

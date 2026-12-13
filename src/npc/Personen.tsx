@@ -10,6 +10,7 @@ import { game } from '../game/state';
 import { tafelNu } from '../tafel/tafel';
 import { NAAM_AFSTAND, type Persoon } from './personen';
 import { npc } from './store';
+import { useGameValue } from '../ui/useGameValue';
 import type { Layout } from '../world/generate';
 
 /** Kleding van Bà Hạnh (1.6): donkerbruine áo bà ba, haar in een knot, zilveren armband. */
@@ -41,7 +42,9 @@ const AGENT: Kleding = { bloes: P.nieuwGeld.basis, broek: mix(P.nieuwGeld.basis,
 const MARK: Kleding = { bloes: P.westerlingen.basis, broek: mix(P.stad.hoofd, P.stad.basis, 0.3), haar: mix(P.stad.hoofd, STAD.haar, 0.3), armband: null, knot: false, poetst: false };
 const JODIE: Kleding = { bloes: P.stad.accent, broek: mix(P.westerlingen.hoofd, P.stad.hoofd, 0.5), haar: P.stad.hoofd, armband: null, knot: true, poetst: false };
 const DANNY: Kleding = { bloes: mix(P.jubileum.hoofd, P.stad.basis, 0.15), broek: mix(P.stad.hoofd, P.westerlingen.basis, 0.4), haar: mix(P.stad.hoofd, P.familie.basis, 0.4), armband: null, knot: false, poetst: false };
-const KLEDING: Record<string, Kleding> = { hanh: HANH, wachter: WACHTER, thanh: THANH, ti: TI, tung: TUNG, agent: AGENT, mark: MARK, jodie: JODIE, danny: DANNY };
+/** Kapitein Bảo bij de bia hơi (16.1): olijfgroen als zijn mannen, maar donkerder en met een pet met goud. */
+const BAO: Kleding = { bloes: mix(P.nieuwGeld.basis, P.stad.basis, 0.2), broek: mix(P.nieuwGeld.basis, P.stad.basis, 0.5), haar: STAD.haar, armband: P.macht.accent, knot: false, poetst: false, pet: mix(P.nieuwGeld.basis, P.stad.basis, 0.1) };
+const KLEDING: Record<string, Kleding> = { bao: BAO, hanh: HANH, wachter: WACHTER, thanh: THANH, ti: TI, tung: TUNG, agent: AGENT, mark: MARK, jodie: JODIE, danny: DANNY };
 const CONTOUR = P.westerlingen.hoofd;
 /** Naam boven het hoofd (1.7), in het lettertype van de interface. */
 const NAAM_STIJL: CSSProperties = {
@@ -132,6 +135,8 @@ function Figuur({ p, k: HANH }: { p: Persoon; k: Kleding }) {
 
 /** Personages met een naam (7.1). Elk is uniek, dus geen instancing. `layout` alleen om te hertekenen. */
 export function Personen(_: { layout: Layout }) {
+  // Opnieuw tekenen als er iemand bijkomt of weggaat (Bảo bij de bia hơi, 16.1)
+  useGameValue(() => npc.personen.map((p) => p.id).join(','));
   return (
     <>
       {npc.personen.map((p) => (KLEDING[p.id] ? <Figuur key={p.id} p={p} k={KLEDING[p.id]} /> : null))}
