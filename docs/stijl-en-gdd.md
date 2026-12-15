@@ -207,6 +207,7 @@ De modules worden uitgeschreven in de volgorde waarin ze gebouwd worden. Een hoo
 | 14 | Opslaan, menu's en sprongmenu | 4. Maand mei | – | Goedgekeurd |
 | 15 | De opening (Scène 1) | 4. Maand mei | 2, 3 | Gebouwd (12 dec. 2026) |
 | 16 | Agenten op straat | Tussen 4 en 5 | 2, 4 | Gebouwd (13 dec. 2026) |
+| 17 | Juni: Het lege bed en de koerier | 5. Maand juni | 1, 2, 3 | Voorstel (15 dec. 2026) |
 
 **Vast sjabloon per module:** doel en pijler · ontwerp (hoe het speelt) · stijl (hoe het eruitziet en klinkt) · klaar als (wat je op je telefoon moet kunnen zien of doen) · bouwopdracht voor Claude Code.
 
@@ -1666,6 +1667,132 @@ Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik m
 | 11 | Rep | Rep −1 bij inbeslagname; de bestaande Rep −1 (hoofdstuk 5) blijft daarnaast |
 | 12 | Controlepost | Alleen als opstelling en proef; de kosten staan in de missie (juni) |
 
+## 17. Juni: Het lege bed en de koerier
+
+> **Voorstel (15 dec. 2026)**, ter goedkeuring. Begin van mijlpaal 5 (juni). Gebaseerd op de verhaalbijbel: Juni 2010 (*Het lege bed*, *IJsthee met Bảo*, *Koerier medicijnen*, *Thanhs eerste les*, de maandafsluiting en de balans), Locaties (ziekenhuiscircuit, de markt), Scène 1 (de tussenpersoon) en Productieoverzicht. Juni is groot; dit hoofdstuk bouwt de draad van Cò Lực en de medicijnen, die de maand opent en sluit. *De fotograaf* (zakkenrollen) en *Danny in een ruzie* (de nachtmarkt) volgen in hoofdstuk 18. Wat de verhaalbijbel openlaat (de plek op onze kaart, getallen, hoe het in beeld komt) staat als voorstel in 17.5.
+
+**Doel:** de maand waarin Đức leert dat iedereen iets te verbergen heeft (morele trede: chantage). De speler volgt iemand door de regen, ziet wat hij niet had mogen zien, en moet kiezen of hij dat gebruikt, terwijl de prijs ervan in de gang naast zijn vader ligt. Daarna rijdt hij dezelfde medicijnen zelf rond voor Bảo, langs een controlepost. **Pijlers:** 1 (gezien worden: volgen, de controlepost), 2 (niets is gratis: kopen, chanteren of niets doen; de envelop of de dozen), 3 (de tekens: wie betaalt de ijsthee, waar ligt Thanh). **Mijlpaal:** 5 (juni).
+
+### 17.1 Ontwerp
+
+**Volgorde van de maand** (zoals de verhaalbijbel): de kernmissie opent juni en biedt zich vanzelf aan op de eerste ochtend. Het theemoment met Bảo volgt direct erna (verplicht, middag) en biedt de koerierklus aan. De koerierklus is vrij te kiezen binnen de maand. Het ziekenhuisbezoek sluit de maand af. De mei-missies verdwijnen; de proefmissie blijft in het testpaneel.
+
+**Kaart: twee nieuwe plekken op Hàng Bạc** (de verhaalbijbel plaatst ze elders; onze kaart heeft alleen Hàng Bạc):
+- **De apotheek "achter de markt":** aan het westeinde, in de monding van Hàng Bồ (zuidkant), schuin tegenover het kraampje van Cô Lan, waar de markt begint. Een smalle winkel met een groen kruis uit dozen boven de deur, een glazen toonbank (een lichte doos) en tl-licht. Plek `apotheek`.
+- **De achtersteeg (ngõ):** onze zijstraten zijn doodlopende stompjes van 24 m; een omweg bestaat nog niet. Nieuw: een steeg van ±2 m breed achter de zuidrij panden, van Đinh Liệt naar een nieuw steegje dat bij s ≈ 95 op Hàng Bạc uitkomt (±55 m). Omdat de zuidpanden opengewerkt zijn (cutaway), is de steeg van boven goed te zien. Er staat van alles: een waslijn, een familie die kookt, krukjes, een scooter tegen de muur. Bij zware regen staat ze onder water: een trage zone (te voet en op de scooter), plassen en een waterlaag zoals in juli. Geen verkeer, geen agenten.
+
+**K · Het lege bed** (kernmissie, `lege_bed`, ±12–15 min). Stappen:
+
+1. **De gang** (dag, bedbeeld `gang`): Thanh op een brancard; het bed bij het raam is "verhuurd". Cò Lực komt erbij (hij heet nu zo, met gezicht): *"A bed isn't a house, em. It's a rent. And the rent went up."* De prijs is verdubbeld. Ông Toàn ligt in het bed bij het raam, nog niet herkenbaar.
+2. **Wachten op de nacht** (`wacht` tot 21:00): Đức is vrij; het notitieboek zegt waar en wanneer (de oostkant van Hàng Bạc, waar Lực uit de richting van het ziekenhuis komt).
+3. **Volgen** (`volg`, 's nachts, regen): eerst te voet door de straat (zoals 10.1: omkijken om de 6–10 s, kwijt op 25 m of 6 s achter gevels), dan stapt Lực op zijn scooter. Đức moet zijn eigen scooter pakken (hij staat in de buurt) of er een nemen, en rijdt hem achterna tot het westeinde. Op de scooter kijkt Lực in zijn spiegel: om de 8–12 s, 1 s lang, een smallere kegel naar achter; kwijt op 40 m of 6 s uit zicht. In de regen is zijn bereik korter, en claxonneren valt niet op (10.1).
+4. **De apotheek** (`ga` tot binnen 12 m van de apotheek, dan een korte scène zonder tekstvak): Lực draagt dozen naar binnen; de apotheker telt. Đức ziet het (Ink-variabele `luc_gezien`).
+5. **De binnenplaats** (de volgende ochtend; een nieuwe tafelplek `binnenplaats`: staand, regen, families die rijst koken, een frangipaniboom, natte scooters): de confrontatie, met de keuzes uit de verhaalbijbel:
+
+| Keuze | Wanneer | Gevolg | Meters |
+| --- | --- | --- | --- |
+| Chanteren met wat hij zag | Alleen met `luc_gezien` | *"The pharmacy behind the market. Does the hospital know where its medicine goes?"* / lange stilte / *"What do you want?"*. Thanh krijgt het bed; Ông Toàn ligt in de gang | Th +2, Bu −1, Ag +1 |
+| Het bed opnieuw kopen | Geld 3 of meer | Geen vijand, wel een lege tas | Th +1, Geld −3 |
+| Niets doen | Altijd | Thanh blijft in de gang; Ông Toàn houdt zijn bed | Geen |
+
+6. **Ông Toàn** (alleen bij chantage of kopen; bedbeeld `raam`): Đức ziet wie het bed moest afstaan. *"Little Đức. Are you here for your father too? Go on. I'm fine here."*
+
+Raakt Đức Lực kwijt bij het volgen, dan mislukt de missie niet: ze gaat door naar de binnenplaats, zonder de chantage (de verhaalbijbel: "alleen kopen of niets doen blijft over"). De uitkomst onthoudt Ink (`VAR juni_bed` = `chantage`, `gekocht` of `niets`) voor het ziekenhuisbezoek en later.
+
+**Thee · IJsthee met Bảo** (verplicht theemoment, `ijsthee`, ±3–4 min): na de kernmissie, 's middags. Bảo in burgerkleren (dezelfde figuur als bij de bia hơi) op een laag plastic krukje aan een trà đá-stalletje onder een afdak, aan de oostkant bij Mã Mây. Een nieuwe tafelplek `trada`: laag tafeltje, glazen ijsthee met ijsblokjes, een plastic kan, het afdak met een gordijn van regen. Het theesignaal uit de verhaalbijbel: vertrouwt Bảo Đức (NG 4 of meer), dan betaalt hij; anders laat hij het bonnetje bij Đức liggen (een papiertje op het tafeltje, het voorwerp van de laatste keuze). De drie keuzes over de schuldenboekjes van Bà Hạnh:
+
+| Keuze | Gevolg | Meters |
+| --- | --- | --- |
+| *"Behind the altar."* (kleine informatie) | Bảo glimlacht en betaalt | NG +2, OG −1, Ag +1 |
+| *"I don't know, anh."* (zwijgen) | Bảo laat het bonnetje liggen | NG −1 |
+| Valse informatie | Bảo noteert het; als hij het nagaat, weet hij het | NG +1, Ag +2 |
+
+Bij het weggaan: *"Tomorrow there'll be boxes waiting at Lâm's. Ride carefully. It's raining."* Dat biedt de koerierklus aan.
+
+**NG · Koerier medicijnen** (factieklus, `koerier`, ±6–8 min): 's avonds (19:00–23:00), altijd in zware regen (de missie zet de bui voor haar duur, voorstel). Stappen:
+
+1. **Bij Lâm** (bar, Tạ Hiện): *"Four boxes. Four. Not three, not five. Bảo counts."* Vier dozen onder een regenzeil op de scooter (`lading`).
+2. **Naar de apotheek** met een **controlepost** op Hàng Bạc bij s ≈ 120, tussen de bar en het westeinde (hoofdstuk 16, stap 5). Twee wegen: erdoor (snel; de post houdt iedereen met lading aan) of door de achtersteeg (Đinh Liệt in, de ngõ door, bij s ≈ 95 terug: langer, traag door het water, de dozen kunnen nat worden).
+3. **Een droge plek** (onder het afdak halverwege de steeg, of de luifel van de apotheek als hij erdoor reed): Đức ziet dat het merk op de dozen hetzelfde is als dat van Thanhs medicijnen. Hier de keuze: alles leveren, of een doos afromen voor Thanh.
+4. **De apotheek**: Cò Lực komt net naar buiten. De apotheker telt en kijkt naar Đức: *"You're the bia hơi man's son? Your father takes these too, right?"*
+
+| Keuze | Gevolg | Meters |
+| --- | --- | --- |
+| Alles leveren | Schoon werk | NG +2, Geld +2 |
+| Een doos afromen voor Thanh | Lâm telt drie; Đức zegt dat er één nat werd (door de steeg geloofwaardiger: zie 17.5) | NG +1, Th +1, Ag +1 |
+| Overslaan (de maand voorbij zonder de klus) | Bảo belt niet, en dat is erger | Geen |
+
+**Aan de controlepost** (`bij.aangehouden` → `koerier_post`, in plaats van de gewone aanhouding): *"Stop there. What's in the boxes?"* Een envelop schuiven (Geld −2, de rit gaat door) of de dozen afgeven (NG −2, de missie mislukt). De naam van Bảo noemen kan hier niet: het zijn zijn dozen. Zonder genoeg Geld blijft alleen afgeven.
+
+**Ziekenhuis · Thanhs eerste les** (verplicht bezoek, `zh_juni`, ±4–5 min, de laatste dag zoals in mei): het bedbeeld volgt de uitkomst van de kernmissie. Chantage: Thanh bij het raam, Ông Toàn op een brancard in de gang (door de open deur te zien); Thanh weet hoe zijn zoon aan het bed kwam: *"You found a file. I never wanted to teach you that. Now Toàn is lying there."* Gekocht: Thanh bij het raam, zonder Toàn. Niets: Thanh in de gang: *"You didn't find a file. Good. Then you're not like them yet."* Dan de envelop voor de arts (2 Geld, Th +1, zoals in mei), de les (*"Everyone has a file, con. The doctor, the heron, the officer. Find theirs before they find yours."*), de keuze *luisteren en doorvragen* (Ag −1) of *"I'm not you."* (geen meter), en Bói Kiều: Thanh geeft het boek, en **Đức leest voor** (`# boek: open, duc`). Daarna het maandscherm.
+
+**De maandafsluiting** van juni staat al in `maand.ts` (hoofdstuk 9: vertrouwen voedt de inzetten vanaf juni); dit hoofdstuk controleert haar tegen de tabel van de verhaalbijbel en speelt de balanstest voor juni mee.
+
+**Personages:**
+- **Cò Lực** (`luc`): in de opening nog *Middleman* met silhouet; vanaf juni zijn naam en een getekend portret (2.1): lang en mager, de nek iets naar voren (de reiger), gekreukt lichtblauw overhemd, een plastic map onder de arm, een nepgouden horloge. Op straat dezelfde figuur. De drie uitdrukkingen: geduldig, schouderophalen, de lange stilte.
+- **Ông Toàn** (`toan`): oude man, dun wit haar, een gestreept pyjamajasje van het ziekenhuis. Eén portret. In het bedbeeld als tweede patiënt (bed of brancard).
+- **De apotheker** (`apotheker`): vrouw van middelbare leeftijd, witte stofjas over gewone kleren, leesbril aan een koord. Eén portret.
+
+**Wat Ink krijgt:** `ink/lege_bed.ink`, `ink/ijsthee.ink`, `ink/koerier.ink`, en `zh_juni` in `ink/ziekenhuis.ink`. Variabelen `luc_gezien`, `juni_bed`, `koerier_afgeroomd` (voor juli: "zijn alle doosjes echt?"). Geen nieuwe Ink-functies nodig, behalve `lading()` (heeft Đức de dozen nog) voor de controle.
+
+### 17.2 Stijl
+
+- **Juni is nat.** De moessonbuien uit 6.1 (juni: groot) staan al in het weerplan; de koerier en de nacht van het volgen spelen in zware regen. Plassen en het natte wegdek dragen de stemming; geen nieuwe effecten behalve de overstroomde steeg (de waterlaag uit juli, alleen in de ngõ).
+- **De apotheek** is het enige felle licht aan het westeinde 's nachts: tl-wit (`ziekenhuis.hoofd`-familie, gemengd), het groene kruis zacht gloeiend (de gloed uit 6.3). Zo vindt de speler haar terug in de koerierklus.
+- **De achtersteeg** is donker en vol: geen lampen behalve een peertje boven een deur, glimmend water, de waslijn. Smal genoeg dat de scooter er traag doorheen moet.
+- **De binnenplaats** (tafelplek): grijs ochtendlicht, regen die van een afdak loopt, een rij brancards tegen de muur, een pan rijst op een gasbrander. De camera staat op ooghoogte tussen Đức en Lực.
+- **Het trà đá-stalletje:** blauwe plastic krukjes (de krukjes van de stoep, lager), glazen met lichtbruine thee en witte ijsblokjes (dozen), een groene kan. Het bonnetje is een klein wit vlak.
+- **Lực volgen:** zijn kegel zie je alleen als hij omkijkt (zoals 10.4 stap 6). Op de scooter is zijn kegel smaller en wijst naar achter (de spiegel).
+- **Geluid:** regen op het afdak (tafelplek), het tl-zoemen van de apotheek, het geplons van de scooter in de steeg (tijdelijke WebAudio-klanken).
+
+### 17.3 Klaar als
+
+- [ ] Na het maandscherm van juni begint op de eerste ochtend *The empty bed*: Thanh ligt op een brancard in de gang, Cò Lực heeft nu een naam en een gezicht.
+- [ ] 's Nachts volg je Lực te voet en dan op de scooter door de regen; te dichtbij kijkt hij om, te ver raak je hem kwijt. Bij de apotheek zie je hem dozen binnendragen.
+- [ ] Op de binnenplaats kun je chanteren (alleen als je hem niet kwijtraakte), het bed kopen (met genoeg geld) of niets doen; bij chanteren en kopen zie je daarna Ông Toàn.
+- [ ] 's Middags zit Bảo aan de ijsthee; wie betaalt verraadt zijn vertrouwen. Hij biedt de koerierklus aan.
+- [ ] De koerierklus: vier dozen bij Lâm, een controlepost op Hàng Bạc, en een overstroomde achtersteeg als omweg. Aan de post kost het een envelop of de dozen. Bij een droge plek kun je een doos afromen.
+- [ ] Het ziekenhuisbezoek van juni volgt wat je deed (raam of gang, Ông Toàn in de gang of niet); Đức leest zelf het vers voor.
+- [ ] Het sprongmenu kan naar het begin van juni en naar elke stap van deze missies.
+- [ ] De controle speelt elk pad; de balanstest voor mei en juni slaagt.
+- [ ] 30 beelden per seconde op je iPhone in de regen, ook in de steeg.
+
+### 17.4 Bouwopdracht voor Claude Code
+
+```text
+Hoofdstuk 17 (Juni: Het lege bed en de koerier). Lees hoofdstuk 17 in docs/stijl-en-gdd.md, plus 10.1, 11.1, 13.1 en 16.1.
+
+Opdracht:
+1. De kaart: de achtersteeg (ngõ) achter de zuidrij van Hàng Bạc, van Đinh Liệt naar een nieuw steegje bij s ≈ 95 (botsing, grond, muren, aankleding, trage zone en waterlaag bij zware regen), en de apotheek in de monding van Hàng Bồ (gevel, groen kruis, licht). Plekken apotheek, trada, ngo. Tests (determinisme, de steeg is begaanbaar van eind tot eind).
+2. De gezichten: personages luc, toan, apotheker (portretten, figuren op straat); het bedbeeld met een tweede patiënt (Ông Toàn in bed of op een brancard in de gang); de tafelplek binnenplaats.
+3. Volgen op de scooter: volgen.ts krijgt een rijfase (Lực stapt op, rijdt mee in het verkeer, spiegel om de 8–12 s, kwijt op 40 m of 6 s), en een volgstap kan na kwijt doorgaan met een eigen knoop. Tests.
+4. De kernmissie lege_bed (missies.ts, ink/lege_bed.ink): gang, wachten, volgen, apotheek, binnenplaats, Ông Toàn; VAR luc_gezien, juni_bed. Juni biedt haar vanzelf aan.
+5. IJsthee met Bảo: tafelplek trada (glazen, ijs, kan, afdak), drinken uit een glas, het bonnetje als voorwerp; ink/ijsthee.ink; biedt koerier aan.
+6. Koerier medicijnen: lading, controlepost met eigen knoop koerier_post, de bui voor de duur van de missie, de droge plek met de keuze, de apotheek; ink/koerier.ink; deadline zonder meters.
+7. Het ziekenhuis van juni (zh_juni: plek volgt juni_bed, Đức leest voor), de maandafsluiting van juni nagekeken, het sprongmenu voor juni, de controle en de balanstest voor juni.
+
+Werk in kleine stappen. Na elke stap: publiceer, geef me de link en zeg wat ik moet controleren.
+```
+
+### 17.5 Voorstellen (ter goedkeuring)
+
+| Nr | Onderwerp | Voorstel |
+| --- | --- | --- |
+| 1 | Omvang | Dit hoofdstuk: kernmissie, ijsthee, koerier, ziekenhuis van juni. *De fotograaf* en *Danny* in hoofdstuk 18 |
+| 2 | De apotheek | Aan het westeinde in de monding van Hàng Bồ, tegenover Cô Lan, waar de markt begint |
+| 3 | De achtersteeg | Een ngõ van ±55 m achter de zuidrij, van Đinh Liệt naar een nieuw steegje bij s ≈ 95; onder water bij zware regen (trage zone: te voet × 0,6, op de scooter × 0,4) |
+| 4 | De controlepost | Op Hàng Bạc bij s ≈ 120, tussen de bar en de apotheek; alleen tijdens de koerierklus |
+| 5 | Het ziekenhuis | Nog steeds geen lopend ziekenhuis: de gang en het raam zijn het bedbeeld, de binnenplaats is een tafelplek. Lực "komt uit het ziekenhuis" aan de oostkant van Hàng Bạc |
+| 6 | Volgen op de scooter | Spiegel om de 8–12 s, 1 s lang, kegel 50° en 10 m naar achter; kwijt op 40 m of 6 s uit zicht; Lực rijdt 7 m/s |
+| 7 | Kwijt bij het volgen | Geen mislukking: door naar de binnenplaats zonder chantage |
+| 8 | Bed kopen | Alleen te kiezen met 3 Geld of meer |
+| 9 | De bui | De koerierklus zet zware regen voor haar duur; de nacht van het volgen regent altijd |
+| 10 | Afromen | Alleen bij de droge plek; wie door de steeg reed, zegt "one got wet" geloofwaardig (geen meter), wie door de post reed krijgt van Lâm een blik (Ag +1 extra) |
+| 11 | Aan de post | Envelop Geld −2 en door, of de dozen kwijt (NG −2, mislukt); de naam van Bảo kan hier niet |
+| 12 | Overslaan | Deadline aan het einde van de maand: één zin van Lâm (*"Bảo didn't call. That's worse."*), geen meters |
+| 13 | Bảo's plek | Een trà đá-stalletje bij Mã Mây, 's middags (13:00–18:00) |
+| 14 | Lực en Toàn | Lực krijgt een getekend portret met drie uitdrukkingen (de *Middleman* in de opening houdt zijn silhouet); Toàn en de apotheker elk één |
+
 ## Afwijkingen en aanvullingen op de verhaalbijbel
 
 De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toevoegt, staat het hier; bij een tegenstrijdigheid geldt voor dit project deze lijst.
@@ -1685,6 +1812,7 @@ De verhaalbijbel blijft ongewijzigd. Waar dit project ervan afwijkt of iets toev
 | Agenten op straat | Agenten alleen als personages in het verhaal (kapitein Bảo) | Ook een licht straatsysteem: agenten die wangedrag zien, fluiten en kort achtervolgen; ontsnappen of een envelop betalen | Open beslissingen |
 | De opening (Scène 1) | Zes beats op zes plekken, Vietnamezen onderling in het Vietnamees (ondertiteld) | Over de testplekken heen (meer, spoorsteeg, Hàng Bạc, bedbeeld, kantoorset), met herladen achter zwart; alles in het Engels behalve het vers van de koude opening; de tussenpersoon heet *Middleman* tot juni; de bar van Bảo aan Tạ Hiện | 15 |
 | Opening: gevolgen | Alleen de fooi (Th) en Bảo onthoudt een weigering | Ook: de toeristen laten staan kost Rep −1; de fooi bestaat alleen als Đức de tour afmaakt (voorstel) | 15 |
+| Juni: de apotheek en de omweg | De apotheek achter de markt; de koerier kiest tussen de controlepost en de steegjes | De apotheek aan het westeinde van Hàng Bạc (monding Hàng Bồ); de omweg is een nieuwe achtersteeg (ngõ) achter de zuidrij; het ziekenhuis blijft bedbeeld en tafelplek (binnenplaats) | 17 |
 | Zijmissies | Geen; alleen kernmissies en factie- en toeristenklussen | Extra gidstours, koerierritten, buurtverhalen, verkennen en verzamelen, om de 3 speldagen per maand te vullen | Open beslissingen |
 
 ## Open beslissingen
