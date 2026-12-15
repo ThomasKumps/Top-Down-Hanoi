@@ -10,7 +10,7 @@ import { AlleyProps } from './AlleyProps';
 import { EchteLichten, Glow } from './Glow';
 import { nepLicht, sleutelLichten } from './glow';
 import { weerspiegelingen } from './rain';
-import { Plassen, Regen, Water } from './Rain';
+import { NgoWater, Plassen, Regen, Water } from './Rain';
 import { tuning } from '../core/tuning';
 import { DRUPPELS_LAAG, type Kwaliteit } from '../core/quality';
 import { spandoeken } from './jubilee';
@@ -44,6 +44,7 @@ export function World({ layout, settings, kwaliteit = 'hoog' }: { layout: Layout
       <Regen kwaliteit={kwaliteit === 'laag' ? DRUPPELS_LAAG : 1} />
       <Plassen layout={layout} />
       <Water street={layout.street} />
+      <NgoWater street={layout.street} />
       {/* Laag: geen gloed en geen weerspiegelingen (6.1) */}
       {kwaliteit === 'hoog' && <Glow gloed={neplicht.gloed} vlekken={neplicht.vlekken} spiegels={spiegels} tijd={settings.tijd} />}
       <EchteLichten kandidaten={neplicht.kandidaten} extra={layout.street.def.soort === 'spoor' ? 1 : 0} tijd={settings.tijd} />

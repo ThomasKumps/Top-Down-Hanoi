@@ -25,6 +25,8 @@ export const BIA = { zijstraat: 'Đinh Liệt', naast: -3 }; // de westhoek van 
 export const HOTEL = { zijstraat: 'Mã Mây', naast: -5 }; // westkant van Mã Mây (de backpackersbuurt)
 /** Cô Lan (OG, mei): haar chè-kraampje aan het westeinde, waar de nachtmarkt van Hàng Đào begint (voorstel). */
 export const COLAN = { zijstraat: 'Hàng Đào / Hàng Ngang', naast: 6 };
+/** Juni (17.1): het trà đá-stalletje van Bảo, aan de oostkant van Mã Mây (voorstel 17.5 nr. 13). */
+export const TRADA = { zijstraat: 'Mã Mây', naast: 4 };
 /** Het bún chả-stalletje: het eetplekje het dichtst bij dit deel van de weg van het hotel naar de bar. */
 export const STAL_TUSSEN = 0.55;
 /** Zo ver van bar en hotel moet het stalletje minstens liggen (m). */
@@ -95,6 +97,12 @@ export function missiePlekken(layout: Pick<Layout, 'street' | 'sidewalk' | 'keys
   zet('bar', "Lâm's karaoke bar", BAR, deurBij);
   zet('bia', 'Bia hơi corner', BIA, stoepBij);
   zet('colan', "Cô Lan's chè stall", COLAN, stoepBij);
+  // Juni (17.1): het stalletje van Bảo en het midden van de achtersteeg
+  zet('trada', 'Iced tea stall', TRADA, stoepBij);
+  for (const n of st.def.stegen ?? []) {
+    const [x, z] = st.pointAt((n.s0 + n.s1) / 2, n.side * (st.frontage + n.diepte));
+    if (vrij(x, z)) uit.ngo = { x, z, naam: 'The back alley' };
+  }
   const { hotel, bar } = uit;
   if (hotel && bar) {
     const mid = { x: bar.x + (hotel.x - bar.x) * STAL_TUSSEN, z: bar.z + (hotel.z - bar.z) * STAL_TUSSEN };

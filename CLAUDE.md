@@ -35,7 +35,7 @@ src/
                              Botsing: `opBrugOfEiland` (meer.ts) maakt brug en eiland begaanbaar
              facades.ts      gevelgenerator: percelen → onderdelen (tabel 3.1)
              sidewalk.ts     scooters, krukjes, kraampjes, palen, draden, lampionsnoeren
-             keyBuildings.ts sleutelpanden (zilverwinkel, familiehuis); generator laat hun perceel vrij
+             keyBuildings.ts sleutelpanden (zilverwinkel, familiehuis, apotheek); generator laat hun perceel vrij
              zones.ts        invloedszones van facties (accentkleur alleen daar)
              parts.ts        Inst-type, PART_STYLE (één InstancedMesh per soort), wiskunde
              generate.ts     generateLayout(def, seed) → buildParts(layout, settings)
@@ -50,6 +50,9 @@ src/
              rain.ts + Rain.tsx  regenstrepen (vertex-shader), plassen, nat wegdek, weerspiegelingen, waterlaag (juli, `laag`)
              jubilee.ts      jubileumversiering 0–5 (spandoeken, lampjes, bloemstukken, vlaggetjes); Banners.tsx
                              (tekst in Be Vietnam Pro), Fireworks.tsx (vuurwerk op niveau 5 bij nacht)
+             ngo.ts          achtersteeg (17.1): `NGO` achter de zuidrij van Hàng Bạc (`StreetDef.stegen`, `Gap.diepte`), ondiepere
+                             panden ervoor (`maxDiepte`), botsing `inSteeg`/`Colliders.inNgo`, muur + schuurtjes + aankleding,
+                             water bij zware regen (`ngoPeil`, `ngoRem` in sim.ts; `NgoWater` in Rain.tsx)
              eindpanden.ts   panden die kruispunten en zijstraten zichtbaar afsluiten (waar de botsing ligt)
              cutaway.ts      shader-patch: opengewerkte zuidgevels + doorkijkgat rond de speler
   core/tuning.ts  afstelbare waarden uit H4 (snelheden, camera); live via het testpaneel

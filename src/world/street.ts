@@ -16,7 +16,16 @@ export type Gap = {
   name?: string;
   /** Verkeer: rijden scooters hier de straat in, eruit, beide, of niet (steeg). */
   verkeer?: 'in' | 'uit' | 'beide';
+  /** Hoe ver je erin kunt (m vanaf de gevellijn); standaard ZIJSTRAAT_DIEPTE (collision.ts). Een steegje naar een achtersteeg. */
+  diepte?: number;
 };
+
+/**
+ * Een achtersteeg (ngõ, 17.1): een smalle gang achter een rij panden, evenwijdig aan de straat, van
+ * s0 tot s1 aan kant `side`. `diepte` = afstand van de gevellijn tot het midden van de steeg.
+ * De panden ervoor worden ondieper; begaanbaar via de zijstraten die haar raken.
+ */
+export type Achtersteeg = { naam: string; side: Side; s0: number; s1: number; diepte: number; breedte: number };
 
 export type StreetDef = {
   id: string;
@@ -39,6 +48,8 @@ export type StreetDef = {
   startS?: number;
   /** Een van de laagste straten: loopt in juli onder water bij zware regen (6.1). */
   laag?: boolean;
+  /** Achtersteegjes (ngõ) achter de panden (17.1). */
+  stegen?: readonly Achtersteeg[];
 };
 
 export type Ring = readonly (readonly [number, number])[];

@@ -557,6 +557,7 @@ function InkSectie({ settings, layout }: { settings: WorldSettings; layout: Layo
       <ZichtSectie layout={layout} />
       <AgentSectie layout={layout} />
       <MissieSectie layout={layout} />
+      {layout.street.def.id === 'hangBac' && <JuniSectie layout={layout} />}
     </div>
   );
 }
@@ -777,6 +778,35 @@ function MissieSectie({ layout }: { layout: Layout }) {
         </button>
       </div>
       <div style={{ fontSize: 11 }}>{info}</div>
+    </div>
+  );
+}
+
+/** Juni (hoofdstuk 17): naar de nieuwe plekken, met de eigen scooter ernaast. */
+function JuniSectie({ layout }: { layout: Layout }) {
+  const k = { ...knop, height: 26, fontSize: 12, flex: 1, minWidth: 0, padding: '0 4px' };
+  const naar = (id: string) => {
+    if (game.mode !== 'lopen') return;
+    const col = buildColliders(layout);
+    const p = missiePlekken(layout, (x, z) => !col.clampToWalkable(x, z, 0.3).moved)[id];
+    if (!p) return;
+    game.duc.x = p.x;
+    game.duc.z = p.z;
+    if (!game.eigen) {
+      const q = col.resolve(p.x + 1.2, p.z, 0.45);
+      game.scooter.x = q.x;
+      game.scooter.z = q.z;
+      game.scooter.speed = 0;
+    }
+  };
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px solid rgba(243,238,226,0.2)', paddingTop: 6 }}>
+      <div style={{ ...rij, fontWeight: 600 }}>Juni (17)</div>
+      <div style={rij}>
+        <button style={k} onClick={() => naar('ngo')}>To alley</button>
+        <button style={k} onClick={() => naar('apotheek')}>To pharmacy</button>
+        <button style={k} onClick={() => naar('trada')}>To tea stall</button>
+      </div>
     </div>
   );
 }

@@ -93,6 +93,10 @@ export function sleutelLichten(street: Street, keys: readonly KeyBuilding[]): Ka
     if (k.id === 'zilverwinkel') {
       const [x, y, z] = f.world(0, 2, 1.5);
       out.push({ x, y, z, c: PALETTE.familie.hoofd, sterkte: 6, bereik: 7 });
+    } else if (k.id === 'apotheek') {
+      // Tl-wit uit de winkel: het felste licht aan het westeinde 's nachts (17.2)
+      const [x, y, z] = f.world(0, 2.2, 1.4);
+      out.push({ x, y, z, c: mix(PALETTE.ziekenhuis.accent, PALETTE.ziekenhuis.hoofd, 0.35), sterkte: 6, bereik: 7 });
     } else if (k.id === 'familiehuis') {
       const [x, y, z] = f.world(0.2, 1.7, 1.2);
       out.push({ x, y, z, c: mix(PALETTE.familie.hoofd, PALETTE.westerlingen.hoofd, 0.35), sterkte: 4, bereik: 6 });

@@ -11,6 +11,7 @@
  * Lengte: 325,5 m. De zijstraten komen uit dezelfde download (gedeelde knopen).
  */
 import type { StreetDef } from './street';
+import { NGO, steegjeNaarNgo } from './ngo';
 
 export const OSM_OORSPRONG = { lat: 21.0339399, lon: 105.8521753 } as const;
 
@@ -43,5 +44,8 @@ export const HANG_BAC: StreetDef = {
     { side: -1, s: 144.6, width: 7, name: 'Đinh Liệt', verkeer: 'uit' }, // OSM: eenrichting naar het zuiden
     { side: 1, s: 212.6, width: 2.5, name: 'steeg' },
     { side: 1, s: 285.1, width: 7, name: 'Mã Mây', verkeer: 'in' }, // OSM: eenrichting naar het zuiden
+    // Niet uit OSM (17.1): het steegje naar de achtersteeg achter de zuidrij
+    steegjeNaarNgo(NGO),
   ],
+  stegen: [NGO],
 };

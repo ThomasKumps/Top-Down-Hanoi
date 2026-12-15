@@ -55,7 +55,8 @@ export function eindpanden(street: Street, openingen: readonly Opening[], seed: 
     if (aanEinde && (west || oost)) {
       // De dwarsstraat: een pand aan het einde van elke arm
       out.push({ x, z, yaw, w: w + 2, diepte: EIND_DIEPTE, floors, color });
-    } else if (!aanEinde) {
+    } else if (!aanEinde && !o.diepte) {
+      // (een steegje naar een achtersteeg wordt afgesloten door haar muur en schuurtjes, ngo.ts)
       out.push({ x, z, yaw, w, diepte: EIND_DIEPTE, floors, color });
     }
   }

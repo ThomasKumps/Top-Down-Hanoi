@@ -44,6 +44,23 @@ export const SLEUTELPANDEN: readonly KeyBuilding[] = [
     vrijeStoep: true,
   },
   {
+    // De apotheek "achter de markt" (17.1): aan het westeinde, waar de markt van Hàng Đào begint. Aan de
+    // noordkant (voorstel, afwijking van 17.5 nr. 2): de gevel en haar tl-licht kijken naar de camera.
+    id: 'apotheek',
+    naam: 'Apotheek achter de markt',
+    naamEn: 'The pharmacy',
+    straat: 'hangBac',
+    side: 1,
+    s0: 15,
+    width: 4.2,
+    depth: 16,
+    floors: 3,
+    wereld: 'ziekenhuis',
+    bord: 'NHÀ THUỐC',
+    bordVerticaal: 'THUỐC',
+    vrijeStoep: true,
+  },
+  {
     // Het familiehuis aan het spoor (3.1): beneden de bia hơi van Thanh, boven wonen ze.
     id: 'familiehuis',
     naam: 'Familiehuis (bia hơi van Thanh)',

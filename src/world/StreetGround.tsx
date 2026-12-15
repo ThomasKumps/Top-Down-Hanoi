@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { STAD } from '../core/palette';
 import type { Street } from './street';
 import type { Opening } from './collision';
+import { KLEUR as NGO_KLEUR, steegRanden } from './ngo';
 
 /** Strook langs de straatlijn tussen zijdelingse afstanden d0 en d1, op hoogte y. */
 export function ribbon(street: Street, d0: number, d1: number, y: number, s0 = -6, s1 = street.length + 6): THREE.BufferGeometry {
@@ -84,9 +85,9 @@ export function StreetGround({ street, openingen }: { street: Street; openingen:
   // Zijstraten: korte aanzet van rijweg in de richting van de opening.
   const sideStreets = useMemo(
     () =>
-      street.def.gaps.map((g) => {
+      street.def.gaps.filter((g) => !g.diepte).map((g) => {
         const f = street.frameAt(g.s);
-        const len = 30;
+        const len = g.diepte ?? 30;
         const d = g.side * (street.halfRoad + len / 2);
         return {
           key: `${g.side}:${g.s}`,
@@ -106,11 +107,22 @@ export function StreetGround({ street, openingen }: { street: Street; openingen:
       openingen.map((o) => {
         const sm = (o.s0 + o.s1) / 2;
         const f = street.frameAt(Math.max(0, Math.min(street.length, sm)));
-        const len = 30;
+        const len = o.diepte ? o.diepte + street.frontage - street.halfRoad : 30;
         const d = o.side * (street.halfRoad + len / 2);
-        return { key: `${o.side}:${sm}`, x: f.x + f.nx * d, z: f.z + f.nz * d, rot: Math.atan2(-f.tz, f.tx), w: o.s1 - o.s0, len };
+        return { key: `${o.side}:${sm}`, x: f.x + f.nx * d, z: f.z + f.nz * d, rot: Math.atan2(-f.tz, f.tx), w: o.s1 - o.s0, len, ngo: !!o.diepte };
       }),
     [street, openingen],
+  );
+
+  // Achtersteegjes (17.1): betonvloer tussen de achtergevels en de lage muur
+  const stegen = useMemo(
+    () =>
+      (street.def.stegen ?? []).map((n) => {
+        const { binnen, buiten } = steegRanden(n);
+        const a = n.side * (street.frontage + binnen - 0.3), b = n.side * (street.frontage + buiten + 0.2);
+        return ribbon(street, Math.min(a, b), Math.max(a, b), 0.02, n.s0 - n.breedte / 2, n.s1);
+      }),
+    [street],
   );
 
   const spoor = street.def.soort === 'spoor';
@@ -145,7 +157,12 @@ export function StreetGround({ street, openingen }: { street: Street; openingen:
       {zijStoepen.map((s) => (
         <mesh key={s.key} position={[s.x, 0.005, s.z]} rotation={[-Math.PI / 2, 0, s.rot]} receiveShadow>
           <planeGeometry args={[s.w, s.len]} />
-          <meshStandardMaterial ref={nat} color={spoor ? STAD.steegVloer : STAD.stoep} />
+          <meshStandardMaterial ref={nat} color={s.ngo ? NGO_KLEUR.vloer : spoor ? STAD.steegVloer : STAD.stoep} />
+        </mesh>
+      ))}
+      {stegen.map((g, i) => (
+        <mesh key={`ngo${i}`} geometry={g} receiveShadow>
+          <meshStandardMaterial ref={nat} color={NGO_KLEUR.vloer} roughness={0.9} />
         </mesh>
       ))}
       {sideStreets.map((s) => (

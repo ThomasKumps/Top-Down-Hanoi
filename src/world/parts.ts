@@ -48,6 +48,8 @@ export const PART_STYLE = {
   draad: { geo: 'cyl' },
   paal: { geo: 'cyl', schaduw: true, cut: true },
   lamp: { geo: 'bol', licht: 'nacht', cut: true },
+  // Een kaal peertje boven een deur (de achtersteeg, ngo.ts)
+  peertje: { geo: 'bol', licht: 'nacht', cut: true },
   scooterLijf: { geo: 'box', schaduw: true },
   scooterFront: { geo: 'box' },
   zadel: { geo: 'box' },

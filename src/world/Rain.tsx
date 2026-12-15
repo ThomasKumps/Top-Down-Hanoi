@@ -9,6 +9,7 @@ import type { Layout } from './generate';
 import type { Street } from './street';
 import { ribbon } from './StreetGround';
 import { plasGroei, plassen, WATER_MAX } from './rain';
+import { ngoPeil, steegRanden } from './ngo';
 
 // Voorstel
 /** Zoveel regenstrepen bij de zwaarste bui (hoge kwaliteit). */
@@ -142,5 +143,37 @@ export function Water({ street }: { street: Street }) {
     <mesh ref={ref} geometry={geo} visible={false} renderOrder={1}>
       <meshStandardMaterial color={WATERKLEUR} transparent opacity={0.7} roughness={0.08} metalness={0.2} depthWrite={false} />
     </mesh>
+  );
+}
+
+/** De achtersteeg (17.1) staat bij zware regen onder water, elke maand: ze ligt lager dan de straat. */
+export function NgoWater({ street }: { street: Street }) {
+  const ref = useRef<THREE.Group>(null);
+  const geos = useMemo(
+    () =>
+      (street.def.stegen ?? []).map((n) => {
+        const { binnen, buiten } = steegRanden(n);
+        const a = n.side * (street.frontage + binnen - 0.3), b = n.side * (street.frontage + buiten + 0.1);
+        return ribbon(street, Math.min(a, b), Math.max(a, b), 0, n.s0 - n.breedte / 2, n.s1);
+      }),
+    [street],
+  );
+  useLayoutEffect(() => () => geos.forEach((g) => g.dispose()), [geos]);
+  useFrame(() => {
+    const g = ref.current;
+    if (!g) return;
+    const peil = ngoPeil(game.weer);
+    g.visible = peil > 0.01;
+    g.position.y = 0.02 + peil;
+  });
+  if (!geos.length) return null;
+  return (
+    <group ref={ref} visible={false}>
+      {geos.map((geo, i) => (
+        <mesh key={i} geometry={geo} renderOrder={1}>
+          <meshStandardMaterial color={WATERKLEUR} transparent opacity={0.72} roughness={0.06} metalness={0.25} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
   );
 }

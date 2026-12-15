@@ -6,6 +6,7 @@
  * jubileumniveau. Die instellingen bepalen alleen hoe de trekkingen gebruikt worden. Zo
  * verandert de straat niet van vorm als je in het testpaneel nacht of jubileum aanzet.
  */
+import { maxDiepte } from './ngo';
 import { createRng, type Rng } from '../core/rng';
 import { mix } from '../core/color';
 import { PALETTE, STAD } from '../core/palette';
@@ -152,7 +153,8 @@ function makeParcel(rng: Rng, street: Street, side: Side, s0: number, width: num
     side,
     s0,
     width,
-    depth: rng.range(GEVEL.diepteMin, GEVEL.diepteMax),
+    // Achter een achtersteeg (17.1) ondieper; de trekking gebeurt altijd
+    depth: Math.min(rng.range(GEVEL.diepteMin, GEVEL.diepteMax), maxDiepte(street.def.stegen, side, s0, s0 + width)),
     floors,
     terugwijkend: floors >= 3 && rng.chance(GEVEL.kansTerugwijkend),
     color,

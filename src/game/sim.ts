@@ -2,6 +2,7 @@
  * Simulatie van lopen en rijden (4.1). Pure stapfuncties zonder three.js of React:
  * dezelfde invoer geeft dezelfde uitkomst, en ze zijn in Node te testen.
  */
+import { ngoRem } from '../world/ngo';
 import type { Colliders, Obb } from '../world/collision';
 import { SCOOTER_STRAAL, WIEL_STRAAL } from '../vehicle/scooterModel';
 import type { Tuning } from '../core/tuning';
@@ -31,6 +32,8 @@ export function stepWalk(g: GameState, inp: Input, dt: number, col: Colliders, t
   d.crowded = crowdNear || col.inSlowZone(d.x, d.z);
   let v = (inp.run ? t.rennen : t.wandelen) * Math.min(1, m * 1.25);
   if (d.crowded) v *= t.menigteFactor;
+  // Door het water van de achtersteeg (17.1)
+  if (col.inNgo(d.x, d.z)) v *= ngoRem(g.weer, false);
   d.running = inp.run && m > 0.1;
   if (m > 0.05) {
     const nx = d.x + (inp.mx / m) * v * dt;
@@ -67,7 +70,8 @@ export function stepScooter(g: GameState, inp: Input & { brake: boolean }, dt: n
   const m = Math.hypot(inp.mx, inp.mz);
   const stoep = col.onSidewalk(s.x, s.z);
   const krukjes = crowdNear || col.inSlowZone(s.x, s.z);
-  const top = t.topsnelheid * (stoep ? t.stoepFactor : 1) * (krukjes ? t.menigteFactor : 1);
+  const water = col.inNgo(s.x, s.z) ? ngoRem(g.weer, true) : 1;
+  const top = t.topsnelheid * (stoep ? t.stoepFactor : 1) * (krukjes ? t.menigteFactor : 1) * water;
   const accel = t.topsnelheid / Math.max(0.3, t.optrekTijd);
   const prevYaw = s.yaw;
   const wasSlow = s.speed < 1;

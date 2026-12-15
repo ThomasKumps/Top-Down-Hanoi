@@ -12,11 +12,12 @@ import type { Street } from './street';
 import { curbFrame, STOEP, SCOOTER_HALF } from './sidewalk';
 import { parcelFrame } from './facades';
 import { meerBotsers, opBrugOfEiland, uitHetWater } from './meer';
+import { inSteeg, klemInSteeg, ngoBotsers } from './ngo';
 
 export type Obb = { x: number; z: number; hx: number; hz: number; yaw: number };
 export type Circle = { x: number; z: number; r: number };
 /** Een zijstraatopening zoals ze in beeld staat: van gevel tot gevel (langs s), aan één kant. */
-export type Opening = { side: 1 | -1; s: number; s0: number; s1: number };
+export type Opening = { side: 1 | -1; s: number; s0: number; s1: number; diepte?: number };
 
 /**
  * De werkelijke openingen tussen de panden bij elke zijstraat. De gevelgenerator laat soms meer
@@ -37,7 +38,7 @@ export function zijOpeningen(layout: Pick<Layout, 'street' | 'parcels' | 'keys'>
       if (p.s0 >= g.s) s1 = Math.min(s1, p.s0);
     }
     // Aan de uiteinden van de straat (geen buurpand) blijft de OSM-breedte gelden
-    return { side: g.side, s: g.s, s0: Math.min(a, Number.isFinite(s0) ? s0 : a), s1: Math.max(b, Number.isFinite(s1) ? s1 : b) };
+    return { side: g.side, s: g.s, s0: Math.min(a, Number.isFinite(s0) ? s0 : a), s1: Math.max(b, Number.isFinite(s1) ? s1 : b), diepte: g.diepte };
   });
 }
 
@@ -58,7 +59,7 @@ export class Colliders {
     boxes: Obb[],
     slow: Circle[],
     /** Zijstraatopeningen; standaard de breedte uit de straatdefinitie. */
-    readonly openingen: Opening[] = street.def.gaps.map((g) => ({ side: g.side, s: g.s, s0: g.s - g.width / 2, s1: g.s + g.width / 2 })),
+    readonly openingen: Opening[] = street.def.gaps.map((g) => ({ side: g.side, s: g.s, s0: g.s - g.width / 2, s1: g.s + g.width / 2, diepte: g.diepte })),
   ) {
     this.boxes = boxes;
     this.slow = slow;
@@ -88,6 +89,14 @@ export class Colliders {
   /** Is (x, z) binnen een trage zone (krukjes)? */
   inSlowZone(x: number, z: number): boolean {
     return this.slow.some((c) => Math.abs(c.x - x) < c.r && Math.abs(c.z - z) < c.r && Math.hypot(c.x - x, c.z - z) < c.r);
+  }
+
+  /** Staat (x, z) in een achtersteeg (ngõ)? */
+  inNgo(x: number, z: number): boolean {
+    const stegen = this.street.def.stegen;
+    if (!stegen?.length) return false;
+    const { s, d } = this.street.project(x, z, true);
+    return stegen.some((n) => inSteeg(this.street, n, s, d));
   }
 
   /** Staat (x, z) op de stoep (niet op de rijweg)? */
@@ -158,19 +167,22 @@ export class Colliders {
       const a = g.s0 + r, b = g.s1 - r;
       if (b <= a) continue;
       const dd = d * g.side;
-      if (s >= a && s <= b && dd >= 0 && dd <= st.frontage + ZIJSTRAAT_DIEPTE) {
+      if (s >= a && s <= b && dd >= 0 && dd <= st.frontage + (g.diepte ?? ZIJSTRAAT_DIEPTE) - (g.diepte ? r : 0)) {
         return { x, z, moved: false };
       }
     }
+    // In een achtersteeg (ngõ)?
+    for (const n of st.def.stegen ?? []) if (inSteeg(st, n, s, d, r)) return { x, z, moved: false };
     // Kandidaten: de hoofdstrook en elke zijstraat; neem de dichtstbijzijnde.
     const cands: [number, number][] = [[Math.max(sMin, Math.min(sMax, s)), Math.max(minD, Math.min(maxD, d))]];
     for (const g of this.openingen) {
       const a = g.s0 + r, b = g.s1 - r;
       if (b <= a) continue;
       const cs = Math.max(a, Math.min(b, s));
-      const cd = g.side * Math.max(0, Math.min(st.frontage + ZIJSTRAAT_DIEPTE, d * g.side));
+      const cd = g.side * Math.max(0, Math.min(st.frontage + (g.diepte ?? ZIJSTRAAT_DIEPTE) - (g.diepte ? r : 0), d * g.side));
       cands.push([cs, cd]);
     }
+    for (const n of st.def.stegen ?? []) cands.push(klemInSteeg(st, n, s, d, r));
     let best = cands[0], bestDist = Infinity;
     for (const c of cands) {
       const dist = Math.hypot(c[0] - s, c[1] - d);
@@ -279,5 +291,11 @@ export function buildColliders(layout: Layout): Colliders {
   }
   // Aan het meer: stammen, lantaarns, banken en de bouwwerken van Ngọc Sơn
   if (layout.meer && street.def.meer) boxes.push(...meerBotsers(street.def.meer, layout.meer));
+  // De aankleding van de achtersteeg (17.1)
+  for (const ind of layout.ngo ?? []) {
+    const b = ngoBotsers(street, ind);
+    boxes.push(...b.boxes);
+    slow.push(...b.slow);
+  }
   return new Colliders(street, boxes, slow, zijOpeningen(layout));
 }
